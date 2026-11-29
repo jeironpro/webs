@@ -1,0 +1,43 @@
+name: gta-newswire
+
+# Mantiene al día la copia local del Newswire que muestra la guía. El navegador
+# no puede leer la API de Rockstar por CORS, así que se sincroniza aquí.
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gta-newswire
+  cancel-in-progress: true
+
+jobs:
+  sincronizar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+
+      - name: Traer el Newswire de GTA VI
+        run: node scripts/gta-actualizaciones.mjs
+
+      - name: Confirmar si hay novedades
+        run: |
+          if git diff --quiet -- web-guia-gta-vi/data/gta-vi/actualizaciones.json; then
+            echo "Sin cambios en el Newswire"
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add web-guia-gta-vi/data/gta-vi/actualizaciones.json
+          git commit -m "chore(guia): sincroniza el Newswire de Rockstar"
+          git push
