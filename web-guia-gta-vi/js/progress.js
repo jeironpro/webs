@@ -100,7 +100,7 @@ function renderGroups(node, image) {
             title: group.title ?? PLACEHOLDER_TITLE,
             kicker: String(index + 1).padStart(2, "0"),
             meta: label,
-            image,
+            image: group.image ?? image,
             index,
             placeholder: Boolean(group.placeholder),
             onSelect: () => {

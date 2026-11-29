@@ -17,31 +17,65 @@
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
         <link
-            href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"
+            href="https://fonts.googleapis.com/css2?family=Anton&family=Jost:wght@300;400;500;600;700&display=swap"
             rel="stylesheet"
         />
         <link
-            href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20,400,0,0&icon_names=lock&display=swap"
+            href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20,400,0,0&icon_names=account_balance,add,agriculture,apartment,attractions,brush,business,car_repair,center_focus_strong,checkroom,close,construction,content_cut,devices,diamond,directions_bus,directions_car,engineering,expand_more,factory,fastfood,fitness_center,flight,forest,fullscreen,fullscreen_exit,garage,gavel,golf_course,home,hotel,house,landscape,liquor,local_bar,local_car_wash,local_drink,local_gas_station,local_hospital,local_pharmacy,local_police,location_city,lock,map,nightlife,palette,park,pedal_bike,photo_camera,place,redeem,remove,restaurant,room_service,sailing,search,sell,shopping_bag,shopping_cart,sports_martial_arts,sports_tennis,sports_volleyball,stadium,star,storefront,subway,train,tram,tune,visibility_off&display=swap"
             rel="stylesheet"
         />
         <link rel="stylesheet" href="./css/styles.css" />
         <script type="module" src="./js/main.js"></script>
         <script type="module" src="./js/progress.js"></script>
+        <script type="module" src="./js/oculto.js"></script>
     </head>
     <body>
         <a class="skip" href="#contenido">Saltar al contenido</a>
         <div class="grain" aria-hidden="true"></div>
 
-        <header class="site-header" id="site-header">
-            <div class="wrap site-header__inner">
-                <a class="brand" href="#inicio" aria-label="Guía GTA VI, ir al inicio">
+        <button
+            class="sidebar-toggle"
+            id="nav-toggle"
+            type="button"
+            aria-expanded="false"
+            aria-controls="sidebar"
+            aria-label="Abrir menú"
+        >
+            <span></span><span></span>
+        </button>
+
+        <aside class="sidebar" id="sidebar" aria-label="Navegación de la guía">
+            <div class="sidebar__banner">
+                <img
+                    src="./assets/sidebar-banner.jpg"
+                    alt="Jason y Lucía con sus armas al atardecer en Leónida, arte oficial de Grand Theft Auto VI"
+                    width="720"
+                    height="477"
+                />
+                <span class="sidebar__banner-scrim" aria-hidden="true"></span>
+                <a
+                    class="brand sidebar__brand"
+                    href="#inicio"
+                    aria-label="Guía GTA VI, ir al inicio"
+                >
                     <span class="brand__mark" aria-hidden="true">VI</span>
                     <span class="brand__text">
                         <span>Guía de Leónida</span>
                         <small>GTA VI · 2026</small>
                     </span>
                 </a>
+                <button
+                    class="sidebar__close"
+                    id="sidebar-close"
+                    type="button"
+                    aria-label="Cerrar menú"
+                >
+                    <span class="material-symbols-rounded" aria-hidden="true">close</span>
+                </button>
+            </div>
 
+            <div class="sidebar__body">
+                <p class="sidebar__label">Secciones</p>
                 <nav class="nav" id="nav" aria-label="Secciones de la guía">
                     <a href="#historia">Historia</a>
                     <a href="#protagonistas">Jason y Lucía</a>
@@ -50,28 +84,22 @@
                     <a href="#sistemas">Sistemas</a>
                     <a href="#campana">Campaña</a>
                     <a href="#secundarias">Secundarias</a>
+                    <a href="#oculto">Oculto</a>
                     <a href="#finales">Finales</a>
                     <a href="#progreso">Progreso</a>
                     <a href="#checklist">100%</a>
+                    <a href="#actualizaciones">Actualizaciones</a>
                     <a href="#ediciones">Ediciones</a>
                 </nav>
 
-                <div class="site-header__actions">
-                    <a class="btn btn--gradient btn--sm header__buy" href="#ediciones">Comprar</a>
-                    <button
-                        class="nav-toggle"
-                        id="nav-toggle"
-                        type="button"
-                        aria-expanded="false"
-                        aria-controls="nav"
-                        aria-label="Abrir menú"
-                    >
-                        <span></span><span></span>
-                    </button>
-                </div>
+                <a class="btn btn--gradient sidebar__buy" href="#ediciones">Comprar GTA VI</a>
+                <p class="sidebar__note">Guía no oficial · Actualizada el 27.11.2026</p>
             </div>
+
             <div class="scroll-progress" aria-hidden="true"><span id="scroll-progress"></span></div>
-        </header>
+        </aside>
+
+        <div class="sidebar-scrim" id="sidebar-scrim" aria-hidden="true"></div>
 
         <button
             class="storage-fab"
@@ -86,6 +114,7 @@
         </button>
 
         <main id="contenido">
+            <!-- Contenido editorial generado desde data/gta-vi/contenido.json. Edita ese JSON y ejecuta npm run gta:contenido. -->
             <!-- HERO -->
             <section class="hero" id="inicio" aria-labelledby="hero-title">
                 <div class="hero__media" aria-hidden="true">
@@ -196,6 +225,29 @@
                             alrededor de eso.
                         </p>
                     </header>
+
+                    <figure class="story-banner reveal">
+                        <img
+                            src="./assets/historia-jason-lucia.jpg"
+                            alt="Jason y Lucía en una azotea frente a Vice City, arte oficial de Grand Theft Auto VI"
+                            width="1920"
+                            height="810"
+                            loading="lazy"
+                            decoding="async"
+                        />
+                        <figcaption>
+                            <span class="story-banner__tag">Arte oficial</span>
+                            <span>
+                                Jason y Lucía en una azotea de Vice City ·
+                                <a
+                                    href="https://www.rockstargames.com/VI/media/artwork-wallpapers"
+                                    target="_blank"
+                                    rel="noopener"
+                                    >Rockstar Games</a
+                                >
+                            </span>
+                        </figcaption>
+                    </figure>
 
                     <div class="split">
                         <div class="prose reveal">
@@ -842,7 +894,7 @@
             <section class="section" id="leonida" aria-labelledby="leonida-title">
                 <div class="wrap">
                     <header class="section__head reveal">
-                        <p class="eyebrow"><span>04</span> El mapa</p>
+                        <p class="eyebrow"><span>04</span> Regiones</p>
                         <h2 class="section__title" id="leonida-title">
                             Seis regiones,<br /><span class="text-gradient">cero badenes</span>
                         </h2>
@@ -853,105 +905,6 @@
                             una.
                         </p>
                     </header>
-
-                    <div class="map-panel reveal" id="mapa">
-                        <div class="map-panel__head">
-                            <div>
-                                <p class="tag">Mapa interactivo</p>
-                                <h3 class="map-panel__title">Leónida, a mano</h3>
-                                <p class="map-panel__intro">
-                                    Arrastra, acerca y toca cada punto para ver qué hay. El mapa es
-                                    el póster oficial de Leónida publicado por Rockstar Games; los
-                                    pines y las fichas son nuestros.
-                                </p>
-                                <p class="map-credit">
-                                    Mapa oficial © Rockstar Games ·
-                                    <a
-                                        href="https://www.rockstargames.com/VI/media"
-                                        rel="noreferrer noopener"
-                                        target="_blank"
-                                        >web oficial</a
-                                    >
-                                </p>
-                            </div>
-                            <div
-                                class="map-filters"
-                                role="group"
-                                aria-label="Filtrar lugares del mapa"
-                            >
-                                <button class="chip is-active" type="button" data-map-filter="all">
-                                    Todo
-                                </button>
-                                <button class="chip" type="button" data-map-filter="ciudad">
-                                    Ciudades
-                                </button>
-                                <button class="chip" type="button" data-map-filter="costa">
-                                    Costa
-                                </button>
-                                <button class="chip" type="button" data-map-filter="naturaleza">
-                                    Naturaleza
-                                </button>
-                                <button class="chip" type="button" data-map-filter="historia">
-                                    Historia
-                                </button>
-                            </div>
-                        </div>
-
-                        <div class="map-layout">
-                            <div class="map-viewport" id="map-viewport">
-                                <div class="map-stage" id="map-stage">
-                                    <img
-                                        class="map-image"
-                                        src="./assets/leonida-map.jpg"
-                                        alt="Mapa oficial del estado de Leónida publicado por Rockstar Games, con los condados de Lummox, Leonard, Kelly, Vice-Dale y Mariana"
-                                        width="1800"
-                                        height="2483"
-                                        loading="lazy"
-                                    />
-                                </div>
-
-                                <div class="map-controls" role="group" aria-label="Zoom del mapa">
-                                    <button type="button" data-map-zoom="in" aria-label="Acercar">
-                                        +
-                                    </button>
-                                    <button type="button" data-map-zoom="out" aria-label="Alejar">
-                                        −
-                                    </button>
-                                    <button
-                                        type="button"
-                                        data-map-zoom="reset"
-                                        aria-label="Centrar mapa"
-                                    >
-                                        ⌂
-                                    </button>
-                                </div>
-
-                                <p class="map-hint">
-                                    Acerca para arrastrar · rueda o botones para zoom
-                                </p>
-                            </div>
-
-                            <aside class="map-detail" id="map-detail" aria-live="polite">
-                                <p class="tag">Empieza por aquí</p>
-                                <h3>Toca un punto del mapa</h3>
-                                <p>
-                                    Hay 12 lugares marcados entre las seis regiones. Cada ficha
-                                    indica la región, el tipo de sitio y qué se hace allí.
-                                </p>
-                                <p class="map-detail__note">
-                                    Mapa oficial © Rockstar Games, publicado en
-                                    rockstargames.com/VI.
-                                </p>
-                            </aside>
-                        </div>
-
-                        <noscript>
-                            <p class="map-detail__note">
-                                Mapa oficial © Rockstar Games. Activa JavaScript para usar los
-                                puntos interactivos.
-                            </p>
-                        </noscript>
-                    </div>
 
                     <div class="regions">
                         <article class="region region--wide reveal">
@@ -1098,13 +1051,189 @@
 
             <!-- 04B UBICACIONES -->
             <section
-                class="section section--alt"
+                class="section section--map"
                 id="ubicaciones"
                 aria-labelledby="ubicaciones-title"
             >
-                <div class="wrap">
-                    <h2 class="sr-only" id="ubicaciones-title">Ubicaciones</h2>
-                    <p class="soon">PRÓXIMAMENTE</p>
+                <div class="map-app" id="mapa">
+                    <aside class="map-side" id="map-side" aria-label="Filtros y búsqueda del mapa">
+                        <header class="map-side__head">
+                            <p class="map-side__eyebrow">
+                                <span class="material-symbols-rounded" aria-hidden="true">map</span>
+                                Mapa interactivo
+                            </p>
+                            <h2 class="map-side__title" id="ubicaciones-title">
+                                Leónida,<br />punto a punto
+                            </h2>
+                            <p class="map-side__meta" id="map-count" role="status">
+                                Cargando el mapa…
+                            </p>
+                            <p class="map-side__progress" id="map-progress" hidden></p>
+                            <button
+                                class="map-side__close"
+                                type="button"
+                                id="map-close"
+                                aria-label="Cerrar filtros y búsqueda"
+                            >
+                                <span class="material-symbols-rounded" aria-hidden="true"
+                                    >close</span
+                                >
+                            </button>
+                        </header>
+
+                        <div class="map-search-wrap">
+                            <div class="map-search">
+                                <span class="material-symbols-rounded" aria-hidden="true"
+                                    >search</span
+                                >
+                                <label class="sr-only" for="map-search"
+                                    >Buscar una ubicación del mapa</label
+                                >
+                                <input
+                                    type="search"
+                                    id="map-search"
+                                    placeholder="Buscar ubicaciones…"
+                                    autocomplete="off"
+                                    spellcheck="false"
+                                />
+                                <button
+                                    class="map-search__clear"
+                                    type="button"
+                                    id="map-search-clear"
+                                    aria-label="Borrar la búsqueda"
+                                    hidden
+                                >
+                                    <span class="material-symbols-rounded" aria-hidden="true"
+                                        >close</span
+                                    >
+                                </button>
+                            </div>
+                            <div class="map-results" id="map-results" hidden></div>
+                        </div>
+
+                        <div
+                            class="map-filters"
+                            id="map-filters"
+                            role="group"
+                            aria-label="Categorías del mapa"
+                        ></div>
+
+                        <footer class="map-side__foot">
+                            <p>
+                                Teselas y datos:
+                                <a
+                                    href="https://github.com/rolux/gtadb.org"
+                                    rel="noreferrer noopener"
+                                    target="_blank"
+                                    >GTADB</a
+                                >
+                                ·
+                                <a
+                                    href="https://creativecommons.org/licenses/by/4.0/"
+                                    rel="noreferrer noopener"
+                                    target="_blank"
+                                    >CC BY 4.0</a
+                                >
+                                <br />Sin modificar las teselas.
+                            </p>
+                        </footer>
+                    </aside>
+
+                    <div class="map-shell">
+                        <div
+                            class="map-viewport"
+                            id="map-viewport"
+                            tabindex="0"
+                            aria-label="Mapa interactivo de Leónida. Arrastra para moverte; rueda, más y menos o las flechas para acercar y alejar."
+                        >
+                            <div class="map-tiles" id="map-tiles" aria-hidden="true"></div>
+                            <canvas class="map-pins" id="map-pins" aria-hidden="true"></canvas>
+
+                            <div class="map-controls" role="group" aria-label="Controles del mapa">
+                                <button type="button" data-map-zoom="in" aria-label="Acercar">
+                                    <span class="material-symbols-rounded" aria-hidden="true"
+                                        >add</span
+                                    >
+                                </button>
+                                <button type="button" data-map-zoom="out" aria-label="Alejar">
+                                    <span class="material-symbols-rounded" aria-hidden="true"
+                                        >remove</span
+                                    >
+                                </button>
+                                <button
+                                    type="button"
+                                    data-map-zoom="reset"
+                                    aria-label="Centrar el mapa"
+                                >
+                                    <span class="material-symbols-rounded" aria-hidden="true"
+                                        >center_focus_strong</span
+                                    >
+                                </button>
+                                <button
+                                    type="button"
+                                    data-map-zoom="full"
+                                    id="map-full"
+                                    aria-label="Pantalla completa"
+                                    aria-pressed="false"
+                                >
+                                    <span class="material-symbols-rounded" aria-hidden="true"
+                                        >fullscreen</span
+                                    >
+                                </button>
+                            </div>
+
+                            <p class="map-hint" aria-hidden="true">
+                                Arrastra · rueda o + / − para acercar
+                            </p>
+                        </div>
+
+                        <button
+                            class="map-filters-toggle"
+                            type="button"
+                            id="map-filters-toggle"
+                            aria-expanded="false"
+                            aria-controls="map-side"
+                        >
+                            <span class="material-symbols-rounded" aria-hidden="true">tune</span>
+                            Capas y búsqueda
+                        </button>
+
+                        <button
+                            class="map-scrim"
+                            type="button"
+                            id="map-scrim"
+                            aria-label="Cerrar capas y búsqueda"
+                            hidden
+                        ></button>
+
+                        <aside class="map-detail" id="map-detail" aria-live="polite" hidden></aside>
+
+                        <p class="map-credit">
+                            ©
+                            <a
+                                href="https://github.com/rolux/gtadb.org"
+                                rel="noreferrer noopener"
+                                target="_blank"
+                                >GTADB</a
+                            >
+                            · CC BY 4.0
+                        </p>
+
+                        <noscript>
+                            <img
+                                class="map-fallback"
+                                src="./assets/leonida-map.jpg"
+                                alt="Mapa oficial del estado de Leónida publicado por Rockstar Games"
+                                width="1800"
+                                height="2483"
+                                loading="lazy"
+                            />
+                            <p class="map-detail__note">
+                                Activa JavaScript para usar el mapa completo con las ubicaciones
+                                interactivas.
+                            </p>
+                        </noscript>
+                    </div>
                 </div>
             </section>
 
@@ -1112,7 +1241,7 @@
             <section class="section section--alt" id="sistemas" aria-labelledby="sistemas-title">
                 <div class="wrap">
                     <header class="section__head reveal">
-                        <p class="eyebrow"><span>05</span> Cómo se juega</p>
+                        <p class="eyebrow"><span>06</span> Cómo se juega</p>
                         <h2 class="section__title" id="sistemas-title">
                             La policía recuerda.<br /><span class="text-gradient"
                                 >Tú también deberías</span
@@ -1231,7 +1360,7 @@
             <section class="section" id="primeras-horas" aria-labelledby="primeras-title">
                 <div class="wrap">
                     <header class="section__head reveal">
-                        <p class="eyebrow"><span>06</span> Primeras horas</p>
+                        <p class="eyebrow"><span>07</span> Primeras horas</p>
                         <h2 class="section__title" id="primeras-title">
                             Empieza bien,<br /><span class="text-gradient">cobra después</span>
                         </h2>
@@ -1317,7 +1446,7 @@
             <section class="section section--alt" id="campana" aria-labelledby="campana-title">
                 <div class="wrap">
                     <header class="section__head reveal">
-                        <p class="eyebrow"><span>07</span> Campaña</p>
+                        <p class="eyebrow"><span>08</span> Campaña</p>
                         <h2 class="section__title" id="campana-title">
                             Los cinco capítulos,<br /><span class="text-gradient"
                                 >misión a misión</span
@@ -1403,7 +1532,7 @@
             <section class="section" id="secundarias" aria-labelledby="secundarias-title">
                 <div class="wrap">
                     <header class="section__head reveal">
-                        <p class="eyebrow"><span>08</span> Extraños y locos</p>
+                        <p class="eyebrow"><span>09</span> Extraños y locos</p>
                         <h2 class="section__title" id="secundarias-title">
                             Las 48 secundarias,<br /><span class="text-gradient">una por una</span>
                         </h2>
@@ -1470,11 +1599,92 @@
                 </div>
             </section>
 
-            <!-- 09 FINALES -->
+            <!-- 10 OCULTO -->
+            <section class="section section--alt" id="oculto" aria-labelledby="oculto-title">
+                <div class="wrap">
+                    <header class="section__head reveal">
+                        <p class="eyebrow"><span>10</span> Oculto</p>
+                        <h2 class="section__title" id="oculto-title">
+                            Lo que no sale<br /><span class="text-gradient">en el mapa</span>
+                        </h2>
+                        <p class="section__lede">
+                            Misiones, vehículos, armas, lugares y objetos que no aparecen en la guía
+                            principal. Algunos están confirmados por varios jugadores; otros siguen
+                            siendo reportes aislados o misterios abiertos.
+                        </p>
+                    </header>
+
+                    <div class="campaign__meta reveal">
+                        <ul>
+                            <li><strong id="oculto-total">—</strong><span>hallazgos</span></li>
+                            <li>
+                                <strong id="oculto-confirmados">—</strong><span>confirmados</span>
+                            </li>
+                            <li>
+                                <strong id="oculto-reportados">—</strong><span>reportados</span>
+                            </li>
+                            <li>
+                                <strong id="oculto-sin-resolver">—</strong><span>sin resolver</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <p class="campaign__warning reveal">
+                        <strong>Spoilers.</strong> Los títulos y las ubicaciones ya revelan parte
+                        del contenido; los pasos están plegados. Los códigos y las recompensas
+                        vienen de partidas concretas y pueden cambiar con un parche. Si algo no
+                        encaja, lee la pista dentro del juego antes de dar el hallazgo por perdido.
+                    </p>
+
+                    <div class="secrets__toolbar reveal">
+                        <div
+                            class="secrets__filters"
+                            id="oculto-filters"
+                            role="group"
+                            aria-label="Filtrar hallazgos ocultos"
+                        ></div>
+                        <p class="secrets__count" id="oculto-count" aria-live="polite"></p>
+                    </div>
+
+                    <div class="secrets reveal" id="oculto-grid"></div>
+
+                    <noscript>
+                        <p class="note">Activa JavaScript para ver los secretos ocultos.</p>
+                    </noscript>
+
+                    <p class="secrets__note reveal">
+                        ¿Buscas los encargos de Extraños y Locos? Los 33 extras ocultos, con sus
+                        pasos y recompensas, están en <a href="#secundarias">Secundarias</a>.
+                    </p>
+
+                    <p class="secrets__sources reveal">
+                        Fuentes:
+                        <a
+                            href="https://gtaside.com/tips/gta6/easter-eggs/"
+                            target="_blank"
+                            rel="noopener"
+                            >GTAside</a
+                        >,
+                        <a
+                            href="https://clutchbase.app/gta6/guides/gta-6-secrets-easter-eggs"
+                            target="_blank"
+                            rel="noopener"
+                            >Clutchbase</a
+                        >
+                        y
+                        <a href="https://everyblip.com/secrets" target="_blank" rel="noopener"
+                            >EveryBlip</a
+                        >. Contrastado con Red Bull, Duuro, GTABASE y GTA6Land. Rockstar no confirma
+                        oficialmente estos secretos.
+                    </p>
+                </div>
+            </section>
+
+            <!-- 11 FINALES -->
             <section class="section section--alt" id="finales" aria-labelledby="finales-title">
                 <div class="wrap">
                     <header class="section__head reveal">
-                        <p class="eyebrow"><span>09</span> Finales</p>
+                        <p class="eyebrow"><span>11</span> Finales</p>
                         <p class="wip"><span aria-hidden="true"></span>Sección en construcción</p>
                         <h2 class="section__title" id="finales-title">
                             Los finales,<br /><span class="text-gradient">un solo puente</span>
@@ -1987,7 +2197,7 @@
             <section class="section" id="progreso" aria-labelledby="progreso-title">
                 <div class="wrap">
                     <header class="section__head reveal">
-                        <p class="eyebrow"><span>10</span> Progreso</p>
+                        <p class="eyebrow"><span>12</span> Progreso</p>
                         <p class="wip"><span aria-hidden="true"></span>Sección en construcción</p>
                         <h2 class="section__title" id="progreso-title">
                             Doce categorías,<br /><span class="text-gradient">una partida</span>
@@ -2040,6 +2250,17 @@
                         <kbd>Esc</kbd> o «Volver» para subir un nivel; el recorrido se puede hacer
                         entero con el teclado.
                     </p>
+
+                    <p class="note progreso__credit reveal">
+                        Imágenes: capturas oficiales de <em>Grand Theft Auto VI</em>, © Rockstar
+                        Games, descargadas de su
+                        <a
+                            href="https://www.rockstargames.com/VI/media"
+                            target="_blank"
+                            rel="noreferrer noopener"
+                            >página oficial de medios</a
+                        >.
+                    </p>
                 </div>
             </section>
 
@@ -2047,7 +2268,7 @@
             <section class="section section--alt" id="dinero" aria-labelledby="dinero-title">
                 <div class="wrap">
                     <header class="section__head reveal">
-                        <p class="eyebrow"><span>11</span> Economía</p>
+                        <p class="eyebrow"><span>13</span> Economía</p>
                         <h2 class="section__title" id="dinero-title">
                             De dónde sale<br /><span class="text-gradient">el dinero</span>
                         </h2>
@@ -2149,7 +2370,7 @@
             <section class="section" id="checklist" aria-labelledby="checklist-title">
                 <div class="wrap">
                     <header class="section__head reveal">
-                        <p class="eyebrow"><span>12</span> 100%</p>
+                        <p class="eyebrow"><span>14</span> 100%</p>
                         <h2 class="section__title" id="checklist-title">
                             La lista<br /><span class="text-gradient">de los 35</span>
                         </h2>
@@ -2210,11 +2431,75 @@
                 </div>
             </section>
 
+            <!-- 12B ACTUALIZACIONES -->
+            <section class="section" id="actualizaciones" aria-labelledby="actualizaciones-title">
+                <div class="wrap">
+                    <header class="section__head reveal">
+                        <p class="eyebrow"><span>15</span> Newswire</p>
+                        <h2 class="section__title" id="actualizaciones-title">
+                            Lo último<br /><span class="text-gradient">de Rockstar</span>
+                        </h2>
+                        <p class="section__lede">
+                            Anuncios, parches y contenido nuevo del juego tal y como los publica
+                            Rockstar Newswire. La lista se refresca sola cada pocos minutos mientras
+                            tienes la guía abierta.
+                        </p>
+                    </header>
+
+                    <div
+                        class="updates reveal"
+                        id="updates-app"
+                        data-endpoint="./data/gta-vi/actualizaciones.json"
+                    >
+                        <div class="updates__top">
+                            <p
+                                class="updates__status"
+                                id="updates-status"
+                                role="status"
+                                aria-live="polite"
+                            >
+                                Consultando Rockstar Newswire…
+                            </p>
+                            <div class="updates__actions">
+                                <button
+                                    class="btn btn--outline btn--sm"
+                                    type="button"
+                                    id="updates-refresh"
+                                >
+                                    Actualizar
+                                </button>
+                                <a
+                                    class="btn btn--gradient btn--sm"
+                                    href="https://www.rockstargames.com/newswire?tag=vi"
+                                    rel="noreferrer noopener"
+                                    target="_blank"
+                                    >Abrir en Rockstar</a
+                                >
+                            </div>
+                        </div>
+
+                        <ul class="updates__grid" id="updates-list"></ul>
+
+                        <noscript>
+                            <p class="note">
+                                Activa JavaScript para ver las novedades, o
+                                <a
+                                    href="https://www.rockstargames.com/newswire?tag=vi"
+                                    rel="noreferrer noopener"
+                                    target="_blank"
+                                    >ábrelas en Rockstar Newswire</a
+                                >.
+                            </p>
+                        </noscript>
+                    </div>
+                </div>
+            </section>
+
             <!-- 11 EDICIONES -->
             <section class="section section--alt" id="ediciones" aria-labelledby="ediciones-title">
                 <div class="wrap">
                     <header class="section__head reveal">
-                        <p class="eyebrow"><span>13</span> Comprar</p>
+                        <p class="eyebrow"><span>16</span> Comprar</p>
                         <h2 class="section__title" id="ediciones-title">
                             Dos ediciones,<br /><span class="text-gradient">un solo juego</span>
                         </h2>
@@ -2337,7 +2622,7 @@
             <section class="section" id="cronologia" aria-labelledby="crono-title">
                 <div class="wrap">
                     <header class="section__head reveal">
-                        <p class="eyebrow"><span>14</span> Desarrollo</p>
+                        <p class="eyebrow"><span>17</span> Desarrollo</p>
                         <h2 class="section__title" id="crono-title">
                             Trece años<br /><span class="text-gradient">hasta el neón</span>
                         </h2>
@@ -2449,7 +2734,7 @@
             <section class="section section--alt" id="recepcion" aria-labelledby="recepcion-title">
                 <div class="wrap">
                     <header class="section__head reveal">
-                        <p class="eyebrow"><span>15</span> Recepción</p>
+                        <p class="eyebrow"><span>18</span> Recepción</p>
                         <h2 class="section__title" id="recepcion-title">
                             Nota perfecta,<br /><span class="text-gradient">público dividido</span>
                         </h2>
@@ -2510,7 +2795,7 @@
             <section class="section" id="faq" aria-labelledby="faq-title">
                 <div class="wrap wrap--narrow">
                     <header class="section__head reveal">
-                        <p class="eyebrow"><span>16</span> Dudas</p>
+                        <p class="eyebrow"><span>19</span> Dudas</p>
                         <h2 class="section__title" id="faq-title">
                             Preguntas <span class="text-gradient">frecuentes</span>
                         </h2>
@@ -2787,10 +3072,12 @@
                     Tu progreso se queda en este navegador
                 </h2>
                 <p class="storage__text">
-                    Esta guía usa <strong>localStorage</strong> para guardar dos cosas: las casillas
-                    de la <a href="#checklist">checklist del 100%</a> y las misiones marcadas en
-                    <a href="#campana">Campaña</a>. Sirve para que no pierdas el progreso al cerrar
-                    la pestaña. No se envía nada a ningún servidor ni se comparte con terceros.
+                    Esta guía usa <strong>localStorage</strong> para guardar tres cosas: las
+                    casillas de la <a href="#checklist">checklist del 100%</a>, las misiones
+                    marcadas en <a href="#campana">Campaña</a> y los lugares marcados como visitados
+                    en el <a href="#ubicaciones">mapa</a>. Sirve para que no pierdas el progreso al
+                    cerrar la pestaña. No se envía nada a ningún servidor ni se comparte con
+                    terceros.
                 </p>
                 <p class="storage__text">
                     Puedes borrarlo cuando quieras con el botón de abajo.

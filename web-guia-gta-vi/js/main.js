@@ -1,16 +1,17 @@
 /* Guía GTA VI · interacciones y checklist persistente */
 
 import { loadJSON } from "./data.js";
+import { initMapa } from "./mapa.js";
 
 document.documentElement.classList.add("js");
 
 const STORAGE_KEY = "gta6-leonida-checklist-v1";
 const CAMPAIGN_STORAGE_KEY = "gta6-leonida-campaign-v1";
+const MAP_VISITED_KEY = "gta6-leonida-map-visited-v1";
 const CONSENT_KEY = "gta6-leonida-consent-v1";
 
-const [CHECKLIST, MAP_POINTS, CAMPANA, SECUNDARIAS] = await Promise.all([
+const [CHECKLIST, CAMPANA, SECUNDARIAS] = await Promise.all([
     loadJSON("checklist.json", []),
-    loadJSON("mapa.json", []),
     loadJSON("campana.json", { chapters: [], choices: {} }),
     loadJSON("secundarias.json", { chains: [], hidden: [] }),
 ]);
@@ -81,12 +82,10 @@ function saveState(state, key = STORAGE_KEY) {
 
 /* ---------- Header, progreso y navegación ---------- */
 
-const header = $("#site-header");
 const progressBar = $("#scroll-progress");
 
 function onScroll() {
     const y = window.scrollY;
-    header?.classList.toggle("is-scrolled", y > 24);
 
     const height = document.documentElement.scrollHeight - window.innerHeight;
     const ratio = height > 0 ? Math.min(y / height, 1) : 0;
@@ -96,22 +95,34 @@ function onScroll() {
 window.addEventListener("scroll", onScroll, { passive: true });
 onScroll();
 
-const nav = $("#nav");
+const sidebar = $("#sidebar");
 const navToggle = $("#nav-toggle");
+const sidebarClose = $("#sidebar-close");
+const sidebarScrim = $("#sidebar-scrim");
+
+function setNav(open) {
+    if (!sidebar) return;
+    sidebar.classList.toggle("is-open", open);
+    document.body.classList.toggle("is-sidebar-open", open);
+    navToggle?.setAttribute("aria-expanded", String(open));
+    navToggle?.setAttribute("aria-label", open ? "Cerrar menú" : "Abrir menú");
+    if (open) sidebarClose?.focus();
+}
 
 function closeNav() {
-    if (!nav || !navToggle) return;
-    nav.classList.remove("is-open");
-    navToggle.setAttribute("aria-expanded", "false");
-    navToggle.setAttribute("aria-label", "Abrir menú");
+    setNav(false);
 }
 
 navToggle?.addEventListener("click", () => {
-    if (!nav) return;
-    const open = nav.classList.toggle("is-open");
-    navToggle.setAttribute("aria-expanded", String(open));
-    navToggle.setAttribute("aria-label", open ? "Cerrar menú" : "Abrir menú");
+    setNav(!sidebar?.classList.contains("is-open"));
 });
+
+sidebarClose?.addEventListener("click", () => {
+    closeNav();
+    navToggle?.focus();
+});
+
+sidebarScrim?.addEventListener("click", closeNav);
 
 $$("#nav a").forEach((link) => link.addEventListener("click", closeNav));
 
@@ -138,10 +149,12 @@ const VIEW_LABELS = {
     "primeras-horas": "Primeras horas",
     campana: "Campaña",
     secundarias: "Secundarias",
+    oculto: "Oculto",
     finales: "Finales",
     progreso: "Progreso",
     dinero: "Dinero",
     checklist: "100%",
+    actualizaciones: "Actualizaciones",
     ediciones: "Ediciones",
     cronologia: "Cronología",
     recepcion: "Recepción",
@@ -175,7 +188,7 @@ const viewForElement = (element) =>
     views.find((view) => view.els.some((node) => node === element || node.contains(element)));
 
 const scrollToElement = (element) => {
-    const offset = (header?.offsetHeight ?? 74) + 12;
+    const offset = 16;
     const top = element ? window.scrollY + element.getBoundingClientRect().top - offset : 0;
     window.scrollTo({ top: Math.max(top, 0), behavior: "instant" });
 };
@@ -353,165 +366,150 @@ if (tabs.length && panels.length === tabs.length) {
     });
 }
 
-/* ---------- Mapa interactivo de Leónida ---------- */
+/* ---------- Mapa completo de Leónida ---------- */
 
-const MAP_CAT_LABELS = {
-    ciudad: "Ciudad",
-    costa: "Costa",
-    naturaleza: "Naturaleza",
-    historia: "Punto de historia",
-};
+initMapa();
 
-const mapViewport = document.getElementById("map-viewport");
-const mapStage = document.getElementById("map-stage");
-const mapDetail = document.getElementById("map-detail");
+/* ---------- Actualizaciones · Newswire de Rockstar ---------- */
 
-if (mapViewport && mapStage && mapDetail) {
-    const markers = [];
-    const markerLabel = (point) => `${point.name}, ${point.region}. ${MAP_CAT_LABELS[point.cat]}`;
+const updatesApp = document.getElementById("updates-app");
 
-    const selectPoint = (point, button) => {
-        markers.forEach((marker) => marker.classList.toggle("is-active", marker === button));
+if (updatesApp) {
+    const updatesList = document.getElementById("updates-list");
+    const updatesStatus = document.getElementById("updates-status");
+    const updatesRefresh = document.getElementById("updates-refresh");
+    const endpoint = updatesApp.dataset.endpoint ?? "./data/gta-vi/actualizaciones.json";
+    const REFRESH_MS = 10 * 60 * 1000;
 
-        const tag = document.createElement("p");
-        tag.className = "tag";
-        tag.textContent = point.region;
+    const dayFormat = new Intl.DateTimeFormat("es-ES", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+    });
+    const relativeFormat = new Intl.RelativeTimeFormat("es", { numeric: "auto" });
+
+    let lastLoad = 0;
+
+    const since = (iso) => {
+        const time = new Date(iso).getTime();
+        if (Number.isNaN(time)) return null;
+
+        const minutes = Math.max(1, Math.round((Date.now() - time) / 60_000));
+        if (minutes < 60) return relativeFormat.format(-minutes, "minute");
+
+        const hours = Math.round(minutes / 60);
+        if (hours < 48) return relativeFormat.format(-hours, "hour");
+
+        return relativeFormat.format(-Math.round(hours / 24), "day");
+    };
+
+    const setStatus = (text, isError = false) => {
+        if (!updatesStatus) return;
+        updatesStatus.textContent = text;
+        updatesStatus.classList.toggle("is-error", isError);
+    };
+
+    const buildCard = (post) => {
+        const item = document.createElement("li");
+        const link = document.createElement("a");
+        link.className = "update";
+        link.href = post.url;
+        link.rel = "noreferrer noopener";
+        link.target = "_blank";
+
+        const media = document.createElement("div");
+        media.className = "update__media";
+
+        if (post.image) {
+            const image = document.createElement("img");
+            image.src = post.image;
+            image.alt = "";
+            image.width = 640;
+            image.height = 360;
+            image.loading = "lazy";
+            image.decoding = "async";
+            image.addEventListener("error", () => image.remove());
+            media.append(image);
+        }
+
+        const body = document.createElement("div");
+        body.className = "update__body";
+
+        const meta = document.createElement("p");
+        meta.className = "update__date";
+        const date = new Date(post.date);
+        meta.textContent = Number.isNaN(date.getTime()) ? post.tag : dayFormat.format(date);
 
         const title = document.createElement("h3");
-        title.textContent = point.name;
+        title.className = "update__title";
+        title.textContent = post.title;
 
-        const meta = document.createElement("div");
-        meta.className = "map-detail__meta";
-        const category = document.createElement("span");
-        category.textContent = MAP_CAT_LABELS[point.cat];
-        meta.append(category);
+        const more = document.createElement("span");
+        more.className = "update__more";
+        more.textContent = "Leer en Rockstar →";
 
-        const desc = document.createElement("p");
-        desc.textContent = point.desc;
-
-        const note = document.createElement("p");
-        note.className = "map-detail__note";
-        note.append(document.createTextNode("Mapa oficial © Rockstar Games · "));
-
-        const credit = document.createElement("a");
-        credit.href = "https://www.rockstargames.com/VI/media";
-        credit.rel = "noreferrer noopener";
-        credit.target = "_blank";
-        credit.textContent = "rockstargames.com/VI";
-        note.append(credit);
-
-        mapDetail.replaceChildren(tag, title, meta, desc, note);
+        body.append(meta, title, more);
+        link.append(media, body);
+        item.append(link);
+        return item;
     };
 
-    MAP_POINTS.forEach((point, index) => {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "map-marker";
-        button.style.setProperty("--x", `${point.x}%`);
-        button.style.setProperty("--y", `${point.y}%`);
-        button.dataset.cat = point.cat;
-        button.dataset.id = point.id;
-        button.setAttribute("aria-label", markerLabel(point));
-        button.textContent = String(index + 1).padStart(2, "0");
-        button.addEventListener("click", () => selectPoint(point, button));
-        mapStage.append(button);
-        markers.push(button);
-    });
+    const emptyState = (text) => {
+        if (!updatesList) return;
 
-    let scale = 1;
-    let offsetX = 0;
-    let offsetY = 0;
-    let dragging = false;
-    let startX = 0;
-    let startY = 0;
-    let startOffsetX = 0;
-    let startOffsetY = 0;
+        const item = document.createElement("li");
+        item.className = "updates__empty";
 
-    const clampOffsets = () => {
-        const maxX = ((scale - 1) * mapViewport.clientWidth) / 2;
-        const maxY = ((scale - 1) * mapViewport.clientHeight) / 2;
-        offsetX = Math.min(maxX, Math.max(-maxX, offsetX));
-        offsetY = Math.min(maxY, Math.max(-maxY, offsetY));
+        const message = document.createElement("p");
+        message.textContent = text;
+
+        const link = document.createElement("a");
+        link.href = "https://www.rockstargames.com/newswire?tag=vi";
+        link.rel = "noreferrer noopener";
+        link.target = "_blank";
+        link.textContent = "Abrir Rockstar Newswire";
+
+        item.append(message, link);
+        updatesList.replaceChildren(item);
     };
 
-    const applyMap = () => {
-        clampOffsets();
-        mapStage.style.transform = `translate(${offsetX}px, ${offsetY}px) scale(${scale})`;
-        mapStage.style.setProperty("--inv", String(1 / scale));
-    };
+    const load = async ({ force = false } = {}) => {
+        if (!force && Date.now() - lastLoad < 60_000) return;
 
-    const zoomMap = (delta) => {
-        scale = Math.min(3.2, Math.max(1, scale + delta));
-        if (scale === 1) {
-            offsetX = 0;
-            offsetY = 0;
-        }
-        applyMap();
-    };
+        setStatus("Consultando Rockstar Newswire…");
 
-    mapViewport.addEventListener(
-        "wheel",
-        (event) => {
-            event.preventDefault();
-            zoomMap(event.deltaY < 0 ? 0.25 : -0.25);
-        },
-        { passive: false }
-    );
+        try {
+            const url = force ? `${endpoint}?v=${Date.now()}` : endpoint;
+            const response = await fetch(url, { cache: force ? "no-store" : "default" });
+            if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
 
-    mapViewport.addEventListener("pointerdown", (event) => {
-        if (scale <= 1 || event.target.closest(".map-marker")) return;
-        dragging = true;
-        mapViewport.classList.add("is-dragging");
-        mapViewport.setPointerCapture(event.pointerId);
-        startX = event.clientX;
-        startY = event.clientY;
-        startOffsetX = offsetX;
-        startOffsetY = offsetY;
-    });
+            const data = await response.json();
+            const posts = Array.isArray(data.posts) ? data.posts : [];
+            if (!posts.length) throw new Error("sin novedades");
 
-    mapViewport.addEventListener("pointermove", (event) => {
-        if (!dragging) return;
-        offsetX = startOffsetX + event.clientX - startX;
-        offsetY = startOffsetY + event.clientY - startY;
-        applyMap();
-    });
+            updatesList?.replaceChildren(...posts.map(buildCard));
+            lastLoad = Date.now();
 
-    const endDrag = (event) => {
-        dragging = false;
-        mapViewport.classList.remove("is-dragging");
-        if (mapViewport.hasPointerCapture(event.pointerId)) {
-            mapViewport.releasePointerCapture(event.pointerId);
-        }
-    };
-
-    mapViewport.addEventListener("pointerup", endDrag);
-    mapViewport.addEventListener("pointercancel", endDrag);
-
-    $$("[data-map-zoom]").forEach((button) => {
-        button.addEventListener("click", () => {
-            const action = button.dataset.mapZoom;
-            if (action === "in") zoomMap(0.35);
-            else if (action === "out") zoomMap(-0.35);
-            else {
-                scale = 1;
-                offsetX = 0;
-                offsetY = 0;
-                applyMap();
+            const ago = since(data.updated);
+            setStatus(`${posts.length} novedades${ago ? ` · actualizado ${ago}` : ""}`);
+        } catch (error) {
+            console.error("No se pudo cargar el Newswire", error);
+            setStatus("Rockstar no responde ahora mismo; prueba a actualizar en un rato.", true);
+            if (!updatesList?.childElementCount) {
+                emptyState("No se pudieron cargar las novedades.");
             }
-        });
-    });
+        }
+    };
 
-    $$("[data-map-filter]").forEach((chip) => {
-        chip.addEventListener("click", () => {
-            $$("[data-map-filter]").forEach((other) => {
-                other.classList.toggle("is-active", other === chip);
-            });
-            const filter = chip.dataset.mapFilter;
-            markers.forEach((marker) => {
-                marker.hidden = filter !== "all" && marker.dataset.cat !== filter;
-            });
-        });
-    });
+    updatesRefresh?.addEventListener("click", () => load({ force: true }));
+
+    window.setInterval(() => {
+        if (document.hidden) return;
+        if (activeView && activeView.id !== "actualizaciones") return;
+        load();
+    }, REFRESH_MS);
+
+    load();
 }
 
 /* ---------- Campaña: 97 entradas en 5 capítulos ---------- */
@@ -927,15 +925,17 @@ const plural = (count, singular, pluralForm) => `${count} ${count === 1 ? singul
 
 const countSavedProgress = () => {
     const store = getStore();
-    const empty = { checklist: 0, campaign: 0 };
+    const empty = { checklist: 0, campaign: 0, places: 0 };
     if (!store) return empty;
 
     try {
         const checklist = JSON.parse(store.getItem(STORAGE_KEY) ?? "[]");
         const campaign = JSON.parse(store.getItem(CAMPAIGN_STORAGE_KEY) ?? "[]");
+        const places = JSON.parse(store.getItem(MAP_VISITED_KEY) ?? "[]");
         return {
             checklist: Array.isArray(checklist) ? checklist.length : 0,
             campaign: Array.isArray(campaign) ? campaign.length : 0,
+            places: Array.isArray(places) ? places.length : 0,
         };
     } catch {
         return empty;
@@ -950,15 +950,15 @@ const consentMessage = () => {
         return "Este navegador bloquea el almacenamiento local: el progreso no se puede guardar.";
     }
     if (status === "granted") {
-        return `Guardado activo: ${plural(saved.checklist, "requisito", "requisitos")} de la checklist y ${plural(saved.campaign, "misión", "misiones")} de Campaña.`;
+        return `Guardado activo: ${plural(saved.checklist, "requisito", "requisitos")} de la checklist, ${plural(saved.campaign, "misión", "misiones")} de Campaña y ${plural(saved.places, "lugar", "lugares")} del mapa.`;
     }
     if (status === "denied") {
         return "Guardado desactivado y datos eliminados. Las marcas de esta visita no se guardarán.";
     }
-    if (saved.checklist || saved.campaign) {
-        return `Hay ${plural(saved.checklist, "requisito", "requisitos")} y ${plural(saved.campaign, "misión", "misiones")} guardadas de una visita anterior. Acepta para seguir guardando.`;
+    if (saved.checklist || saved.campaign || saved.places) {
+        return `Hay ${plural(saved.checklist, "requisito", "requisitos")}, ${plural(saved.campaign, "misión", "misiones")} y ${plural(saved.places, "lugar", "lugares")} guardados de una visita anterior. Acepta para seguir guardando.`;
     }
-    return "Todavía no has aceptado el guardado. Puedes seguir marcando casillas, pero se perderán al cerrar.";
+    return "Todavía no has aceptado el guardado. Puedes seguir marcando casillas y lugares, pero se perderán al cerrar.";
 };
 
 const updateStorageBanner = (message = consentMessage()) => {
@@ -1046,11 +1046,11 @@ storageAccept?.addEventListener("click", () => {
 
 storageDelete?.addEventListener("click", () => {
     const saved = countSavedProgress();
-    const total = saved.checklist + saved.campaign;
+    const total = saved.checklist + saved.campaign + saved.places;
 
     if (storageConfirmText) {
         storageConfirmText.textContent = total
-            ? `Se borrarán ${plural(saved.checklist, "requisito", "requisitos")} de la checklist y ${plural(saved.campaign, "misión", "misiones")} de Campaña. No se puede deshacer.`
+            ? `Se borrarán ${plural(saved.checklist, "requisito", "requisitos")} de la checklist, ${plural(saved.campaign, "misión", "misiones")} de Campaña y ${plural(saved.places, "lugar", "lugares")} del mapa. No se puede deshacer.`
             : "Todavía no hay datos guardados. Al continuar, el guardado queda desactivado y no se guardará nada en este navegador.";
     }
 
@@ -1072,6 +1072,7 @@ storageConfirmDelete?.addEventListener("click", () => {
         try {
             store.removeItem(STORAGE_KEY);
             store.removeItem(CAMPAIGN_STORAGE_KEY);
+            store.removeItem(MAP_VISITED_KEY);
             store.removeItem(CONSENT_KEY);
             store.setItem(CONSENT_KEY, "denied");
         } catch {
@@ -1080,9 +1081,10 @@ storageConfirmDelete?.addEventListener("click", () => {
     }
 
     progressResetters.forEach((reset) => reset());
+    window.dispatchEvent(new Event("gta:datos-borrados"));
     resetStorageConfirm();
     updateStorageBanner(
-        "Datos borrados. El guardado queda desactivado y las casillas empiezan de cero."
+        "Datos borrados. El guardado queda desactivado y las marcas empiezan de cero."
     );
 });
 
