@@ -809,10 +809,10 @@ const buildChapterPoster = (type, chapter) => {
 
     const media = makeEl("span", "chapter-poster__media");
     const image = document.createElement("img");
-    image.src = `./assets/capitulos/cap-${chapter.n}.jpg`;
+    image.src = `./assets/progreso/grupo-resumen-de-la-historia-capitulo-${chapter.n}.jpg`;
     image.alt = "";
-    image.width = 752;
-    image.height = 1392;
+    image.width = 800;
+    image.height = 800;
     image.loading = "lazy";
     image.decoding = "async";
     media.append(image);
