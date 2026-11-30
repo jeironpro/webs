@@ -475,12 +475,12 @@ if (patchListEl) {
         const item = makeEl("li", "patch");
 
         const head = makeEl("header", "patch__head");
+        if (patch.version) head.append(makeEl("span", "patch__version", `v${patch.version}`));
         head.append(
-            makeEl("span", "patch__version", `v${patch.version}`),
             makeEl("span", "patch__type", patch.tipo),
             makeEl("time", "patch__date", formatDay(patch.fecha))
         );
-        if (patch.fecha) head.lastChild.setAttribute("datetime", patch.fecha);
+        head.lastChild.setAttribute("datetime", patch.fecha);
 
         item.append(
             head,
@@ -488,11 +488,59 @@ if (patchListEl) {
             makeEl("p", "patch__summary", patch.resumen)
         );
 
-        const notes = Array.isArray(patch.notas) ? patch.notas : [];
-        if (notes.length) {
-            const list = makeEl("ul", "patch__notes");
-            notes.forEach((note) => list.append(makeEl("li", null, note)));
-            item.append(list);
+        if (patch.idioma === "en") {
+            item.append(
+                makeEl("p", "patch__official", "Texto oficial de Rockstar Support, sin traducir.")
+            );
+        }
+
+        const sections = Array.isArray(patch.secciones) ? patch.secciones : [];
+        if (sections.length) {
+            const wrapper = makeEl("div", "patch__sections");
+            sections.forEach((section, index) => {
+                const points = Array.isArray(section.puntos) ? section.puntos : [];
+                if (!points.length) return;
+
+                const details = makeEl("details", "patch__section");
+                details.open = index === 0;
+
+                const summary = makeEl("summary");
+                const icon = makeEl("span", "material-symbols-rounded", "expand_more");
+                icon.setAttribute("aria-hidden", "true");
+                summary.append(
+                    icon,
+                    makeEl("span", "patch__section-title", section.titulo),
+                    makeEl("span", "patch__section-count", String(points.length))
+                );
+
+                const list = makeEl("ul", "patch__notes");
+                points.forEach((point) => {
+                    const text = typeof point === "string" ? point : point.texto;
+                    if (!text) return;
+                    const row = makeEl("li", null, text);
+                    const subs = typeof point === "string" ? [] : point.sub;
+                    if (Array.isArray(subs) && subs.length) {
+                        const sublist = makeEl("ul", "patch__subnotes");
+                        subs.forEach((sub) => sublist.append(makeEl("li", null, sub)));
+                        row.append(sublist);
+                    }
+                    list.append(row);
+                });
+
+                details.append(summary, list);
+                wrapper.append(details);
+            });
+            item.append(wrapper);
+        }
+
+        if (patch.url) {
+            const source = makeEl("p", "patch__source");
+            const link = makeEl("a", null, "Leer las notas completas en Rockstar Support");
+            link.href = patch.url;
+            link.target = "_blank";
+            link.rel = "noreferrer noopener";
+            source.append(link);
+            item.append(source);
         }
 
         patchListEl.append(item);
