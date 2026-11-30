@@ -695,6 +695,43 @@ const buildDecisions = (mission) => {
     return details;
 };
 
+const IMPORTANT_FALLBACK_TYPE = "No te lo pierdas";
+
+const buildImportant = (mission) => {
+    const items = Array.isArray(mission.importante) ? mission.importante : [];
+    if (!items.length) return null;
+
+    const details = makeEl("details", "mission__important");
+    const summary = makeEl("summary");
+    const icon = makeEl("span", "material-symbols-rounded", "star");
+    icon.setAttribute("aria-hidden", "true");
+    summary.append(
+        icon,
+        document.createTextNode("Importante "),
+        makeEl("span", "mission__important-count", String(items.length))
+    );
+
+    const list = makeEl("ul", "mission__important-list");
+    items.forEach((item) => {
+        const tipo =
+            typeof item === "string"
+                ? IMPORTANT_FALLBACK_TYPE
+                : item.tipo || IMPORTANT_FALLBACK_TYPE;
+        const texto = typeof item === "string" ? item : item.texto;
+        if (!texto) return;
+        const row = makeEl("li", "mission__important-item");
+        row.append(
+            makeEl("span", "mission__important-tipo", tipo),
+            makeEl("span", "mission__important-text", texto)
+        );
+        list.append(row);
+    });
+
+    if (!list.children.length) return null;
+    details.append(summary, list);
+    return details;
+};
+
 const buildMissionRow = (mission, number) => {
     const item = makeEl("li", "mission");
     item.dataset.mission = mission.id;
@@ -723,7 +760,10 @@ const buildMissionRow = (mission, number) => {
     label.append(check, makeEl("span", nameClass, mission.name));
     heading.append(label);
 
-    body.append(heading, makeEl("p", null, mission.desc), buildDecisions(mission));
+    body.append(heading, makeEl("p", null, mission.desc));
+    const important = buildImportant(mission);
+    if (important) body.append(important);
+    body.append(buildDecisions(mission));
     item.append(num, body);
     return item;
 };
@@ -834,6 +874,8 @@ const buildQuestCard = (quest) => {
         const heading = document.createElement("h4");
         heading.append(makeEl("span", "mission__name", mission.name));
         body.append(heading, makeEl("p", null, mission.desc));
+        const important = buildImportant(mission);
+        if (important) body.append(important);
         item.append(num, body);
         track.append(item);
     });
@@ -858,6 +900,9 @@ const buildErrand = (quest) => {
         row.append(makeEl("span", "errand__label", label), value);
         item.append(row);
     });
+
+    const important = buildImportant(quest);
+    if (important) item.append(important);
 
     return item;
 };
