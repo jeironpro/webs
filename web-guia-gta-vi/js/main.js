@@ -135,6 +135,26 @@ document.addEventListener("keydown", (event) => {
 /* ---------- Vistas por sección ---------- */
 
 const navLinks = $$("#nav a");
+const missionsNavToggle = $("#nav-misiones-toggle");
+const missionsNavSub = $("#nav-misiones-sub");
+
+const setMissionsNav = (open) => {
+    if (!missionsNavToggle || !missionsNavSub) return;
+    missionsNavToggle.setAttribute("aria-expanded", String(open));
+    missionsNavSub.hidden = !open;
+};
+
+missionsNavToggle?.addEventListener("click", () => {
+    setMissionsNav(missionsNavToggle.getAttribute("aria-expanded") !== "true");
+});
+
+missionsNavToggle?.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    if (missionsNavToggle.getAttribute("aria-expanded") !== "true") return;
+    event.preventDefault();
+    setMissionsNav(false);
+});
+
 const mainEl = $("#contenido");
 const heroEl = $("#inicio");
 const factsEl = $(".facts");
@@ -249,6 +269,7 @@ const showView = (view, target = null, options = {}) => {
     if (view.id === "misiones") {
         applyMissionsTab(getMissionsTab());
         syncMissionsHash(getMissionsTab());
+        setMissionsNav(true);
     }
 
     renderPager(view);
@@ -577,7 +598,11 @@ const buildDecisions = (mission) => {
         return makeEl(
             "p",
             "mission__linear",
-            mission.pending ? "Decisiones sin confirmar" : "Sin decisiones · misión lineal"
+            mission.pending
+                ? "Decisiones sin confirmar"
+                : mission.tracker
+                  ? "Preparación del golpe"
+                  : "Sin decisiones · misión lineal"
         );
     }
 
