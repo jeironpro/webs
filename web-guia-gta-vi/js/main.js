@@ -115,7 +115,47 @@ function closeNav() {
     setNav(false);
 }
 
+let navDragStart = null;
+let navDragged = false;
+
+const resetNavDrag = () => {
+    navDragStart = null;
+    if (navToggle) navToggle.style.transform = "";
+};
+
+navToggle?.addEventListener("pointerdown", (event) => {
+    if (event.button !== 0) return;
+    navDragStart = event.clientX;
+    navDragged = false;
+    try {
+        navToggle.setPointerCapture(event.pointerId);
+    } catch {
+        /* Punteros sintéticos sin captura activa. */
+    }
+});
+
+navToggle?.addEventListener("pointermove", (event) => {
+    if (navDragStart === null) return;
+    const delta = Math.max(event.clientX - navDragStart, 0);
+
+    if (delta > 6) {
+        navDragged = true;
+        navToggle.style.transform = `translate(${Math.min(delta, 72)}px, -50%)`;
+    }
+    if (delta > 44) {
+        setNav(true);
+        resetNavDrag();
+    }
+});
+
+navToggle?.addEventListener("pointerup", resetNavDrag);
+navToggle?.addEventListener("pointercancel", resetNavDrag);
+
 navToggle?.addEventListener("click", () => {
+    if (navDragged) {
+        navDragged = false;
+        return;
+    }
     setNav(!sidebar?.classList.contains("is-open"));
 });
 
