@@ -246,7 +246,10 @@ const showView = (view, target = null, options = {}) => {
         else if (!link.closest(".nav__sub")) link.removeAttribute("aria-current");
     });
 
-    if (view.id === "misiones") applyMissionsTab(getMissionsTab());
+    if (view.id === "misiones") {
+        applyMissionsTab(getMissionsTab());
+        syncMissionsHash(getMissionsTab());
+    }
 
     renderPager(view);
     scrollToElement(target && !view.els.includes(target) ? target : null);
@@ -264,6 +267,13 @@ const showView = (view, target = null, options = {}) => {
 
 const route = (hash, options = {}) => {
     const id = (hash || "").replace(/^#/, "") || "inicio";
+    const chapterHash = chapterHashPattern.exec(`#${id}`);
+
+    if (chapterHash && chapterSelection[chapterHash[1]] !== Number(chapterHash[2])) {
+        chapterSelection[chapterHash[1]] = Number(chapterHash[2]);
+        renderType(chapterHash[1]);
+    }
+
     const element = document.getElementById(id);
     const view = (element && viewForElement(element)) || viewById.get(id) || viewById.get("inicio");
 
@@ -457,6 +467,17 @@ const chapterSelection = {
     extranos: 1,
 };
 
+const chapterHashPattern = /^#(principales|secundarias|opcionales|extranos)-cap-([1-5])$/;
+
+function syncMissionsHash(type) {
+    const hash = `#${type}-cap-${chapterSelection[type]}`;
+    if (window.location.hash !== hash) window.history.replaceState(null, "", hash);
+}
+
+const initialChapterHash = window.location.hash.match(chapterHashPattern);
+if (initialChapterHash) chapterSelection[initialChapterHash[1]] = Number(initialChapterHash[2]);
+const initialMissionsTab = initialChapterHash ? initialChapterHash[1] : "principales";
+
 const missionTabs = $$(".missions__tab");
 const missionTabIds = missionTabs.map((tab) => tab.dataset.missionsTab);
 
@@ -495,7 +516,10 @@ function setMissionsTab(name) {
 }
 
 missionTabs.forEach((tab, index) => {
-    tab.addEventListener("click", () => applyMissionsTab(tab.dataset.missionsTab));
+    tab.addEventListener("click", () => {
+        applyMissionsTab(tab.dataset.missionsTab);
+        syncMissionsHash(tab.dataset.missionsTab);
+    });
 
     tab.addEventListener("keydown", (event) => {
         let next = null;
@@ -506,6 +530,7 @@ missionTabs.forEach((tab, index) => {
         if (next === null) return;
         event.preventDefault();
         applyMissionsTab(missionTabIds[next]);
+        syncMissionsHash(missionTabIds[next]);
         missionTabs[next].focus();
     });
 });
@@ -808,6 +833,7 @@ const selectChapter = (type, chapterNumber) => {
     if (chapterSelection[type] === chapterNumber) return;
     chapterSelection[type] = chapterNumber;
     renderType(type);
+    syncMissionsHash(type);
     missionPickers[type]
         ?.querySelector(`.chapter-poster[data-chapter="${chapterNumber}"]`)
         ?.focus({ preventScroll: true });
@@ -1171,7 +1197,7 @@ if (spoilerFinal && simSection) {
     });
 }
 
-applyMissionsTab("principales");
+applyMissionsTab(initialMissionsTab);
 
 /* ---------- Checklist 100% ---------- */
 
