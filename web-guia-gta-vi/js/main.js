@@ -9,14 +9,16 @@ const STORAGE_KEY = "gta6-leonida-checklist-v1";
 const CAMPAIGN_STORAGE_KEY = "gta6-leonida-campaign-v1";
 const MAP_VISITED_KEY = "gta6-leonida-map-visited-v1";
 const CONSENT_KEY = "gta6-leonida-consent-v1";
+const DECISIONS_STORAGE_KEY = "gta6-leonida-decisions-v1";
 
-const [CHECKLIST, CAMPANA, SECUNDARIAS] = await Promise.all([
+const [CHECKLIST, CAMPANA, SECUNDARIAS, PARCHES] = await Promise.all([
     loadJSON("checklist.json", []),
     loadJSON("campana.json", { chapters: [], choices: {} }),
     loadJSON("secundarias.json", { chains: [], hidden: [] }),
+    loadJSON("parches.json", { notas: [] }),
 ]);
 
-const { chapters: CHAPTERS, choices: MISSION_CHOICES } = CAMPANA;
+const { chapters: CHAPTERS, choices: MISSION_CHOICES, simulador: SIMULADOR } = CAMPANA;
 const { chains: SIDE_QUESTS, hidden: HIDDEN_QUESTS } = SECUNDARIAS;
 
 const progressResetters = [];
@@ -147,8 +149,7 @@ const VIEW_LABELS = {
     ubicaciones: "Ubicaciones",
     sistemas: "Sistemas",
     "primeras-horas": "Primeras horas",
-    campana: "Campaña",
-    secundarias: "Secundarias",
+    misiones: "Misiones",
     oculto: "Oculto",
     finales: "Finales",
     progreso: "Progreso",
@@ -239,11 +240,13 @@ const showView = (view, target = null, options = {}) => {
     });
 
     navLinks.forEach((link) => {
-        const current = link.getAttribute("href") === `#${view.id}`;
+        const current = link.getAttribute("href") === `#${view.id}` && !link.closest(".nav__sub");
         link.classList.toggle("is-active", current);
         if (current) link.setAttribute("aria-current", "page");
-        else link.removeAttribute("aria-current");
+        else if (!link.closest(".nav__sub")) link.removeAttribute("aria-current");
     });
+
+    if (view.id === "misiones") applyMissionsTab(getMissionsTab());
 
     renderPager(view);
     scrollToElement(target && !view.els.includes(target) ? target : null);
@@ -277,6 +280,8 @@ document.addEventListener("click", (event) => {
 
     const hash = link.getAttribute("href");
     if (!hash || hash === "#" || hash === "#contenido") return;
+
+    if (link.dataset.missionsTab) setMissionsTab(link.dataset.missionsTab);
 
     const element = document.getElementById(hash.slice(1));
     if (!element) return;
@@ -370,151 +375,7 @@ if (tabs.length && panels.length === tabs.length) {
 
 initMapa();
 
-/* ---------- Actualizaciones · Newswire de Rockstar ---------- */
-
-const updatesApp = document.getElementById("updates-app");
-
-if (updatesApp) {
-    const updatesList = document.getElementById("updates-list");
-    const updatesStatus = document.getElementById("updates-status");
-    const updatesRefresh = document.getElementById("updates-refresh");
-    const endpoint = updatesApp.dataset.endpoint ?? "./data/gta-vi/actualizaciones.json";
-    const REFRESH_MS = 10 * 60 * 1000;
-
-    const dayFormat = new Intl.DateTimeFormat("es-ES", {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-    });
-    const relativeFormat = new Intl.RelativeTimeFormat("es", { numeric: "auto" });
-
-    let lastLoad = 0;
-
-    const since = (iso) => {
-        const time = new Date(iso).getTime();
-        if (Number.isNaN(time)) return null;
-
-        const minutes = Math.max(1, Math.round((Date.now() - time) / 60_000));
-        if (minutes < 60) return relativeFormat.format(-minutes, "minute");
-
-        const hours = Math.round(minutes / 60);
-        if (hours < 48) return relativeFormat.format(-hours, "hour");
-
-        return relativeFormat.format(-Math.round(hours / 24), "day");
-    };
-
-    const setStatus = (text, isError = false) => {
-        if (!updatesStatus) return;
-        updatesStatus.textContent = text;
-        updatesStatus.classList.toggle("is-error", isError);
-    };
-
-    const buildCard = (post) => {
-        const item = document.createElement("li");
-        const link = document.createElement("a");
-        link.className = "update";
-        link.href = post.url;
-        link.rel = "noreferrer noopener";
-        link.target = "_blank";
-
-        const media = document.createElement("div");
-        media.className = "update__media";
-
-        if (post.image) {
-            const image = document.createElement("img");
-            image.src = post.image;
-            image.alt = "";
-            image.width = 640;
-            image.height = 360;
-            image.loading = "lazy";
-            image.decoding = "async";
-            image.addEventListener("error", () => image.remove());
-            media.append(image);
-        }
-
-        const body = document.createElement("div");
-        body.className = "update__body";
-
-        const meta = document.createElement("p");
-        meta.className = "update__date";
-        const date = new Date(post.date);
-        meta.textContent = Number.isNaN(date.getTime()) ? post.tag : dayFormat.format(date);
-
-        const title = document.createElement("h3");
-        title.className = "update__title";
-        title.textContent = post.title;
-
-        const more = document.createElement("span");
-        more.className = "update__more";
-        more.textContent = "Leer en Rockstar →";
-
-        body.append(meta, title, more);
-        link.append(media, body);
-        item.append(link);
-        return item;
-    };
-
-    const emptyState = (text) => {
-        if (!updatesList) return;
-
-        const item = document.createElement("li");
-        item.className = "updates__empty";
-
-        const message = document.createElement("p");
-        message.textContent = text;
-
-        const link = document.createElement("a");
-        link.href = "https://www.rockstargames.com/newswire?tag=vi";
-        link.rel = "noreferrer noopener";
-        link.target = "_blank";
-        link.textContent = "Abrir Rockstar Newswire";
-
-        item.append(message, link);
-        updatesList.replaceChildren(item);
-    };
-
-    const load = async ({ force = false } = {}) => {
-        if (!force && Date.now() - lastLoad < 60_000) return;
-
-        setStatus("Consultando Rockstar Newswire…");
-
-        try {
-            const url = force ? `${endpoint}?v=${Date.now()}` : endpoint;
-            const response = await fetch(url, { cache: force ? "no-store" : "default" });
-            if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
-
-            const data = await response.json();
-            const posts = Array.isArray(data.posts) ? data.posts : [];
-            if (!posts.length) throw new Error("sin novedades");
-
-            updatesList?.replaceChildren(...posts.map(buildCard));
-            lastLoad = Date.now();
-
-            const ago = since(data.updated);
-            setStatus(`${posts.length} novedades${ago ? ` · actualizado ${ago}` : ""}`);
-        } catch (error) {
-            console.error("No se pudo cargar el Newswire", error);
-            setStatus("Rockstar no responde ahora mismo; prueba a actualizar en un rato.", true);
-            if (!updatesList?.childElementCount) {
-                emptyState("No se pudieron cargar las novedades.");
-            }
-        }
-    };
-
-    updatesRefresh?.addEventListener("click", () => load({ force: true }));
-
-    window.setInterval(() => {
-        if (document.hidden) return;
-        if (activeView && activeView.id !== "actualizaciones") return;
-        load();
-    }, REFRESH_MS);
-
-    load();
-}
-
-/* ---------- Campaña: 97 entradas en 5 capítulos ---------- */
-
-/* ---------- Decisiones documentadas por misión ---------- */
+/* ---------- Actualizaciones: notas de parche ---------- */
 
 const makeEl = (tag, className, text) => {
     const node = document.createElement(tag);
@@ -523,8 +384,162 @@ const makeEl = (tag, className, text) => {
     return node;
 };
 
-const buildChoices = (mission) => {
+const formatDay = (iso) => {
+    const date = new Date(`${iso}T12:00:00`);
+    if (Number.isNaN(date.getTime())) return iso;
+    return new Intl.DateTimeFormat("es-ES", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+    }).format(date);
+};
+
+const patchListEl = document.getElementById("patch-list");
+
+if (patchListEl) {
+    const patchStatus = document.getElementById("patches-status");
+    const patches = Array.isArray(PARCHES.notas) ? PARCHES.notas : [];
+
+    patches.forEach((patch) => {
+        const item = makeEl("li", "patch");
+
+        const head = makeEl("header", "patch__head");
+        head.append(
+            makeEl("span", "patch__version", `v${patch.version}`),
+            makeEl("span", "patch__type", patch.tipo),
+            makeEl("time", "patch__date", formatDay(patch.fecha))
+        );
+        if (patch.fecha) head.lastChild.setAttribute("datetime", patch.fecha);
+
+        item.append(
+            head,
+            makeEl("h3", "patch__title", patch.titulo),
+            makeEl("p", "patch__summary", patch.resumen)
+        );
+
+        const notes = Array.isArray(patch.notas) ? patch.notas : [];
+        if (notes.length) {
+            const list = makeEl("ul", "patch__notes");
+            notes.forEach((note) => list.append(makeEl("li", null, note)));
+            item.append(list);
+        }
+
+        patchListEl.append(item);
+    });
+
+    if (patchStatus) {
+        patchStatus.textContent = patches.length
+            ? `${patches.length} actualizaciones · última el ${formatDay(patches[0].fecha)}`
+            : "Todavía no hay notas de parche publicadas.";
+    }
+}
+
+/* ---------- Misiones: cuatro tipos, cinco capítulos ---------- */
+
+const missionContainers = {
+    principales: document.getElementById("campaign"),
+    secundarias: document.getElementById("side-quests"),
+    opcionales: document.getElementById("optional-quests"),
+    extranos: document.getElementById("hidden-quests"),
+};
+
+const missionNavs = {
+    principales: document.getElementById("chapter-nav-principales"),
+    secundarias: document.getElementById("chapter-nav-secundarias"),
+    opcionales: document.getElementById("chapter-nav-opcionales"),
+    extranos: document.getElementById("chapter-nav-extranos"),
+};
+
+const missionTabs = $$(".missions__tab");
+const missionTabIds = missionTabs.map((tab) => tab.dataset.missionsTab);
+
+const getMissionsTab = () =>
+    missionTabs.find((tab) => tab.classList.contains("is-active"))?.dataset.missionsTab ??
+    "principales";
+
+function applyMissionsTab(name) {
+    const index = Math.max(missionTabIds.indexOf(name), 0);
+
+    missionTabs.forEach((tab, i) => {
+        const active = i === index;
+        tab.classList.toggle("is-active", active);
+        tab.setAttribute("aria-selected", String(active));
+        tab.tabIndex = active ? 0 : -1;
+    });
+
+    Object.keys(missionContainers).forEach((key) => {
+        const panel = document.getElementById(`panel-${key}`);
+        if (!panel) return;
+        const active = key === missionTabIds[index];
+        panel.classList.toggle("is-active", active);
+        panel.hidden = !active;
+    });
+
+    $$("#nav .nav__sub a").forEach((link) => {
+        const active = link.dataset.missionsTab === missionTabIds[index];
+        link.classList.toggle("is-active", active);
+        if (active) link.setAttribute("aria-current", "page");
+        else link.removeAttribute("aria-current");
+    });
+}
+
+function setMissionsTab(name) {
+    applyMissionsTab(name);
+}
+
+missionTabs.forEach((tab, index) => {
+    tab.addEventListener("click", () => applyMissionsTab(tab.dataset.missionsTab));
+
+    tab.addEventListener("keydown", (event) => {
+        let next = null;
+        if (event.key === "ArrowRight") next = (index + 1) % missionTabs.length;
+        if (event.key === "ArrowLeft") next = (index - 1 + missionTabs.length) % missionTabs.length;
+        if (event.key === "Home") next = 0;
+        if (event.key === "End") next = missionTabs.length - 1;
+        if (next === null) return;
+        event.preventDefault();
+        applyMissionsTab(missionTabIds[next]);
+        missionTabs[next].focus();
+    });
+});
+
+CHAPTERS.forEach((chapter) => {
+    chapter.missions.forEach((mission, index) => {
+        mission.id = `m${chapter.n}-${index + 1}`;
+    });
+});
+
+const allMissions = CHAPTERS.flatMap((chapter) => chapter.missions);
+const missionByName = new Map(allMissions.map((mission) => [mission.name, mission]));
+
+const mainMissions = allMissions.filter((mission) => !mission.opt);
+
+const doneMissions = loadState(CAMPAIGN_STORAGE_KEY);
+
+const decisions = (() => {
+    if (!canReadStorage()) return {};
+    try {
+        const raw = localStorage.getItem(DECISIONS_STORAGE_KEY);
+        if (!raw) return {};
+        const parsed = JSON.parse(raw);
+        return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+    } catch {
+        return {};
+    }
+})();
+
+function saveDecisions() {
+    if (!canWriteStorage()) return;
+    try {
+        localStorage.setItem(DECISIONS_STORAGE_KEY, JSON.stringify(decisions));
+    } catch {
+        /* el simulador sigue funcionando en memoria */
+    }
+}
+
+const buildDecisions = (mission) => {
     const choices = MISSION_CHOICES[mission.name];
+
     if (!choices) {
         return makeEl(
             "p",
@@ -537,182 +552,122 @@ const buildChoices = (mission) => {
     const summary = makeEl("summary", null, "Decisiones ");
     summary.append(makeEl("span", "mission__choices-count", String(choices.length)));
 
-    const list = makeEl("ul", "mission__choices-list");
-    choices.forEach((decision) => {
-        const item = makeEl("li", "decision");
-        item.append(makeEl("p", "decision__q", decision.q));
+    const list = makeEl("div", "mission__choices-list");
 
-        const options = makeEl("ul", "decision__opts");
-        decision.opts.forEach(([label, effect]) => {
-            const option = makeEl("li");
-            option.append(makeEl("span", "decision__opt", label), makeEl("span", null, effect));
+    choices.forEach((decision, decisionIndex) => {
+        const key = `${mission.id}-${decisionIndex}`;
+        const fieldset = makeEl("fieldset", "decision");
+        fieldset.append(makeEl("legend", "decision__q", decision.q));
+
+        const options = makeEl("div", "decision__opts");
+
+        decision.opts.forEach(([label, effect], optionIndex) => {
+            const id = `decision-${key}-${optionIndex}`;
+            const option = makeEl("label", "decision__option");
+            option.setAttribute("for", id);
+
+            const input = document.createElement("input");
+            input.type = "radio";
+            input.className = "decision__radio";
+            input.name = `decision-${key}`;
+            input.id = id;
+            input.value = String(optionIndex);
+            input.checked = decisions[key] === optionIndex;
+            input.addEventListener("change", () => {
+                decisions[key] = optionIndex;
+                saveDecisions();
+                updateSimulator();
+            });
+
+            const body = makeEl("span", "decision__body");
+            body.append(
+                makeEl("span", "decision__opt", label),
+                makeEl("span", "decision__effect", effect)
+            );
+
+            option.append(input, body);
             options.append(option);
         });
 
-        item.append(options);
-        list.append(item);
+        fieldset.append(options);
+        list.append(fieldset);
     });
 
     details.append(summary, list);
     return details;
 };
 
-const campaignEl = document.getElementById("campaign");
-const chapterNavEl = document.getElementById("chapter-nav");
-const campaignSection = document.getElementById("campana");
-const campaignProgressEl = document.getElementById("campaign-progress");
+const buildMissionRow = (mission, number) => {
+    const item = makeEl("li", "mission");
+    item.dataset.mission = mission.id;
+    if (doneMissions.has(mission.id)) item.classList.add("is-done");
 
-if (campaignEl) {
-    const doneMissions = loadState(CAMPAIGN_STORAGE_KEY);
-    const chapterCounters = [];
-    const totalEntries = CHAPTERS.reduce((sum, chapter) => sum + chapter.missions.length, 0);
-    const progressNowEl = document.getElementById("campaign-progress-now");
-    const progressFillEl = document.getElementById("campaign-progress-fill");
-    const progressBarEl = document.getElementById("campaign-progress-bar");
-    let counter = 0;
+    const num = makeEl("span", "mission__num", String(number).padStart(2, "0"));
+    num.setAttribute("aria-hidden", "true");
 
-    const updateCampaignProgress = () => {
-        let complete = 0;
-
-        chapterCounters.forEach(({ chapter, el }) => {
-            const chapterDone = chapter.missions.filter((mission) =>
-                doneMissions.has(mission.id)
-            ).length;
-            complete += chapterDone;
-            el.textContent = `${chapterDone} de ${chapter.missions.length} completadas`;
-            el.classList.toggle("is-complete", chapterDone === chapter.missions.length);
-        });
-
-        if (progressNowEl) progressNowEl.textContent = String(complete);
-        if (progressFillEl) {
-            const ratio = totalEntries ? (complete / totalEntries) * 100 : 0;
-            progressFillEl.style.width = `${ratio}%`;
-        }
-        if (progressBarEl) {
-            progressBarEl.setAttribute("aria-valuenow", String(complete));
-            progressBarEl.setAttribute("aria-valuemax", String(totalEntries));
-        }
-        campaignProgressEl?.classList.toggle("is-complete", complete === totalEntries);
-    };
-
-    CHAPTERS.forEach((chapter) => {
-        const optionals = chapter.missions.filter((mission) => mission.opt).length;
-
-        const article = document.createElement("article");
-        article.className = "chapter";
-        article.id = `cap-${chapter.n}`;
-
-        const rows = chapter.missions.map((mission, index) => {
-            counter += 1;
-            const id = `m${chapter.n}-${index + 1}`;
-            const number = String(counter).padStart(2, "0");
-            const nameClass = mission.spoil
-                ? "mission__name mission__name--spoil"
-                : "mission__name";
-
-            mission.id = id;
-
-            const item = makeEl("li", "mission");
-            item.dataset.mission = id;
-            if (doneMissions.has(id)) item.classList.add("is-done");
-
-            const num = makeEl("span", "mission__num", number);
-            num.setAttribute("aria-hidden", "true");
-
-            const body = makeEl("div", "mission__body");
-            const heading = document.createElement("h3");
-            const label = makeEl("label", "mission__label");
-            const check = document.createElement("input");
-            check.type = "checkbox";
-            check.className = "mission__check";
-            check.value = id;
-            check.checked = doneMissions.has(id);
-            check.addEventListener("change", () => {
-                if (check.checked) doneMissions.add(id);
-                else doneMissions.delete(id);
-                item.classList.toggle("is-done", check.checked);
-                saveState(doneMissions, CAMPAIGN_STORAGE_KEY);
-                updateCampaignProgress();
-            });
-
-            label.append(check, makeEl("span", nameClass, mission.name));
-            heading.append(label);
-            if (mission.opt) heading.append(makeEl("span", "mission__opt", "Opcional"));
-
-            body.append(heading, makeEl("p", null, mission.desc), buildChoices(mission));
-            item.append(num, body);
-            return item;
-        });
-
-        const header = makeEl("header", "chapter__head");
-        const optionalText = optionals
-            ? ` (${optionals} opcional${optionals > 1 ? "es" : ""})`
-            : "";
-        const countEl = makeEl("p", "chapter__count");
-        chapterCounters.push({ chapter, el: countEl });
-
-        header.append(
-            makeEl(
-                "p",
-                "chapter__kicker",
-                `Capítulo ${String(chapter.n).padStart(2, "0")} · ${chapter.missions.length} misiones${optionalText}`
-            ),
-            makeEl("h3", "chapter__title", chapter.title),
-            makeEl("p", "chapter__place", chapter.place),
-            makeEl("p", "chapter__summary", chapter.summary),
-            countEl
-        );
-
-        const track = makeEl("ol", "mission-track");
-        track.append(...rows);
-        article.append(header, track);
-        campaignEl.append(article);
-
-        if (chapterNavEl) {
-            const link = document.createElement("a");
-            link.href = `#cap-${chapter.n}`;
-            link.textContent = `Cap. ${chapter.n} · ${chapter.missions.length}`;
-            chapterNavEl.append(link);
-        }
-    });
-
-    updateCampaignProgress();
-
-    const resetCampaign = () => {
-        doneMissions.clear();
-        $(".mission__check", campaignEl).forEach((input) => {
-            input.checked = false;
-            input.closest(".mission")?.classList.remove("is-done");
-        });
+    const body = makeEl("div", "mission__body");
+    const heading = document.createElement("h3");
+    const label = makeEl("label", "mission__label");
+    const check = document.createElement("input");
+    check.type = "checkbox";
+    check.className = "mission__check";
+    check.value = mission.id;
+    check.checked = doneMissions.has(mission.id);
+    check.addEventListener("change", () => {
+        if (check.checked) doneMissions.add(mission.id);
+        else doneMissions.delete(mission.id);
+        item.classList.toggle("is-done", check.checked);
         saveState(doneMissions, CAMPAIGN_STORAGE_KEY);
         updateCampaignProgress();
-    };
-
-    document.getElementById("campaign-reset")?.addEventListener("click", resetCampaign);
-    progressResetters.push(resetCampaign);
-    progressPersisters.push(() => saveState(doneMissions, CAMPAIGN_STORAGE_KEY));
-}
-
-const spoilerFinal = document.getElementById("spoiler-final");
-
-if (spoilerFinal && campaignSection) {
-    spoilerFinal.setAttribute("aria-pressed", "false");
-    spoilerFinal.addEventListener("click", () => {
-        const revealed = campaignSection.classList.toggle("is-revealed");
-        spoilerFinal.setAttribute("aria-pressed", String(revealed));
-        spoilerFinal.textContent = revealed
-            ? "Ocultar nombre del final"
-            : "Mostrar nombre del final";
     });
+
+    const nameClass = mission.spoil ? "mission__name mission__name--spoil" : "mission__name";
+    label.append(check, makeEl("span", nameClass, mission.name));
+    heading.append(label);
+
+    body.append(heading, makeEl("p", null, mission.desc), buildDecisions(mission));
+    item.append(num, body);
+    return item;
+};
+
+const progressNowEl = document.getElementById("campaign-progress-now");
+const progressFillEl = document.getElementById("campaign-progress-fill");
+const progressBarEl = document.getElementById("campaign-progress-bar");
+const campaignProgressEl = document.getElementById("campaign-progress");
+const chapterCounters = [];
+
+function updateCampaignProgress() {
+    if (!mainMissions.length) return;
+
+    let complete = 0;
+
+    chapterCounters.forEach(({ missions, el }) => {
+        const done = missions.filter((mission) => doneMissions.has(mission.id)).length;
+        complete += done;
+        el.textContent = `${done} de ${missions.length} completadas`;
+        el.classList.toggle("is-complete", done === missions.length);
+    });
+
+    if (progressNowEl) progressNowEl.textContent = String(complete);
+    if (progressFillEl) {
+        progressFillEl.style.width = `${(complete / mainMissions.length) * 100}%`;
+    }
+    if (progressBarEl) {
+        progressBarEl.setAttribute("aria-valuenow", String(complete));
+        progressBarEl.setAttribute("aria-valuemax", String(mainMissions.length));
+    }
+    campaignProgressEl?.classList.toggle("is-complete", complete === mainMissions.length);
 }
 
-if (chapterNavEl && "IntersectionObserver" in window) {
-    const chapterLinks = $$("a", chapterNavEl);
-    const chapterSpy = new IntersectionObserver(
+const watchChapterNav = (nav, container) => {
+    if (!nav || !container || !("IntersectionObserver" in window)) return;
+
+    const links = $$("a", nav);
+    const spy = new IntersectionObserver(
         (entries) => {
             entries.forEach((entry) => {
                 if (!entry.isIntersecting) return;
-                chapterLinks.forEach((link) => {
+                links.forEach((link) => {
                     link.classList.toggle(
                         "is-current",
                         link.getAttribute("href") === `#${entry.target.id}`
@@ -722,91 +677,502 @@ if (chapterNavEl && "IntersectionObserver" in window) {
         },
         { rootMargin: "-25% 0px -65% 0px", threshold: 0 }
     );
-    $$(".chapter", campaignEl).forEach((chapter) => chapterSpy.observe(chapter));
+
+    $$(".chapter", container).forEach((chapter) => spy.observe(chapter));
+};
+
+const addChapterNavLink = (nav, target, label) => {
+    if (!nav) return;
+    const link = document.createElement("a");
+    link.href = `#${target}`;
+    link.textContent = label;
+    nav.append(link);
+};
+
+function renderChapters(type, { emptyLabel }) {
+    const container = missionContainers[type];
+    const nav = missionNavs[type];
+    if (!container) return;
+
+    container.replaceChildren();
+    nav?.replaceChildren();
+    if (type === "principales") chapterCounters.length = 0;
+
+    let counter = 0;
+
+    CHAPTERS.forEach((chapter) => {
+        const missions = chapter.missions.filter((mission) =>
+            type === "opcionales" ? mission.opt : !mission.opt
+        );
+
+        const article = makeEl("article", "chapter");
+        article.id = `${type}-cap-${chapter.n}`;
+
+        const header = makeEl("header", "chapter__head");
+        const countEl = makeEl("p", "chapter__count");
+        const place = chapter.place ? ` · ${chapter.place}` : "";
+
+        header.append(
+            makeEl(
+                "p",
+                "chapter__kicker",
+                `Capítulo ${String(chapter.n).padStart(2, "0")} · ${missions.length} ${
+                    missions.length === 1 ? "misión" : "misiones"
+                }${place}`
+            ),
+            makeEl("h3", "chapter__title", chapter.title),
+            makeEl("p", "chapter__place", chapter.place),
+            makeEl("p", "chapter__summary", chapter.summary),
+            countEl
+        );
+
+        article.append(header);
+
+        if (missions.length) {
+            const track = makeEl("ol", "mission-track");
+            missions.forEach((mission) => {
+                counter += 1;
+                track.append(buildMissionRow(mission, counter));
+            });
+            article.append(track);
+            if (type === "principales") {
+                chapterCounters.push({ missions, el: countEl });
+                countEl.textContent = `0 de ${missions.length} completadas`;
+            } else {
+                countEl.textContent = `${missions.length} encargos opcionales`;
+            }
+        } else {
+            countEl.remove();
+            article.append(makeEl("p", "chapter__empty", emptyLabel));
+        }
+
+        container.append(article);
+        addChapterNavLink(nav, article.id, `Cap. ${chapter.n} · ${missions.length}`);
+    });
+
+    updateCampaignProgress();
+    watchChapterNav(nav, container);
 }
 
-/* ---------- Misiones secundarias ---------- */
+renderChapters("principales", { emptyLabel: "Sin misiones principales en este capítulo." });
+renderChapters("opcionales", {
+    emptyLabel: "Sin misiones opcionales en este capítulo.",
+});
 
-const sideQuestsEl = $("#side-quests");
-const sideIndexEl = $("#side-index");
-const hiddenQuestsBody = $("#hidden-quests-body");
+/* ---------- Secundarias: 16 cadenas repartidas por capítulo ---------- */
 
-if (sideQuestsEl) {
-    SIDE_QUESTS.forEach((quest) => {
-        const article = makeEl("article", "chapter side-quest");
-        article.id = `sec-${quest.id}`;
+const renderSecondary = () => {
+    const container = missionContainers.secundarias;
+    const nav = missionNavs.secundarias;
+    if (!container) return;
+
+    container.replaceChildren();
+    nav?.replaceChildren();
+
+    CHAPTERS.forEach((chapter) => {
+        const chains = SIDE_QUESTS.filter(
+            (quest) => Number(String(quest.chapter).split(/[–-]/)[0]) === chapter.n
+        );
+
+        const article = makeEl("article", "chapter");
+        article.id = `secundarias-cap-${chapter.n}`;
+
+        const header = makeEl("header", "chapter__head");
+        const missions = chains.reduce((sum, quest) => sum + quest.missions.length, 0);
+        header.append(
+            makeEl(
+                "p",
+                "chapter__kicker",
+                `Capítulo ${String(chapter.n).padStart(2, "0")} · ${chains.length} ${
+                    chains.length === 1 ? "cadena" : "cadenas"
+                } · ${missions} misiones`
+            ),
+            makeEl("h3", "chapter__title", chapter.title),
+            makeEl("p", "chapter__place", chapter.place),
+            makeEl("p", "chapter__summary", chapter.summary)
+        );
+        article.append(header);
+
+        if (chains.length) {
+            const list = makeEl("div", "quest-list");
+
+            chains.forEach((quest) => {
+                const card = makeEl("article", "quest");
+                card.id = `cadena-${quest.id}`;
+
+                const head = makeEl("header", "quest__head");
+                head.append(
+                    makeEl("p", "quest__kicker", `Cadena · ${quest.giver}`),
+                    makeEl("h4", "quest__title", quest.title),
+                    makeEl("p", "quest__place", quest.place),
+                    makeEl("p", "quest__summary", quest.summary)
+                );
+
+                const facts = makeEl("ul", "side-quest__facts");
+                [
+                    ["Quién", quest.who],
+                    ["Misiones", String(quest.missions.length)],
+                    ["Recompensa", quest.reward],
+                    ["Perdible", quest.missable],
+                ].forEach(([label, value]) => {
+                    const fact = makeEl("li");
+                    fact.append(makeEl("span", null, label), makeEl("strong", null, value));
+                    facts.append(fact);
+                });
+                head.append(facts);
+
+                const track = makeEl("ol", "mission-track");
+                quest.missions.forEach((mission, index) => {
+                    const item = makeEl("li", "mission");
+                    const num = makeEl("span", "mission__num", String(index + 1).padStart(2, "0"));
+                    num.setAttribute("aria-hidden", "true");
+
+                    const body = makeEl("div", "mission__body");
+                    const heading = document.createElement("h4");
+                    heading.append(makeEl("span", "mission__name", mission.name));
+                    body.append(heading, makeEl("p", null, mission.desc));
+                    item.append(num, body);
+                    track.append(item);
+                });
+
+                const tip = makeEl("p", "side-quest__tip");
+                tip.append(makeEl("strong", null, "Aviso. "), document.createTextNode(quest.tip));
+
+                card.append(head, track, tip);
+                list.append(card);
+            });
+
+            article.append(list);
+        } else {
+            article.append(
+                makeEl("p", "chapter__empty", "Sin cadenas secundarias en este capítulo.")
+            );
+        }
+
+        container.append(article);
+        addChapterNavLink(nav, article.id, `Cap. ${chapter.n} · ${chains.length}`);
+    });
+
+    watchChapterNav(nav, container);
+};
+
+renderSecondary();
+
+/* ---------- Extraños y locos: 33 encargos ocultos ---------- */
+
+const renderHiddenQuests = () => {
+    const container = missionContainers.extranos;
+    const nav = missionNavs.extranos;
+    if (!container) return;
+
+    container.replaceChildren();
+    nav?.replaceChildren();
+
+    CHAPTERS.forEach((chapter) => {
+        const errands = HIDDEN_QUESTS.filter((quest) => Number(quest.chapter) === chapter.n);
+
+        const article = makeEl("article", "chapter");
+        article.id = `extranos-cap-${chapter.n}`;
 
         const header = makeEl("header", "chapter__head");
         header.append(
-            makeEl("p", "chapter__kicker", `Capítulo ${quest.chapter} · ${quest.giver}`),
-            makeEl("h3", "chapter__title", quest.title),
-            makeEl("p", "chapter__place", quest.place),
-            makeEl("p", "chapter__summary", quest.summary)
+            makeEl(
+                "p",
+                "chapter__kicker",
+                `Capítulo ${String(chapter.n).padStart(2, "0")} · ${errands.length} ${
+                    errands.length === 1 ? "encargo" : "encargos"
+                }`
+            ),
+            makeEl("h3", "chapter__title", chapter.title),
+            makeEl("p", "chapter__place", chapter.place)
         );
-
-        const facts = makeEl("ul", "side-quest__facts");
-        [
-            ["Quién", quest.who],
-            ["Misiones", String(quest.missions.length)],
-            ["Recompensa", quest.reward],
-            ["Perdible", quest.missable],
-        ].forEach(([label, value]) => {
-            const fact = makeEl("li");
-            fact.append(makeEl("span", null, label), makeEl("strong", null, value));
-            facts.append(fact);
-        });
-        header.append(facts);
         article.append(header);
 
-        const track = makeEl("ol", "mission-track");
-        quest.missions.forEach((mission, index) => {
-            const item = makeEl("li", "mission");
-            const num = makeEl("span", "mission__num", String(index + 1).padStart(2, "0"));
-            num.setAttribute("aria-hidden", "true");
+        if (errands.length) {
+            const list = makeEl("ul", "errands");
 
-            const body = makeEl("div", "mission__body");
-            const heading = document.createElement("h4");
-            heading.append(makeEl("span", "mission__name", mission.name));
-            body.append(heading, makeEl("p", null, mission.desc));
-            item.append(num, body);
-            track.append(item);
-        });
-        article.append(track);
+            errands.forEach((quest) => {
+                const item = makeEl("li", "errand");
+                item.append(makeEl("h4", "errand__title", quest.name));
 
-        const tip = makeEl("p", "side-quest__tip");
-        tip.append(makeEl("strong", null, "Aviso. "), document.createTextNode(quest.tip));
-        article.append(tip);
-        sideQuestsEl.append(article);
+                [
+                    ["Cómo empieza", quest.start],
+                    ["Qué hay que hacer", quest.steps],
+                    ["Recompensa", quest.reward],
+                ].forEach(([label, value]) => {
+                    const row = makeEl("p", "errand__row");
+                    row.append(makeEl("span", "errand__label", label), value);
+                    item.append(row);
+                });
 
-        if (sideIndexEl) {
-            const link = document.createElement("a");
-            link.href = `#sec-${quest.id}`;
-            link.textContent = quest.title;
-            sideIndexEl.append(link);
+                list.append(item);
+            });
+
+            article.append(list);
+        } else {
+            article.append(
+                makeEl("p", "chapter__empty", "Sin encargos de Extraños y locos en este capítulo.")
+            );
         }
+
+        container.append(article);
+        addChapterNavLink(nav, article.id, `Cap. ${chapter.n} · ${errands.length}`);
+    });
+
+    watchChapterNav(nav, container);
+};
+
+renderHiddenQuests();
+
+/* ---------- Simulador de final ---------- */
+
+const simEl = document.getElementById("final-sim");
+const simSection = document.getElementById("misiones");
+
+const ENDING_INFO = {
+    neon: {
+        tag: "Final bueno",
+        title: "Luz de neón",
+        text: "Exit llega con la confianza, el perfil y el dinero en regla: Jason y Lucía salen juntos y el mundo abierto queda completo.",
+        anchor: "final-neon",
+    },
+    pasajes: {
+        tag: "Final agridulce",
+        title: "Dos pasajes",
+        text: "Exit llega, pero alguno de los tres controles se queda corto: Lucía se queda a cubrir la retirada y Jason cruza solo.",
+        anchor: "final-pasajes",
+    },
+    coche: {
+        tag: "Final malo",
+        title: "El coche en el agua",
+        text: "Nadas sin pulsar Exit: Jason llega a la orilla, Lucía no abandona el coche y la Guardia Costera cierra la bahía.",
+        anchor: "final-coche",
+    },
+    trato: {
+        tag: "Final secreto",
+        title: "El trato de Méndez",
+        text: "Aceptar el dinero en el puente cierra la historia antes de tiempo: Méndez os entrega y no hay escena de Cal.",
+        anchor: "final-trato",
+    },
+    cartucho: {
+        tag: "Final trágico",
+        title: "Hasta el último cartucho",
+        text: "La pareja decide no huir y plantar cara en la playa. Es el desenlace más corto y el único que cierra la trama de Tomás.",
+        anchor: "final-cartucho",
+    },
+};
+
+const SIM_BASE = SIMULADOR?.base ?? { confianza: 4, perfil: 1, ahorros: 1900000 };
+const SIM_LIMITS = SIMULADOR?.umbrales ?? {
+    confianza: 7,
+    perfil: 2,
+    ahorros: 2000000,
+    ahorrosMinimos: 500000,
+};
+
+const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
+
+const money = (value) => `${Math.max(0, Math.round(value)).toLocaleString("es-ES")} $`;
+
+const computeSimulation = () => {
+    const stats = { ...SIM_BASE };
+
+    CHAPTERS.forEach((chapter) => {
+        chapter.missions.forEach((mission) => {
+            const choices = MISSION_CHOICES[mission.name];
+            if (!choices) return;
+
+            choices.forEach((decision, decisionIndex) => {
+                const pick = decisions[`${mission.id}-${decisionIndex}`];
+                if (pick === undefined) return;
+
+                const delta = decision.sim?.[pick];
+                if (!delta) return;
+
+                stats.confianza += delta.confianza ?? 0;
+                stats.perfil += delta.perfil ?? 0;
+                stats.ahorros += delta.ahorros ?? 0;
+            });
+        });
+    });
+
+    stats.confianza = clamp(stats.confianza, 0, 10);
+    stats.perfil = clamp(stats.perfil, 0, 5);
+    stats.ahorros = Math.max(0, stats.ahorros);
+    return stats;
+};
+
+const isOptionChosen = (missionName, optionLabel) => {
+    const mission = missionByName.get(missionName);
+    const choices = MISSION_CHOICES[missionName];
+    if (!mission || !choices) return false;
+
+    return choices.some((decision, decisionIndex) =>
+        decision.opts.some(
+            ([label], optionIndex) =>
+                label === optionLabel && decisions[`${mission.id}-${decisionIndex}`] === optionIndex
+        )
+    );
+};
+
+const resolveEnding = (stats) => {
+    if (isOptionChosen("Protective Custody", "Take Deal")) return "trato";
+    if (isOptionChosen("The End of the Road", "No rendirse")) return "cartucho";
+    if (isOptionChosen("The End of the Road", "Nadar sin Exit")) return "coche";
+
+    if (isOptionChosen("The End of the Road", "Nadar y pulsar Exit")) {
+        const meets =
+            stats.confianza >= SIM_LIMITS.confianza &&
+            stats.perfil <= SIM_LIMITS.perfil &&
+            stats.ahorros >= SIM_LIMITS.ahorros;
+        return meets ? "neon" : "pasajes";
+    }
+
+    return null;
+};
+
+function updateSimulator() {
+    if (!simEl) return;
+
+    const stats = computeSimulation();
+    const endingKey = resolveEnding(stats);
+    const ending = endingKey ? ENDING_INFO[endingKey] : null;
+    const showsExit = endingKey === "neon" || endingKey === "pasajes";
+
+    simEl.replaceChildren();
+
+    const head = makeEl("div", "sim__head");
+    head.append(
+        makeEl("p", "sim__kicker", "Simulador de final"),
+        makeEl("h3", "sim__title", "Tus decisiones, en tres controles")
+    );
+    simEl.append(head);
+
+    const grid = makeEl("div", "sim__grid");
+
+    const values = makeEl("ul", "sim__values");
+    [
+        ["Confianza", `${stats.confianza}/10`],
+        ["Perfil criminal", `${stats.perfil} ${stats.perfil === 1 ? "estrella" : "estrellas"}`],
+        ["Cuenta conjunta", money(stats.ahorros)],
+    ].forEach(([label, value]) => {
+        const item = makeEl("li");
+        item.append(makeEl("span", null, label), makeEl("strong", null, value));
+        values.append(item);
+    });
+    grid.append(values);
+
+    const result = makeEl("div", `sim__result${endingKey ? ` is-${endingKey}` : ""}`);
+    if (ending) {
+        result.append(
+            makeEl("p", "sim__tag", ending.tag),
+            makeEl("p", "sim__final", ending.title),
+            makeEl("p", "sim__text", ending.text)
+        );
+        const link = makeEl("a", "sim__link", "Leer el final completo");
+        link.href = `#${ending.anchor}`;
+        result.append(link);
+    } else {
+        result.append(
+            makeEl("p", "sim__tag", "Sin desenlace"),
+            makeEl("p", "sim__final", "Decide el puente y el muelle"),
+            makeEl(
+                "p",
+                "sim__text",
+                "Marca la decisión de «Protective Custody» y la de «The End of the Road» para saber qué final te espera."
+            )
+        );
+    }
+    grid.append(result);
+
+    simEl.append(grid);
+
+    if (showsExit) {
+        const checks = makeEl("ul", "sim__checks");
+        [
+            [
+                `Confianza ${SIM_LIMITS.confianza}/10 o más`,
+                stats.confianza >= SIM_LIMITS.confianza,
+                `${stats.confianza}/10`,
+            ],
+            [
+                `Perfil criminal de ${SIM_LIMITS.perfil} estrellas o menos`,
+                stats.perfil <= SIM_LIMITS.perfil,
+                `${stats.perfil}/5`,
+            ],
+            [
+                `${money(SIM_LIMITS.ahorros)} en la cuenta`,
+                stats.ahorros >= SIM_LIMITS.ahorros,
+                money(stats.ahorros),
+            ],
+        ].forEach(([label, met, value]) => {
+            const item = makeEl("li", met ? "is-met" : "is-missing");
+            item.append(
+                makeEl("span", "sim__check-mark", met ? "✓" : "✗"),
+                makeEl("span", "sim__check-label", label),
+                makeEl("strong", null, value)
+            );
+            checks.append(item);
+        });
+        simEl.append(checks);
+    } else {
+        simEl.append(
+            makeEl(
+                "p",
+                "sim__note",
+                endingKey === "trato" || endingKey === "coche" || endingKey === "cartucho"
+                    ? "Este desenlace no depende de los controles de Exit."
+                    : "Las decisiones cosméticas no cambian el resultado; solo las que mueven confianza, perfil o dinero."
+            )
+        );
+    }
+
+    if (simSection) simSection.classList.toggle("has-ending", Boolean(endingKey));
+}
+
+updateSimulator();
+
+/* ---------- Progreso y reinicio de misiones ---------- */
+
+const resetMissions = () => {
+    doneMissions.clear();
+    Object.keys(decisions).forEach((key) => delete decisions[key]);
+
+    $$(".mission__check", document.getElementById("misiones") ?? document).forEach((input) => {
+        input.checked = false;
+        input.closest(".mission")?.classList.remove("is-done");
+    });
+    $$(".decision__radio").forEach((input) => {
+        input.checked = false;
+    });
+
+    saveState(doneMissions, CAMPAIGN_STORAGE_KEY);
+    saveDecisions();
+    updateCampaignProgress();
+    updateSimulator();
+};
+
+document.getElementById("missions-reset")?.addEventListener("click", resetMissions);
+progressResetters.push(resetMissions);
+progressPersisters.push(() => {
+    saveState(doneMissions, CAMPAIGN_STORAGE_KEY);
+    saveDecisions();
+});
+
+const spoilerFinal = document.getElementById("spoiler-final");
+
+if (spoilerFinal && simSection) {
+    spoilerFinal.setAttribute("aria-pressed", "false");
+    spoilerFinal.addEventListener("click", () => {
+        const revealed = simSection.classList.toggle("is-revealed");
+        spoilerFinal.setAttribute("aria-pressed", String(revealed));
+        spoilerFinal.textContent = revealed
+            ? "Ocultar nombre del final"
+            : "Mostrar nombre del final";
     });
 }
 
-if (hiddenQuestsBody) {
-    HIDDEN_QUESTS.forEach((quest) => {
-        const row = document.createElement("tr");
-        const name = document.createElement("th");
-        name.scope = "row";
-        name.textContent = quest.name;
-        [
-            ["Cómo empieza", quest.start],
-            ["Qué hay que hacer", quest.steps],
-            ["Recompensa", quest.reward],
-        ].forEach(([label, value]) => {
-            const cell = document.createElement("td");
-            cell.dataset.label = label;
-            cell.textContent = value;
-            row.append(cell);
-        });
-        row.prepend(name);
-        hiddenQuestsBody.append(row);
-    });
-}
+applyMissionsTab("principales");
 
 /* ---------- Checklist 100% ---------- */
 
@@ -950,7 +1316,7 @@ const consentMessage = () => {
         return "Este navegador bloquea el almacenamiento local: el progreso no se puede guardar.";
     }
     if (status === "granted") {
-        return `Guardado activo: ${plural(saved.checklist, "requisito", "requisitos")} de la checklist, ${plural(saved.campaign, "misión", "misiones")} de Campaña y ${plural(saved.places, "lugar", "lugares")} del mapa.`;
+        return `Guardado activo: ${plural(saved.checklist, "requisito", "requisitos")} de la checklist, ${plural(saved.campaign, "misión", "misiones")} de Misiones y ${plural(saved.places, "lugar", "lugares")} del mapa.`;
     }
     if (status === "denied") {
         return "Guardado desactivado y datos eliminados. Las marcas de esta visita no se guardarán.";
@@ -1050,7 +1416,7 @@ storageDelete?.addEventListener("click", () => {
 
     if (storageConfirmText) {
         storageConfirmText.textContent = total
-            ? `Se borrarán ${plural(saved.checklist, "requisito", "requisitos")} de la checklist, ${plural(saved.campaign, "misión", "misiones")} de Campaña y ${plural(saved.places, "lugar", "lugares")} del mapa. No se puede deshacer.`
+            ? `Se borrarán ${plural(saved.checklist, "requisito", "requisitos")} de la checklist, ${plural(saved.campaign, "misión", "misiones")} de Misiones y ${plural(saved.places, "lugar", "lugares")} del mapa. No se puede deshacer.`
             : "Todavía no hay datos guardados. Al continuar, el guardado queda desactivado y no se guardará nada en este navegador.";
     }
 
@@ -1101,5 +1467,5 @@ if (storageBanner) {
 
 /* ---------- Arranque de la vista ---------- */
 
-// Se resuelve al final, cuando Campaña, Secundarias y Progreso ya han creado sus anclas.
+// Se resuelve al final, cuando Misiones y Progreso ya han creado sus anclas.
 if (views.length) route(window.location.hash, { focus: false });
