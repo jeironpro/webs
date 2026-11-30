@@ -703,13 +703,9 @@ const buildImportant = (mission) => {
 
     const details = makeEl("details", "mission__important");
     const summary = makeEl("summary");
-    const icon = makeEl("span", "material-symbols-rounded", "star");
-    icon.setAttribute("aria-hidden", "true");
-    summary.append(
-        icon,
-        document.createTextNode("Importante "),
-        makeEl("span", "mission__important-count", String(items.length))
-    );
+    const chevron = makeEl("span", "material-symbols-rounded", "expand_more");
+    chevron.setAttribute("aria-hidden", "true");
+    summary.append(document.createTextNode("Importante"), chevron);
 
     const list = makeEl("ul", "mission__important-list");
     items.forEach((item) => {
