@@ -444,7 +444,39 @@ if (tabs.length && panels.length === tabs.length) {
 
 /* ---------- Mapa completo de Leónida ---------- */
 
-initMapa();
+/* ---------- Mapa bajo demanda ---------- */
+
+// El mapa pesa casi 1 MB de datos y vive muy por debajo del pliegue. Se inicia
+// solo cuando el panel se acerca a la vista o si la URL apunta directamente a él.
+function whenMapVisible() {
+    const panel = document.getElementById("mapa");
+    if (!panel) return;
+
+    let started = false;
+    const start = () => {
+        if (started) return;
+        started = true;
+        initMapa();
+    };
+
+    const hash = window.location.hash;
+    if (!("IntersectionObserver" in window) || hash === "#mapa" || hash === "#ubicaciones") {
+        start();
+        return;
+    }
+
+    const observer = new IntersectionObserver(
+        (entries) => {
+            if (!entries.some((entry) => entry.isIntersecting)) return;
+            observer.disconnect();
+            start();
+        },
+        { rootMargin: "1200px 0px" }
+    );
+    observer.observe(panel);
+}
+
+whenMapVisible();
 
 /* ---------- Actualizaciones: notas de parche ---------- */
 
