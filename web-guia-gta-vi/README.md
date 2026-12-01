@@ -1,15 +1,15 @@
 # Guía GTA VI · Leónida al 100%
 
-Guía no oficial de Grand Theft Auto VI en español. Reúne la historia de Jason y Lucía sin spoilers, los personajes confirmados, las seis regiones de Leónida sobre el mapa oficial, los sistemas de juego, las 16 cadenas de misiones secundarias, los finales documentados, el panel de progreso completo, una checklist de 100%, el Newswire de Rockstar y las ediciones anunciadas.
+Guía no oficial de Grand Theft Auto VI en español. Reúne la historia de Jason y Lucía sin spoilers, los personajes confirmados, las seis regiones de Leónida sobre el mapa oficial, los sistemas de juego, las 16 cadenas de misiones secundarias, los finales documentados, el panel de progreso completo, una checklist de 100%, las notas de actualización del juego y las ediciones anunciadas.
 
 > **En construcción.** Las secciones **Finales** y **Progreso** siguen en revisión. Rockstar no ha publicado un número de finales y los recuentos de la comunidad van de cuatro a nueve, con foros que citan hasta dieciséis, así que la guía documenta solo las ramas que puede contrastar y marca el resto como pendiente. Los recuentos y los textos de las fichas de Progreso también pueden cambiar mientras se revisan.
 
 ## Qué incluye
 
-- **Vistas por sección:** las 21 vistas de la guía (portada y 20 secciones) se abren por separado al pulsar el menú, con paginador anterior/siguiente para recorrerlas sin una página de 88.000 píxeles. Las URL siguen funcionando con `#seccion`.
+- **Vistas por sección:** las 20 vistas de la guía (portada y 19 secciones) se abren por separado al pulsar el menú, con paginador anterior/siguiente para recorrerlas sin una página de 88.000 píxeles. Las URL siguen funcionando con `#seccion`.
 - **Mapa interactivo de Leónida:** el mapa completo a pantalla completa con más de 4.700 ubicaciones sobre teselas reales del estado (niveles 0 a 4), barra lateral de 310 px con buscador, categorías plegables con casillas, contadores e iconos reales por categoría, zoom continuo con rueda, pellizco o botones, arrastre, ficha flotante de cada punto, marca de visitado y pantalla completa. Los controles funcionan también con teclado (flechas, `+`, `-` y `0`).
-- **Campaña completa:** 97 misiones (95 principales y 2 opcionales) repartidas en capítulos, con 29 misiones que muestran sus decisiones desplegables y el resto marcadas como lineales. Cada misión se puede marcar como completada y el progreso queda guardado en el navegador.
-- **Misiones secundarias:** las 16 cadenas de Extraños y Locos con sus 48 misiones explicadas en orden, más 33 encargos ocultos con inicio, pasos y recompensa.
+- **Misiones:** una sola sección con cuatro pestañas (Principales, Secundarias, Opcionales y Extraños y locos). Cada pestaña abre un selector de cinco pósteres verticales con el arte oficial del resumen de historia de cada capítulo, y solo se despliega el capítulo elegido; el resto queda a un clic. La elección queda en la URL (`#principales-cap-3`), así que cada capítulo se puede enlazar y abrir directamente. Incluye las 95 misiones principales, los 2 encargos opcionales, las 16 cadenas secundarias con sus 48 misiones y los 33 encargos ocultos con inicio, pasos y recompensa. Cada misión principal se puede marcar como completada y el progreso queda guardado.
+- **Decisiones y simulador de final:** las 35 misiones con decisiones documentadas ofrecen opciones seleccionables que se guardan en el navegador. Un simulador cruza esa selección con la confianza, el perfil criminal y el dinero para anticipar cuál de los cinco finales documentados te espera, con los tres controles de Exit marcados uno a uno.
 - **Fichas de personajes:** Jason, Lucía y el resto del reparto confirmado, con su papel en la historia y sus relaciones.
 - **Las seis regiones:** Vice City, los Keys, Grassrivers, Port Gellhorn, Ambrosia y Kalaga, con su ambientación y actividad.
 - **Ubicaciones:** el mapa a sangre con barra lateral, buscador, capas con progreso, ficha con el lugar real en el que se inspira cada punto y progreso de visitados.
@@ -17,8 +17,8 @@ Guía no oficial de Grand Theft Auto VI en español. Reúne la historia de Jason
 - **Los finales:** las cinco ramas verificadas, con sus requisitos, la escena completa, qué deja cada una y cómo verlas todas, junto al mapa de recuentos que circulan (de cuatro a nueve; en foros, dieciséis). El censo de finales y las variantes del epílogo quedan marcados como no confirmados.
 - **Progreso:** las 12 categorías del panel del juego (vehículos, armas, animales, equipo, colecciones, actividades, contactos, bandas, robos, desafíos, historia y trucos) en 1.454 fichas navegables, con apartados y listas de trucos. Recuentos en revisión.
 - **Checklist de 100%:** progreso guardado en el navegador, con reinicio y contador por bloques.
-- **Actualizaciones:** las últimas entradas de Rockstar Newswire sobre GTA VI, con fecha, portada y enlace. La sección se refresca sola cada diez minutos mientras está abierta y tiene botón para forzar la consulta.
-- **Consentimiento y borrado:** un banner explica qué guarda `localStorage` (checklist, misiones de Campaña y lugares visitados del mapa), con aceptar, eliminar todo y un botón «Datos y privacidad» siempre visible para reabrirlo. Eliminar los datos desactiva el guardado y borra las marcas sin vuelta atrás.
+- **Actualizaciones:** el historial de notas de parche de GTA VI desde el lanzamiento, versión a versión, con fecha, resumen y lista de cambios.
+- **Consentimiento y borrado:** un banner explica qué guarda `localStorage` (checklist, misiones y lugares visitados del mapa), con aceptar, eliminar todo y un botón «Datos y privacidad» dentro del panel lateral. Eliminar los datos desactiva el guardado y borra las marcas sin vuelta atrás.
 - **Ediciones y recepción:** lo anunciado por Rockstar y el estado de las plataformas.
 
 ## Cómo abrirla
@@ -49,8 +49,9 @@ web-guia-gta-vi/
 │   └── finales/         # una portada por rama de Finales
 ├── css/styles.css       # sistema visual, mapa, campaña y responsive
 ├── data/gta-vi/         # catálogos en JSON
-│   ├── actualizaciones.json # Newswire de GTA VI sincronizado
-│   ├── campana.json     # 97 misiones y sus decisiones
+│   ├── actualizaciones.json # archivo del Newswire de GTA VI
+│   ├── parches.json     # notas de actualización del juego
+│   ├── campana.json     # 97 misiones, sus decisiones y el simulador de final
 │   ├── checklist.json   # requisitos del 100%
 │   ├── contenido.json   # portada, cifras, ticker y 13 secciones editoriales
 │   ├── oculto.json      # 33 secretos, armas, vehículos y lugares ocultos
@@ -59,7 +60,7 @@ web-guia-gta-vi/
 │   └── secundarias.json # 16 cadenas y 33 encargos ocultos
 ├── index.html           # estructura y HTML generado desde contenido.json
 ├── js/data.js           # carga común de los catálogos JSON
-├── js/main.js           # navegación, campaña y checklist
+├── js/main.js           # navegación, misiones, simulador y checklist
 ├── js/mapa.js           # visor de teselas, capas y ficha de ubicaciones
 ├── js/oculto.js         # secretos y filtros de Oculto
 ├── js/progress.js       # navegador de tarjetas de Progreso
@@ -71,8 +72,8 @@ web-guia-gta-vi/
 - HTML, CSS y JavaScript vanilla, sin dependencias de ejecución.
 - Sin `!important`; los colores viven en tokens de `:root` y las media queries usan rangos (`width <= …`) como el resto del monorepo.
 - Texto en español, navegación por teclado, enlaces de salto y respeto por `prefers-reduced-motion`.
-- El progreso de la checklist, la campaña y los lugares visitados del mapa se guarda en `localStorage` del navegador.
-- Los datos de campaña, checklist, mapa, secundarias, oculto, progreso, actualizaciones y el contenido editorial viven en `data/gta-vi/*.json`; el HTML y el CSS no duplican catálogos.
+- El progreso de la checklist, las misiones, las decisiones del simulador y los lugares visitados del mapa se guarda en `localStorage` del navegador.
+- Los datos de misiones, checklist, mapa, secundarias, oculto, progreso, parches y el contenido editorial viven en `data/gta-vi/*.json`; el HTML y el CSS no duplican catálogos.
 - Los iconos (privacidad y controles del mapa) usan Material Symbols Rounded (Google Icons).
 - Tipografía: Anton para titulares y Jost para el texto, el mismo par que usa GTA6 Land.
 
@@ -87,15 +88,22 @@ node scripts/gta-mapa.mjs --tiles  # vuelve a descargar las teselas
 
 Fuente: [rolux/gtadb.org](https://github.com/rolux/gtadb.org), con teselas del mapa YANIS V18 y catálogo de ubicaciones bajo licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Los datos se filtran, agrupan, traducen y ordenan; las teselas se copian sin modificar. GTADB no patrocina esta guía.
 
-## Actualizaciones de Rockstar
+## Notas de actualización
 
-La API de Rockstar Newswire solo responde a su propio dominio (CORS), así que el navegador no puede consultarla desde GitHub Pages. La guía guarda una copia en `data/gta-vi/actualizaciones.json` y el workflow `gta-newswire` la refresca cada seis horas:
+La sección **Actualizaciones** lee `data/gta-vi/parches.json`: una entrada por versión, de la más reciente a la primera, con `version`, `fecha`, `tipo`, `titulo`, `resumen` y un array `notas` con los cambios. Para publicar una versión nueva basta con añadir el objeto al principio del array y actualizar la fecha de `actualizado`.
 
-```sh
-npm run gta:newswire   # o node scripts/gta-actualizaciones.mjs
+```json
+{
+  "version": "1.06",
+  "fecha": "2026-12-04",
+  "tipo": "Parche",
+  "titulo": "Correcciones del modo historia",
+  "resumen": "Una línea con el alcance del parche.",
+  "notas": ["Primer cambio.", "Segundo cambio."]
+}
 ```
 
-El script consulta el listado de la etiqueta _Grand Theft Auto VI_ y solo reescribe el JSON cuando hay entradas nuevas.
+El workflow `gta-newswire` y `data/gta-vi/actualizaciones.json` se mantienen como archivo de las entradas de Rockstar Newswire, pero la página ya no los consulta en tiempo de ejecución.
 
 ## Créditos
 
