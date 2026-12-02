@@ -682,6 +682,16 @@ CHAPTERS.forEach((chapter) => {
     });
 });
 
+SIDE_QUESTS.forEach((quest) => {
+    quest.missions.forEach((mission, index) => {
+        mission.id = `s-${quest.id}-${index + 1}`;
+    });
+});
+
+HIDDEN_QUESTS.forEach((quest, index) => {
+    quest.id = `x-${index + 1}`;
+});
+
 const allMissions = CHAPTERS.flatMap((chapter) => chapter.missions);
 const missionByName = new Map(allMissions.map((mission) => [mission.name, mission]));
 
@@ -808,6 +818,75 @@ const buildImportant = (mission) => {
     return details;
 };
 
+const AVAILABILITY_STATES = {
+    safe: "No perdible",
+    missable: "Perdible",
+    timed: "Contrarreloj",
+    window: "Horario",
+    warning: "Advertencia",
+};
+
+const buildAvailability = (availability) => {
+    if (!availability?.texto || !AVAILABILITY_STATES[availability.estado]) return null;
+
+    const estado = availability.estado;
+    const box = makeEl("div", `availability availability--${estado}`);
+    box.append(
+        makeEl("span", "availability__label", "Disponibilidad"),
+        makeEl("strong", "availability__state", AVAILABILITY_STATES[estado]),
+        makeEl("span", "availability__text", availability.texto)
+    );
+    return box;
+};
+
+const buildVinculos = (vinculos) => {
+    const items = Array.isArray(vinculos) ? vinculos.filter((item) => item?.texto) : [];
+    if (!items.length) return null;
+
+    const box = makeEl("div", "vinculos");
+    box.append(makeEl("span", "vinculos__label", "Vínculos"));
+    const list = makeEl("ul", "vinculos__list");
+    items.forEach((item) => {
+        const row = makeEl("li", "vinculo");
+        row.append(
+            makeEl("span", "vinculo__tipo", item.tipo || "Vínculo"),
+            makeEl("span", "vinculo__texto", item.texto)
+        );
+        list.append(row);
+    });
+    box.append(list);
+    return box;
+};
+
+const buildMissionMeta = (mission) => {
+    const fragment = document.createDocumentFragment();
+    const availabilityBox = buildAvailability(mission.availability);
+    if (availabilityBox) fragment.append(availabilityBox);
+
+    const vinculos = buildVinculos(mission.vinculos);
+    if (vinculos) fragment.append(vinculos);
+
+    return fragment.childNodes.length ? fragment : null;
+};
+
+const createMissionCheck = (id, item) => {
+    const check = document.createElement("input");
+    check.type = "checkbox";
+    check.className = "mission__check";
+    check.value = id;
+    check.checked = doneMissions.has(id);
+    check.addEventListener("change", () => {
+        if (check.checked) doneMissions.add(id);
+        else doneMissions.delete(id);
+        item.classList.toggle("is-done", check.checked);
+        saveState(doneMissions, CAMPAIGN_STORAGE_KEY);
+        updateCampaignProgress();
+        const article = item.closest(".chapter");
+        if (article) updateChapterCount(article);
+    });
+    return check;
+};
+
 const buildMissionRow = (mission, number) => {
     const item = makeEl("li", "mission");
     item.dataset.mission = mission.id;
@@ -819,24 +898,17 @@ const buildMissionRow = (mission, number) => {
     const body = makeEl("div", "mission__body");
     const heading = document.createElement("h3");
     const label = makeEl("label", "mission__label");
-    const check = document.createElement("input");
-    check.type = "checkbox";
-    check.className = "mission__check";
-    check.value = mission.id;
-    check.checked = doneMissions.has(mission.id);
-    check.addEventListener("change", () => {
-        if (check.checked) doneMissions.add(mission.id);
-        else doneMissions.delete(mission.id);
-        item.classList.toggle("is-done", check.checked);
-        saveState(doneMissions, CAMPAIGN_STORAGE_KEY);
-        updateCampaignProgress();
-    });
+    const check = createMissionCheck(mission.id, item);
 
     const nameClass = mission.spoil ? "mission__name mission__name--spoil" : "mission__name";
     label.append(check, makeEl("span", nameClass, mission.name));
     heading.append(label);
 
     body.append(heading, makeEl("p", null, mission.desc));
+
+    const meta = buildMissionMeta(mission);
+    if (meta) body.append(meta);
+
     const important = buildImportant(mission);
     if (important) body.append(important);
     body.append(buildDecisions(mission));
@@ -848,9 +920,6 @@ const progressNowEl = document.getElementById("campaign-progress-now");
 const progressFillEl = document.getElementById("campaign-progress-fill");
 const progressBarEl = document.getElementById("campaign-progress-bar");
 const campaignProgressEl = document.getElementById("campaign-progress");
-let principalCountEl = null;
-let principalChapterMissions = [];
-
 function updateCampaignProgress() {
     if (!mainMissions.length) return;
 
@@ -865,14 +934,17 @@ function updateCampaignProgress() {
         progressBarEl.setAttribute("aria-valuemax", String(mainMissions.length));
     }
     campaignProgressEl?.classList.toggle("is-complete", complete === mainMissions.length);
+}
 
-    if (principalCountEl) {
-        const done = principalChapterMissions.filter((mission) =>
-            doneMissions.has(mission.id)
-        ).length;
-        principalCountEl.textContent = `${done} de ${principalChapterMissions.length} completadas`;
-        principalCountEl.classList.toggle("is-complete", done === principalChapterMissions.length);
-    }
+function updateChapterCount(article) {
+    const countEl = article?.querySelector(".chapter__count");
+    if (!countEl) return;
+
+    const missions = $$("[data-mission]", article);
+    const done = missions.filter((node) => doneMissions.has(node.dataset.mission)).length;
+    const suffix = article.closest("#hidden-quests") ? "completados" : "completadas";
+    countEl.textContent = `${done} de ${missions.length} ${suffix}`;
+    countEl.classList.toggle("is-complete", missions.length > 0 && done === missions.length);
 }
 
 const chapterData = (type, chapter) => {
@@ -932,7 +1004,6 @@ const buildQuestCard = (quest) => {
         ["Quién", quest.who],
         ["Misiones", String(quest.missions.length)],
         ["Recompensa", quest.reward],
-        ["Perdible", quest.missable],
     ].forEach(([label, value]) => {
         const fact = makeEl("li");
         fact.append(makeEl("span", null, label), makeEl("strong", null, value));
@@ -940,15 +1011,25 @@ const buildQuestCard = (quest) => {
     });
     head.append(facts);
 
+    const meta = buildMissionMeta(quest);
+    if (meta) head.append(meta);
+
     const track = makeEl("ol", "mission-track");
     quest.missions.forEach((mission, index) => {
         const item = makeEl("li", "mission");
+        item.dataset.mission = mission.id;
+        if (doneMissions.has(mission.id)) item.classList.add("is-done");
         const num = makeEl("span", "mission__num", String(index + 1).padStart(2, "0"));
         num.setAttribute("aria-hidden", "true");
 
         const body = makeEl("div", "mission__body");
         const heading = document.createElement("h4");
-        heading.append(makeEl("span", "mission__name", mission.name));
+        const label = makeEl("label", "mission__label");
+        label.append(
+            createMissionCheck(mission.id, item),
+            makeEl("span", "mission__name", mission.name)
+        );
+        heading.append(label);
         body.append(heading, makeEl("p", null, mission.desc));
         const important = buildImportant(mission);
         if (important) body.append(important);
@@ -965,7 +1046,20 @@ const buildQuestCard = (quest) => {
 
 const buildErrand = (quest) => {
     const item = makeEl("li", "errand");
-    item.append(makeEl("h4", "errand__title", quest.name));
+    item.dataset.mission = quest.id;
+    if (doneMissions.has(quest.id)) item.classList.add("is-done");
+
+    const heading = makeEl("h4", "errand__title");
+    const checkLabel = makeEl("label", "mission__label");
+    checkLabel.append(
+        createMissionCheck(quest.id, item),
+        makeEl("span", "mission__name", quest.name)
+    );
+    heading.append(checkLabel);
+    item.append(heading);
+
+    const meta = buildMissionMeta(quest);
+    if (meta) item.append(meta);
 
     [
         ["Cómo empieza", quest.start],
@@ -1052,11 +1146,6 @@ function renderChapterContent(type) {
     );
     article.append(header);
 
-    if (type === "principales") {
-        principalCountEl = countEl;
-        principalChapterMissions = data.missions;
-    }
-
     if (!data.total) {
         countEl.remove();
         article.append(makeEl("p", "chapter__empty", emptyChapterLabel(type)));
@@ -1087,6 +1176,7 @@ function renderChapterContent(type) {
     }
 
     container.append(article);
+    updateChapterCount(article);
     updateCampaignProgress();
 }
 
@@ -1160,9 +1250,15 @@ const ENDING_INFO = {
         anchor: "final-coche",
     },
     trato: {
-        tag: "Final secreto",
-        title: "El trato de Méndez",
-        text: "Aceptar el dinero en el puente cierra la historia antes de tiempo: Méndez os entrega y no hay escena de Cal.",
+        tag: "Final secreto · traición",
+        title: "El trato de Méndez: la ciénaga",
+        text: "Aceptar el dinero en el puente sin cumplir las condiciones de la variante con Rocco termina en la traición de Méndez: no hay escena de Cal.",
+        anchor: "final-trato",
+    },
+    rocco: {
+        tag: "Final secreto · variante",
+        title: "El trato de Méndez: Jason y Rocco",
+        text: "Con la relación rota, perfiles Professional y 500.000 $ ahorrados, Take Deal no termina en traición: Jason escapa con Rocco y Lucía rehace su vida con Tomás.",
         anchor: "final-trato",
     },
     cartucho: {
@@ -1178,6 +1274,7 @@ const SIM_LIMITS = SIMULADOR?.umbrales ?? {
     confianza: 7,
     perfil: 2,
     ahorros: 2000000,
+    separados: 2,
     ahorrosMinimos: 500000,
 };
 
@@ -1227,7 +1324,12 @@ const isOptionChosen = (missionName, optionLabel) => {
 };
 
 const resolveEnding = (stats) => {
-    if (isOptionChosen("Protective Custody", "Take Deal")) return "trato";
+    if (isOptionChosen("Protective Custody", "Take Deal")) {
+        const roto = stats.confianza <= SIM_LIMITS.separados;
+        const rocco =
+            roto && stats.perfil <= SIM_LIMITS.perfil && stats.ahorros >= SIM_LIMITS.ahorrosMinimos;
+        return rocco ? "rocco" : "trato";
+    }
     if (isOptionChosen("The End of the Road", "No rendirse")) return "cartucho";
     if (isOptionChosen("The End of the Road", "Nadar sin Exit")) return "coche";
 
@@ -1331,9 +1433,13 @@ function updateSimulator() {
             makeEl(
                 "p",
                 "sim__note",
-                endingKey === "trato" || endingKey === "coche" || endingKey === "cartucho"
-                    ? "Este desenlace no depende de los controles de Exit."
-                    : "Las decisiones cosméticas no cambian el resultado; solo las que mueven confianza, perfil o dinero."
+                endingKey === "rocco"
+                    ? "Rocco exige relación en Breakdown (2/10 o menos), perfiles Professional y 500.000 $."
+                    : endingKey === "trato" && stats.confianza <= SIM_LIMITS.separados
+                      ? "Con la relación rota, la variante de Rocco exige perfiles Professional y 500.000 $; sin ellos, el trato termina en la traición de Méndez."
+                      : endingKey === "trato" || endingKey === "coche" || endingKey === "cartucho"
+                        ? "Este desenlace no depende de los controles de Exit."
+                        : "Las decisiones cosméticas no cambian el resultado; solo las que mueven confianza, perfil o dinero."
             )
         );
     }
@@ -1351,8 +1457,9 @@ const resetMissions = () => {
 
     $$(".mission__check", document.getElementById("misiones") ?? document).forEach((input) => {
         input.checked = false;
-        input.closest(".mission")?.classList.remove("is-done");
+        input.closest(".mission, .errand")?.classList.remove("is-done");
     });
+    $$(".chapter", document.getElementById("misiones") ?? document).forEach(updateChapterCount);
     $$(".decision__radio").forEach((input) => {
         input.checked = false;
     });
