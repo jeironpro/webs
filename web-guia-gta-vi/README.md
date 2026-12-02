@@ -1,6 +1,6 @@
 # Guía GTA VI · Leónida al 100%
 
-Guía no oficial de Grand Theft Auto VI en español. Reúne la historia de Jason y Lucía sin spoilers, los personajes confirmados, las seis regiones de Leónida sobre el mapa oficial, los sistemas de juego, las 16 cadenas de misiones secundarias, los finales documentados, el panel de progreso completo, una checklist de 100%, las notas de actualización del juego y las ediciones anunciadas.
+Guía no oficial de Grand Theft Auto VI en español. Reúne la historia de Jason y Lucía sin spoilers, los personajes confirmados, las seis regiones de Leónida sobre el mapa oficial, los sistemas de juego, las 15 cadenas de misiones secundarias, los finales documentados, el panel de progreso completo, una checklist de 100%, las notas de actualización del juego y las ediciones anunciadas.
 
 > **En construcción.** Las secciones **Finales** y **Progreso** siguen en revisión. Rockstar no ha publicado un número de finales y los recuentos de la comunidad van de cuatro a nueve, con foros que citan hasta dieciséis, así que la guía documenta solo las ramas que puede contrastar y marca el resto como pendiente. Los recuentos y los textos de las fichas de Progreso también pueden cambiar mientras se revisan.
 
@@ -8,7 +8,7 @@ Guía no oficial de Grand Theft Auto VI en español. Reúne la historia de Jason
 
 - **Vistas por sección:** las 20 vistas de la guía (portada y 19 secciones) se abren por separado al pulsar el menú, con paginador anterior/siguiente para recorrerlas sin una página de 88.000 píxeles. Las URL siguen funcionando con `#seccion`.
 - **Mapa interactivo de Leónida:** el mapa completo a pantalla completa con más de 4.700 ubicaciones sobre teselas reales del estado (niveles 0 a 4), barra lateral de 310 px con buscador, categorías plegables con casillas, contadores e iconos reales por categoría, zoom continuo con rueda, pellizco o botones, arrastre, ficha flotante de cada punto, marca de visitado y pantalla completa. Los controles funcionan también con teclado (flechas, `+`, `-` y `0`).
-- **Misiones:** una sola sección con cuatro pestañas (Principales, Secundarias, Opcionales y Extraños y locos). Cada pestaña abre un selector de cinco pósteres verticales con el arte oficial del resumen de historia de cada capítulo, y solo se despliega el capítulo elegido; el resto queda a un clic. La elección queda en la URL (`#principales-cap-3`), así que cada capítulo se puede enlazar y abrir directamente. Incluye las 95 misiones principales, los 2 encargos opcionales, las 16 cadenas secundarias con sus 49 misiones y los 33 encargos ocultos con inicio, pasos y recompensa. Cada misión principal se puede marcar como completada y el progreso queda guardado.
+- **Misiones:** una sola sección con cuatro pestañas (Principales, Secundarias, Opcionales y Extraños y locos). Cada pestaña abre un selector de cinco pósteres verticales con el arte oficial del resumen de historia de cada capítulo, y solo se despliega el capítulo elegido; el resto queda a un clic. La elección queda en la URL (`#principales-cap-3`), así que cada capítulo se puede enlazar y abrir directamente. Incluye las 103 misiones principales, las 21 fichas opcionales (las dos pruebas de Billy y 19 encargos de historia o de Lucía), las 15 cadenas secundarias con sus 46 misiones y los 17 encargos de Extraños y locos con sus 32 misiones, todos con inicio, pasos y recompensa. Los encargos que agrupan varias misiones (Papa Audacity, Cal Hampton, Jose Bermudez, Pilot Pete y los murales de 1010) se despliegan con una casilla por misión; la ficha de Randy detalla los 19 coches de su lista con ubicaciones exactas o alternativas. Cada misión principal se puede marcar como completada y el progreso queda guardado.
 - **Decisiones y simulador de final:** las 35 misiones con decisiones documentadas ofrecen opciones seleccionables que se guardan en el navegador. Un simulador cruza esa selección con la confianza, el perfil criminal y el dinero para anticipar cuál de los cinco finales documentados te espera, con los tres controles de Exit marcados uno a uno.
 - **Fichas de personajes:** Jason, Lucía y el resto del reparto confirmado, con su papel en la historia y sus relaciones.
 - **Las seis regiones:** Vice City, los Keys, Grassrivers, Port Gellhorn, Ambrosia y Kalaga, con su ambientación y actividad.
@@ -51,13 +51,14 @@ web-guia-gta-vi/
 ├── data/gta-vi/         # catálogos en JSON
 │   ├── actualizaciones.json # archivo del Newswire de GTA VI
 │   ├── parches.json     # notas de actualización del juego
-│   ├── campana.json     # 97 misiones, sus decisiones y el simulador de final
+│   ├── campana.json     # 105 misiones, sus decisiones y el simulador de final
 │   ├── checklist.json   # requisitos del 100%
 │   ├── contenido.json   # portada, cifras, ticker y 13 secciones editoriales
 │   ├── oculto.json      # 33 secretos, armas, vehículos y lugares ocultos
 │   ├── ubicaciones.json # más de 4.700 ubicaciones del mapa por capas
 │   ├── progreso.json    # 12 categorías y 1.454 fichas
-│   └── secundarias.json # 16 cadenas y 33 encargos ocultos
+│   ├── progreso-legacy-ids.json # ids antiguos de misión para migrar el progreso guardado
+│   └── secundarias.json # 15 cadenas, 46 misiones, 19 encargos opcionales y 17 de Extraños
 ├── index.html           # estructura y HTML generado desde contenido.json
 ├── js/data.js           # carga común de los catálogos JSON
 ├── js/main.js           # navegación, misiones, simulador y checklist

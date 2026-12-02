@@ -11,15 +11,16 @@ const MAP_VISITED_KEY = "gta6-leonida-map-visited-v1";
 const CONSENT_KEY = "gta6-leonida-consent-v1";
 const DECISIONS_STORAGE_KEY = "gta6-leonida-decisions-v1";
 
-const [CHECKLIST, CAMPANA, SECUNDARIAS, PARCHES] = await Promise.all([
+const [CHECKLIST, CAMPANA, SECUNDARIAS, PARCHES, LEGACY_IDS] = await Promise.all([
     loadJSON("checklist.json", []),
     loadJSON("campana.json", { chapters: [], choices: {} }),
     loadJSON("secundarias.json", { chains: [], hidden: [] }),
     loadJSON("parches.json", { notas: [] }),
+    loadJSON("progreso-legacy-ids.json", {}),
 ]);
 
 const { chapters: CHAPTERS, choices: MISSION_CHOICES, simulador: SIMULADOR } = CAMPANA;
-const { chains: SIDE_QUESTS, hidden: HIDDEN_QUESTS } = SECUNDARIAS;
+const { chains: SIDE_QUESTS, hidden: HIDDEN_QUESTS, optional: OPTIONAL_QUESTS = [] } = SECUNDARIAS;
 
 const progressResetters = [];
 const progressPersisters = [];
@@ -676,21 +677,40 @@ missionTabs.forEach((tab, index) => {
     });
 });
 
+/* Ids estables por nombre: insertar una misión en medio de un capítulo ya no
+   mueve las casillas guardadas. Las fichas pueden fijar su propio id en el JSON. */
+const slugify = (value) =>
+    String(value)
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+
+const stableMissionId = (prefix, mission) => {
+    if (!mission.id) mission.id = `${prefix}-${slugify(mission.name)}`;
+    return mission.id;
+};
+
 CHAPTERS.forEach((chapter) => {
-    chapter.missions.forEach((mission, index) => {
-        mission.id = `m${chapter.n}-${index + 1}`;
-    });
+    chapter.missions.forEach((mission) => stableMissionId("m", mission));
 });
 
 SIDE_QUESTS.forEach((quest) => {
-    quest.missions.forEach((mission, index) => {
-        mission.id = `s-${quest.id}-${index + 1}`;
-    });
+    quest.missions.forEach((mission) => stableMissionId(`s-${quest.id}`, mission));
 });
 
-HIDDEN_QUESTS.forEach((quest, index) => {
-    quest.id = `x-${index + 1}`;
-});
+/* El prefijo "x" marca encargos, no pestaña: mover una ficha entre Extraños y
+   Opcionales conserva su id y el progreso guardado sigue apuntando a ella. */
+const assignErrandId = (quest) => {
+    if (!quest.id) quest.id = `x-${slugify(quest.name)}`;
+    if (Array.isArray(quest.missions)) {
+        quest.missions.forEach((mission) => stableMissionId(quest.id, mission));
+    }
+};
+
+HIDDEN_QUESTS.forEach(assignErrandId);
+OPTIONAL_QUESTS.forEach(assignErrandId);
 
 const allMissions = CHAPTERS.flatMap((chapter) => chapter.missions);
 const missionByName = new Map(allMissions.map((mission) => [mission.name, mission]));
@@ -720,6 +740,49 @@ function saveDecisions() {
         /* el simulador sigue funcionando en memoria */
     }
 }
+
+/* ---------- Migración de los ids posicionales antiguos ---------- */
+
+const LEGACY_ID_PATTERNS = [/^m\d+-\d+$/, /^s-.+-\d+$/, /^x-\d+$/];
+const isLegacyMissionId = (id) => LEGACY_ID_PATTERNS.some((pattern) => pattern.test(id));
+
+function migrateStoredProgress() {
+    if (!Object.keys(LEGACY_IDS).length) return;
+
+    const migrated = new Set();
+    doneMissions.forEach((id) => {
+        const next = LEGACY_IDS[id] ?? (isLegacyMissionId(id) ? null : id);
+        if (next) migrated.add(next);
+    });
+
+    if ([...doneMissions].sort().join("|") !== [...migrated].sort().join("|")) {
+        doneMissions.clear();
+        migrated.forEach((id) => doneMissions.add(id));
+        saveState(doneMissions, CAMPAIGN_STORAGE_KEY);
+    }
+
+    let decisionsChanged = false;
+    Object.keys(decisions).forEach((key) => {
+        const cut = key.lastIndexOf("-");
+        if (cut < 0) return;
+
+        const suffix = key.slice(cut + 1);
+        if (!/^\d+$/.test(suffix)) return;
+
+        const next = LEGACY_IDS[key.slice(0, cut)];
+        if (!next) return;
+
+        const nextKey = `${next}-${suffix}`;
+        if (nextKey === key) return;
+
+        decisions[nextKey] = decisions[key];
+        delete decisions[key];
+        decisionsChanged = true;
+    });
+    if (decisionsChanged) saveDecisions();
+}
+
+migrateStoredProgress();
 
 const buildDecisions = (mission) => {
     const choices = MISSION_CHOICES[mission.name];
@@ -956,22 +1019,42 @@ const chapterData = (type, chapter) => {
         return {
             chains,
             total,
-            meta: `${chains.length} ${chains.length === 1 ? "cadena" : "cadenas"} · ${total} misiones`,
+            meta: `${chains.length} ${chains.length === 1 ? "cadena" : "cadenas"} · ${total} ${total === 1 ? "misión" : "misiones"}`,
         };
     }
 
     if (type === "extranos") {
         const errands = HIDDEN_QUESTS.filter((quest) => Number(quest.chapter) === chapter.n);
+        const total = errands.reduce(
+            (sum, quest) => sum + (Array.isArray(quest.missions) ? quest.missions.length : 1),
+            0
+        );
         return {
             errands,
-            total: errands.length,
-            meta: `${errands.length} ${errands.length === 1 ? "encargo" : "encargos"}`,
+            total,
+            meta: `${errands.length} ${errands.length === 1 ? "encargo" : "encargos"} · ${total} misiones`,
         };
     }
 
-    const missions = chapter.missions.filter((mission) =>
-        type === "opcionales" ? mission.opt : !mission.opt
-    );
+    if (type === "opcionales") {
+        const missions = chapter.missions.filter((mission) => mission.opt);
+        const errands = OPTIONAL_QUESTS.filter((quest) => Number(quest.chapter) === chapter.n);
+        return {
+            missions,
+            errands,
+            total: missions.length + errands.length,
+            meta: [
+                missions.length &&
+                    `${missions.length} ${missions.length === 1 ? "misión" : "misiones"}`,
+                errands.length &&
+                    `${errands.length} ${errands.length === 1 ? "encargo" : "encargos"}`,
+            ]
+                .filter(Boolean)
+                .join(" · "),
+        };
+    }
+
+    const missions = chapter.missions.filter((mission) => !mission.opt);
     return {
         missions,
         total: missions.length,
@@ -983,9 +1066,51 @@ const emptyChapterLabel = (type) =>
     ({
         principales: "Sin misiones principales en este capítulo.",
         secundarias: "Sin cadenas secundarias en este capítulo.",
-        opcionales: "Sin misiones opcionales en este capítulo.",
+        opcionales: "Sin encargos opcionales en este capítulo.",
         extranos: "Sin encargos de Extraños y locos en este capítulo.",
     })[type];
+
+const buildCarList = (cars) => {
+    const list = makeEl("ol", "mission__cars");
+    cars.forEach((car) => {
+        const item = makeEl("li", "mission__car");
+        item.append(
+            makeEl("strong", "mission__car-name", car.name),
+            makeEl("span", "mission__car-place", car.lugar)
+        );
+        list.append(item);
+    });
+    return list;
+};
+
+const buildMissionEntry = (mission, index, tag = "h4") => {
+    const item = makeEl("li", "mission");
+    item.dataset.mission = mission.id;
+    if (doneMissions.has(mission.id)) item.classList.add("is-done");
+
+    const num = makeEl("span", "mission__num", String(index + 1).padStart(2, "0"));
+    num.setAttribute("aria-hidden", "true");
+
+    const body = makeEl("div", "mission__body");
+    const heading = document.createElement(tag);
+    const label = makeEl("label", "mission__label");
+    label.append(
+        createMissionCheck(mission.id, item),
+        makeEl("span", "mission__name", mission.name)
+    );
+    heading.append(label);
+    body.append(heading, makeEl("p", null, mission.desc));
+
+    if (Array.isArray(mission.cars) && mission.cars.length) {
+        body.append(buildCarList(mission.cars));
+    }
+
+    const important = buildImportant(mission);
+    if (important) body.append(important);
+
+    item.append(num, body);
+    return item;
+};
 
 const buildQuestCard = (quest) => {
     const card = makeEl("article", "quest");
@@ -1016,25 +1141,7 @@ const buildQuestCard = (quest) => {
 
     const track = makeEl("ol", "mission-track");
     quest.missions.forEach((mission, index) => {
-        const item = makeEl("li", "mission");
-        item.dataset.mission = mission.id;
-        if (doneMissions.has(mission.id)) item.classList.add("is-done");
-        const num = makeEl("span", "mission__num", String(index + 1).padStart(2, "0"));
-        num.setAttribute("aria-hidden", "true");
-
-        const body = makeEl("div", "mission__body");
-        const heading = document.createElement("h4");
-        const label = makeEl("label", "mission__label");
-        label.append(
-            createMissionCheck(mission.id, item),
-            makeEl("span", "mission__name", mission.name)
-        );
-        heading.append(label);
-        body.append(heading, makeEl("p", null, mission.desc));
-        const important = buildImportant(mission);
-        if (important) body.append(important);
-        item.append(num, body);
-        track.append(item);
+        track.append(buildMissionEntry(mission, index));
     });
 
     const tip = makeEl("p", "side-quest__tip");
@@ -1045,17 +1152,22 @@ const buildQuestCard = (quest) => {
 };
 
 const buildErrand = (quest) => {
-    const item = makeEl("li", "errand");
-    item.dataset.mission = quest.id;
-    if (doneMissions.has(quest.id)) item.classList.add("is-done");
+    const grouped = Array.isArray(quest.missions) && quest.missions.length > 0;
+    const item = makeEl("li", grouped ? "errand errand--grouped" : "errand");
+    if (!grouped) {
+        item.dataset.mission = quest.id;
+        if (doneMissions.has(quest.id)) item.classList.add("is-done");
+    }
 
     const heading = makeEl("h4", "errand__title");
-    const checkLabel = makeEl("label", "mission__label");
-    checkLabel.append(
-        createMissionCheck(quest.id, item),
-        makeEl("span", "mission__name", quest.name)
-    );
-    heading.append(checkLabel);
+    const name = makeEl("span", "mission__name", quest.name);
+    if (grouped) {
+        heading.append(name);
+    } else {
+        const checkLabel = makeEl("label", "mission__label");
+        checkLabel.append(createMissionCheck(quest.id, item), name);
+        heading.append(checkLabel);
+    }
     item.append(heading);
 
     const meta = buildMissionMeta(quest);
@@ -1073,6 +1185,14 @@ const buildErrand = (quest) => {
 
     const important = buildImportant(quest);
     if (important) item.append(important);
+
+    if (grouped) {
+        const track = makeEl("ol", "mission-track errand__missions");
+        quest.missions.forEach((mission, index) => {
+            track.append(buildMissionEntry(mission, index, "h5"));
+        });
+        item.append(track);
+    }
 
     return item;
 };
@@ -1137,7 +1257,7 @@ function renderChapterContent(type) {
         makeEl(
             "p",
             "chapter__kicker",
-            `Capítulo ${String(chapter.n).padStart(2, "0")} · ${data.meta}`
+            `Capítulo ${String(chapter.n).padStart(2, "0")}${data.meta ? ` · ${data.meta}` : ""}`
         ),
         makeEl("h3", "chapter__title", chapter.title),
         makeEl("p", "chapter__place", chapter.place),
@@ -1154,15 +1274,10 @@ function renderChapterContent(type) {
         return;
     }
 
-    if (type === "principales" || type === "opcionales") {
+    if (type === "principales") {
         const track = makeEl("ol", "mission-track");
-        data.missions.forEach((mission, index) => {
-            track.append(
-                buildMissionRow(
-                    mission,
-                    type === "principales" ? missionNumbers.get(mission.id) : index + 1
-                )
-            );
+        data.missions.forEach((mission) => {
+            track.append(buildMissionRow(mission, missionNumbers.get(mission.id)));
         });
         article.append(track);
     } else if (type === "secundarias") {
@@ -1170,6 +1285,13 @@ function renderChapterContent(type) {
         data.chains.forEach((quest) => list.append(buildQuestCard(quest)));
         article.append(list);
     } else {
+        if (data.missions?.length) {
+            const track = makeEl("ol", "mission-track");
+            data.missions.forEach((mission, index) => {
+                track.append(buildMissionRow(mission, index + 1));
+            });
+            article.append(track);
+        }
         const list = makeEl("ul", "errands");
         data.errands.forEach((quest) => list.append(buildErrand(quest)));
         article.append(list);
