@@ -16,7 +16,7 @@ Guía no oficial de Grand Theft Auto VI en español. Reúne la historia de Jason
 - **Sistemas y mundo:** actividades, economías, personalización, fauna y detalles confirmados.
 - **Los finales:** las cinco ramas verificadas, con sus requisitos, la escena completa, qué deja cada una y cómo verlas todas, junto al mapa de recuentos que circulan (de cuatro a nueve; en foros, dieciséis). El censo de finales y las variantes del epílogo quedan marcados como no confirmados.
 - **Progreso:** las 12 categorías del panel del juego (vehículos, armas, animales, equipo, colecciones, actividades, contactos, bandas, robos, desafíos, historia y trucos) en 1.454 fichas navegables, con apartados y listas de trucos. Recuentos en revisión.
-- **Checklist de 100%:** progreso guardado en el navegador, con reinicio y contador por bloques.
+- **Checklist de 100%:** los 35 requisitos se despliegan en acordeones con consejo y ubicaciones; cuando la guía tiene datos, añaden sublistas reales de elementos marcables (capítulos, clases de vehículo, tipos de arma, tiendas, galerías, tarjetas, etc.). El progreso se guarda en el navegador, con reinicio y contador por bloques.
 - **Actualizaciones:** el historial de notas de parche de GTA VI desde el lanzamiento, versión a versión, con fecha, resumen y lista de cambios.
 - **Consentimiento y borrado:** un banner explica qué guarda `localStorage` (checklist, misiones y lugares visitados del mapa), con aceptar, eliminar todo y un botón «Datos y privacidad» dentro del panel lateral. Eliminar los datos desactiva el guardado y borra las marcas sin vuelta atrás.
 - **Ediciones y recepción:** lo anunciado por Rockstar y el estado de las plataformas.
@@ -104,7 +104,7 @@ La sección **Actualizaciones** lee `data/gta-vi/parches.json`: una entrada por 
 }
 ```
 
-El workflow `gta-newswire` y `data/gta-vi/actualizaciones.json` se mantienen como archivo de las entradas de Rockstar Newswire, pero la página ya no los consulta en tiempo de ejecución.
+El workflow `gta-newswire` sincroniza cada hora `data/gta-vi/actualizaciones.json` con las entradas de Rockstar Newswire (el navegador no puede leer la API de Rockstar por CORS). La sección de Actualizaciones pinta ese archivo y lo sondea cada cinco minutos, así que las notas nuevas aparecen sin recargar en cuanto el workflow las publica.
 
 ## Créditos
 
