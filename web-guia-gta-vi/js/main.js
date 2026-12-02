@@ -6,20 +6,23 @@ import { initMapa } from "./mapa.js";
 document.documentElement.classList.add("js");
 
 const STORAGE_KEY = "gta6-leonida-checklist-v1";
+const DETAIL_STORAGE_KEY = "gta6-leonida-checklist-detail-v1";
 const CAMPAIGN_STORAGE_KEY = "gta6-leonida-campaign-v1";
 const MAP_VISITED_KEY = "gta6-leonida-map-visited-v1";
 const CONSENT_KEY = "gta6-leonida-consent-v1";
 const DECISIONS_STORAGE_KEY = "gta6-leonida-decisions-v1";
 
-const [CHECKLIST, CAMPANA, SECUNDARIAS, PARCHES] = await Promise.all([
+const [CHECKLIST, CAMPANA, SECUNDARIAS, PARCHES, NEWSWIRE, LEGACY_IDS] = await Promise.all([
     loadJSON("checklist.json", []),
     loadJSON("campana.json", { chapters: [], choices: {} }),
     loadJSON("secundarias.json", { chains: [], hidden: [] }),
     loadJSON("parches.json", { notas: [] }),
+    loadJSON("actualizaciones.json", { posts: [] }),
+    loadJSON("progreso-legacy-ids.json", {}),
 ]);
 
 const { chapters: CHAPTERS, choices: MISSION_CHOICES, simulador: SIMULADOR } = CAMPANA;
-const { chains: SIDE_QUESTS, hidden: HIDDEN_QUESTS } = SECUNDARIAS;
+const { chains: SIDE_QUESTS, hidden: HIDDEN_QUESTS, optional: OPTIONAL_QUESTS = [] } = SECUNDARIAS;
 
 const progressResetters = [];
 const progressPersisters = [];
@@ -585,6 +588,79 @@ if (patchListEl) {
     }
 }
 
+/* ---------- Actualizaciones: novedades del Newswire ---------- */
+
+const newswireListEl = document.getElementById("newswire-list");
+
+if (newswireListEl) {
+    const newswireStatus = document.getElementById("newswire-status");
+    let renderedKey = "";
+
+    const renderNewswire = (data) => {
+        const posts = Array.isArray(data?.posts) ? data.posts : [];
+        newswireListEl.replaceChildren();
+
+        if (!posts.length) {
+            if (newswireStatus) newswireStatus.textContent = "Todavía no hay novedades de GTA VI.";
+            return;
+        }
+
+        posts.forEach((post) => {
+            const item = makeEl("li", "newswire__item");
+            const link = makeEl("a", "newswire__link");
+            link.href = post.url;
+            link.target = "_blank";
+            link.rel = "noreferrer noopener";
+
+            if (post.image) {
+                const image = document.createElement("img");
+                image.src = post.image;
+                image.alt = "";
+                image.width = 168;
+                image.height = 94;
+                image.loading = "lazy";
+                image.decoding = "async";
+                link.append(image);
+            }
+
+            const body = makeEl("div", "newswire__body");
+            const date = makeEl("time", "newswire__date", formatDay(post.date));
+            date.setAttribute("datetime", post.date);
+            body.append(date, makeEl("strong", "newswire__title", post.title));
+            link.append(body);
+            item.append(link);
+            newswireListEl.append(item);
+        });
+
+        if (newswireStatus) {
+            newswireStatus.textContent = `${posts.length} novedades · última el ${formatDay(posts[0].date)}`;
+        }
+
+        renderedKey = `${posts.map((post) => post.id).join("|")}@${data.updated ?? ""}`;
+    };
+
+    const checkNewswire = async () => {
+        if (document.visibilityState === "hidden") return;
+
+        try {
+            const response = await fetch("./data/gta-vi/actualizaciones.json", {
+                cache: "no-store",
+            });
+            if (!response.ok) return;
+
+            const data = await response.json();
+            const key = `${(data.posts ?? []).map((post) => post.id).join("|")}@${data.updated ?? ""}`;
+            if (key !== renderedKey) renderNewswire(data);
+        } catch {
+            /* sin conexión: se mantiene la copia que ya está en pantalla */
+        }
+    };
+
+    renderNewswire(NEWSWIRE);
+    window.setInterval(checkNewswire, 5 * 60 * 1000);
+    document.addEventListener("visibilitychange", checkNewswire);
+}
+
 /* ---------- Misiones: cuatro tipos, cinco capítulos ---------- */
 
 const missionContainers = {
@@ -676,21 +752,40 @@ missionTabs.forEach((tab, index) => {
     });
 });
 
+/* Ids estables por nombre: insertar una misión en medio de un capítulo ya no
+   mueve las casillas guardadas. Las fichas pueden fijar su propio id en el JSON. */
+const slugify = (value) =>
+    String(value)
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+
+const stableMissionId = (prefix, mission) => {
+    if (!mission.id) mission.id = `${prefix}-${slugify(mission.name)}`;
+    return mission.id;
+};
+
 CHAPTERS.forEach((chapter) => {
-    chapter.missions.forEach((mission, index) => {
-        mission.id = `m${chapter.n}-${index + 1}`;
-    });
+    chapter.missions.forEach((mission) => stableMissionId("m", mission));
 });
 
 SIDE_QUESTS.forEach((quest) => {
-    quest.missions.forEach((mission, index) => {
-        mission.id = `s-${quest.id}-${index + 1}`;
-    });
+    quest.missions.forEach((mission) => stableMissionId(`s-${quest.id}`, mission));
 });
 
-HIDDEN_QUESTS.forEach((quest, index) => {
-    quest.id = `x-${index + 1}`;
-});
+/* El prefijo "x" marca encargos, no pestaña: mover una ficha entre Extraños y
+   Opcionales conserva su id y el progreso guardado sigue apuntando a ella. */
+const assignErrandId = (quest) => {
+    if (!quest.id) quest.id = `x-${slugify(quest.name)}`;
+    if (Array.isArray(quest.missions)) {
+        quest.missions.forEach((mission) => stableMissionId(quest.id, mission));
+    }
+};
+
+HIDDEN_QUESTS.forEach(assignErrandId);
+OPTIONAL_QUESTS.forEach(assignErrandId);
 
 const allMissions = CHAPTERS.flatMap((chapter) => chapter.missions);
 const missionByName = new Map(allMissions.map((mission) => [mission.name, mission]));
@@ -720,6 +815,49 @@ function saveDecisions() {
         /* el simulador sigue funcionando en memoria */
     }
 }
+
+/* ---------- Migración de los ids posicionales antiguos ---------- */
+
+const LEGACY_ID_PATTERNS = [/^m\d+-\d+$/, /^s-.+-\d+$/, /^x-\d+$/];
+const isLegacyMissionId = (id) => LEGACY_ID_PATTERNS.some((pattern) => pattern.test(id));
+
+function migrateStoredProgress() {
+    if (!Object.keys(LEGACY_IDS).length) return;
+
+    const migrated = new Set();
+    doneMissions.forEach((id) => {
+        const next = LEGACY_IDS[id] ?? (isLegacyMissionId(id) ? null : id);
+        if (next) migrated.add(next);
+    });
+
+    if ([...doneMissions].sort().join("|") !== [...migrated].sort().join("|")) {
+        doneMissions.clear();
+        migrated.forEach((id) => doneMissions.add(id));
+        saveState(doneMissions, CAMPAIGN_STORAGE_KEY);
+    }
+
+    let decisionsChanged = false;
+    Object.keys(decisions).forEach((key) => {
+        const cut = key.lastIndexOf("-");
+        if (cut < 0) return;
+
+        const suffix = key.slice(cut + 1);
+        if (!/^\d+$/.test(suffix)) return;
+
+        const next = LEGACY_IDS[key.slice(0, cut)];
+        if (!next) return;
+
+        const nextKey = `${next}-${suffix}`;
+        if (nextKey === key) return;
+
+        decisions[nextKey] = decisions[key];
+        delete decisions[key];
+        decisionsChanged = true;
+    });
+    if (decisionsChanged) saveDecisions();
+}
+
+migrateStoredProgress();
 
 const buildDecisions = (mission) => {
     const choices = MISSION_CHOICES[mission.name];
@@ -956,22 +1094,42 @@ const chapterData = (type, chapter) => {
         return {
             chains,
             total,
-            meta: `${chains.length} ${chains.length === 1 ? "cadena" : "cadenas"} · ${total} misiones`,
+            meta: `${chains.length} ${chains.length === 1 ? "cadena" : "cadenas"} · ${total} ${total === 1 ? "misión" : "misiones"}`,
         };
     }
 
     if (type === "extranos") {
         const errands = HIDDEN_QUESTS.filter((quest) => Number(quest.chapter) === chapter.n);
+        const total = errands.reduce(
+            (sum, quest) => sum + (Array.isArray(quest.missions) ? quest.missions.length : 1),
+            0
+        );
         return {
             errands,
-            total: errands.length,
-            meta: `${errands.length} ${errands.length === 1 ? "encargo" : "encargos"}`,
+            total,
+            meta: `${errands.length} ${errands.length === 1 ? "encargo" : "encargos"} · ${total} misiones`,
         };
     }
 
-    const missions = chapter.missions.filter((mission) =>
-        type === "opcionales" ? mission.opt : !mission.opt
-    );
+    if (type === "opcionales") {
+        const missions = chapter.missions.filter((mission) => mission.opt);
+        const errands = OPTIONAL_QUESTS.filter((quest) => Number(quest.chapter) === chapter.n);
+        return {
+            missions,
+            errands,
+            total: missions.length + errands.length,
+            meta: [
+                missions.length &&
+                    `${missions.length} ${missions.length === 1 ? "misión" : "misiones"}`,
+                errands.length &&
+                    `${errands.length} ${errands.length === 1 ? "encargo" : "encargos"}`,
+            ]
+                .filter(Boolean)
+                .join(" · "),
+        };
+    }
+
+    const missions = chapter.missions.filter((mission) => !mission.opt);
     return {
         missions,
         total: missions.length,
@@ -983,9 +1141,51 @@ const emptyChapterLabel = (type) =>
     ({
         principales: "Sin misiones principales en este capítulo.",
         secundarias: "Sin cadenas secundarias en este capítulo.",
-        opcionales: "Sin misiones opcionales en este capítulo.",
+        opcionales: "Sin encargos opcionales en este capítulo.",
         extranos: "Sin encargos de Extraños y locos en este capítulo.",
     })[type];
+
+const buildCarList = (cars) => {
+    const list = makeEl("ol", "mission__cars");
+    cars.forEach((car) => {
+        const item = makeEl("li", "mission__car");
+        item.append(
+            makeEl("strong", "mission__car-name", car.name),
+            makeEl("span", "mission__car-place", car.lugar)
+        );
+        list.append(item);
+    });
+    return list;
+};
+
+const buildMissionEntry = (mission, index, tag = "h4") => {
+    const item = makeEl("li", "mission");
+    item.dataset.mission = mission.id;
+    if (doneMissions.has(mission.id)) item.classList.add("is-done");
+
+    const num = makeEl("span", "mission__num", String(index + 1).padStart(2, "0"));
+    num.setAttribute("aria-hidden", "true");
+
+    const body = makeEl("div", "mission__body");
+    const heading = document.createElement(tag);
+    const label = makeEl("label", "mission__label");
+    label.append(
+        createMissionCheck(mission.id, item),
+        makeEl("span", "mission__name", mission.name)
+    );
+    heading.append(label);
+    body.append(heading, makeEl("p", null, mission.desc));
+
+    if (Array.isArray(mission.cars) && mission.cars.length) {
+        body.append(buildCarList(mission.cars));
+    }
+
+    const important = buildImportant(mission);
+    if (important) body.append(important);
+
+    item.append(num, body);
+    return item;
+};
 
 const buildQuestCard = (quest) => {
     const card = makeEl("article", "quest");
@@ -1016,25 +1216,7 @@ const buildQuestCard = (quest) => {
 
     const track = makeEl("ol", "mission-track");
     quest.missions.forEach((mission, index) => {
-        const item = makeEl("li", "mission");
-        item.dataset.mission = mission.id;
-        if (doneMissions.has(mission.id)) item.classList.add("is-done");
-        const num = makeEl("span", "mission__num", String(index + 1).padStart(2, "0"));
-        num.setAttribute("aria-hidden", "true");
-
-        const body = makeEl("div", "mission__body");
-        const heading = document.createElement("h4");
-        const label = makeEl("label", "mission__label");
-        label.append(
-            createMissionCheck(mission.id, item),
-            makeEl("span", "mission__name", mission.name)
-        );
-        heading.append(label);
-        body.append(heading, makeEl("p", null, mission.desc));
-        const important = buildImportant(mission);
-        if (important) body.append(important);
-        item.append(num, body);
-        track.append(item);
+        track.append(buildMissionEntry(mission, index));
     });
 
     const tip = makeEl("p", "side-quest__tip");
@@ -1045,17 +1227,22 @@ const buildQuestCard = (quest) => {
 };
 
 const buildErrand = (quest) => {
-    const item = makeEl("li", "errand");
-    item.dataset.mission = quest.id;
-    if (doneMissions.has(quest.id)) item.classList.add("is-done");
+    const grouped = Array.isArray(quest.missions) && quest.missions.length > 0;
+    const item = makeEl("li", grouped ? "errand errand--grouped" : "errand");
+    if (!grouped) {
+        item.dataset.mission = quest.id;
+        if (doneMissions.has(quest.id)) item.classList.add("is-done");
+    }
 
     const heading = makeEl("h4", "errand__title");
-    const checkLabel = makeEl("label", "mission__label");
-    checkLabel.append(
-        createMissionCheck(quest.id, item),
-        makeEl("span", "mission__name", quest.name)
-    );
-    heading.append(checkLabel);
+    const name = makeEl("span", "mission__name", quest.name);
+    if (grouped) {
+        heading.append(name);
+    } else {
+        const checkLabel = makeEl("label", "mission__label");
+        checkLabel.append(createMissionCheck(quest.id, item), name);
+        heading.append(checkLabel);
+    }
     item.append(heading);
 
     const meta = buildMissionMeta(quest);
@@ -1073,6 +1260,14 @@ const buildErrand = (quest) => {
 
     const important = buildImportant(quest);
     if (important) item.append(important);
+
+    if (grouped) {
+        const track = makeEl("ol", "mission-track errand__missions");
+        quest.missions.forEach((mission, index) => {
+            track.append(buildMissionEntry(mission, index, "h5"));
+        });
+        item.append(track);
+    }
 
     return item;
 };
@@ -1137,7 +1332,7 @@ function renderChapterContent(type) {
         makeEl(
             "p",
             "chapter__kicker",
-            `Capítulo ${String(chapter.n).padStart(2, "0")} · ${data.meta}`
+            `Capítulo ${String(chapter.n).padStart(2, "0")}${data.meta ? ` · ${data.meta}` : ""}`
         ),
         makeEl("h3", "chapter__title", chapter.title),
         makeEl("p", "chapter__place", chapter.place),
@@ -1154,15 +1349,10 @@ function renderChapterContent(type) {
         return;
     }
 
-    if (type === "principales" || type === "opcionales") {
+    if (type === "principales") {
         const track = makeEl("ol", "mission-track");
-        data.missions.forEach((mission, index) => {
-            track.append(
-                buildMissionRow(
-                    mission,
-                    type === "principales" ? missionNumbers.get(mission.id) : index + 1
-                )
-            );
+        data.missions.forEach((mission) => {
+            track.append(buildMissionRow(mission, missionNumbers.get(mission.id)));
         });
         article.append(track);
     } else if (type === "secundarias") {
@@ -1170,6 +1360,13 @@ function renderChapterContent(type) {
         data.chains.forEach((quest) => list.append(buildQuestCard(quest)));
         article.append(list);
     } else {
+        if (data.missions?.length) {
+            const track = makeEl("ol", "mission-track");
+            data.missions.forEach((mission, index) => {
+                track.append(buildMissionRow(mission, index + 1));
+            });
+            article.append(track);
+        }
         const list = makeEl("ul", "errands");
         data.errands.forEach((quest) => list.append(buildErrand(quest)));
         article.append(list);
@@ -1501,12 +1698,16 @@ const bar = $("#check-progress");
 
 if (list) {
     const state = loadState();
+    const detailState = loadState(DETAIL_STORAGE_KEY);
     const total = CHECKLIST.length;
 
     CHECKLIST.forEach((item) => {
         const li = document.createElement("li");
         li.className = "check-item";
         li.dataset.group = item.group;
+
+        const head = document.createElement("div");
+        head.className = "check-item__head";
 
         const label = document.createElement("label");
         const input = document.createElement("input");
@@ -1529,7 +1730,87 @@ if (list) {
 
         text.append(title, detail);
         label.append(input, box, text);
-        li.append(label);
+        head.append(label);
+
+        const subs = Array.isArray(item.items) ? item.items : [];
+        const hasPanel = subs.length > 0 || item.tip || item.where;
+        let panel = null;
+
+        if (hasPanel) {
+            const panelId = `check-panel-${item.id}`;
+            const toggle = document.createElement("button");
+            toggle.type = "button";
+            toggle.className = "check-item__toggle";
+            toggle.dataset.title = item.title;
+            toggle.setAttribute("aria-expanded", "false");
+            toggle.setAttribute("aria-controls", panelId);
+            toggle.setAttribute("aria-label", `Ver consejos y detalle de ${item.title}`);
+
+            const icon = document.createElement("span");
+            icon.className = "material-symbols-rounded";
+            icon.setAttribute("aria-hidden", "true");
+            icon.textContent = "expand_more";
+            toggle.append(icon);
+            head.append(toggle);
+
+            panel = document.createElement("div");
+            panel.className = "check-item__panel";
+            panel.id = panelId;
+            panel.hidden = true;
+
+            if (item.tip) {
+                const tip = document.createElement("p");
+                tip.className = "check-item__tip";
+                tip.append(makeEl("strong", null, "Consejo. "), item.tip);
+                panel.append(tip);
+            }
+
+            if (item.where) {
+                const where = document.createElement("p");
+                where.className = "check-item__where";
+                where.append(makeEl("strong", null, "Dónde mirar. "), item.where);
+                panel.append(where);
+            }
+
+            if (subs.length) {
+                const sublist = document.createElement("ul");
+                sublist.className = "check-sub";
+
+                subs.forEach((sub) => {
+                    const subItem = document.createElement("li");
+                    const subLabel = document.createElement("label");
+                    subLabel.className = "check-sub__label";
+
+                    const subInput = document.createElement("input");
+                    subInput.type = "checkbox";
+                    subInput.value = sub.id;
+                    subInput.checked = detailState.has(sub.id);
+
+                    const subBox = document.createElement("span");
+                    subBox.className = "check-box";
+                    subBox.setAttribute("aria-hidden", "true");
+
+                    const subText = document.createElement("span");
+                    subText.className = "check-sub__text";
+                    subText.append(sub.label);
+
+                    if (sub.where) {
+                        const subWhere = document.createElement("small");
+                        subWhere.textContent = sub.where;
+                        subText.append(subWhere);
+                    }
+
+                    subLabel.append(subInput, subBox, subText);
+                    subItem.append(subLabel);
+                    sublist.append(subItem);
+                });
+
+                panel.append(sublist);
+            }
+        }
+
+        li.append(head);
+        if (panel) li.append(panel);
         list.append(li);
     });
 
@@ -1547,25 +1828,71 @@ if (list) {
 
     update();
 
+    const setChecked = (input, checked, store) => {
+        input.checked = checked;
+        if (checked) store.add(input.value);
+        else store.delete(input.value);
+    };
+
     list.addEventListener("change", (event) => {
         const input = event.target.closest("input[type='checkbox']");
         if (!input) return;
 
-        if (input.checked) state.add(input.value);
-        else state.delete(input.value);
+        const item = input.closest(".check-item");
+        const parent = item?.querySelector(":scope > .check-item__head input[type='checkbox']");
+        const subs = item ? $$(".check-sub input[type='checkbox']", item) : [];
+
+        if (input.closest(".check-sub")) {
+            if (input.checked) detailState.add(input.value);
+            else detailState.delete(input.value);
+        } else {
+            if (input.checked) state.add(input.value);
+            else state.delete(input.value);
+        }
+
+        if (input === parent) {
+            subs.forEach((sub) => setChecked(sub, input.checked, detailState));
+        } else if (parent && subs.length) {
+            setChecked(
+                parent,
+                subs.every((sub) => sub.checked),
+                state
+            );
+        }
 
         saveState(state);
+        saveState(detailState, DETAIL_STORAGE_KEY);
         update();
     });
 
-    $("#check-reset")?.addEventListener("click", () => {
+    list.addEventListener("click", (event) => {
+        const toggle = event.target.closest(".check-item__toggle");
+        if (!toggle) return;
+
+        const expanded = toggle.getAttribute("aria-expanded") === "true";
+        const panel = document.getElementById(toggle.getAttribute("aria-controls"));
+        if (!panel) return;
+
+        toggle.setAttribute("aria-expanded", String(!expanded));
+        toggle.setAttribute(
+            "aria-label",
+            `${expanded ? "Ver" : "Ocultar"} consejos y detalle de ${toggle.dataset.title}`
+        );
+        panel.hidden = expanded;
+    });
+
+    const reset = () => {
         state.clear();
+        detailState.clear();
         saveState(state);
+        saveState(detailState, DETAIL_STORAGE_KEY);
         $$("input[type='checkbox']", list).forEach((input) => {
             input.checked = false;
         });
         update();
-    });
+    };
+
+    $("#check-reset")?.addEventListener("click", reset);
 
     $$(".checklist__filters .chip").forEach((chip) => {
         chip.addEventListener("click", () => {
@@ -1580,15 +1907,12 @@ if (list) {
         });
     });
 
-    progressResetters.push(() => {
-        state.clear();
-        $$("input[type='checkbox']", list).forEach((input) => {
-            input.checked = false;
-        });
-        update();
-    });
+    progressResetters.push(reset);
 
-    progressPersisters.push(() => saveState(state));
+    progressPersisters.push(() => {
+        saveState(state);
+        saveState(detailState, DETAIL_STORAGE_KEY);
+    });
 }
 
 /* ---------- Consentimiento de almacenamiento ---------- */
@@ -1755,6 +2079,7 @@ storageConfirmDelete?.addEventListener("click", () => {
     if (store) {
         try {
             store.removeItem(STORAGE_KEY);
+            store.removeItem(DETAIL_STORAGE_KEY);
             store.removeItem(CAMPAIGN_STORAGE_KEY);
             store.removeItem(MAP_VISITED_KEY);
             store.removeItem(CONSENT_KEY);
