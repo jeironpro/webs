@@ -54,7 +54,7 @@ web-guia-gta-vi/
 │   ├── campana.json     # 111 misiones, sus decisiones y el simulador de final
 │   ├── checklist.json   # requisitos del 100%
 │   ├── contenido.json   # portada, cifras, ticker y 13 secciones editoriales
-│   ├── oculto.json      # 34 secretos, armas, vehículos, lugares y colecciones ocultas
+│   ├── oculto.json      # 42 secretos, armas, vehículos, lugares, garajes y colecciones ocultas
 │   ├── ubicaciones.json # más de 4.700 ubicaciones del mapa por capas
 │   ├── progreso.json    # 12 categorías y 1.454 fichas
 │   ├── progreso-legacy-ids.json # ids antiguos de misión para migrar el progreso guardado
