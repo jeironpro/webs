@@ -30,17 +30,41 @@ const makeEl = (tag, className, text) => {
     return node;
 };
 
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+const TROPHY_SHAPES = [
+    { d: "M20 8h24v10a12 12 0 0 1-24 0V8Z", fill: "currentColor" },
+    {
+        d: "M20 12H10a10 10 0 0 0 10 12M44 12h10a10 10 0 0 1-10 12",
+        fill: "none",
+        stroke: "currentColor",
+        "stroke-width": "3",
+        "stroke-linecap": "round",
+    },
+    { d: "M30 30h4v8h-4z", fill: "currentColor" },
+    { d: "M22 50h20l-4-10H26l-4 10Z", fill: "currentColor" },
+    {
+        d: "M18 54h28",
+        stroke: "currentColor",
+        "stroke-width": "3",
+        "stroke-linecap": "round",
+    },
+];
+
 const trophyIcon = (className = "trofeo__glyph") => {
-    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    const svg = document.createElementNS(SVG_NS, "svg");
     svg.setAttribute("viewBox", "0 0 64 64");
     svg.setAttribute("aria-hidden", "true");
     svg.classList.add(...className.split(" "));
-    svg.innerHTML =
-        '<path d="M20 8h24v10a12 12 0 0 1-24 0V8Z" fill="currentColor"/>' +
-        '<path d="M20 12H10a10 10 0 0 0 10 12M44 12h10a10 10 0 0 1-10 12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>' +
-        '<path d="M30 30h4v8h-4z" fill="currentColor"/>' +
-        '<path d="M22 50h20l-4-10H26l-4 10Z" fill="currentColor"/>' +
-        '<path d="M18 54h28" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>';
+
+    TROPHY_SHAPES.forEach((shape) => {
+        const path = document.createElementNS(SVG_NS, "path");
+        Object.entries(shape).forEach(([attribute, value]) => {
+            path.setAttribute(attribute, value);
+        });
+        svg.append(path);
+    });
+
     return svg;
 };
 
