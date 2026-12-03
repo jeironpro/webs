@@ -11,6 +11,7 @@ const TYPES = {
     vehiculo: { label: "Vehículo", icon: "directions_car" },
     arma: { label: "Arma", icon: "sports_martial_arts" },
     lugar: { label: "Lugar", icon: "place" },
+    garaje: { label: "Garaje", icon: "garage" },
     objeto: { label: "Objeto", icon: "diamond" },
 };
 
