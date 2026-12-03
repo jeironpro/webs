@@ -178,25 +178,31 @@ document.addEventListener("keydown", (event) => {
 /* ---------- Vistas por sección ---------- */
 
 const navLinks = $$("#nav a");
-const missionsNavToggle = $("#nav-misiones-toggle");
-const missionsNavSub = $("#nav-misiones-sub");
+const navGroups = $$("#nav .nav__toggle").map((toggle) => {
+    const sub = document.getElementById(toggle.getAttribute("aria-controls"));
+    const set = (open) => {
+        if (!sub) return;
+        toggle.setAttribute("aria-expanded", String(open));
+        sub.hidden = !open;
+    };
 
-const setMissionsNav = (open) => {
-    if (!missionsNavToggle || !missionsNavSub) return;
-    missionsNavToggle.setAttribute("aria-expanded", String(open));
-    missionsNavSub.hidden = !open;
+    toggle.addEventListener("click", () => {
+        set(toggle.getAttribute("aria-expanded") !== "true");
+    });
+
+    toggle.addEventListener("keydown", (event) => {
+        if (event.key !== "Escape") return;
+        if (toggle.getAttribute("aria-expanded") !== "true") return;
+        event.preventDefault();
+        set(false);
+    });
+
+    return { toggle, sub, set };
+});
+
+const setNavGroup = (id, open) => {
+    navGroups.find((group) => group.toggle.id === id)?.set(open);
 };
-
-missionsNavToggle?.addEventListener("click", () => {
-    setMissionsNav(missionsNavToggle.getAttribute("aria-expanded") !== "true");
-});
-
-missionsNavToggle?.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape") return;
-    if (missionsNavToggle.getAttribute("aria-expanded") !== "true") return;
-    event.preventDefault();
-    setMissionsNav(false);
-});
 
 const mainEl = $("#contenido");
 const heroEl = $("#inicio");
@@ -216,6 +222,8 @@ const VIEW_LABELS = {
     oculto: "Oculto",
     finales: "Finales",
     progreso: "Progreso",
+    trucos: "Trucos",
+    trofeos: "Trofeos",
     dinero: "Dinero",
     checklist: "100%",
     actualizaciones: "Actualizaciones",
@@ -312,8 +320,10 @@ const showView = (view, target = null, options = {}) => {
     if (view.id === "misiones") {
         applyMissionsTab(getMissionsTab());
         syncMissionsHash(getMissionsTab());
-        setMissionsNav(true);
+        setNavGroup("nav-misiones-toggle", true);
     }
+
+    if (view.id === "trucos") setNavGroup("nav-trucos-toggle", true);
 
     renderPager(view);
     scrollToElement(target && !view.els.includes(target) ? target : null);

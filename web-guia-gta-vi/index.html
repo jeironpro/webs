@@ -27,7 +27,11 @@
         <link rel="stylesheet" href="./css/styles.css" />
         <script type="module" src="./js/main.js"></script>
         <script type="module" src="./js/progress.js"></script>
+        <script src="./assets/vendor/gsap.min.js" defer></script>
+        <script src="./assets/vendor/ScrollTrigger.min.js" defer></script>
         <script type="module" src="./js/oculto.js"></script>
+        <script type="module" src="./js/trucos.js"></script>
+        <script type="module" src="./js/trofeos.js"></script>
     </head>
     <body>
         <a class="skip" href="#contenido">Saltar al contenido</a>
@@ -110,6 +114,30 @@
                     <a href="#oculto">Oculto</a>
                     <a href="#finales">Finales</a>
                     <a href="#progreso">Progreso</a>
+                    <div class="nav__group">
+                        <button
+                            class="nav__parent nav__toggle"
+                            id="nav-trucos-toggle"
+                            type="button"
+                            aria-expanded="false"
+                            aria-controls="nav-trucos-sub"
+                        >
+                            <span>Trucos</span>
+                            <span class="material-symbols-rounded nav__chevron" aria-hidden="true"
+                                >expand_more</span
+                            >
+                        </button>
+                        <div
+                            class="nav__sub"
+                            id="nav-trucos-sub"
+                            aria-label="Trucos por consola"
+                            hidden
+                        >
+                            <a href="#trucos" data-cheats-platform="ps5">PS5</a>
+                            <a href="#trucos" data-cheats-platform="xb">Xbox Series X|S</a>
+                        </div>
+                    </div>
+                    <a href="#trofeos">Trofeos</a>
                     <a href="#checklist">100%</a>
                     <a href="#actualizaciones">Actualizaciones</a>
                     <a href="#ediciones">Ediciones</a>
@@ -2383,6 +2411,163 @@
                             rel="noreferrer noopener"
                             >página oficial de medios</a
                         >.
+                    </p>
+                </div>
+            </section>
+
+            <!-- TRUCOS -->
+            <section class="section" id="trucos" aria-labelledby="trucos-title">
+                <div class="wrap">
+                    <header class="section__head reveal">
+                        <p class="eyebrow">Trucos</p>
+                        <h2 class="section__title" id="trucos-title">
+                            Los 61 códigos,<br /><span class="text-gradient">por consola</span>
+                        </h2>
+                        <p class="section__lede">
+                            Todos los trucos de GTA VI con su secuencia, su efecto y el reto que hay
+                            que superar para desbloquearlos. Elige PS5 o Xbox Series X|S: la
+                            combinación de flechas es la misma en las dos consolas y solo cambian
+                            los botones que abren el menú del teléfono.
+                        </p>
+                    </header>
+
+                    <p class="campaign__warning reveal">
+                        <strong>Antes de usarlos.</strong> Un truco bloquea los trofeos y el
+                        guardado durante el resto de la sesión. Guarda la partida antes de probarlos
+                        y recarga cuando termines.
+                    </p>
+
+                    <div class="cheats__panel reveal">
+                        <div
+                            class="cheats__tabs"
+                            id="trucos-platforms"
+                            role="group"
+                            aria-label="Consola"
+                        ></div>
+                        <p class="cheats__how" id="trucos-how"></p>
+                    </div>
+
+                    <div class="secrets__toolbar reveal">
+                        <div
+                            class="secrets__filters"
+                            id="trucos-filters"
+                            role="group"
+                            aria-label="Filtrar trucos por categoría"
+                        ></div>
+                        <p class="secrets__count" id="trucos-count" aria-live="polite"></p>
+                    </div>
+
+                    <div class="cheats reveal" id="trucos-grid"></div>
+
+                    <noscript>
+                        <p class="note">Activa JavaScript para ver los 61 trucos por consola.</p>
+                    </noscript>
+
+                    <p class="secrets__sources reveal">
+                        Fuentes:
+                        <a
+                            href="https://www.gtabase.com/gta-6/cheats/"
+                            target="_blank"
+                            rel="noopener"
+                            >GTA Base</a
+                        >,
+                        <a href="https://tracker.gg/gta6/cheats" target="_blank" rel="noopener"
+                            >Tracker Network</a
+                        >
+                        y
+                        <a
+                            href="https://www.gtaboom.com/gta-6-cheats-9nd6"
+                            target="_blank"
+                            rel="noopener"
+                            >GTA BOOM</a
+                        >. Contrastado con IGN, GameLeap y SuperCheats. Rockstar no publica una
+                        lista oficial.
+                    </p>
+                </div>
+            </section>
+
+            <!-- TROFEOS -->
+            <section class="section section--alt" id="trofeos" aria-labelledby="trofeos-title">
+                <div class="wrap trophies__wrap">
+                    <span class="trophies__glow" aria-hidden="true"></span>
+
+                    <header class="section__head reveal">
+                        <p class="eyebrow">Trofeos</p>
+                        <h2 class="section__title" id="trofeos-title">
+                            55 trofeos,<br /><span class="text-gradient">un platino</span>
+                        </h2>
+                        <p class="section__lede">
+                            La lista completa de PS5 y Xbox Series X|S: un platino, dos oros, seis
+                            platas y 46 bronces. Marca los que ya tengas para ver cuánto te falta;
+                            las tarjetas ocultas guardan los nombres de la historia hasta que las
+                            descubras.
+                        </p>
+                    </header>
+
+                    <div class="trophies__stats reveal">
+                        <div class="trophies__ring" aria-hidden="true">
+                            <svg viewBox="0 0 120 120" focusable="false">
+                                <circle class="trophies__ring-track" cx="60" cy="60" r="52" />
+                                <circle
+                                    class="trophies__ring-fill"
+                                    id="trofeos-ring"
+                                    cx="60"
+                                    cy="60"
+                                    r="52"
+                                />
+                            </svg>
+                            <p class="trophies__ring-value">
+                                <strong id="trofeos-percent">0</strong><span>%</span>
+                            </p>
+                        </div>
+                        <ul class="trophies__counts">
+                            <li><strong id="trofeos-earned">0</strong><span>conseguidos</span></li>
+                            <li><strong id="trofeos-total">55</strong><span>en total</span></li>
+                            <li><strong>1</strong><span>platino</span></li>
+                            <li><strong id="trofeos-score">1000</strong><span>GS en Xbox</span></li>
+                        </ul>
+                        <p class="trophies__note" id="trofeos-note">
+                            Ninguno marcado todavía. Pulsa una tarjeta para apuntarlo.
+                        </p>
+                    </div>
+
+                    <div class="secrets__toolbar reveal">
+                        <div
+                            class="secrets__filters"
+                            id="trofeos-filters"
+                            role="group"
+                            aria-label="Filtrar trofeos por rango"
+                        ></div>
+                        <p class="secrets__count" id="trofeos-count" aria-live="polite"></p>
+                    </div>
+
+                    <div class="trophies reveal" id="trofeos-grid"></div>
+
+                    <noscript>
+                        <p class="note">Activa JavaScript para ver y marcar los 55 trofeos.</p>
+                    </noscript>
+
+                    <p class="secrets__sources reveal">
+                        Fuentes:
+                        <a
+                            href="https://allthings.how/gta-6-trophy-list-achievements/"
+                            target="_blank"
+                            rel="noopener"
+                            >All Things How</a
+                        >,
+                        <a
+                            href="https://www.eurogamer.net/gta-6-trophy-achievements"
+                            target="_blank"
+                            rel="noopener"
+                            >Eurogamer</a
+                        >
+                        y
+                        <a
+                            href="https://www.powerpyx.com/gta-6-trophy-guide-roadmap/"
+                            target="_blank"
+                            rel="noopener"
+                            >PowerPyx</a
+                        >. El progreso se guarda solo en este navegador.
                     </p>
                 </div>
             </section>
