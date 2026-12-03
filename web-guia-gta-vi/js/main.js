@@ -1176,6 +1176,10 @@ const buildMissionEntry = (mission, index, tag = "h4") => {
     heading.append(label);
     body.append(heading, makeEl("p", null, mission.desc));
 
+    if (mission.place) {
+        body.append(buildFactRow("Dónde", mission.place, "mission__place", null));
+    }
+
     if (Array.isArray(mission.cars) && mission.cars.length) {
         body.append(buildCarList(mission.cars));
     }
@@ -1226,6 +1230,12 @@ const buildQuestCard = (quest) => {
     return card;
 };
 
+const buildFactRow = (label, value, rowClass = "errand__row", labelClass = "errand__label") => {
+    const row = makeEl("p", rowClass);
+    row.append(makeEl("span", labelClass, label), document.createTextNode(value));
+    return row;
+};
+
 const buildErrand = (quest) => {
     const grouped = Array.isArray(quest.missions) && quest.missions.length > 0;
     const item = makeEl("li", grouped ? "errand errand--grouped" : "errand");
@@ -1249,13 +1259,12 @@ const buildErrand = (quest) => {
     if (meta) item.append(meta);
 
     [
+        ["Dónde", quest.place],
         ["Cómo empieza", quest.start],
         ["Qué hay que hacer", quest.steps],
         ["Recompensa", quest.reward],
     ].forEach(([label, value]) => {
-        const row = makeEl("p", "errand__row");
-        row.append(makeEl("span", "errand__label", label), value);
-        item.append(row);
+        if (value) item.append(buildFactRow(label, value));
     });
 
     const important = buildImportant(quest);
