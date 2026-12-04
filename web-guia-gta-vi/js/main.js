@@ -518,7 +518,6 @@ if (patchListEl) {
     const patchStatus = document.getElementById("patches-status");
     const patches = Array.isArray(PARCHES.notas) ? PARCHES.notas : [];
 
-    patchListEl.replaceChildren();
     patches.forEach((patch) => {
         const item = makeEl("li", "patch");
 
@@ -1723,7 +1722,6 @@ if (list) {
     const detailState = loadState(DETAIL_STORAGE_KEY);
     const total = CHECKLIST.length;
 
-    list.replaceChildren();
     CHECKLIST.forEach((item) => {
         const li = document.createElement("li");
         li.className = "check-item";
