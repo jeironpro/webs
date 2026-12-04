@@ -518,6 +518,12 @@ function init(data) {
     renderList();
     updateStats();
 
+    window.addEventListener("gta:datos-borrados", () => {
+        earned.clear();
+        renderList();
+        updateStats();
+    });
+
     if (animated && ScrollTrigger) {
         ScrollTrigger.create({
             trigger: section,
