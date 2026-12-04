@@ -1375,5 +1375,6 @@ export async function initMapa() {
     updateProgress();
     applyDrawerState(false);
     if (!places.length && count) count.textContent = "No se pudo cargar el mapa";
+    document.getElementById("map-skeleton")?.remove();
     paint();
 }

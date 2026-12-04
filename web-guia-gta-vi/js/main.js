@@ -11,6 +11,8 @@ const CAMPAIGN_STORAGE_KEY = "gta6-leonida-campaign-v1";
 const MAP_VISITED_KEY = "gta6-leonida-map-visited-v1";
 const CONSENT_KEY = "gta6-leonida-consent-v1";
 const DECISIONS_STORAGE_KEY = "gta6-leonida-decisions-v1";
+const TROPHIES_STORAGE_KEY = "gta6-leonida-trofeos-v1";
+const PLATFORM_STORAGE_KEY = "gta6-leonida-trucos-platform-v1";
 
 const [CHECKLIST, CAMPANA, SECUNDARIAS, PARCHES, NEWSWIRE, LEGACY_IDS] = await Promise.all([
     loadJSON("checklist.json", []),
@@ -1952,22 +1954,66 @@ const plural = (count, singular, pluralForm) => `${count} ${count === 1 ? singul
 
 const countSavedProgress = () => {
     const store = getStore();
-    const empty = { checklist: 0, campaign: 0, places: 0 };
+    const empty = {
+        checklist: 0,
+        campaign: 0,
+        places: 0,
+        trophies: 0,
+        decisions: 0,
+        platform: "",
+    };
     if (!store) return empty;
 
     try {
         const checklist = JSON.parse(store.getItem(STORAGE_KEY) ?? "[]");
         const campaign = JSON.parse(store.getItem(CAMPAIGN_STORAGE_KEY) ?? "[]");
         const places = JSON.parse(store.getItem(MAP_VISITED_KEY) ?? "[]");
+        const trophies = JSON.parse(store.getItem(TROPHIES_STORAGE_KEY) ?? "[]");
+        const decisions = JSON.parse(store.getItem(DECISIONS_STORAGE_KEY) ?? "{}");
+        const platform = store.getItem(PLATFORM_STORAGE_KEY);
         return {
             checklist: Array.isArray(checklist) ? checklist.length : 0,
             campaign: Array.isArray(campaign) ? campaign.length : 0,
             places: Array.isArray(places) ? places.length : 0,
+            trophies: Array.isArray(trophies) ? trophies.length : 0,
+            decisions:
+                decisions && typeof decisions === "object" && !Array.isArray(decisions)
+                    ? Object.keys(decisions).length
+                    : 0,
+            platform: typeof platform === "string" ? platform : "",
         };
     } catch {
         return empty;
     }
 };
+
+const savedPieces = (saved) => {
+    const pieces = [
+        `${plural(saved.checklist, "requisito", "requisitos")} de la checklist`,
+        `${plural(saved.campaign, "misión", "misiones")} de Misiones`,
+        `${plural(saved.trophies, "trofeo", "trofeos")}`,
+        `${plural(saved.places, "lugar", "lugares")} del mapa`,
+    ];
+    if (saved.platform) pieces.push("la consola elegida en Trucos");
+    if (saved.decisions)
+        pieces.push(`${plural(saved.decisions, "decisión", "decisiones")} del simulador`);
+    return pieces;
+};
+
+const joinPieces = (pieces) =>
+    pieces.length < 2
+        ? pieces[0]
+        : `${pieces.slice(0, -1).join(", ")} y ${pieces[pieces.length - 1]}`;
+
+const hasSavedProgress = (saved) =>
+    Boolean(
+        saved.checklist ||
+        saved.campaign ||
+        saved.places ||
+        saved.trophies ||
+        saved.decisions ||
+        saved.platform
+    );
 
 const consentMessage = () => {
     const status = consentStatus();
@@ -1977,15 +2023,15 @@ const consentMessage = () => {
         return "Este navegador bloquea el almacenamiento local: el progreso no se puede guardar.";
     }
     if (status === "granted") {
-        return `Guardado activo: ${plural(saved.checklist, "requisito", "requisitos")} de la checklist, ${plural(saved.campaign, "misión", "misiones")} de Misiones y ${plural(saved.places, "lugar", "lugares")} del mapa.`;
+        return `Guardado activo: ${joinPieces(savedPieces(saved))}.`;
     }
     if (status === "denied") {
         return "Guardado desactivado y datos eliminados. Las marcas de esta visita no se guardarán.";
     }
-    if (saved.checklist || saved.campaign || saved.places) {
-        return `Hay ${plural(saved.checklist, "requisito", "requisitos")}, ${plural(saved.campaign, "misión", "misiones")} y ${plural(saved.places, "lugar", "lugares")} guardados de una visita anterior. Acepta para seguir guardando.`;
+    if (hasSavedProgress(saved)) {
+        return `Quedan guardados de una visita anterior: ${joinPieces(savedPieces(saved))}. Acepta para seguir guardando.`;
     }
-    return "Todavía no has aceptado el guardado. Puedes seguir marcando casillas y lugares, pero se perderán al cerrar.";
+    return "Todavía no has aceptado el guardado. Puedes seguir marcando casillas, trofeos y lugares, pero se perderán al cerrar.";
 };
 
 const updateStorageBanner = (message = consentMessage()) => {
@@ -2073,11 +2119,10 @@ storageAccept?.addEventListener("click", () => {
 
 storageDelete?.addEventListener("click", () => {
     const saved = countSavedProgress();
-    const total = saved.checklist + saved.campaign + saved.places;
 
     if (storageConfirmText) {
-        storageConfirmText.textContent = total
-            ? `Se borrarán ${plural(saved.checklist, "requisito", "requisitos")} de la checklist, ${plural(saved.campaign, "misión", "misiones")} de Misiones y ${plural(saved.places, "lugar", "lugares")} del mapa. No se puede deshacer.`
+        storageConfirmText.textContent = hasSavedProgress(saved)
+            ? `Se borrarán ${joinPieces(savedPieces(saved))}. No se puede deshacer.`
             : "Todavía no hay datos guardados. Al continuar, el guardado queda desactivado y no se guardará nada en este navegador.";
     }
 
@@ -2101,6 +2146,9 @@ storageConfirmDelete?.addEventListener("click", () => {
             store.removeItem(DETAIL_STORAGE_KEY);
             store.removeItem(CAMPAIGN_STORAGE_KEY);
             store.removeItem(MAP_VISITED_KEY);
+            store.removeItem(TROPHIES_STORAGE_KEY);
+            store.removeItem(PLATFORM_STORAGE_KEY);
+            store.removeItem(DECISIONS_STORAGE_KEY);
             store.removeItem(CONSENT_KEY);
             store.setItem(CONSENT_KEY, "denied");
         } catch {

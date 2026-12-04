@@ -20,7 +20,7 @@ Guía no oficial de Grand Theft Auto VI en español. Reúne la historia de Jason
 - **Trofeos:** los 55 trofeos de PS5 y Xbox Series X|S con su rango y su descripción, filtros por platino, oro, plata y bronce, y 28 fichas ocultas que se destapan a mano. Cada tarjeta se marca y se guarda en el navegador, y al conseguirlo se dispara una celebración a pantalla completa con rayos, destellos y partículas; el anillo de progreso, el contador y las fichas ocultas también se animan con GSAP. Las fichas destapadas siguen destapadas al cambiar de filtro.
 - **Checklist de 100%:** los 35 requisitos se despliegan en acordeones con consejo y ubicaciones; cuando la guía tiene datos, añaden sublistas reales de elementos marcables (capítulos, clases de vehículo, tipos de arma, tiendas, galerías, tarjetas, etc.). El progreso se guarda en el navegador, con reinicio y contador por bloques.
 - **Actualizaciones:** el historial de notas de parche de GTA VI desde el lanzamiento, versión a versión, con fecha, resumen y lista de cambios.
-- **Consentimiento y borrado:** un banner explica qué guarda `localStorage` (checklist, misiones y lugares visitados del mapa), con aceptar, eliminar todo y un botón «Datos y privacidad» dentro del panel lateral. Eliminar los datos desactiva el guardado y borra las marcas sin vuelta atrás.
+- **Consentimiento y borrado:** un banner explica qué guarda `localStorage` (checklist, misiones y decisiones del simulador, trofeos marcados, consola elegida en Trucos y lugares visitados del mapa), con aceptar, eliminar todo y un botón «Datos y privacidad» dentro del panel lateral. Eliminar los datos desactiva el guardado y borra todas esas marcas, trofeos y la consola elegida sin vuelta atrás.
 - **Ediciones y recepción:** lo anunciado por Rockstar y el estado de las plataformas.
 
 ## Cómo abrirla
@@ -80,7 +80,7 @@ web-guia-gta-vi/
 - HTML, CSS y JavaScript vanilla. La única dependencia de ejecución es GSAP + ScrollTrigger, incluida en `assets/vendor/` para animar los trofeos; el resto no usa librerías.
 - Sin `!important`; los colores viven en tokens de `:root` y las media queries usan rangos (`width <= …`) como el resto del monorepo.
 - Texto en español, navegación por teclado, enlaces de salto y respeto por `prefers-reduced-motion`.
-- El progreso de la checklist, las misiones, las decisiones del simulador, los trofeos marcados y los lugares visitados del mapa se guarda en `localStorage` del navegador.
+- El progreso de la checklist, las misiones, las decisiones del simulador, los trofeos marcados, la consola elegida en Trucos y los lugares visitados del mapa se guarda en `localStorage` del navegador.
 - Los datos de misiones, checklist, mapa, secundarias, oculto, progreso, trucos, trofeos, parches y el contenido editorial viven en `data/gta-vi/*.json`; el HTML y el CSS no duplican catálogos.
 - Los iconos (privacidad y controles del mapa) usan Material Symbols Rounded (Google Icons).
 - Tipografía: Anton para titulares y Jost para el texto, el mismo par que usa GTA6 Land.
