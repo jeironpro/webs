@@ -1,6 +1,6 @@
 /* Guía GTA VI · Trofeos interactivos con animación GSAP */
 
-import { loadJSON } from "./data.js";
+import { loadJSON, whenVisible } from "./data.js";
 
 const STORAGE_KEY = "gta6-leonida-trofeos-v1";
 const CONSENT_KEY = "gta6-leonida-consent-v1";
@@ -288,10 +288,12 @@ function init(data) {
         }
 
         document.body.append(node);
+        document.body.classList.add("is-bursting");
 
         const timeline = gsap.timeline({
             onComplete: () => {
                 node.remove();
+                document.body.classList.remove("is-bursting");
                 burst = null;
             },
         });
@@ -540,5 +542,7 @@ function init(data) {
     }
 }
 
-const data = await loadJSON("trofeos.json", { trofeos: [] });
-init(data);
+whenVisible(section, async () => {
+    const data = await loadJSON("trofeos.json", { trofeos: [] });
+    init(data);
+});
