@@ -1,6 +1,6 @@
 /* Guía GTA VI · Trucos: códigos por plataforma, categorías y secuencias */
 
-import { loadJSON } from "./data.js";
+import { loadJSON, whenVisible } from "./data.js";
 
 const ARROWS = { up: "↑", right: "→", down: "↓", left: "←" };
 const ARROW_NAMES = { up: "arriba", right: "derecha", down: "abajo", left: "izquierda" };
@@ -38,6 +38,18 @@ const savePlatform = (id) => {
         /* sin almacenamiento: la elección solo dura la sesión */
     }
 };
+
+/* Los enlaces «ver trucos de PS5/Xbox» pueden pulsarse antes de que la sección
+   se haya inicializado: se guarda la consola y se aplica al montar. */
+let applyPlatform = null;
+
+document.addEventListener("click", (event) => {
+    const link = event.target.closest("[data-cheats-platform]");
+    if (!link) return;
+    const id = link.dataset.cheatsPlatform;
+    savePlatform(id);
+    if (applyPlatform) applyPlatform(id);
+});
 
 function buildPlatformTabs(platforms, onSelect) {
     const buttons = new Map();
@@ -148,6 +160,7 @@ function initWithData(data) {
     }
 
     const categoryLabels = new Map(categories.map((category) => [category.id, category.label]));
+    applyPlatform = selectPlatform;
     let platformId = loadPlatform(platforms);
     let filterId = "all";
 
@@ -205,12 +218,10 @@ function initWithData(data) {
         buildFilters(categories, cheats, filterId, selectFilter);
     }
 
-    document.querySelectorAll("[data-cheats-platform]").forEach((link) => {
-        link.addEventListener("click", () => selectPlatform(link.dataset.cheatsPlatform));
-    });
-
     selectPlatform(platformId);
 }
 
-const data = await loadJSON("trucos.json", { platforms: [], categories: [], cheats: [] });
-initWithData(data);
+whenVisible(document.getElementById("trucos"), async () => {
+    const data = await loadJSON("trucos.json", { platforms: [], categories: [], cheats: [] });
+    initWithData(data);
+});

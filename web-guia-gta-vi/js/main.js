@@ -355,6 +355,9 @@ const route = (hash, options = {}) => {
 
     if (!view) return;
     showView(view, element, options);
+
+    document.documentElement.dataset.guideRoute = "1";
+    document.dispatchEvent(new CustomEvent("guide:route", { detail: { id: view.id } }));
 };
 
 document.addEventListener("click", (event) => {
@@ -800,7 +803,6 @@ HIDDEN_QUESTS.forEach(assignErrandId);
 OPTIONAL_QUESTS.forEach(assignErrandId);
 
 const allMissions = CHAPTERS.flatMap((chapter) => chapter.missions);
-const missionByName = new Map(allMissions.map((mission) => [mission.name, mission]));
 
 const mainMissions = allMissions.filter((mission) => !mission.opt);
 const missionNumbers = new Map(mainMissions.map((mission, index) => [mission.id, index + 1]));
@@ -1479,148 +1481,233 @@ const ENDING_INFO = {
         text: "Aceptas el trato y Méndez los traiciona: se saltan el puente y el capítulo 5, y no hay escena de Cal.",
         anchor: "final-trato",
     },
+    torre: {
+        tag: "Fuera del puente",
+        title: "Final de la azotea",
+        text: "Con la relación en Not So Hot o Running on Empty la pareja no llega al puente: el capítulo termina en la torre de Giorgio Gallo, con «Defend Jason» o «Stay Down».",
+        anchor: "finales",
+    },
 };
 
-const SIM_BASE = SIMULADOR?.base ?? { confianza: 4, perfil: 1, ahorros: 1900000 };
-const SIM_LIMITS = SIMULADOR?.umbrales ?? {
-    confianza: 7,
-    perfil: 2,
-    ahorros: 2000000,
-    separados: 2,
-    ahorrosMinimos: 500000,
+const SIM_RELATIONSHIPS = [
+    ["running", "Running on Empty (1/4)"],
+    ["notso", "Not So Hot (2/4)"],
+    ["crazy", "Crazy in Love (3/4)"],
+    ["hot", "Hot Together (4/4)"],
+];
+
+const SIM_PROFILES = [
+    ["professional", "Profesional", true],
+    ["hardened", "Endurecido", true],
+    ["violent", "Violento", false],
+    ["psycho", "Psicópata", false],
+    ["irredeemable", "Irredimible", false],
+];
+
+const SIM_DEFAULTS = {
+    relationship: "hot",
+    jason: "professional",
+    lucia: "professional",
+    savings: 2000000,
+    mendez: "shoot",
+    bridge: "swim",
+    exit: "press",
 };
 
-const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
+const SIM_SAVINGS_GOAL = SIMULADOR?.umbrales?.ahorros ?? 2000000;
 
 const money = (value) => `${Math.max(0, Math.round(value)).toLocaleString("es-ES")} $`;
 
-const computeSimulation = () => {
-    const stats = { ...SIM_BASE };
+const cleanProfile = (value) => SIM_PROFILES.find(([id]) => id === value)?.[2] ?? false;
 
-    CHAPTERS.forEach((chapter) => {
-        chapter.missions.forEach((mission) => {
-            const choices = MISSION_CHOICES[mission.name];
-            if (!choices) return;
-
-            choices.forEach((decision, decisionIndex) => {
-                const pick = decisions[`${mission.id}-${decisionIndex}`];
-                if (pick === undefined) return;
-
-                const delta = decision.sim?.[pick];
-                if (!delta) return;
-
-                stats.confianza += delta.confianza ?? 0;
-                stats.perfil += delta.perfil ?? 0;
-                stats.ahorros += delta.ahorros ?? 0;
-            });
-        });
-    });
-
-    stats.confianza = clamp(stats.confianza, 0, 10);
-    stats.perfil = clamp(stats.perfil, 0, 5);
-    stats.ahorros = Math.max(0, stats.ahorros);
-    return stats;
-};
-
-const isOptionChosen = (missionName, optionLabel) => {
-    const mission = missionByName.get(missionName);
-    const choices = MISSION_CHOICES[missionName];
-    if (!mission || !choices) return false;
-
-    return choices.some((decision, decisionIndex) =>
-        decision.opts.some(
-            ([label], optionIndex) =>
-                label === optionLabel && decisions[`${mission.id}-${decisionIndex}`] === optionIndex
-        )
-    );
-};
-
-const resolveEnding = (stats) => {
-    if (isOptionChosen("Protective Custody", "Aceptar el trato")) return "trato";
-    if (isOptionChosen("The End of the Road", "No rendirse")) return "cartucho";
-
-    if (isOptionChosen("The End of the Road", "Nadar para ello")) {
-        if (stats.perfil > SIM_LIMITS.perfil) return "coche";
-        const meets =
-            stats.confianza >= SIM_LIMITS.confianza && stats.ahorros >= SIM_LIMITS.ahorros;
-        return meets ? "neon" : "pasajes";
+const simField = (label, control, hint) => {
+    const field = makeEl("div", "sim__field");
+    const labelEl = makeEl("label", null, label);
+    labelEl.htmlFor = control.id;
+    field.append(labelEl, control);
+    if (hint) {
+        const hintEl = makeEl("p", "sim__field-hint", hint);
+        hintEl.id = `${control.id}-hint`;
+        control.setAttribute("aria-describedby", hintEl.id);
+        field.append(hintEl);
     }
-
-    return null;
+    return field;
 };
 
-function updateSimulator() {
-    if (!simEl) return;
+const simSelect = (key, options) => {
+    const select = makeEl("select");
+    select.id = `sim-${key}`;
+    select.dataset.sim = key;
+    options.forEach(([value, label]) => {
+        const option = makeEl("option", null, label);
+        option.value = value;
+        select.append(option);
+    });
+    select.value = SIM_DEFAULTS[key];
+    return select;
+};
 
-    const stats = computeSimulation();
-    const endingKey = resolveEnding(stats);
-    const ending = endingKey ? ENDING_INFO[endingKey] : null;
-    const showsExit = endingKey === "neon" || endingKey === "pasajes";
-
+const buildSimulator = () => {
     simEl.replaceChildren();
 
     const head = makeEl("div", "sim__head");
     head.append(
         makeEl("p", "sim__kicker", "Simulador de final"),
-        makeEl("h3", "sim__title", "Tus decisiones, en tres controles")
+        makeEl("h3", "sim__title", "¿Estás en la misión final?")
     );
-    simEl.append(head);
+    simEl.append(
+        head,
+        makeEl(
+            "p",
+            "sim__intro",
+            "Responde con la partida que llevarás al último tramo y el simulador te dirá qué final te toca."
+        )
+    );
 
     const grid = makeEl("div", "sim__grid");
 
-    const values = makeEl("ul", "sim__values");
-    [
-        [
-            "Relación",
-            stats.confianza >= SIM_LIMITS.confianza ? "Hot Together" : "por debajo del máximo",
-        ],
-        ["Perfil criminal", `${stats.perfil} ${stats.perfil === 1 ? "estrella" : "estrellas"}`],
-        ["Ahorros familiares", money(stats.ahorros)],
-    ].forEach(([label, value]) => {
-        const item = makeEl("li");
-        item.append(makeEl("span", null, label), makeEl("strong", null, value));
-        values.append(item);
-    });
-    grid.append(values);
+    const form = makeEl("form", "sim__form");
+    form.id = "sim-form";
+    form.noValidate = true;
+    form.addEventListener("submit", (event) => event.preventDefault());
 
-    const result = makeEl("div", `sim__result${endingKey ? ` is-${endingKey}` : ""}`);
-    if (ending) {
-        result.append(
-            makeEl("p", "sim__tag", ending.tag),
-            makeEl("p", "sim__final", ending.title),
-            makeEl("p", "sim__text", ending.text)
-        );
+    const stateFieldset = makeEl("fieldset", "sim__fieldset");
+    stateFieldset.append(makeEl("legend", "sim__legend", "Estado de la partida"));
+
+    const savings = makeEl("input");
+    savings.type = "number";
+    savings.id = "sim-savings";
+    savings.dataset.sim = "savings";
+    savings.min = "0";
+    savings.step = "10000";
+    savings.inputMode = "numeric";
+    savings.value = String(SIM_DEFAULTS.savings);
+
+    stateFieldset.append(
+        simField("Relación con Lucía", simSelect("relationship", SIM_RELATIONSHIPS)),
+        simField("Perfil criminal de Jason", simSelect("jason", SIM_PROFILES)),
+        simField("Perfil criminal de Lucía", simSelect("lucia", SIM_PROFILES)),
+        simField(
+            "Ahorros familiares (BuckMe)",
+            savings,
+            `El mejor final pide ${money(SIM_SAVINGS_GOAL)}. El efectivo del bolsillo no cuenta.`
+        )
+    );
+    form.append(stateFieldset);
+
+    const finalFieldset = makeEl("fieldset", "sim__fieldset");
+    finalFieldset.append(makeEl("legend", "sim__legend", "Decisiones del final"));
+    finalFieldset.append(
+        simField(
+            "En Protective Custody, con Méndez en el suelo",
+            simSelect("mendez", [
+                ["shoot", "Disparar a Méndez"],
+                ["deal", "Aceptar el trato"],
+            ])
+        ),
+        simField(
+            "En el puente de The End of the Road",
+            simSelect("bridge", [
+                ["swim", "Nadar para ello"],
+                ["surrender", "No rendirse"],
+            ])
+        ),
+        simField(
+            "Cuando aparece Exit en el agua",
+            simSelect("exit", [
+                ["press", "Pulsar Exit"],
+                ["expire", "Dejarlo pasar"],
+            ])
+        )
+    );
+    form.append(finalFieldset);
+
+    form.addEventListener("input", refreshSimulator);
+    form.addEventListener("change", refreshSimulator);
+
+    const outcome = makeEl("div", "sim__outcome");
+    outcome.setAttribute("aria-live", "polite");
+
+    grid.append(form, outcome);
+    simEl.append(grid, makeEl("div", "sim__after"));
+};
+
+const readSimState = () => {
+    const value = (key) => simEl.querySelector(`[data-sim="${key}"]`)?.value;
+    return {
+        relationship: value("relationship"),
+        jason: value("jason"),
+        lucia: value("lucia"),
+        savings: Number(value("savings")) || 0,
+        mendez: value("mendez"),
+        bridge: value("bridge"),
+        exit: value("exit"),
+    };
+};
+
+const resolveEnding = (state) => {
+    if (state.mendez === "deal") return "trato";
+    if (state.bridge === "surrender") return "cartucho";
+    if (!cleanProfile(state.jason) || !cleanProfile(state.lucia)) return "coche";
+    if (state.exit === "expire") return "coche";
+    if (state.relationship === "hot" && state.savings >= SIM_SAVINGS_GOAL) return "neon";
+    if (state.relationship === "hot" || state.relationship === "crazy") return "pasajes";
+    return "torre";
+};
+
+const syncSimControls = (state) => {
+    const bridge = simEl.querySelector('[data-sim="bridge"]');
+    const exit = simEl.querySelector('[data-sim="exit"]');
+    const onBridge = state.mendez === "shoot";
+
+    bridge.disabled = !onBridge;
+    exit.disabled = !onBridge || state.bridge !== "swim";
+};
+
+function refreshSimulator() {
+    if (!simEl) return;
+
+    const state = readSimState();
+    const endingKey = resolveEnding(state);
+    const ending = ENDING_INFO[endingKey];
+    const outcome = simEl.querySelector(".sim__outcome");
+    const after = simEl.querySelector(".sim__after");
+
+    syncSimControls(state);
+
+    const result = makeEl("div", `sim__result is-${endingKey}`);
+    result.append(
+        makeEl("p", "sim__tag", ending.tag),
+        makeEl("p", "sim__final", ending.title),
+        makeEl("p", "sim__text", ending.text)
+    );
+    if (ending.anchor) {
         const link = makeEl("a", "sim__link", "Leer el final completo");
         link.href = `#${ending.anchor}`;
         result.append(link);
-    } else {
-        result.append(
-            makeEl("p", "sim__tag", "Sin desenlace"),
-            makeEl("p", "sim__final", "Decide el puente y el muelle"),
-            makeEl(
-                "p",
-                "sim__text",
-                "Marca la decisión de «Protective Custody» y la de «The End of the Road» para saber qué final te espera."
-            )
-        );
     }
-    grid.append(result);
+    outcome.replaceChildren(result);
 
-    simEl.append(grid);
+    after.replaceChildren();
 
-    if (showsExit) {
+    if (state.mendez === "shoot" && state.bridge === "swim") {
+        const bothClean = cleanProfile(state.jason) && cleanProfile(state.lucia);
         const checks = makeEl("ul", "sim__checks");
         [
             [
                 "Relación en Hot Together",
-                stats.confianza >= SIM_LIMITS.confianza,
-                stats.confianza >= SIM_LIMITS.confianza ? "Sí" : "No",
+                state.relationship === "hot",
+                state.relationship === "hot" ? "Sí" : "No",
             ],
-            ["Perfiles limpios", stats.perfil <= SIM_LIMITS.perfil, `${stats.perfil}/5`],
             [
-                `${money(SIM_LIMITS.ahorros)} en Ahorros Familiares`,
-                stats.ahorros >= SIM_LIMITS.ahorros,
-                money(stats.ahorros),
+                "Perfiles Professional o Endurecido",
+                bothClean,
+                `${Number(cleanProfile(state.jason)) + Number(cleanProfile(state.lucia))}/2`,
+            ],
+            [
+                `${money(SIM_SAVINGS_GOAL)} en Ahorros Familiares`,
+                state.savings >= SIM_SAVINGS_GOAL,
+                money(state.savings),
             ],
         ].forEach(([label, met, value]) => {
             const item = makeEl("li", met ? "is-met" : "is-missing");
@@ -1631,25 +1718,64 @@ function updateSimulator() {
             );
             checks.append(item);
         });
-        simEl.append(checks);
-    } else {
-        simEl.append(
-            makeEl(
-                "p",
-                "sim__note",
-                endingKey === "trato"
-                    ? "El trato no depende de los controles de Exit."
-                    : endingKey === "coche" || endingKey === "cartucho"
-                      ? "Este desenlace no depende de los controles de Exit."
-                      : "Las decisiones cosméticas no cambian el resultado; solo las que mueven confianza, perfil o dinero."
-            )
+        after.append(checks);
+    }
+
+    const notes = [];
+
+    if (endingKey === "trato") {
+        notes.push("El trato no depende de la relación, el perfil ni los ahorros.");
+    } else if (endingKey === "cartucho") {
+        notes.push("No rendirse no depende de la relación, el perfil ni los ahorros.");
+    } else if (endingKey === "coche") {
+        notes.push(
+            state.exit === "expire"
+                ? "Dejar pasar Exit también acaba en escape fallido: Jason sale del coche armado."
+                : "Perfil violento o irredimible: Jason sale del coche con la pistola y la policía mata a los dos."
+        );
+    } else if (endingKey === "torre") {
+        notes.push(
+            "Con Not So Hot o Running on Empty la pareja no llega al puente: el capítulo acaba en la torre de Giorgio Gallo."
+        );
+    } else if (endingKey === "pasajes" && state.relationship === "crazy") {
+        notes.push(
+            "Con Crazy in Love (3/4) y 2 M, Game8 da el final bueno; aquí se aplica el criterio conservador de 4/4."
         );
     }
 
-    if (simSection) simSection.classList.toggle("has-ending", Boolean(endingKey));
+    if (
+        state.mendez === "shoot" &&
+        state.bridge === "swim" &&
+        (state.jason === "hardened" || state.lucia === "hardened")
+    ) {
+        notes.push(
+            "Con Endurecido, algunas guías exigen Profesional; el simulador lo acepta como perfil limpio."
+        );
+    }
+
+    if (notes.length) {
+        after.append(
+            ...notes.map((note) => {
+                const paragraph = makeEl("p", "sim__note", note);
+                return paragraph;
+            })
+        );
+    }
 }
 
-updateSimulator();
+const resetSimulator = () => {
+    if (!simEl) return;
+
+    simEl.querySelectorAll("[data-sim]").forEach((control) => {
+        control.value = SIM_DEFAULTS[control.dataset.sim];
+    });
+    refreshSimulator();
+};
+
+const updateSimulator = () => refreshSimulator();
+
+buildSimulator();
+refreshSimulator();
 
 /* ---------- Progreso y reinicio de misiones ---------- */
 
@@ -1669,7 +1795,7 @@ const resetMissions = () => {
     saveState(doneMissions, CAMPAIGN_STORAGE_KEY);
     saveDecisions();
     updateCampaignProgress();
-    updateSimulator();
+    resetSimulator();
 };
 
 document.getElementById("missions-reset")?.addEventListener("click", resetMissions);
