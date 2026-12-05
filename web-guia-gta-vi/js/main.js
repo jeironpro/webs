@@ -1450,40 +1450,34 @@ const simSection = document.getElementById("misiones");
 
 const ENDING_INFO = {
     neon: {
-        tag: "Final bueno",
-        title: "Luz de neón",
-        text: "Exit llega con la confianza, el perfil y el dinero en regla: Jason y Lucía salen juntos y el mundo abierto queda completo.",
-        anchor: "final-neon",
+        tag: "Final mejor",
+        title: "Dos años después",
+        text: "Disparas a Méndez y nadas hasta Exit con la relación al máximo, perfiles limpios y 2.000.000 $ en Ahorros Familiares: Lucía compra la libertad de Jason y la familia se va junta.",
+        anchor: "final-dos-anos",
     },
     pasajes: {
-        tag: "Final agridulce",
-        title: "Dos pasajes",
-        text: "Exit llega, pero alguno de los tres controles se queda corto: Lucía se queda a cubrir la retirada y Jason cruza solo.",
-        anchor: "final-pasajes",
+        tag: "Final bueno",
+        title: "Jason asume la culpa",
+        text: "El puente sale igual de bien, pero sin los 2.000.000 $: Lucía escapa, Jason va a prisión y ella lo visita con Tomás.",
+        anchor: "final-culpa",
     },
     coche: {
         tag: "Final malo",
-        title: "El coche en el agua",
-        text: "Nadas sin pulsar Exit: Jason llega a la orilla, Lucía no abandona el coche y la Guardia Costera cierra la bahía.",
-        anchor: "final-coche",
-    },
-    trato: {
-        tag: "Final secreto · traición",
-        title: "El trato de Méndez: la ciénaga",
-        text: "Aceptar el dinero en el puente sin cumplir las condiciones de la variante con Rocco termina en la traición de Méndez: no hay escena de Cal.",
-        anchor: "final-trato",
-    },
-    rocco: {
-        tag: "Final secreto · variante",
-        title: "El trato de Méndez: Jason y Rocco",
-        text: "Con la relación rota, perfiles Professional y 500.000 $ ahorrados, Take Deal no termina en traición: Jason escapa con Rocco y Lucía rehace su vida con Tomás.",
-        anchor: "final-trato",
+        title: "Escape fallido",
+        text: "Nadas con un perfil violento: Jason sale del coche con la pistola en la mano y la policía mata a los dos.",
+        anchor: "final-escape",
     },
     cartucho: {
-        tag: "Final trágico",
-        title: "Hasta el último cartucho",
-        text: "La pareja decide no huir y plantar cara en la playa. Es el desenlace más corto y el único que cierra la trama de Tomás.",
-        anchor: "final-cartucho",
+        tag: "Final malo",
+        title: "Sin rendición",
+        text: "Eliges no rendirte en el puente: el coche embiste el control de carretera y los dos mueren; Tomás queda con la familia de Lucía.",
+        anchor: "final-rendicion",
+    },
+    trato: {
+        tag: "Final malo",
+        title: "El trato de Méndez",
+        text: "Aceptas el trato y Méndez los traiciona: se saltan el puente y el capítulo 5, y no hay escena de Cal.",
+        anchor: "final-trato",
     },
 };
 
@@ -1542,20 +1536,13 @@ const isOptionChosen = (missionName, optionLabel) => {
 };
 
 const resolveEnding = (stats) => {
-    if (isOptionChosen("Protective Custody", "Take Deal")) {
-        const roto = stats.confianza <= SIM_LIMITS.separados;
-        const rocco =
-            roto && stats.perfil <= SIM_LIMITS.perfil && stats.ahorros >= SIM_LIMITS.ahorrosMinimos;
-        return rocco ? "rocco" : "trato";
-    }
+    if (isOptionChosen("Protective Custody", "Aceptar el trato")) return "trato";
     if (isOptionChosen("The End of the Road", "No rendirse")) return "cartucho";
-    if (isOptionChosen("The End of the Road", "Nadar sin Exit")) return "coche";
 
-    if (isOptionChosen("The End of the Road", "Nadar y pulsar Exit")) {
+    if (isOptionChosen("The End of the Road", "Nadar para ello")) {
+        if (stats.perfil > SIM_LIMITS.perfil) return "coche";
         const meets =
-            stats.confianza >= SIM_LIMITS.confianza &&
-            stats.perfil <= SIM_LIMITS.perfil &&
-            stats.ahorros >= SIM_LIMITS.ahorros;
+            stats.confianza >= SIM_LIMITS.confianza && stats.ahorros >= SIM_LIMITS.ahorros;
         return meets ? "neon" : "pasajes";
     }
 
@@ -1583,9 +1570,12 @@ function updateSimulator() {
 
     const values = makeEl("ul", "sim__values");
     [
-        ["Confianza", `${stats.confianza}/10`],
+        [
+            "Relación",
+            stats.confianza >= SIM_LIMITS.confianza ? "Hot Together" : "por debajo del máximo",
+        ],
         ["Perfil criminal", `${stats.perfil} ${stats.perfil === 1 ? "estrella" : "estrellas"}`],
-        ["Cuenta conjunta", money(stats.ahorros)],
+        ["Ahorros familiares", money(stats.ahorros)],
     ].forEach(([label, value]) => {
         const item = makeEl("li");
         item.append(makeEl("span", null, label), makeEl("strong", null, value));
@@ -1622,17 +1612,13 @@ function updateSimulator() {
         const checks = makeEl("ul", "sim__checks");
         [
             [
-                `Confianza ${SIM_LIMITS.confianza}/10 o más`,
+                "Relación en Hot Together",
                 stats.confianza >= SIM_LIMITS.confianza,
-                `${stats.confianza}/10`,
+                stats.confianza >= SIM_LIMITS.confianza ? "Sí" : "No",
             ],
+            ["Perfiles limpios", stats.perfil <= SIM_LIMITS.perfil, `${stats.perfil}/5`],
             [
-                `Perfil criminal de ${SIM_LIMITS.perfil} estrellas o menos`,
-                stats.perfil <= SIM_LIMITS.perfil,
-                `${stats.perfil}/5`,
-            ],
-            [
-                `${money(SIM_LIMITS.ahorros)} en la cuenta`,
+                `${money(SIM_LIMITS.ahorros)} en Ahorros Familiares`,
                 stats.ahorros >= SIM_LIMITS.ahorros,
                 money(stats.ahorros),
             ],
@@ -1651,13 +1637,11 @@ function updateSimulator() {
             makeEl(
                 "p",
                 "sim__note",
-                endingKey === "rocco"
-                    ? "Rocco exige relación en Breakdown (2/10 o menos), perfiles Professional y 500.000 $."
-                    : endingKey === "trato" && stats.confianza <= SIM_LIMITS.separados
-                      ? "Con la relación rota, la variante de Rocco exige perfiles Professional y 500.000 $; sin ellos, el trato termina en la traición de Méndez."
-                      : endingKey === "trato" || endingKey === "coche" || endingKey === "cartucho"
-                        ? "Este desenlace no depende de los controles de Exit."
-                        : "Las decisiones cosméticas no cambian el resultado; solo las que mueven confianza, perfil o dinero."
+                endingKey === "trato"
+                    ? "El trato no depende de los controles de Exit."
+                    : endingKey === "coche" || endingKey === "cartucho"
+                      ? "Este desenlace no depende de los controles de Exit."
+                      : "Las decisiones cosméticas no cambian el resultado; solo las que mueven confianza, perfil o dinero."
             )
         );
     }
