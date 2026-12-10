@@ -130,19 +130,19 @@
             tracking: "-0.05em",
         },
         "juego-sudoku": {
-            bg: "#0d100e",
-            panel: "#151a16",
-            text: "#e8f5e9",
-            muted: "#9db3a1",
-            line: "#2a352d",
-            accent: "#9ccf8a",
-            accentText: "#0d100e",
-            card: "#1b211c",
-            display: '"Archivo", system-ui, sans-serif',
+            bg: "#e7edf7",
+            panel: "#f7faff",
+            text: "#101a2c",
+            muted: "#5b6b85",
+            line: "#cdd8e8",
+            accent: "#2563eb",
+            accentText: "#ffffff",
+            card: "#ffffff",
+            display: '"Fraunces", Georgia, serif',
             body: '"Archivo", system-ui, sans-serif',
             layout: "split",
-            radius: "0.25rem",
-            titleWeight: "700",
+            radius: "0.55rem",
+            titleWeight: "600",
             tracking: "-0.04em",
         },
         "juego-tango": {
@@ -282,6 +282,105 @@
         },
     };
 
+    const MODOS = {
+        "juego-7-letras": {
+            etiqueta: "Dificultad",
+            opciones: [
+                { id: "facil", nombre: "Fácil", detalle: "Palabras de 3 letras o más." },
+                { id: "normal", nombre: "Normal", detalle: "Palabras de 4 letras o más." },
+                { id: "dificil", nombre: "Difícil", detalle: "Palabras de 5 letras o más." },
+            ],
+        },
+        "juego-adivina-numero": {
+            etiqueta: "Rango",
+            opciones: [
+                { id: "facil", nombre: "1–50", detalle: "Un rango corto para empezar." },
+                { id: "normal", nombre: "1–100", detalle: "El reto clásico." },
+                { id: "dificil", nombre: "1–500", detalle: "Más números que descubrir." },
+            ],
+        },
+        "juego-memoriza-carta": {
+            etiqueta: "Parejas",
+            opciones: [
+                { id: "facil", nombre: "Fácil", detalle: "8 parejas sobre la mesa." },
+                { id: "medio", nombre: "Medio", detalle: "12 parejas sobre la mesa." },
+                { id: "dificil", nombre: "Difícil", detalle: "18 parejas sobre la mesa." },
+            ],
+        },
+        "juego-palabra-oculta": {
+            etiqueta: "Intentos",
+            opciones: [
+                { id: "facil", nombre: "Fácil", detalle: "6 intentos para la palabra." },
+                { id: "normal", nombre: "Normal", detalle: "5 intentos para la palabra." },
+                { id: "dificil", nombre: "Difícil", detalle: "4 intentos para la palabra." },
+            ],
+        },
+        "juego-patches": {
+            etiqueta: "Dificultad",
+            opciones: [
+                { id: "facil", nombre: "Fácil", detalle: "Tableros con más pistas." },
+                { id: "normal", nombre: "Normal", detalle: "El surtido habitual de retales." },
+                { id: "dificil", nombre: "Difícil", detalle: "Tableros con menos pistas." },
+            ],
+        },
+        "juego-queens": {
+            etiqueta: "Tamaño",
+            opciones: [
+                { id: "facil", nombre: "7 × 7", detalle: "Menos regiones y menos reinas." },
+                { id: "normal", nombre: "8 × 8", detalle: "El tamaño intermedio." },
+                { id: "dificil", nombre: "9 × 9", detalle: "El tablero más amplio." },
+            ],
+        },
+        "juego-serpiente": {
+            etiqueta: "Velocidad",
+            opciones: [
+                { id: "facil", nombre: "Lenta", detalle: "Más tiempo para reaccionar." },
+                { id: "normal", nombre: "Normal", detalle: "El ritmo clásico." },
+                { id: "dificil", nombre: "Rápida", detalle: "Reflejos al límite." },
+            ],
+        },
+        "juego-sopa-letras": {
+            etiqueta: "Palabras",
+            opciones: [
+                { id: "facil", nombre: "8 palabras", detalle: "Una sopa más corta." },
+                { id: "normal", nombre: "10 palabras", detalle: "La sopa clásica." },
+                { id: "dificil", nombre: "12 palabras", detalle: "Una sopa más larga." },
+            ],
+        },
+        "juego-sudoku": {
+            etiqueta: "Pistas",
+            opciones: [
+                { id: "facil", nombre: "Fácil", detalle: "45 números fijos." },
+                { id: "normal", nombre: "Normal", detalle: "35 números fijos." },
+                { id: "dificil", nombre: "Difícil", detalle: "28 números fijos." },
+            ],
+        },
+        "juego-tango": {
+            etiqueta: "Dificultad",
+            opciones: [
+                { id: "facil", nombre: "Fácil", detalle: "Tableros con más dados." },
+                { id: "normal", nombre: "Normal", detalle: "El surtido habitual." },
+                { id: "dificil", nombre: "Difícil", detalle: "Tableros con menos dados." },
+            ],
+        },
+        "juego-wend": {
+            etiqueta: "Dificultad",
+            opciones: [
+                { id: "facil", nombre: "Fácil", detalle: "Tableros con más pistas." },
+                { id: "normal", nombre: "Normal", detalle: "El surtido habitual." },
+                { id: "dificil", nombre: "Difícil", detalle: "Tableros con menos pistas." },
+            ],
+        },
+        "juego-zip": {
+            etiqueta: "Tamaño",
+            opciones: [
+                { id: "facil", nombre: "6 × 6", detalle: "Un camino más corto." },
+                { id: "normal", nombre: "7 × 7", detalle: "El tamaño intermedio." },
+                { id: "dificil", nombre: "8 × 8", detalle: "El tablero más amplio." },
+            ],
+        },
+    };
+
     const pathParts = window.location.pathname.split("/").filter(Boolean);
     const gameId = pathParts[pathParts.length - 1];
     const game = GAMES[gameId];
@@ -341,7 +440,6 @@
         "juego-palabra-oculta",
         "juego-serpiente",
         "juego-sopa-letras",
-        "juego-sudoku",
     ]);
 
     const applyVars = (root, theme) => {
@@ -393,7 +491,13 @@
         return svg;
     };
 
+    const modeParam = params.get("mode");
+    const gameModes = MODOS[gameId];
+
     if (playing) {
+        if (modeParam) {
+            document.documentElement.dataset.arcadeMode = modeParam;
+        }
         const theme = THEMES[gameId];
         if (theme) {
             applyVars(document.documentElement, theme);
@@ -427,7 +531,6 @@
         titleWeight: "800",
         tracking: "-0.045em",
     };
-    overlay.classList.add(`arcade-home--${theme.layout}`);
     applyVars(overlay, theme);
     overlay.setAttribute("role", "dialog");
     overlay.setAttribute("aria-modal", "true");
@@ -483,6 +586,49 @@
     );
     modes.append(playMode, helpMode);
 
+    let selectedMode = null;
+    const modePanel = createNode("div", "arcade-home__options");
+
+    if (gameModes) {
+        let savedMode = null;
+        try {
+            savedMode = window.localStorage.getItem(`arcade:${gameId}:mode`);
+        } catch {
+            /* Sin almacenamiento: se usa el modo central. */
+        }
+        const fallback = gameModes.opciones[Math.min(1, gameModes.opciones.length - 1)].id;
+        selectedMode = gameModes.opciones.some((opcion) => opcion.id === savedMode)
+            ? savedMode
+            : fallback;
+
+        const optionsLabel = createNode("p", "arcade-home__options-label", gameModes.etiqueta);
+        optionsLabel.id = "arcade-options-label";
+        const optionsList = createNode("div", "arcade-home__options-list");
+        optionsList.setAttribute("role", "group");
+        optionsList.setAttribute("aria-labelledby", "arcade-options-label");
+
+        const optionButtons = gameModes.opciones.map((opcion) => {
+            const button = createNode("button", "arcade-home__option");
+            button.type = "button";
+            button.dataset.mode = opcion.id;
+            button.setAttribute("aria-pressed", String(opcion.id === selectedMode));
+            button.append(
+                createNode("strong", "", opcion.nombre),
+                createNode("small", "", opcion.detalle)
+            );
+            button.addEventListener("click", () => {
+                selectedMode = opcion.id;
+                optionButtons.forEach((item) =>
+                    item.setAttribute("aria-pressed", String(item === button))
+                );
+            });
+            optionsList.append(button);
+            return button;
+        });
+
+        modePanel.append(optionsLabel, optionsList);
+    }
+
     const instructions = createNode("div", "arcade-home__instructions");
     instructions.id = "arcade-instructions";
     instructions.hidden = true;
@@ -496,7 +642,7 @@
     startButton.type = "button";
     startButton.append(createNode("span", "", "Jugar"), createIcon(["m9 6 6 6-6 6"]));
 
-    panel.append(header, modes, instructions, startButton);
+    panel.append(header, modes, modePanel, instructions, startButton);
     overlay.append(panel);
 
     document.body.append(overlay);
@@ -528,7 +674,18 @@
 
     startButtonElement.addEventListener("click", () => {
         registerPlay();
-        window.location.href = playUrl;
+        if (selectedMode) {
+            try {
+                window.localStorage.setItem(`arcade:${gameId}:mode`, selectedMode);
+            } catch {
+                /* Sin almacenamiento: el modo viaja en la URL. */
+            }
+        }
+        const target = new URL(playUrl, window.location.href);
+        if (selectedMode) {
+            target.searchParams.set("mode", selectedMode);
+        }
+        window.location.href = target.href;
     });
 
     window.requestAnimationFrame(() => startButtonElement.focus());

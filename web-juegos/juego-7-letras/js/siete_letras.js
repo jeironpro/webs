@@ -4,6 +4,7 @@ const elementos = {
     palabra: document.querySelector("#palabra"),
     estado: document.querySelector("#estado"),
     contador: document.querySelector("#contador"),
+    modo: document.querySelector("#modo"),
     totalEncontradas: document.querySelector("#total-encontradas"),
     contenedorPalabras: document.querySelector("#contenedor-palabras"),
     totalPalabras: document.querySelector("#total-palabras"),
@@ -13,6 +14,16 @@ const elementos = {
     btnAplicar: document.querySelector("#aplicar"),
     btnNueva: document.querySelector("#nueva"),
 };
+
+const MODOS = {
+    facil: { min: 3, etiqueta: "Fácil" },
+    normal: { min: 4, etiqueta: "Normal" },
+    dificil: { min: 5, etiqueta: "Difícil" },
+};
+
+const modoElegido = new URLSearchParams(window.location.search).get("mode");
+const modo = MODOS[modoElegido] ? modoElegido : "normal";
+const MIN_LONGITUD = MODOS[modo].min;
 
 let bloques = [];
 let palabras = [];
@@ -32,9 +43,14 @@ function mezclar(array) {
     return copia;
 }
 
+function raizValida(palabrasBloque) {
+    return palabrasBloque.find(
+        (palabra) => palabra.length === 7 && new Set(palabra.split("")).size === 7
+    );
+}
+
 function elegirLetraCentral(letrasRaiz) {
-    const unicas = [...new Set(letrasRaiz)];
-    const candidatos = unicas.map((letra) => ({
+    const candidatos = letrasRaiz.map((letra) => ({
         letra,
         total: palabras.filter(
             (palabra) =>
@@ -57,24 +73,23 @@ function nuevaColmena() {
 
     bloqueActual = indice;
     palabras = bloques[indice].map((palabra) => palabra.toLowerCase());
-    const raiz = palabras.find((palabra) => palabra.length === 7);
+    const raiz = raizValida(palabras);
 
     if (!raiz) {
         nuevaColmena();
         return;
     }
 
-    const letrasRaiz = raiz.split("");
-    const letrasDisponibles = [...new Set(letrasRaiz)];
+    const letrasRaiz = [...new Set(raiz.split(""))];
     letraCentro = elegirLetraCentral(letrasRaiz);
     otrasLetras = mezclar(letrasRaiz.filter((letra) => letra !== letraCentro));
     palabrasValidas = [
         ...new Set(
             palabras.filter(
                 (palabra) =>
-                    palabra.length >= 3 &&
+                    palabra.length >= MIN_LONGITUD &&
                     palabra.includes(letraCentro) &&
-                    [...palabra].every((caracter) => letrasDisponibles.includes(caracter))
+                    [...palabra].every((caracter) => letrasRaiz.includes(caracter))
             )
         ),
     ];
@@ -83,7 +98,6 @@ function nuevaColmena() {
     palabraActual = "";
     elementos.mensaje.className = "mensaje";
     elementos.mensaje.textContent = "";
-    elementos.totalPalabras.textContent = `${palabrasValidas.length} palabras en esta colmena`;
     pintarLetras();
     actualizarUI();
     anunciar("Forma una palabra que contenga la letra central.");
@@ -92,7 +106,9 @@ function nuevaColmena() {
 function pintarLetras() {
     elementos.centro.querySelector(".letra").textContent = letraCentro.toUpperCase();
     elementos.lados.forEach((lado, indice) => {
-        lado.querySelector(".letra").textContent = (otrasLetras[indice] ?? "").toUpperCase();
+        const letra = otrasLetras[indice] ?? "";
+        lado.querySelector(".letra").textContent = letra.toUpperCase();
+        lado.disabled = !letra;
     });
 }
 
@@ -100,6 +116,7 @@ function actualizarUI() {
     elementos.palabra.textContent = palabraActual.toUpperCase();
     elementos.contador.textContent = `${palabrasAcertadas.length} / ${palabrasValidas.length}`;
     elementos.totalEncontradas.textContent = String(palabrasAcertadas.length);
+    elementos.totalPalabras.textContent = `${bloques.length} colmenas · 7 letras`;
     elementos.contenedorPalabras.textContent = "";
 
     if (palabrasAcertadas.length === 0) {
@@ -150,8 +167,11 @@ function cambiarOrden() {
 function probarPalabra() {
     const palabra = palabraActual.toLowerCase();
 
-    if (palabra.length < 3) {
-        mostrarMensaje("La palabra debe tener al menos 3 letras.", "error");
+    if (palabra.length < MIN_LONGITUD) {
+        mostrarMensaje(
+            `La palabra debe tener al menos ${MIN_LONGITUD} letras en el modo ${MODOS[modo].etiqueta.toLowerCase()}.`,
+            "error"
+        );
         return;
     }
 
@@ -190,8 +210,15 @@ async function cargarJuego() {
     try {
         const respuesta = await fetch("data/siete_letras.json");
         if (!respuesta.ok) throw new Error("No se pudo cargar el archivo de colmenas.");
-        bloques = await respuesta.json();
-        elementos.totalPalabras.textContent = `${bloques.flat().length.toLocaleString("es-ES")} palabras`;
+        const datos = await respuesta.json();
+        bloques = datos.filter((bloque) =>
+            bloque.some((palabra) => {
+                const limpia = palabra.toLowerCase();
+                return limpia.length === 7 && new Set(limpia.split("")).size === 7;
+            })
+        );
+        if (bloques.length === 0) bloques = datos;
+        elementos.modo.textContent = MODOS[modo].etiqueta;
         nuevaColmena();
     } catch {
         anunciar("No se pudo cargar el juego. Recarga la página.");

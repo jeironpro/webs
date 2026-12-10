@@ -1,6 +1,8 @@
 const COLUMNAS = 24;
 const FILAS = 24;
-const VELOCIDAD = 115;
+const VELOCIDADES = { facil: 170, normal: 115, dificil: 80 };
+const modo = new URLSearchParams(window.location.search).get("mode");
+const VELOCIDAD = VELOCIDADES[modo] ?? VELOCIDADES.normal;
 const canvas = document.querySelector("#tablero");
 const contexto = canvas.getContext("2d");
 const capa = document.querySelector("#capa");
@@ -166,7 +168,7 @@ function mover() {
         nuevaCabeza.y < 0 ||
         nuevaCabeza.y >= FILAS
     ) {
-        terminarJuego(false);
+        terminarJuego(false, "pared");
         return;
     }
     const comera = nuevaCabeza.x === comida.x && nuevaCabeza.y === comida.y;
@@ -176,7 +178,7 @@ function mover() {
     );
 
     if (choca) {
-        terminarJuego(false);
+        terminarJuego(false, "cuerpo");
         return;
     }
 
@@ -239,16 +241,28 @@ function pausarJuego() {
     window.clearInterval(intervalo);
 }
 
-function terminarJuego(victoria) {
+function terminarJuego(victoria, causa = "cuerpo") {
     terminado = true;
     jugando = false;
     window.clearInterval(intervalo);
-    estadoUI.textContent = victoria ? "Completada" : "Fin del juego";
-    capaEyebrow.textContent = victoria ? "TABLERO COMPLETO" : "FIN DE LA PARTIDA";
-    capaTitulo.textContent = victoria ? "¡Serpiente completa!" : "Te has mordido";
-    capaTexto.textContent = victoria
-        ? `Has llenado las ${COLUMNAS * FILAS} casillas. Puntuación: ${puntuacion}.`
-        : `Puntuación: ${puntuacion} · Récord: ${record}. Los bordes conectan; la cola no perdona.`;
+
+    if (victoria) {
+        estadoUI.textContent = "Completada";
+        capaEyebrow.textContent = "TABLERO COMPLETO";
+        capaTitulo.textContent = "¡Serpiente completa!";
+        capaTexto.textContent = `Has llenado las ${COLUMNAS * FILAS} casillas. Puntuación: ${puntuacion}.`;
+    } else if (causa === "pared") {
+        estadoUI.textContent = "Choque con la pared";
+        capaEyebrow.textContent = "CHOQUE CON LA PARED";
+        capaTitulo.textContent = "Has chocado con la pared";
+        capaTexto.textContent = `La serpiente salió del tablero. Puntuación: ${puntuacion} · Récord: ${record}.`;
+    } else {
+        estadoUI.textContent = "Mordisco a la cola";
+        capaEyebrow.textContent = "MORDISCO A LA COLA";
+        capaTitulo.textContent = "Te has mordido la cola";
+        capaTexto.textContent = `La cabeza chocó con tu propio cuerpo. Puntuación: ${puntuacion} · Récord: ${record}.`;
+    }
+
     pintarIcono(botonInicio, "refresh", "Reintentar");
     capa.hidden = false;
     dibujar();

@@ -249,6 +249,8 @@ function primerAbierto(tablero) {
     return indice >= 0 ? indice : 0;
 }
 
+const modoDificultad = new URLSearchParams(window.location.search).get("mode");
+
 function buscarTablero(id) {
     return estado.biblioteca.find((tablero) => tablero.id === id) || null;
 }
@@ -858,6 +860,14 @@ async function iniciar() {
         if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status}`);
         const datos = await respuesta.json();
         estado.biblioteca = Array.isArray(datos.tableros) ? datos.tableros : [];
+        if (modoDificultad === "facil" || modoDificultad === "dificil") {
+            const largo = (tablero) =>
+                tablero.solucion.reduce((total, { palabra }) => total + palabra.length, 0);
+            const ordenados = [...estado.biblioteca].sort((a, b) => largo(a) - largo(b));
+            const tercio = Math.max(1, Math.round(ordenados.length / 3));
+            estado.biblioteca =
+                modoDificultad === "facil" ? ordenados.slice(0, tercio) : ordenados.slice(-tercio);
+        }
     } catch {
         elBiblioteca.textContent = "No se pudieron cargar";
         avisar("No se pudieron cargar los tableros. Recarga la página.", 0);
@@ -875,7 +885,7 @@ async function iniciar() {
     } · 6×6`;
     pintarRecords();
 
-    if (!restaurarProgreso()) arrancarTablero();
+    if (modoDificultad || !restaurarProgreso()) arrancarTablero();
 }
 
 elTablero.addEventListener("pointerdown", (evento) => {
