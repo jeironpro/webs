@@ -17,6 +17,10 @@ const elementos = {
     entradaMovil: document.querySelector("#entrada-movil"),
 };
 
+const PISTAS_POR_MODO = { facil: 45, normal: 35, dificil: 28 };
+const modoPistas = new URLSearchParams(window.location.search).get("mode");
+const pistasObjetivo = PISTAS_POR_MODO[modoPistas] ?? PISTAS_POR_MODO.normal;
+
 const casillas = Array.from({ length: 9 }, () => Array(9));
 let tableroCompleto = [];
 let tableroVisible = [];
@@ -36,6 +40,42 @@ function formatearTiempo(total) {
     const minutos = Math.floor(total / 60);
     const resto = total % 60;
     return `${String(minutos).padStart(2, "0")}:${String(resto).padStart(2, "0")}`;
+}
+
+function ajustarVisibles(sudoku) {
+    const visible = sudoku.visible.map((fila) => [...fila]);
+    const completo = sudoku.completo;
+    let dadas = visible.flat().filter(Boolean).length;
+
+    if (pistasObjetivo > dadas) {
+        const vacias = [];
+        visible.forEach((fila, f) =>
+            fila.forEach((valor, c) => {
+                if (!valor) vacias.push({ f, c });
+            })
+        );
+        while (dadas < pistasObjetivo && vacias.length > 0) {
+            const indice = Math.floor(Math.random() * vacias.length);
+            const { f, c } = vacias.splice(indice, 1)[0];
+            visible[f][c] = completo[f][c];
+            dadas += 1;
+        }
+    } else if (pistasObjetivo < dadas) {
+        const llenas = [];
+        visible.forEach((fila, f) =>
+            fila.forEach((valor, c) => {
+                if (valor) llenas.push({ f, c });
+            })
+        );
+        while (dadas > pistasObjetivo && llenas.length > 0) {
+            const indice = Math.floor(Math.random() * llenas.length);
+            const { f, c } = llenas.splice(indice, 1)[0];
+            visible[f][c] = "";
+            dadas -= 1;
+        }
+    }
+
+    return visible;
 }
 
 function crearTablero() {
@@ -346,8 +386,8 @@ async function cargarSudoku() {
         const sudoku = sudokus[Math.floor(Math.random() * sudokus.length)];
 
         tableroCompleto = sudoku.completo;
-        tableroVisible = sudoku.visible;
-        tableroActual = sudoku.visible.map((fila) => [...fila]);
+        tableroVisible = ajustarVisibles(sudoku);
+        tableroActual = tableroVisible.map((fila) => [...fila]);
         casillaActiva = null;
         celdasConError = new Set();
         errores = 0;

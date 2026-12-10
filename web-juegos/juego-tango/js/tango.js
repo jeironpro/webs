@@ -585,8 +585,15 @@ async function iniciar() {
         const datos = await respuesta.json();
         biblioteca = Array.isArray(datos.tableros) ? datos.tableros : [];
         if (biblioteca.length === 0) throw new Error("sin tableros");
+        const modoDificultad = new URLSearchParams(window.location.search).get("mode");
+        if (modoDificultad === "facil" || modoDificultad === "dificil") {
+            const ordenados = [...biblioteca].sort((a, b) => b.dados.length - a.dados.length);
+            const tercio = Math.max(1, Math.round(ordenados.length / 3));
+            biblioteca =
+                modoDificultad === "facil" ? ordenados.slice(0, tercio) : ordenados.slice(-tercio);
+        }
 
-        if (!restaurarProgreso()) arrancar();
+        if (modoDificultad || !restaurarProgreso()) arrancar();
         pintarRecords();
         pintarMejor();
     } catch {

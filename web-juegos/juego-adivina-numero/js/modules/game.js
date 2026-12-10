@@ -1,6 +1,9 @@
 export const MIN = 1;
 
-export const MAX = 100;
+const RANGO_MODO = { facil: 50, normal: 100, dificil: 500 };
+const modoRango = new URLSearchParams(window.location.search).get("mode");
+
+export const MAX = RANGO_MODO[modoRango] ?? 100;
 
 export const MAX_ATTEMPTS = 10;
 

@@ -31,9 +31,11 @@ const SVG = "http://www.w3.org/2000/svg";
 const CLAVE_PROGRESO = "zip:progreso";
 const CLAVE_RECORDS = "zip:records";
 const TAMANOS = [6, 7, 8];
+const TAMANO_MODO = { facil: 6, normal: 7, dificil: 8 };
+const modoTamano = new URLSearchParams(window.location.search).get("mode");
 
 const estado = {
-    n: 6,
+    n: TAMANO_MODO[modoTamano] ?? 7,
     tablero: null,
     camino: [],
     movimientos: 0,
@@ -596,8 +598,8 @@ async function iniciar() {
         ).join(" · ");
         elBiblioteca.textContent = `${biblioteca.length} tableros · ${reparto}`;
 
-        if (!restaurarProgreso()) {
-            arrancar(6);
+        if (modoTamano || !restaurarProgreso()) {
+            arrancar(estado.n);
         } else {
             pintarRecords();
         }

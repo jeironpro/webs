@@ -61,7 +61,10 @@ const elementos = {
     modalJugar: document.querySelector("#modal-jugar"),
 };
 
-let nivelActual = "facil";
+const NIVELES_MODO = { facil: "facil", normal: "medio", dificil: "dificil" };
+const modoNivel = new URLSearchParams(window.location.search).get("mode");
+const nivelInicial = NIVELES_MODO[modoNivel] ?? "medio";
+let nivelActual = nivelInicial;
 let cartasAbiertas = [];
 let parejasEncontradas = 0;
 let intentos = 0;
@@ -246,4 +249,4 @@ document.addEventListener("keydown", (evento) => {
     }
 });
 
-nuevaPartida();
+cambiarNivel(nivelInicial);

@@ -1,4 +1,6 @@
-const FILAS = 6;
+const INTENTOS_MODO = { facil: 6, normal: 5, dificil: 4 };
+const modoIntentos = new URLSearchParams(window.location.search).get("mode");
+const FILAS = INTENTOS_MODO[modoIntentos] ?? 5;
 const COLUMNAS = 5;
 
 const elementos = {

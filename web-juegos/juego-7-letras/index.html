@@ -8,7 +8,7 @@
         <title>7 Letras · colmena de palabras</title>
         <meta
             name="description"
-            content="Forma palabras con siete letras y una letra central. Quinientas colmenas con miles de palabras."
+            content="Forma palabras con siete letras distintas y una letra central obligatoria. Cientos de colmenas con miles de palabras."
         />
         <link rel="shortcut icon" href="assets/icons/siete_letras.png" type="image/x-icon" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -30,109 +30,97 @@
                 </div>
                 <h1>7 Letras</h1>
                 <p class="entradilla">
-                    Siete letras, una colmena y una regla: cada palabra debe contener la letra
-                    central. Encuentra todas las que puedas.
+                    Siete letras distintas, una colmena y una regla: cada palabra debe contener la
+                    letra central. Encuentra todas las que puedas.
                 </p>
                 <div class="meta">
-                    <span id="total-palabras">29.000+ palabras</span>
-                    <span>500 colmenas</span>
+                    <span id="total-palabras">Cargando colmenas…</span>
+                    <span>7 letras por colmena</span>
                     <span>letra central obligatoria</span>
                 </div>
             </header>
 
             <main class="juego">
-                <section class="panel-juego" aria-label="Colmena de letras">
-                    <div class="panel-juego__cabecera">
+                <section class="mesa" aria-label="Colmena de letras">
+                    <div class="mesa__barra">
                         <p id="estado" class="estado" role="status" aria-live="polite">
                             Cargando colmena…
                         </p>
-                        <span id="contador" class="contador">0 / 0</span>
+                        <div class="mesa__marcas">
+                            <span id="modo" class="modo">Normal</span>
+                            <span id="contador" class="contador">0 / 0</span>
+                        </div>
                     </div>
 
-                    <div class="marco">
-                        <div
-                            id="palabra"
-                            class="palabra"
-                            aria-live="polite"
-                            aria-label="Palabra en construcción"
-                        ></div>
+                    <div
+                        id="palabra"
+                        class="palabra"
+                        aria-live="polite"
+                        aria-label="Palabra en construcción"
+                    ></div>
 
-                        <div class="botones">
-                            <button id="borrar" class="btn btn--secundario" type="button">
-                                <span class="material-symbols-rounded" aria-hidden="true"
-                                    >backspace</span
-                                >
-                                Borrar
+                    <div class="colmena" aria-label="Letras disponibles">
+                        <div class="fila-colmena">
+                            <button class="hexagono lado" type="button">
+                                <span class="letra"></span>
                             </button>
-                            <button id="cambiar" class="btn btn--secundario" type="button">
-                                <span class="material-symbols-rounded" aria-hidden="true"
-                                    >shuffle</span
-                                >
-                                Mezclar
-                            </button>
-                            <button id="aplicar" class="btn btn--primario" type="button">
-                                Probar
+                            <button class="hexagono lado" type="button">
+                                <span class="letra"></span>
                             </button>
                         </div>
-
-                        <div class="colmena" aria-label="Letras disponibles">
-                            <div class="fila-colmena">
-                                <button class="hexagono lado" type="button">
-                                    <span class="letra"></span>
-                                </button>
-                                <button class="hexagono lado" type="button">
-                                    <span class="letra"></span>
-                                </button>
-                            </div>
-                            <div class="fila-colmena">
-                                <button class="hexagono lado" type="button">
-                                    <span class="letra"></span>
-                                </button>
-                                <button id="centro" class="hexagono centro" type="button">
-                                    <span class="letra"></span>
-                                </button>
-                                <button class="hexagono lado" type="button">
-                                    <span class="letra"></span>
-                                </button>
-                            </div>
-                            <div class="fila-colmena">
-                                <button class="hexagono lado" type="button">
-                                    <span class="letra"></span>
-                                </button>
-                                <button class="hexagono lado" type="button">
-                                    <span class="letra"></span>
-                                </button>
-                            </div>
+                        <div class="fila-colmena">
+                            <button class="hexagono lado" type="button">
+                                <span class="letra"></span>
+                            </button>
+                            <button id="centro" class="hexagono centro" type="button">
+                                <span class="letra"></span>
+                            </button>
+                            <button class="hexagono lado" type="button">
+                                <span class="letra"></span>
+                            </button>
                         </div>
+                        <div class="fila-colmena">
+                            <button class="hexagono lado" type="button">
+                                <span class="letra"></span>
+                            </button>
+                            <button class="hexagono lado" type="button">
+                                <span class="letra"></span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="botones">
+                        <button id="borrar" class="btn btn--secundario" type="button">
+                            <span class="material-symbols-rounded" aria-hidden="true"
+                                >backspace</span
+                            >
+                            Borrar
+                        </button>
+                        <button id="cambiar" class="btn btn--secundario" type="button">
+                            <span class="material-symbols-rounded" aria-hidden="true">shuffle</span>
+                            Mezclar
+                        </button>
+                        <button id="aplicar" class="btn btn--primario" type="button">Probar</button>
                     </div>
 
                     <p id="mensaje" class="mensaje" role="status" aria-live="polite"></p>
                 </section>
 
-                <aside class="lateral" aria-label="Estadísticas de la colmena">
-                    <section class="tarjeta tarjeta--datos">
-                        <p class="tarjeta__etiqueta">Encontradas</p>
-                        <strong id="total-encontradas" class="tarjeta__valor">0</strong>
-                        <p class="nota">La letra central aparece en ámbar.</p>
-                    </section>
-
-                    <section class="tarjeta tarjeta--lista">
-                        <div class="lista__cabecera">
-                            <p>Tus palabras</p>
-                            <span class="material-symbols-rounded" aria-hidden="true">south</span>
-                        </div>
-                        <div id="contenedor-palabras" class="contenedor-palabras">
-                            <p class="vacio">Todavía no has formado ninguna.</p>
-                        </div>
-                    </section>
-
-                    <button id="nueva" class="btn btn--primario" type="button">
-                        <span class="material-symbols-rounded" aria-hidden="true">refresh</span>
-                        Nueva colmena
-                    </button>
-
-                    <p class="nota nota--pie">Puedes repetir letras y cruzar palabras.</p>
-                </aside>
+                <section class="bandeja" aria-label="Palabras encontradas">
+                    <div class="bandeja__cabecera">
+                        <p>
+                            Encontradas
+                            <strong id="total-encontradas">0</strong>
+                        </p>
+                        <button id="nueva" class="btn btn--secundario" type="button">
+                            <span class="material-symbols-rounded" aria-hidden="true">refresh</span>
+                            Nueva colmena
+                        </button>
+                    </div>
+                    <div id="contenedor-palabras" class="contenedor-palabras">
+                        <p class="vacio">Todavía no has formado ninguna.</p>
+                    </div>
+                </section>
             </main>
 
             <footer class="pie">

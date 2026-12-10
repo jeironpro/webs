@@ -1,5 +1,7 @@
 const TAMANO = 12;
-const PALABRAS_POR_PARTIDA = 10;
+const PALABRAS_POR_MODO = { facil: 8, normal: 10, dificil: 12 };
+const modo = new URLSearchParams(window.location.search).get("mode");
+const PALABRAS_POR_PARTIDA = PALABRAS_POR_MODO[modo] ?? PALABRAS_POR_MODO.normal;
 const DIRECCIONES = [
     [0, 1],
     [1, 0],
@@ -355,6 +357,8 @@ async function cargarPalabras() {
         const datos = await respuesta.json();
         todasLasPalabras = datos.palabras ?? [];
         elementos.totalPalabras.textContent = `${todasLasPalabras.length.toLocaleString("es-ES")} palabras`;
+        const detalle = document.querySelector(".meta span:nth-child(2)");
+        if (detalle) detalle.textContent = `${PALABRAS_POR_PARTIDA} por partida`;
         nuevaPartida();
     } catch {
         anunciar("No se pudo cargar la sopa de letras. Recarga la página.");

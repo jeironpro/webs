@@ -26,8 +26,10 @@ const balloons = initBalloons(elements.balloons);
 
 const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const NOT_STARTED_MESSAGE =
-    "Tienes 10 globos: piensa un número entre 1 y 100 y escribe tu primera suposición.";
+const NOT_STARTED_MESSAGE = `Tienes 10 globos: piensa un número entre ${MIN} y ${MAX} y escribe tu primera suposición.`;
+
+elements.input.max = String(MAX);
+elements.input.placeholder = `Entre 1 y ${MAX}`;
 
 let best = getBestScore();
 renderBest();

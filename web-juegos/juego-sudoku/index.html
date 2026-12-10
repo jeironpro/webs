@@ -4,11 +4,11 @@
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <meta name="color-scheme" content="light" />
-        <meta name="theme-color" content="#f3eee4" />
+        <meta name="theme-color" content="#eef1f7" />
         <title>Sudoku · cuaderno de lógica</title>
         <meta
             name="description"
-            content="Sudoku clásico de 9×9 con 500 tableros, progreso, errores y reloj."
+            content="Sudoku clásico de 9×9 con 500 tableros, tres dificultades, progreso, errores y reloj."
         />
         <link rel="shortcut icon" href="assets/icons/sudoku.png" type="image/x-icon" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -35,93 +35,80 @@
                 </p>
                 <div class="meta">
                     <span>500 tableros</span>
-                    <span>dificultad variable</span>
+                    <span>tres dificultades</span>
                     <span>sin prisa</span>
                 </div>
             </header>
 
             <main class="juego">
-                <section class="panel-tablero" aria-label="Tablero de sudoku">
-                    <div class="panel-tablero__cabecera">
+                <section class="hud" aria-label="Progreso de la partida">
+                    <div class="hud__estado">
                         <p id="estado" class="estado" role="status" aria-live="polite">
                             Elige una casilla para empezar.
                         </p>
                         <span id="progreso-texto" class="progreso-texto">0 / 81</span>
                     </div>
-
-                    <div class="marco">
-                        <div id="tablero" class="tablero" role="grid" aria-label="Sudoku"></div>
+                    <div class="hud__datos">
+                        <span class="hud__dato">
+                            <small>Errores</small>
+                            <strong id="errores">0</strong>
+                        </span>
+                        <span class="hud__dato">
+                            <small>Tiempo</small>
+                            <strong id="tiempo">00:00</strong>
+                        </span>
+                        <span class="hud__dato">
+                            <small>Progreso</small>
+                            <strong id="progreso">0%</strong>
+                        </span>
                     </div>
-
-                    <div class="leyenda">
-                        <span><i class="punto punto--dada"></i> Número fijo</span>
-                        <span><i class="punto punto--activa"></i> Casilla activa</span>
-                        <span><i class="punto punto--error"></i> Revisa ese número</span>
+                    <div class="barra" aria-hidden="true">
+                        <span id="barra"></span>
                     </div>
                 </section>
 
-                <aside class="lateral" aria-label="Controles del sudoku">
-                    <section class="tarjeta tarjeta--progreso">
-                        <div class="tarjeta__titulo">
+                <div class="marco">
+                    <div id="tablero" class="tablero" role="grid" aria-label="Sudoku"></div>
+                </div>
+
+                <section class="teclado" aria-label="Teclado numérico">
+                    <div id="teclado" class="teclado__numeros"></div>
+                    <div class="teclado__acciones">
+                        <button id="btn-borrar" class="btn btn--secundario" type="button">
                             <span class="material-symbols-rounded" aria-hidden="true"
-                                >trending_up</span
+                                >backspace</span
                             >
-                            <p>Progreso</p>
-                            <strong id="progreso">0%</strong>
-                        </div>
-                        <div class="barra" aria-hidden="true">
-                            <span id="barra"></span>
-                        </div>
-                        <p class="nota">Cada acierto te acerca al tablero completo.</p>
-                    </section>
+                            Borrar
+                        </button>
+                        <button id="btn-comprobar" class="btn btn--secundario" type="button">
+                            <span class="material-symbols-rounded" aria-hidden="true">check</span>
+                            Comprobar
+                        </button>
+                        <button id="btn-reiniciar" class="btn btn--primario" type="button">
+                            <span class="material-symbols-rounded" aria-hidden="true">refresh</span>
+                            Nuevo tablero
+                        </button>
+                    </div>
+                </section>
 
-                    <section class="tarjeta tarjeta--datos">
-                        <div class="dato">
-                            <span class="dato__etiqueta">Errores</span>
-                            <strong id="errores">0</strong>
-                        </div>
-                        <div class="dato">
-                            <span class="dato__etiqueta">Tiempo</span>
-                            <strong id="tiempo">00:00</strong>
-                        </div>
-                    </section>
+                <div class="leyenda">
+                    <span><i class="punto punto--dada"></i> Número fijo</span>
+                    <span><i class="punto punto--activa"></i> Casilla activa</span>
+                    <span><i class="punto punto--error"></i> Revisa ese número</span>
+                </div>
 
-                    <section class="teclado" aria-label="Teclado numérico">
-                        <div id="teclado" class="teclado__numeros"></div>
-                        <div class="teclado__acciones">
-                            <button id="btn-borrar" class="btn btn--secundario" type="button">
-                                <span class="material-symbols-rounded" aria-hidden="true"
-                                    >backspace</span
-                                >
-                                Borrar
-                            </button>
-                            <button id="btn-comprobar" class="btn btn--secundario" type="button">
-                                <span class="material-symbols-rounded" aria-hidden="true"
-                                    >check</span
-                                >
-                                Comprobar
-                            </button>
-                        </div>
-                    </section>
+                <input
+                    id="entrada-movil"
+                    class="entrada-movil"
+                    type="text"
+                    inputmode="numeric"
+                    autocomplete="off"
+                    aria-label="Introducir número en la casilla activa"
+                />
 
-                    <input
-                        id="entrada-movil"
-                        class="entrada-movil"
-                        type="text"
-                        inputmode="numeric"
-                        autocomplete="off"
-                        aria-label="Introducir número en la casilla activa"
-                    />
-
-                    <button id="btn-reiniciar" class="btn btn--primario" type="button">
-                        <span class="material-symbols-rounded" aria-hidden="true">refresh</span>
-                        Nuevo tablero
-                    </button>
-
-                    <p class="nota nota--pie">
-                        También puedes usar las flechas del teclado y las teclas 1–9.
-                    </p>
-                </aside>
+                <p class="nota nota--pie">
+                    También puedes usar las flechas del teclado y las teclas 1–9.
+                </p>
             </main>
 
             <footer class="pie">

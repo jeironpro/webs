@@ -20,11 +20,13 @@ const botonesTamano = [...document.querySelectorAll(".chip[data-n]")];
 const CLAVE_PROGRESO = "queens:progreso";
 const CLAVE_RECORDS = "queens:records";
 const TAMANOS = [7, 8, 9];
+const TAMANO_MODO = { facil: 7, normal: 8, dificil: 9 };
+const modoTamano = new URLSearchParams(window.location.search).get("mode");
 const PISTA = "Una reina por fila, columna y color. Ninguna puede tocar a otra.";
 const SVG = "http://www.w3.org/2000/svg";
 
 const estado = {
-    n: 7,
+    n: TAMANO_MODO[modoTamano] ?? 8,
     tablero: null,
     celdas: null,
     cursor: 0,
@@ -593,7 +595,7 @@ async function iniciar() {
         biblioteca = Array.isArray(datos.tableros) ? datos.tableros : [];
         if (biblioteca.length === 0) throw new Error("sin tableros");
 
-        if (!restaurarProgreso()) arrancar(7);
+        if (modoTamano || !restaurarProgreso()) arrancar(estado.n);
         pintarRecords();
         pintarMejor();
     } catch {
