@@ -14,12 +14,11 @@ const DECISIONS_STORAGE_KEY = "gta6-leonida-decisions-v1";
 const TROPHIES_STORAGE_KEY = "gta6-leonida-trofeos-v1";
 const PLATFORM_STORAGE_KEY = "gta6-leonida-trucos-platform-v1";
 
-const [CHECKLIST, CAMPANA, SECUNDARIAS, PARCHES, NEWSWIRE, LEGACY_IDS] = await Promise.all([
+const [CHECKLIST, CAMPANA, SECUNDARIAS, PARCHES, LEGACY_IDS] = await Promise.all([
     loadJSON("checklist.json", []),
     loadJSON("campana.json", { chapters: [], choices: {} }),
     loadJSON("secundarias.json", { chains: [], hidden: [] }),
     loadJSON("parches.json", { notas: [] }),
-    loadJSON("actualizaciones.json", { posts: [] }),
     loadJSON("progreso-legacy-ids.json", {}),
 ]);
 
@@ -601,79 +600,6 @@ if (patchListEl) {
             ? `${patches.length} actualizaciones · última el ${formatDay(patches[0].fecha)}`
             : "Todavía no hay notas de parche publicadas.";
     }
-}
-
-/* ---------- Actualizaciones: novedades del Newswire ---------- */
-
-const newswireListEl = document.getElementById("newswire-list");
-
-if (newswireListEl) {
-    const newswireStatus = document.getElementById("newswire-status");
-    let renderedKey = "";
-
-    const renderNewswire = (data) => {
-        const posts = Array.isArray(data?.posts) ? data.posts : [];
-        newswireListEl.replaceChildren();
-
-        if (!posts.length) {
-            if (newswireStatus) newswireStatus.textContent = "Todavía no hay novedades de GTA VI.";
-            return;
-        }
-
-        posts.forEach((post) => {
-            const item = makeEl("li", "newswire__item");
-            const link = makeEl("a", "newswire__link");
-            link.href = post.url;
-            link.target = "_blank";
-            link.rel = "noreferrer noopener";
-
-            if (post.image) {
-                const image = document.createElement("img");
-                image.src = post.image;
-                image.alt = "";
-                image.width = 168;
-                image.height = 94;
-                image.loading = "lazy";
-                image.decoding = "async";
-                link.append(image);
-            }
-
-            const body = makeEl("div", "newswire__body");
-            const date = makeEl("time", "newswire__date", formatDay(post.date));
-            date.setAttribute("datetime", post.date);
-            body.append(date, makeEl("strong", "newswire__title", post.title));
-            link.append(body);
-            item.append(link);
-            newswireListEl.append(item);
-        });
-
-        if (newswireStatus) {
-            newswireStatus.textContent = `${posts.length} novedades · última el ${formatDay(posts[0].date)}`;
-        }
-
-        renderedKey = `${posts.map((post) => post.id).join("|")}@${data.updated ?? ""}`;
-    };
-
-    const checkNewswire = async () => {
-        if (document.visibilityState === "hidden") return;
-
-        try {
-            const response = await fetch("./data/gta-vi/actualizaciones.json", {
-                cache: "no-store",
-            });
-            if (!response.ok) return;
-
-            const data = await response.json();
-            const key = `${(data.posts ?? []).map((post) => post.id).join("|")}@${data.updated ?? ""}`;
-            if (key !== renderedKey) renderNewswire(data);
-        } catch {
-            /* sin conexión: se mantiene la copia que ya está en pantalla */
-        }
-    };
-
-    renderNewswire(NEWSWIRE);
-    window.setInterval(checkNewswire, 5 * 60 * 1000);
-    document.addEventListener("visibilitychange", checkNewswire);
 }
 
 /* ---------- Misiones: cuatro tipos, cinco capítulos ---------- */
