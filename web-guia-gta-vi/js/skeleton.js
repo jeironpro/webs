@@ -47,18 +47,6 @@
         if (kind === "tabs")
             return Array.from({ length: count }, () => box("span", "skeleton-tab"));
         if (kind === "rows") return Array.from({ length: count }, () => row("li"));
-        if (kind === "newswire") {
-            return Array.from({ length: count }, () =>
-                box("li", "skeleton-news", [
-                    box("span", "skeleton__media"),
-                    box("span", "skeleton-news__body", [
-                        bar("42%", "0.5rem"),
-                        bar("100%", "0.95rem"),
-                        bar("72%"),
-                    ]),
-                ])
-            );
-        }
         if (kind === "progress")
             return [
                 box(

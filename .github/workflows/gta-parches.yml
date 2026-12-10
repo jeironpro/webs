@@ -1,0 +1,49 @@
+name: gta-parches
+
+# Añade a la guía las notas de actualización nuevas de GTA VI publicadas en
+# Rockstar Support. El navegador no puede leerlas por CORS, así que la copia
+# se guarda en parches.json y la sección de Actualizaciones la pinta.
+on:
+  schedule:
+    - cron: "30 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gta-parches
+  cancel-in-progress: true
+
+jobs:
+  sincronizar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+
+      - name: Traer las notas de parche
+        run: node scripts/gta-parches.mjs
+
+      - name: Confirmar si hay un parche nuevo
+        run: |
+          if git diff --quiet -- web-guia-gta-vi/data/gta-vi/parches.json; then
+            echo "Sin parches nuevos"
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add web-guia-gta-vi/data/gta-vi/parches.json
+          git commit -m "chore(guia): añade el último parche de GTA VI"
+
+          # Con el commit ya hecho, la fecha del sitio pasa a ser la del parche.
+          node scripts/gta-fecha.mjs
+          git add web-guia-gta-vi/index.html web-guia-gta-vi/data/gta-vi/contenido.json
+          git commit --amend --no-edit
+          git push

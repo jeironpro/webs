@@ -15,6 +15,7 @@ import { fileURLToPath } from "node:url";
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
 const GUIA = join(RAIZ, "web-guia-gta-vi");
 const CONTENIDO = join(GUIA, "data/gta-vi/contenido.json");
+const PARCHES = join(GUIA, "data/gta-vi/parches.json");
 const INDEX = join(GUIA, "index.html");
 
 const MESES = [
@@ -47,12 +48,26 @@ const fechaUltimoCommit = () => {
     }
 };
 
-const fecha = fechaUltimoCommit();
+const fechaParche = (() => {
+    try {
+        const notas = JSON.parse(readFileSync(PARCHES, "utf8")).notas ?? [];
+        return notas[0]?.fecha ?? null;
+    } catch {
+        return null;
+    }
+})();
 
-if (!fecha) {
-    console.error("gta-fecha: no se pudo leer la fecha del último commit de la guía.");
+const fechas = [fechaUltimoCommit(), fechaParche].filter((valor) =>
+    /^\d{4}-\d{2}-\d{2}$/.test(valor ?? "")
+);
+
+if (!fechas.length) {
+    console.error("gta-fecha: no se pudo leer ni la fecha del commit ni la del último parche.");
     process.exit(1);
 }
+
+// La guía está al día con lo último: el commit o el parche más reciente.
+const fecha = fechas.sort().at(-1);
 
 const [anio, mes, dia] = fecha.split("-").map(Number);
 const larga = `${dia} de ${MESES[mes - 1]} de ${anio}`;
@@ -103,7 +118,7 @@ const desfasado = nuevoContenido !== originalContenido || nuevoIndex !== origina
 if (check) {
     if (desfasado) {
         console.error(
-            `gta-fecha: las fechas no coinciden con el último commit (${fecha}). ` +
+            `gta-fecha: las fechas no coinciden con la última actualización (${fecha}). ` +
                 "Ejecuta `npm run gta:fecha`."
         );
         process.exit(1);
@@ -115,7 +130,7 @@ if (check) {
 if (desfasado) {
     writeFileSync(CONTENIDO, nuevoContenido);
     writeFileSync(INDEX, nuevoIndex);
-    console.log(`gta-fecha: última actualización fijada en el ${larga} (commit ${fecha}).`);
+    console.log(`gta-fecha: última actualización fijada en el ${larga}.`);
 } else {
-    console.log(`gta-fecha: sin cambios; ya estaba el ${larga} (commit ${fecha}).`);
+    console.log(`gta-fecha: sin cambios; ya estaba el ${larga}.`);
 }

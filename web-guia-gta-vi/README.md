@@ -51,7 +51,6 @@ web-guia-gta-vi/
 │   └── finales/         # una portada por rama de Finales
 ├── css/styles.css       # sistema visual, mapa, campaña y responsive
 ├── data/gta-vi/         # catálogos en JSON
-│   ├── actualizaciones.json # archivo del Newswire de GTA VI
 │   ├── parches.json     # notas de actualización del juego
 │   ├── campana.json     # 111 misiones, sus decisiones y el simulador de final
 │   ├── checklist.json   # requisitos del 100%
@@ -98,20 +97,22 @@ Fuente: [rolux/gtadb.org](https://github.com/rolux/gtadb.org), con teselas del m
 
 ## Notas de actualización
 
-La sección **Actualizaciones** lee `data/gta-vi/parches.json`: una entrada por versión, de la más reciente a la primera, con `version`, `fecha`, `tipo`, `titulo`, `resumen` y un array `notas` con los cambios. Para publicar una versión nueva basta con añadir el objeto al principio del array y actualizar la fecha de `actualizado`.
+La sección **Actualizaciones** lee `data/gta-vi/parches.json`: una entrada por fecha, de la más reciente a la primera, con `version`, `fecha`, `tipo`, `titulo`, `resumen`, `url` y `secciones`. Cada sección tiene un `titulo` y un array de `puntos` con el texto oficial.
 
 ```json
 {
-  "version": "1.06",
-  "fecha": "2026-12-04",
-  "tipo": "Parche",
-  "titulo": "Correcciones del modo historia",
+  "version": "930.087.001",
+  "fecha": "2026-12-08",
+  "tipo": "Title Update",
+  "titulo": "GTAVI Title Update 930.087.001 · 8 de diciembre",
   "resumen": "Una línea con el alcance del parche.",
-  "notas": ["Primer cambio.", "Segundo cambio."]
+  "url": "https://support.rockstargames.com/...",
+  "idioma": "en",
+  "secciones": [{ "titulo": "Correcciones principales", "puntos": [{ "texto": "Primer cambio." }] }]
 }
 ```
 
-El workflow `gta-newswire` sincroniza cada hora `data/gta-vi/actualizaciones.json` con las entradas de Rockstar Newswire (el navegador no puede leer la API de Rockstar por CORS). La sección de Actualizaciones pinta ese archivo y lo sondea cada cinco minutos, así que las notas nuevas aparecen sin recargar en cuanto el workflow las publica.
+El workflow `gta-parches` revisa cada seis horas la página oficial de notas de parche. Si Rockstar publica una fecha nueva, añade la entrada a `parches.json` con las viñetas originales, actualiza la fecha de «última actualización» del sitio y hace commit. Para probarlo en local: `npm run gta:parches -- --dry-run`.
 
 ## Créditos
 
