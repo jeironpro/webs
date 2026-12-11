@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 55 — Solutions: scaling · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 55: Scaling. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="55-scaling" data-doc="solutions">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/55-scaling/solutions/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/55-scaling/solutions/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Enterprise level (capstone)</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 55</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 12 · Enterprise level (capstone)</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 55 — Scaling</h1>
+      <p class="doc__lede">Read replicas, partitioning and stateless services.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab" href="../../../../en/lessons/55-scaling/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab" href="../../../../en/lessons/55-scaling/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab is-active" href="../../../../en/lessons/55-scaling/solutions/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-exercise-1-the-zero-law" href="#exercise-1-the-zero-law">Exercise 1 — The zero law</a></li><li><a id="toc-exercise-2-the-replicas" href="#exercise-2-the-replicas">Exercise 2 — The replicas</a></li><li><a id="toc-exercise-3-the-write-bottleneck" href="#exercise-3-the-write-bottleneck">Exercise 3 — The write bottleneck</a></li><li><a id="toc-exercise-4-the-partition" href="#exercise-4-the-partition">Exercise 4 — The partition</a></li><li><a id="toc-exercise-5-the-complete-ladder" href="#exercise-5-the-complete-ladder">Exercise 5 — The complete ladder</a></li><li><a id="toc-professor-s-summary" href="#professor-s-summary">Professor&amp;#x27;s summary</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<h2 id="exercise-1-the-zero-law">Exercise 1 — The zero law</h2>
+<ol><li>The audit: dev&#x27;s locmem cache (violation in prod: replica A serving the old listing that B updated — 38 already forbade it: <code>REDIS_URL</code> mandatory outside dev), the visits counter in memory (per replica: the dashboard sums 3 times — tolerable if the dashboard knows, a bug if not), 54&#x27;s breaker per replica (tolerable: each replica fuses on its own, the divergence bounded to 30 s), the export&#x27;s partial CSVs in <code>/tmp</code> (23: bug — goes to 42&#x27;s bucket or to 31&#x27;s job in a single worker).</li><li>The proof: replica A dead mid-way through the continuous checkout: the LB pulls it (43&#x27;s healthcheck) in ~10 s, in-flight requests fail (the client&#x27;s retry or 26&#x27;s 503), the user retries and B serves them: the token (18) stays valid (no in-memory session). Chronology: 10 s of degradation, 0 of lost session, 0 of lost state. The zero law verified.</li><li>The hunted: <code>@lru_cache</code> on <code>tarifas_activas()</code> (08): divergent per replica with changing data → migrated to Redis with TTL (38); the old exercise&#x27;s global <code>CONTADOR = 0</code>: deleted (Redis INCR); <code>/tmp/export.csv</code>: to the bucket. All three: the honest state inventory.</li></ol>
+<h2 id="exercise-2-the-replicas">Exercise 2 — The replicas</h2>
+<ol><li>The read-your-writes test:</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-dec">@pytest.mark.django_db</span>(transaction=<span class="tok-kw">True</span>)
+<span class="tok-kw">def</span> test_read_your_writes(con_lag_replica):
+    ref = reservar(user, event, [<span class="tok-str">&quot;A1&quot;</span>], clock=...).public_ref
+    <span class="tok-com"># without the cure (the request goes to the lagging replica, 500 ms lag):</span>
+    <span class="tok-kw">with</span> lag_replica(<span class="tok-num">0.5</span>):
+        <span class="tok-kw">assert</span> <span class="tok-str">&quot;mis reservas&quot;</span> DOES_NOT_SEE(ref)         <span class="tok-com"># the &quot;just bought, doesn&#x27;t show&quot;</span>
+    <span class="tok-com"># with the cure (the request&#x27;s hint: the user&#x27;s view forces the primary):</span>
+    <span class="tok-kw">with</span> lag_replica(<span class="tok-num">0.5</span>), force_primary_for_request():
+        <span class="tok-kw">assert</span> <span class="tok-str">&quot;mis reservas&quot;</span> SEES(ref)</code></pre></figure>
+<p>The cure in the router: the middleware marks the post-write request (the cookie/flag after the POST) and the router sends those reads to the primary for 10 s — the price: the primary receives the personal reads (the browse keeps going to the replica: 70% of traffic).</p>
+<ol><li>The measurement: primary only: browse p95 290 ms, primary at 78% at plateau; with replica: browse 118 ms, primary at 41% (the margin for the peak&#x27;s writing). The number justifying the rung: the primary breathes → the seat lock (the critical write) has air.</li></ol>
+<h2 id="exercise-3-the-write-bottleneck">Exercise 3 — The write bottleneck</h2>
+<ol><li>The 4 reductions verified: bulk UPDATE  (36), gateway outside TX  (32: the checkout&#x27;s TX 120 ms, not 1.2 s), minimal indexes  (09&#x27;s index unused in writing: retired), skip_locked. <code>pg_stat_statements</code>: the checkout&#x27;s total write time: -47% versus 36&#x27;s state.</li><li>The lock-wait metric: at 36&#x27;s plateau with 2 big events: <code>wait_event=&#x27;Lock&#x27;</code> with ~14 sessions waiting and lock-wait p95 of 380 ms concentrated on the seat&#x27;s UPDATE. The <code>lock_wait_ms</code> metric (the histogram on 46&#x27;s dash) is the one deciding §4: the written threshold: &quot;partition if lock-wait p95 &gt; 500 ms sustained&quot;.</li><li>The plan (excerpt): &quot;replica for the browse if reads &gt;70% ( done), partition by event if lock-wait p95 &gt; 500 ms (exercise 4 measures it), multi-primary shard if the primary exceeds 80% sustained CPU+IO after partitioning (the REAL limit: ~200k reservations/min with this schema — the trigger is ×10 from the present)&quot;.</li></ol>
+<h2 id="exercise-4-the-partition">Exercise 4 — The partition</h2>
+<ol><li>The resource contention demonstrated: 100 buyers on the same event: p95 1.9 s (the lock&#x27;s queue); 100 spread across 2 events: p95 1.7 s — the spread one does NOT free up: the seat&#x27;s lock is per ROW (10: <code>select_for_update</code> per seat), but the checkout&#x27;s mass UPDATE (36&#x27;s bulk) takes locks over the event&#x27;s common index: the contention still goes by event. The lesson: row-lock does not fix everything: the write pattern (the bulk by event) contends over a resource.</li><li>With the partition: the spread one p95 0.9 s (the two events: independent partitions: the lock-wait spreads); the same-event 1.8 s (the contention PER event persists: 36&#x27;s turnstile is the cure, not the partition). The partition separates events; it does not reduce one&#x27;s internal contention.</li><li>The contract: the test with <code>CaptureQueriesContext</code> verifies the reservations&#x27; queries carry <code>event_id</code> (the plan&#x27;s prune: <code>EXPLAIN</code> shows the single partition); 31&#x27;s job creates <code>reservations_event_&lt;uuid&gt;</code> at publish (the event without a partition: goes to the DEFAULT partition with a log warning (45) — the insert does not fail: the business does not stop for the infra).</li></ol>
+<h2 id="exercise-5-the-complete-ladder">Exercise 5 — The complete ladder</h2>
+<ol><li>The doc (excerpt):</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">markdown</span><pre><code># TicketFlow&#x27;s ladder (measurable triggers)
+1. Vertical: active by default (42/44&#x27;s tier).
+2. Replicas: reads &gt; 70% of traffic → DONE (browse 118 ms).
+3. Cache: the dominant listing → DONE (38, hit 98.7%).
+4. Queues: the non-critical → DONE (29/31).
+5. Partition by event: lock-wait p95 &gt; 500 ms sustained → MEASURED: 380 ms. Under observation.
+6. Multi-primary shard: primary &gt; 80% sustained CPU+IO after partition → trigger at ×10.
+7. Services (53): the PCI/volume of ADR-0007.</code></pre></figure>
+<ol><li>The answer to &quot;sharding just in case&quot;: &quot;The primary is at 41% with the replica (exercise 2): the shard&#x27;s trigger is ×10 from the present and costs complexity ×10 (53). The plan: partitioning at the 500 ms lock-wait (measured today: 380 ms). Sharding gets decided by ITS number, not by fear: the document has it.&quot;</li></ol>
+<ol><li>The final map (ASCII):</li></ol>
+<figure class="prose__code"><pre><code>        [42-38&#x27;s edge/CDN]  ETag + 23&#x27;s WAF
+                │
+   [43&#x27;s LB]───┴─[web ×N stateless replicas]──[PG replica (browse)]
+                │        │                        [primary PG (writing, partition by event)]
+        [38 Redis cache]│[54&#x27;s breaker]                 │
+                │        │                        [outbox→stream 30]
+        [29 Celery workers]────[DLQ 30]           │
+                │                                 │
+        [beat/31 locks]                    [42&#x27;s bucket: exports]</code></pre></figure>
+<p>Every box of the map is a lesson of the course: the complete system&#x27;s final snapshot.</p>
+<hr class="prose__hr">
+<h2 id="professor-s-summary">Professor&#x27;s summary</h2>
+<ul><li>Zero law: state outside the process (the local cache and /tmp are replica bugs); the proof is the dead replica mid-flow.</li><li>The replica frees the browse (with read-your-writes for the &quot;just bought&quot;); the write bottleneck shrinks BEFORE partitioning, and the partition separates resources — not one&#x27;s internal contention.</li><li>The ladder climbs by ITS number (lock-wait, lag, p95) with the trigger written: sharding out of fear is the anxious scaler&#x27;s tax.</li></ul>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/54-resilience/"><span class="lesson-pager__dir">Previous</span>Lesson 54 — Resilience</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/56-compliance/"><span class="lesson-pager__dir">Next</span>Lesson 56 — Compliance</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

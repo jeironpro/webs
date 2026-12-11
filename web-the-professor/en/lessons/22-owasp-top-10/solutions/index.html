@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 22 — Solutions: OWASP Top 10 · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 22: OWASP Top 10. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="22-owasp-top-10" data-doc="solutions">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/22-owasp-top-10/solutions/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/22-owasp-top-10/solutions/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Authentication and security</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 22</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 4 · Authentication and security</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 22 — OWASP Top 10</h1>
+      <p class="doc__lede">SQL injection, XSS, CSRF, SSRF and broken access control — with real examples.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab" href="../../../../en/lessons/22-owasp-top-10/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab" href="../../../../en/lessons/22-owasp-top-10/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab is-active" href="../../../../en/lessons/22-owasp-top-10/solutions/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-exercise-1-sqli" href="#exercise-1-sqli">Exercise 1 — SQLi</a></li><li><a id="toc-exercise-2-xss" href="#exercise-2-xss">Exercise 2 — XSS</a></li><li><a id="toc-exercise-3-ssrf" href="#exercise-3-ssrf">Exercise 3 — SSRF</a></li><li><a id="toc-exercise-4-check-deploy" href="#exercise-4-check-deploy">Exercise 4 — check --deploy</a></li><li><a id="toc-exercise-5-dependencies" href="#exercise-5-dependencies">Exercise 5 — Dependencies</a></li><li><a id="toc-exercise-11-the-three-from-11" href="#exercise-11-the-three-from-11">Exercise 11 — The three from §11</a></li><li><a id="toc-exercise-12-security-txt-and-runbook" href="#exercise-12-security-txt-and-runbook">Exercise 12 — security.txt and runbook</a></li><li><a id="toc-professor-s-summary" href="#professor-s-summary">Professor&amp;#x27;s summary</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<h2 id="exercise-1-sqli">Exercise 1 — SQLi</h2>
+<ol><li>With the f-string: <code>OR &#x27;1&#x27;=&#x27;1</code> returns ALL events (filter bypass); the DROP TABLE (where multiple statements are allowed) executes and destroys — on Postgres the default driver doesn&#x27;t allow multi-statement, but the technique (stacked queries) exists in other drivers: same lesson.</li><li>With <code>%s</code>: the payload is a harmless search literal (<code>title LIKE &#x27;%x&#x27;&#x27; OR &#x27;&#x27;1&#x27;&#x27;=&#x27;&#x27;1%&#x27;</code>): 0 results, table intact. Parameterization separates CODE from DATA forever.</li><li>The ORM sends the payload as a WHERE parameter: the seat named <code>&#x27;; DROP --</code> simply doesn&#x27;t exist. (And by the way: DB error messages never reach the client — DEBUG=False.)</li></ol>
+<h2 id="exercise-2-xss">Exercise 2 — XSS</h2>
+<ol><li>With innerHTML: the alert fires — your API delivered correct data; the vulnerability is in how the client interprets it. An API&#x27;s XSS surface is its client.</li><li>textContent (or the framework&#x27;s escape): the payload displays as text. Recorded rule: innerHTML forbidden with user data (and it matches your longstanding dicresoft rule: zero innerHTML!).</li><li>CSP <code>default-src &#x27;self&#x27;</code> blocks inline scripts/event handlers (<code>onerror=</code>): even if the XSS gets in, it doesn&#x27;t execute — defense in depth (with nonce/hash for your own scripts).</li></ol>
+<h2 id="exercise-3-ssrf">Exercise 3 — SSRF</h2>
+<ol><li><code>localhost:6379</code> returns your Redis&#x27;s response (or error): the attacker uses YOUR server as an internal browser. In the cloud, 169.254.169.254 hands out the instance role&#x27;s temporary credentials: game over.</li><li>Guard: <code>urlparse</code> for the scheme (http/https only), <code>getaddrinfo</code> to resolve ALL the host&#x27;s IPs, reject if any falls in private/loopback/link-local ranges, and fetch the resolved IP (with the Host header) — not a name that can re-resolve differently.</li><li>DNS rebinding: the attacker controls a domain that resolves to a public IP during the check and to 127.0.0.1 during the fetch. Resolving and CONNECTING to the same IP (with the Host header) closes the re-resolution window.</li></ol>
+<h2 id="exercise-4-check-deploy">Exercise 4 — check --deploy</h2>
+<ol><li>Typical ones: HSTS not configured, cookies without Secure, SSL redirect off, SECURE_CONTENT_TYPE_NOSNIFF off, no explicit X_FRAME_OPTIONS.</li><li>With the lesson&#x27;s block: the warnings disappear (in dev, Secure cookies break local HTTP login: enable them with per-environment env vars — 27).</li><li>The browseable API exposes test forms, serializers with options and HTML in production: surface and convenience for the attacker. Pure JSON in prod (browseable only if DEBUG).</li></ol>
+<h2 id="exercise-5-dependencies">Exercise 5 — Dependencies</h2>
+<ol><li>pip-audit almost always finds something in unpinned requirements (CVEs of old Django/Pillow/requests versions). The severe ones: those with a public exploit or affecting exposed endpoints.</li><li>Exact pinning (reproducibility: your 6-month-old build reconstructs identically) + pip-audit in CI (a new CVE in a dependency = an automatic upgrade PR or at least an alert). That is A06 with the sustainable minimum.</li></ol>
+<h2 id="exercise-11-the-three-from-11">Exercise 11 — The three from §11</h2>
+<ol><li>The demonstrated exploit: <code>PATCH /api/profile {&quot;is_staff&quot;: true}</code> with <code>fields = &quot;__all__&quot;</code> → the user self-escalated (the red test documents it). The fix: the profile serializer EXPLICITLY lists display_name/bio/avatar — <code>is_staff</code> never enters via JSON (only via 21&#x27;s admin, with 56&#x27;s audit). The regression test sends the malicious field and asserts the model didn&#x27;t change.</li><li>The measured timing: the <code>==</code> comparison with 32-char strings: the first 5-8 correct characters are detectable (~50-200 ns of accumulated difference, measurable with thousands of iterations); <code>compare_digest</code> is constant-time — the side channel closed. The lesson from the measurements: the timing exploit is REAL but demands statistics; the fix is free: there is no excuse.</li><li>The typo: <code>requets</code> installs the typosquatter&#x27;s package (with code that reads your env vars — demonstrable in the lab venv). With hashes in the lockfile: the install fails (the hash doesn&#x27;t match the public proxy&#x27;s). 41&#x27;s <code>pip-audit</code> reports the known CVEs of the real deps.</li></ol>
+<h2 id="exercise-12-security-txt-and-runbook">Exercise 12 — security.txt and runbook</h2>
+<ol><li>The security.txt:</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">text</span><pre><code>Contact: mailto:security@ticketflow.dev
+Expires: 2027-09-28T00:00:00.000Z
+Encryption: https://ticketflow.dev/security/pgp-key.txt
+Preferred-Languages: es, en
+Policy: https://ticketflow.dev/security/policy</code></pre></figure>
+<ol><li>The leak runbook (excerpt): (1) triage: confirm the leak with the report&#x27;s test (&lt;24 h); (2) containment: no actively exploitable exposure if the listing requires 21&#x27;s auth — if it doesn&#x27;t: a flag that turns off the nested serializer; (3) fix: remove the field from the serializer + a contract test that enumerates the allowed fields (35); (4) disclosure: no confirmed breach (nobody exploited it: 56&#x27;s audit log shows no anomalous reads) → changelog; with exploitation evidence → 56&#x27;s 72 h runbook; (5) postmortem: the piece that would have caught it: 35&#x27;s contract test had it enumerated fields; the action: add &quot;the contract guard verifies the exact field set&quot; to 28&#x27;s guard.</li><li>The root question&#x27;s answer is what closes the runbook: with no piece that would have caught it, the gap belongs to the contract guard — and the P1 action adds it. That loop (finding → missing piece → piece installed) is what turns each incident into a fortress.</li></ol>
+<hr class="prose__hr">
+<h2 id="professor-s-summary">Professor&#x27;s summary</h2>
+<ul><li>#1 (access control) is per-PR discipline: matrix + regression tests.</li><li>Injection: parameterize always; the ORM already does — the risk is your raw/extra/f-strings.</li><li>XSS lives in the frontend; CSP and textContent/DOMPurify are the layers.</li><li>SSRF: resolve-before-connect and forbidden private ranges.</li><li>check --deploy + pip-audit + browseable off: misconfiguration is the cheapest to close today.</li></ul>
+<p>Next: <strong>Lesson 23 — Secrets, rate limiting and GDPR</strong>.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/21-authorization/"><span class="lesson-pager__dir">Previous</span>Lesson 21 — Authorization</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/23-secrets-gdpr/"><span class="lesson-pager__dir">Next</span>Lesson 23 — Secrets, rate limiting and GDPR</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

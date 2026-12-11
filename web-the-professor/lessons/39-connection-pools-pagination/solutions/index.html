@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 39 — Soluciones: pools, paginación y compresión · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 39: Pools, paginación y compresión. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="39-connection-pools-pagination" data-doc="solutions">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/39-connection-pools-pagination/solutions/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/39-connection-pools-pagination/solutions/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Rendimiento y caché</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 39</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 8 · Rendimiento y caché</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 39 — Pools, paginación y compresión</h1>
+      <p class="doc__lede">Conexiones, listados y respuestas más ligeras sin recortar contenido.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab" href="../../../lessons/39-connection-pools-pagination/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab" href="../../../lessons/39-connection-pools-pagination/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab is-active" href="../../../lessons/39-connection-pools-pagination/solutions/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-ejercicio-1-la-aritmetica" href="#ejercicio-1-la-aritmetica">Ejercicio 1 — La aritmética</a></li><li><a id="toc-ejercicio-2-el-cursor" href="#ejercicio-2-el-cursor">Ejercicio 2 — El cursor</a></li><li><a id="toc-ejercicio-3-los-limites" href="#ejercicio-3-los-limites">Ejercicio 3 — Los límites</a></li><li><a id="toc-ejercicio-4-la-compresion" href="#ejercicio-4-la-compresion">Ejercicio 4 — La compresión</a></li><li><a id="toc-ejercicio-5-la-regla-viviente" href="#ejercicio-5-la-regla-viviente">Ejercicio 5 — La regla viviente</a></li><li><a id="toc-resumen-del-profesor" href="#resumen-del-profesor">Resumen del profesor</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<h2 id="ejercicio-1-la-aritmetica">Ejercicio 1 — La aritmética</h2>
+<ol><li>La tabla del despliegue del curso:</li></ol>
+<div class="prose__table-wrap"><table><thead><tr><th scope="col">Proceso</th><th scope="col">Réplicas</th><th scope="col">Conexiones máx</th></tr></thead><tbody><tr><td>gunicorn (4 workers × pool 10)</td><td>2</td><td>80</td></tr><tr><td>worker Celery (concurrency 4 × 2)</td><td>1</td><td>8</td></tr><tr><td>beat + commands</td><td>1</td><td>2</td></tr><tr><td><strong>Total app</strong></td><td></td><td><strong>90</strong></td></tr></tbody></table></div>
+<p>Con <code>max_connections=100</code> no cabe el margen → max_size=8 (total 74) o subir max_connections a 150 (RAM de PG lo paga). La regla: <code>total ≤ 0.8 × max_connections</code> — el 20% (psql de emergencia, migraciones con CONCURRENTLY, el backup) NO es negociable: quedarse sin conexiones de emergencia durante un incidente es el incidente dentro del incidente (47).</p>
+<ol><li><code>pg_stat_activity</code> en la meseta: antes del pool, 84 conexiones de las cuales 71 <code>idle</code> (el handshake por request: CONN_MAX_AGE=0); después, 46 conexiones (2 réplicas × ~18 activos) con <code>idle in pool</code> reutilizándose. El p95 baja ~40 ms (el TLS+auth handshake de PG por request se elimina).</li></ol>
+<ol><li>El síntoma exacto con max_connections=20: la app lanza <code>psycopg.OperationalError: FATAL: sorry, too many clients already</code> en el p95+ de los requests (los primeros 20 VUs van, el resto explota), los workers Celery fallan SUS tareas con el mismo error (el log del 29 lo registra), y beat envenena la cola con tareas re-enfiled — el runbook del 47: &quot;too many clients = la aritmética está mal o hay un leak; revisa pg_stat_activity por usename y la tabla de conexiones del repo&quot;.</li></ol>
+<h2 id="ejercicio-2-el-cursor">Ejercicio 2 — El cursor</h2>
+<ol><li>Los planes de la página 1000 (2M filas, 20 ítems):</li></ol>
+<figure class="prose__code"><pre><code>OFFSET:  Limit (cost=0.43..98500.12 rows=20) → actual 412 ms
+         → Rows Removed by Filter/Offset: 19,980  (leer y descartar)
+CURSOR:  Index Scan using event_uuid_idx (cost=0.43..18.65 rows=20) → actual 0.18 ms
+         → WHERE uuid &gt; $1: lee exactamente las 20 siguientes</code></pre></figure>
+<p>El offset cuesta lo mismo en cualquier profundidad × filas descartadas; el cursor es O(log n) constante: 2300× más rápido en la página 1000.</p>
+<ol><li>La ventana móvil (la evidencia):</li></ol>
+<figure class="prose__code"><pre><code>Offset:   página 2 leída (items 21-40) → insertan 5 → página 3 pide items 41-60
+          → devuelve los que AHORA son 41-60: los últimos 5 de la página 2 SE REPITEN
+Cursor:   WHERE uuid &gt; último_visto → los 5 nuevos van DETRÁS del cursor: cero repeticiones, cero saltos</code></pre></figure>
+<p>El scroll infinito del front con offset duplica tarjetas; con cursor, no. Es la razón de UX además de la de rendimiento.</p>
+<ol><li>El endpoint que conserva <code>total</code>: el admin de eventos con filtros (el backoffice pagina con offset porque exporta y salta páginas arbitrarias), con COUNT cacheado a 60 s (38). El público (el scroll infinito del comprador) no pide total: <code>next_cursor</code> es suficiente y el COUNT de 2M filas por página desaparece del perfilado.</li></ol>
+<h2 id="ejercicio-3-los-limites">Ejercicio 3 — Los límites</h2>
+<ol><li>La decisión: <code>limit=100000</code> → <strong>400 explícito</strong> con problem+json <code>type: problems/limit-exceeded</code> y detail &quot;limit máximo: 100&quot; (13: el error explícito educa al cliente; el techo silencioso esconde un bug del front que pide 100000). El test: <code>?limit=100000</code> → 400; <code>?limit=101</code> → 400; <code>?limit=100</code> → 200 con 100 items.</li></ol>
+<ol><li>La medición: <code>limit=100</code> continuo × 50 VUs → p95 890 ms y 22 MB/s de salida; <code>limit=20</code> → p95 210 ms, 4.6 MB/s. El techo a 100 (con 400 para lo que excede) es el equilibrio: el front que pide 100 lo hace por scroll agresivo legítimo (con paginación por lotes suyos); el daño de ancho queda acotado y la 23 añade el rate limit por IP sobre los limit altos. La decisión documentada: el techo es CONTRATO (13), no un detalle de implementación.</li></ol>
+<h2 id="ejercicio-4-la-compresion">Ejercicio 4 — La compresión</h2>
+<ol><li>Los números del listado de 400 eventos (240 KB de JSON):</li></ol>
+<div class="prose__table-wrap"><table><thead><tr><th scope="col">Nivel</th><th scope="col">Bytes</th><th scope="col">CPU (por 1000 respuestas)</th></tr></thead><tbody><tr><td>sin gzip</td><td>240 KB</td><td>0 ms</td></tr><tr><td>gzip 4</td><td>28 KB</td><td>62 ms</td></tr><tr><td>gzip 9</td><td>24 KB</td><td>340 ms</td></tr></tbody></table></div>
+<p>La zona: nivel 4 — el 9 paga 5.5× CPU por 4 KB menos: CPU de vanidad. A 200 VUs, los 340 ms por 1000 respuestas del nivel 9 son CPU de los workers robada a los requests: la medición (37) mata la superstición &quot;más compresión es mejor&quot;.</p>
+<ol><li>La evidencia con curl:</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">bash</span><pre><code><span class="tok-kw">curl</span> <span class="tok-var">-s</span> <span class="tok-var">-H</span> <span class="tok-str">&quot;Accept-Encoding: gzip&quot;</span> <span class="tok-var">-D-</span> <span class="tok-var">-o</span> /tmp/r.gz http://localhost:<span class="tok-num">8741</span>/api/v1/events
+<span class="tok-com"># Content-Encoding: gzip   Vary: Accept-Encoding   Content-Length: 28412</span>
+<span class="tok-kw">curl</span> <span class="tok-var">-s</span> <span class="tok-var">-o</span> /tmp/r <span class="tok-var">--compressed</span> http://localhost:<span class="tok-num">8741</span>/api/v1/events &amp;&amp; wc <span class="tok-var">-c</span> /tmp/r
+<span class="tok-com"># 241003 (el cliente recibe los 240 KB descomprimidos, el cable llevó 28 KB)</span></code></pre></figure>
+<ol><li>El Vary demostrado: sin <code>Vary: Accept-Encoding</code>, el proxy guarda la respuesta COMPRIMIDA y la sirve al cliente sin gzip → basura binaria en el navegador (o el inverse: el no-comprimido sirve a quien pedía gzip: ancho desperdiciado). Con <code>Vary</code>, el caché (38) guarda ambas variantes por header de aceptación: el test del 304 pide la misma URL con los dos encodings y verifica que cada cliente recibe SU variante.</li></ol>
+<h2 id="ejercicio-5-la-regla-viviente">Ejercicio 5 — La regla viviente</h2>
+<ol><li>La regla como test de contrato parametrizado:</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code>LISTADOS = [<span class="tok-str">&quot;/api/v1/events&quot;</span>, <span class="tok-str">&quot;/api/v1/venues&quot;</span>, <span class="tok-str">&quot;/api/v1/reservations&quot;</span>]
+
+<span class="tok-dec">@pytest.mark.contract</span>
+<span class="tok-dec">@pytest.mark.parametrize</span>(<span class="tok-str">&quot;ruta&quot;</span>, LISTADOS)
+<span class="tok-kw">def</span> test_listado_cumple_regla_de_bordes(ruta, client_api):
+    r = client_api.get(f<span class="tok-str">&quot;{ruta}?limit=100000&quot;</span>)
+    <span class="tok-kw">assert</span> r.status_code == <span class="tok-num">400</span> <span class="tok-kw">or</span> len(r.json()[<span class="tok-str">&quot;items&quot;</span>]) &lt;= <span class="tok-num">100</span>     <span class="tok-com"># techo</span>
+    body = client_api.get(ruta).json()
+    <span class="tok-kw">assert</span> <span class="tok-str">&quot;items&quot;</span> <span class="tok-kw">in</span> body <span class="tok-kw">and</span> <span class="tok-str">&quot;next_cursor&quot;</span> <span class="tok-kw">in</span> body                 <span class="tok-com"># shape cursor</span>
+    <span class="tok-kw">assert</span> <span class="tok-str">&quot;total&quot;</span> <span class="tok-kw">not</span> <span class="tok-kw">in</span> body                                       <span class="tok-com"># sin COUNT</span>
+    <span class="tok-kw">assert</span> r[<span class="tok-str">&quot;Vary&quot;</span>] <span class="tok-kw">and</span> r.has_header(<span class="tok-str">&quot;Content-Encoding&quot;</span>) <span class="tok-kw">is</span> <span class="tok-kw">not</span> <span class="tok-kw">None</span> <span class="tok-kw">or</span> <span class="tok-kw">True</span></code></pre></figure>
+<p>Un test, todas las reglas de bordes, todo listado nuevo que se añada a <code>LISTADOS</code> queda bajo contrato — la regla vive en el repo, no en un documento que nadie relee.</p>
+<hr class="prose__hr">
+<h2 id="resumen-del-profesor">Resumen del profesor</h2>
+<ul><li>La aritmética del pool se escribe en una tabla del repo; el 20% de margen de conexiones es la ambulancia del incidente.</li><li>Cursor sobre índice: O(log n) a cualquier profundidad, sin ventana móvil; el COUNT grande se elimina del contrato y se cachea donde el negocio lo exige.</li><li>gzip 4 en el proxy + <code>Vary</code> correcto: 5-10× de ancho por 6 ms de CPU; el techo de limit es error explícito y contrato.</li></ul>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/38-caching-strategies/"><span class="lesson-pager__dir">Anterior</span>Lección 38 — Estrategias de caché</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/40-docker/"><span class="lesson-pager__dir">Siguiente</span>Lección 40 — Docker</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

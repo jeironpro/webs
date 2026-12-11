@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 51 — Entender el negocio · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 51: Entender el negocio. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="51-understanding-the-business" data-doc="lesson">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/51-understanding-the-business/lesson/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/51-understanding-the-business/lesson/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Habilidades no técnicas</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 51</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 11 · Habilidades no técnicas</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 51 — Entender el negocio</h1>
+      <p class="doc__lede">Antes de escribir código, entender qué problema vende.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab is-active" href="../../../lessons/51-understanding-the-business/lesson/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab" href="../../../lessons/51-understanding-the-business/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab" href="../../../lessons/51-understanding-the-business/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-objetivos" href="#objetivos">Objetivos</a></li><li><a id="toc-1-el-modelo-de-negocio-de-ticketflow-el-mapa-que-la-tecnica-" href="#1-el-modelo-de-negocio-de-ticketflow-el-mapa-que-la-tecnica-">1. El modelo de negocio de TicketFlow (el mapa que la técnica sirve)</a></li><li><a id="toc-2-traducir-el-requerimiento-y-el-problema-real" href="#2-traducir-el-requerimiento-y-el-problema-real">2. Traducir: el requerimiento y el problema real</a></li><li><a id="toc-3-las-metricas-que-el-negocio-lee-y-la-tecnica-mueve" href="#3-las-metricas-que-el-negocio-lee-y-la-tecnica-mueve">3. Las métricas que el negocio lee (y la técnica mueve)</a></li><li><a id="toc-4-priorizar-con-el-negocio-el-backlog-que-vale" href="#4-priorizar-con-el-negocio-el-backlog-que-vale">4. Priorizar con el negocio: el backlog que vale</a></li><li><a id="toc-5-el-oficio-completo-por-que-este-modulo-cierra-el-curso" href="#5-el-oficio-completo-por-que-este-modulo-cierra-el-curso">5. El oficio completo: por qué este módulo cierra el curso</a></li><li><a id="toc-autoevaluacion" href="#autoevaluacion">Autoevaluación</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p><strong>Stack:</strong> Habilidades · <strong>Proyecto:</strong> TicketFlow <strong>Estado:</strong> Publicada — cierre del módulo de habilidades no técnicas <strong>Prerrequisito:</strong> <a href="../../../lessons/50-code-review/lesson/">Lección 50 — Revisión de código</a></p></blockquote>
+<hr class="prose__hr">
+<h2 id="objetivos">Objetivos</h2>
+<ol><li>Explicar el modelo de negocio de TicketFlow: quién paga, por qué valor, y qué métrica mueve cada decisión técnica.</li><li>Traducir entre negocio y técnica en las dos direcciones: el requerimiento → el problema real, y la limitación técnica → la decisión de producto.</li><li>Priorizar con el negocio: el valor/esfuerzo/riesgo que decide el backlog y el &quot;no&quot; técnico que protege al negocio de sí mismo.</li></ol>
+<hr class="prose__hr">
+<h2 id="1-el-modelo-de-negocio-de-ticketflow-el-mapa-que-la-tecnica-">1. El modelo de negocio de TicketFlow (el mapa que la técnica sirve)</h2>
+<p>TicketFlow no vende &quot;una API de reservas&quot;: vende la VENTA de entradas. El mapa del dinero: los organizadores pagan comisión por venta (el ledger del 08 — por eso es append-only: es la FACTURACIÓN); los compradores pagan entradas (la pasarela del 32); el inventario (los asientos del 10) es el ACTIVO que se corrompe si la técnica falla (un asiento vendido dos veces = devolución + reputación + comisión perdida). Cada pieza técnica del curso sirve a UNA línea del modelo:</p>
+<div class="prose__table-wrap"><table><thead><tr><th scope="col">Pieza técnica</th><th scope="col">Línea de negocio que protege</th></tr></thead><tbody><tr><td>Un asiento, un ganador (10/34)</td><td>El activo: no vendes lo que no tienes</td></tr><tr><td>Outbox + saga (25/32)</td><td>La confianza del comprador: &quot;pagué y llega mi entrada&quot;</td></tr><tr><td>Ledger append-only (08)</td><td>La facturación de comisiones: el dinero del negocio</td></tr><tr><td>Rate limit + turnos (23/36)</td><td>El pico de preventa: el momento que PAGA el negocio</td></tr><tr><td>SLOs del checkout (46)</td><td>La conversión: cada segundo de latencia abandona carritos</td></tr></tbody></table></div>
+<p>El test del mapa: si no sabes qué línea de negocio protege tu pieza, la pieza es sospechosa de sobre-ingeniería (el 43: K8s sin trigger) — o es infraestructura común que merece ser aburrida. Ambas respuestas son legítimas; la INCONSCIENTE no.</p>
+<h2 id="2-traducir-el-requerimiento-y-el-problema-real">2. Traducir: el requerimiento y el problema real</h2>
+<p>La traducción dirección 1: el requerimiento (&quot;queremos push de notificaciones&quot;) → el problema real (¿el organizador quiere saber la venta? ¿el comprador su entrada? ¿la marketing su campaña?). El método: las 5 whys con el stakeholder (&quot;¿por qué push? → porque el organizador no ve las ventas → ¿cuándo las necesita? → al cierre del día → un email diario del 31 lo resuelve, sin app móvil&quot;) — el requerimiento pide push; el problema pide visibilidad; la solución más barata es distinta. La técnica es responsable de preguntar: el &quot;sí&quot; al requerimiento mal entendido es el feature que nadie usa (y que pagaste).</p>
+<p>Dirección 2: la limitación técnica → la decisión de producto: &quot;el inventario no admite 10k reservas simultáneas sobre el mismo evento&quot; → el producto elige: turnos de preventa (23/36: gratis), partición (55: 2 semanas), o rechazar picos (la cola de espera). La regla: la técnica NO decide el trade-off (el 49: presentas opciones con costo), pero DEBE explicar las consecuencias EN LENGUAJE DE NEGOCIO: &quot;sin turnos, el 40% de los compradores del pico verá errores&quot; — el % de conversión, no el p95.</p>
+<h2 id="3-las-metricas-que-el-negocio-lee-y-la-tecnica-mueve">3. Las métricas que el negocio lee (y la técnica mueve)</h2>
+<p>El dashboard del negocio (distinto del técnico del 46): ventas/día, conversión del checkout (visitas→compra), abandono en el paso del pago, NPS/reclamos, comisión facturada. La técnica mueve cada una: el p95 del checkout (46) mueve la conversión (cada 100 ms extra: abandono medible); el email fallido (29) mueve los reclamos; el asiento vendido dos veces (10) mueve el NPS y la devolución. El hábito del backend que entiende el negocio: cada proyecto técnico lleva su línea de impacto (&quot;el turnstile del 36: protege el pico de la preventa del sábado, la venta que paga el trimestre&quot;) — el trabajo sin línea de impacto es sospechoso de TIC (Technical Impression Competition).</p>
+<p>Y la métrica que la técnica PROTEGE sin pedirla: el error budget del 46 es la CUOTA de fiabilidad del negocio: el negocio que exige &quot;cero errores Y tres features esta semana&quot; está gastando un budget que no tiene — la técnica lo explica con el número (el burn del 46), el negocio decide (¿features o fiabilidad este sprint?).</p>
+<h2 id="4-priorizar-con-el-negocio-el-backlog-que-vale">4. Priorizar con el negocio: el backlog que vale</h2>
+<p>La priorización del negocio: valor (¿qué mueve: ingresos, retención, riesgo?), esfuerzo (la 49), riesgo (¿qué pasa si falla? — el 22/32). La matriz que el backlog real usa: el ROI del esfuerzo: el turnstile del pico (2 semanas de esfuerzo, protege la venta del año) vence al app móvil (2 meses, hipótesis de retención sin validar). La técnica aporta: el costo honesto (la 49: con su incertidumbre) y el costo de NO hacerlo (el riesgo). El error del técnico-priorizador: priorizar por INTERÉS técnico (&quot;quiero migrar a K8s&quot;, el 43) sin línea de negocio — el ADR del 43 existe porque el trigger real llegó: la decisión la dispara el negocio, la ejecuta la técnica.</p>
+<p>Y el &quot;no&quot; técnico que protege: &quot;el negocio&quot; a veces pide lo que rompe el negocio (el reporte en tiempo real sobre el ledger de 2M filas por cada request del admin: el 09 lo mata en el p95; la vista cacheada del 38 o el batch del 31 lo resuelven). El no con alternativa es servicio; el no seco es obstrucción; el sí mudo es el 500 en prod.</p>
+<h2 id="5-el-oficio-completo-por-que-este-modulo-cierra-el-curso">5. El oficio completo: por qué este módulo cierra el curso</h2>
+<p>El backend senior no es el que conoce más frameworks: es el que convierte el problema del negocio en el sistema más simple que lo resuelve — y defiende esa simplicidad. El curso construyó TicketFlow entero (el inventario, el dinero, los eventos, la observabilidad) y este módulo explicó PARA QUÉ: cada lock (10) protege la venta; cada outbox (25) protege la confianza; cada ADR (48) protege la memoria; cada SLO (46) protege la conversión. La pregunta final del oficio — la que el 57 (el proyecto final) examina: &quot;¿puedes explicar el sistema sin tecnicismos al dueño del negocio, y el negocio sin jerga al equipo técnico?&quot; — la traducción bidireccional ES la habilidad senior.</p>
+<hr class="prose__hr">
+<h2 id="autoevaluacion">Autoevaluación</h2>
+<ol><li>¿Qué línea del modelo de negocio protege cada pieza técnica del curso (el lock, el outbox, el ledger, el SLO)?</li><li>Las 5 whys del requerimiento: ¿cuándo &quot;push de notificaciones&quot; era &quot;un email diario&quot; y qué método lo revela?</li><li>¿Qué métricas del negocio mueve la técnica y cómo se explica el p95 a quien factura?</li><li>¿Qué aporta la técnica a la priorización y cuándo es legítimo priorizar por interés técnico?</li><li>¿Cuál es la traducción bidireccional que define al senior y qué examen (57) la prueba?</li></ol>
+<p>Continúa con los <a href="../../../lessons/51-understanding-the-business/exercises/">ejercicios</a>. Las <a href="../../../lessons/51-understanding-the-business/solutions/">solutions.md</a> solo tras intentarlo.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/50-code-review/"><span class="lesson-pager__dir">Anterior</span>Lección 50 — Revisión de código</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/52-clean-hexagonal-ddd/"><span class="lesson-pager__dir">Siguiente</span>Lección 52 — Clean/Hexagonal y DDD aplicados</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

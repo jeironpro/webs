@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 09 — Ejercicios: Índices y EXPLAIN · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 09: Índices y planes de ejecución. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="09-indexes-explain-plans" data-doc="exercises">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/09-indexes-explain-plans/exercises/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/09-indexes-explain-plans/exercises/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Bases de datos</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 09</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 2 · Bases de datos</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 09 — Índices y planes de ejecución</h1>
+      <p class="doc__lede">EXPLAIN, consultas lentas y el problema N+1: la lección que resuelve la disponibilidad de TicketFlow.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab" href="../../../lessons/09-indexes-explain-plans/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab is-active" href="../../../lessons/09-indexes-explain-plans/exercises/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab" href="../../../lessons/09-indexes-explain-plans/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-ejercicio-1-sin-indice-vs-con-indice" href="#ejercicio-1-sin-indice-vs-con-indice">Ejercicio 1 — Sin índice vs con índice</a></li><li><a id="toc-ejercicio-2-leer-el-plan-como-un-senior" href="#ejercicio-2-leer-el-plan-como-un-senior">Ejercicio 2 — Leer el plan como un senior</a></li><li><a id="toc-ejercicio-3-el-n-1-cazado-y-muerto" href="#ejercicio-3-el-n-1-cazado-y-muerto">Ejercicio 3 — El N+1, cazado y muerto</a></li><li><a id="toc-ejercicio-4-disena-el-indice-correcto" href="#ejercicio-4-disena-el-indice-correcto">Ejercicio 4 — Diseña el índice correcto</a></li><li><a id="toc-ejercicio-5-el-indice-que-estorba" href="#ejercicio-5-el-indice-que-estorba">Ejercicio 5 — El índice que estorba</a></li><li><a id="toc-entrega" href="#entrega">Entrega</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p>Sobre tu PostgreSQL (psql recomendado: <code>\timing on</code>). No mires <a href="../../../lessons/09-indexes-explain-plans/solutions/">solutions.md</a> hasta entregar.</p></blockquote>
+<p><strong>Preparación:</strong> genera volumen — 20.000 asientos, 5.000 reservas e ítems (script o <code>generate_series</code> con INSERT...SELECT). Sin volumen no hay planes que leer.</p>
+<h2 id="ejercicio-1-sin-indice-vs-con-indice">Ejercicio 1 — Sin índice vs con índice</h2>
+<ol><li><code>EXPLAIN ANALYZE SELECT * FROM events_payment WHERE reservation_id = 1234;</code> (o tu tabla de pagos). ¿Seq Scan? ¿Coste? ¿Filas estimadas vs reales?</li><li>Crea el índice <code>CREATE INDEX ON events_payment (reservation_id);</code> y repite. Anota la mejora.</li><li>Ahora filtra por algo no indexado con baja selectividad (<code>WHERE status = &#x27;SUCCEEDED&#x27;</code>): ¿seq scan o index? ¿Por qué el planificador puede preferir el seq scan incluso con índice?</li></ol>
+<h2 id="ejercicio-2-leer-el-plan-como-un-senior">Ejercicio 2 — Leer el plan como un senior</h2>
+<ol><li>Ejecuta la consulta de disponibilidad (07) con <code>EXPLAIN (ANALYZE, BUFFERS)</code>.</li><li>Identifica: tipo de scan de cada tabla, si hay Sort y con qué método, filas estimadas vs reales por nodo.</li><li>Cambia el NOT EXISTS por LEFT JOIN + IS NULL y compara planes. ¿Cuál usó el planificador mejor?</li></ol>
+<h2 id="ejercicio-3-el-n-1-cazado-y-muerto">Ejercicio 3 — El N+1, cazado y muerto</h2>
+<ol><li>En Django shell: <code>from django.db import connection, reset_queries</code> y cuenta queries de un loop que imprima <code>r.user.email</code> para 50 reservas. Anota el número.</li><li>Mismo loop con <code>select_related(&quot;user&quot;)</code>. ¿Cuántas queries?</li><li>Añade <code>r.event.title</code> al loop sin tocar el queryset: ¿cuántas ahora? Arréglalo.</li><li>Bonus: relación inversa (<code>r.items.all()</code> por reserva) con y sin <code>prefetch_related</code>.</li></ol>
+<h2 id="ejercicio-4-disena-el-indice-correcto">Ejercicio 4 — Diseña el índice correcto</h2>
+<p>Para cada consulta, propon el índice (columnas y orden) y justifica:</p>
+<ol><li><code>WHERE event_id = X AND state = &#x27;PUBLISHED&#x27; ORDER BY starts_at</code> (event)</li><li><code>WHERE gift_card_id = X ORDER BY created_at</code> (ledger de la 08)</li><li><code>WHERE user_id = X AND created_at &gt; now() - interval &#x27;30 days&#x27;</code> (reservation)</li><li><code>WHERE code =?</code> (cupón, se busca en cada checkout — crítica)</li><li><code>WHERE status = &#x27;PENDING_PAYMENT&#x27; AND expires_at &lt; now()</code> (job de expiración — el más caliente)</li></ol>
+<h2 id="ejercicio-5-el-indice-que-estorba">Ejercicio 5 — El índice que estorba</h2>
+<ol><li>Crea un índice obviamente inútil: <code>CREATE INDEX ON events_event (description);</code> (texto largo, nunca filtrado).</li><li>Mide INSERTs: antes/después con <code>\timing</code> e INSERT...SELECT de 1.000 filas. ¿Cuánto paga cada insert por mantener el índice?</li><li>Bórralo (<code>DROP INDEX</code>) y registra la regla que aplicarás antes de crear cualquier índice en adelante.</li></ol>
+<hr class="prose__hr">
+<h2 id="entrega">Entrega</h2>
+<p>Pega planes recortados y números. Con la corrección cerramos la 09; después <strong>Lección 10 — Transacciones</strong>.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/08-data-modeling/"><span class="lesson-pager__dir">Anterior</span>Lección 08 — Modelado de datos</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/10-transactions/"><span class="lesson-pager__dir">Siguiente</span>Lección 10 — Transacciones</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

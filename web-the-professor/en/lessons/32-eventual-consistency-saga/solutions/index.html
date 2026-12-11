@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 32 — Solutions: eventual consistency and sagas · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 32: Eventual consistency and sagas. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="32-eventual-consistency-saga" data-doc="solutions">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/32-eventual-consistency-saga/solutions/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/32-eventual-consistency-saga/solutions/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Async processing and messaging</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 32</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 6 · Async processing and messaging</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 32 — Eventual consistency and sagas</h1>
+      <p class="doc__lede">The payment, the reservation and the email: three systems, one coherent story.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab" href="../../../../en/lessons/32-eventual-consistency-saga/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab" href="../../../../en/lessons/32-eventual-consistency-saga/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab is-active" href="../../../../en/lessons/32-eventual-consistency-saga/solutions/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-exercise-1-the-map" href="#exercise-1-the-map">Exercise 1 — The map</a></li><li><a id="toc-exercise-2-the-saga" href="#exercise-2-the-saga">Exercise 2 — The saga</a></li><li><a id="toc-exercise-3-the-unknown" href="#exercise-3-the-unknown">Exercise 3 — The UNKNOWN</a></li><li><a id="toc-exercise-4-compensations" href="#exercise-4-compensations">Exercise 4 — Compensations</a></li><li><a id="toc-exercise-5-choreography-and-e2e" href="#exercise-5-choreography-and-e2e">Exercise 5 — Choreography and E2E</a></li><li><a id="toc-professor-s-summary" href="#professor-s-summary">Professor&amp;#x27;s summary</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<h2 id="exercise-1-the-map">Exercise 1 — The map</h2>
+<div class="prose__table-wrap"><table><thead><tr><th scope="col">Operation</th><th scope="col">Level</th><th scope="col">Convergence</th></tr></thead><tbody><tr><td>Seat availability</td><td>STRONG (read in TX with lock, 10)</td><td>—</td></tr><tr><td>Reservation + seats + outbox</td><td>STRONG (one TX, 10/25)</td><td>—</td></tr><tr><td>Charge</td><td>STRONG-in-its-system; the local saga converges</td><td>reconciliation by intent (14)</td></tr><tr><td>Confirmation email</td><td>eventual</td><td>at-least-once + dedup, minutes (29)</td></tr><tr><td>Outgoing webhooks</td><td>eventual</td><td>backoff + DLQ, hours (17/30)</td></tr><tr><td>Sales dashboard</td><td>eventual</td><td>stream → consumer, minutes</td></tr><tr><td>GDPR report</td><td>eventual</td><td>daily job (31), 24 h</td></tr></tbody></table></div>
+<p>The classic finding: the confirmation email in the request (the 300 ms-to-3 s SMTP inside the purchase&#x27;s p95) and, worse, the synchronous outgoing webhook (the third party&#x27;s 5 s timeout in your p99). Both to the queue with on_commit. The inverse sin (eventual where you wait): the cached availability (12) used to DECIDE the purchase — the cache informs the listing, the TX with lock decides the seat.</p>
+<h2 id="exercise-2-the-saga">Exercise 2 — The saga</h2>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">class</span> PurchaseSaga(models.Model):
+    <span class="tok-kw">class</span> Estado(models.TextChoices):
+        PENDING = <span class="tok-str">&quot;PENDING&quot;</span>; PAID = <span class="tok-str">&quot;PAID&quot;</span>; CONFIRMED = <span class="tok-str">&quot;CONFIRMED&quot;</span>
+        PAYMENT_FAILED = <span class="tok-str">&quot;PAYMENT_FAILED&quot;</span>; COMPENSATED = <span class="tok-str">&quot;COMPENSATED&quot;</span>
+
+    saga_id = models.UUIDField(default=uuid.uuid4, editable=<span class="tok-kw">False</span>, unique=<span class="tok-kw">True</span>)
+    reserva = models.ForeignKey(<span class="tok-str">&quot;Reservation&quot;</span>, on_delete=models.PROTECT)
+    intent_id = models.CharField(max_length=<span class="tok-num">64</span>)
+    estado = models.CharField(max_length=<span class="tok-num">20</span>, choices=Estado.choices, default=Estado.PENDING)
+    intentos = models.IntegerField(default=<span class="tok-num">0</span>)
+
+    <span class="tok-kw">def</span> transicionar(<span class="tok-kw">self</span>, nuevo):
+        <span class="tok-kw">if</span> nuevo <span class="tok-kw">not</span> <span class="tok-kw">in</span> <span class="tok-kw">self</span>.TRANSICIONES[<span class="tok-kw">self</span>.estado]:   <span class="tok-com"># dict: valid state → target states</span>
+            <span class="tok-kw">raise</span> DomainError(f<span class="tok-str">&quot;transición inválida {self.estado} → {nuevo}&quot;</span>)
+        <span class="tok-kw">self</span>.estado = nuevo
+        <span class="tok-kw">self</span>.save(update_fields=[<span class="tok-str">&quot;estado&quot;</span>, <span class="tok-str">&quot;updated_at&quot;</span>])</code></pre></figure>
+<p>The orchestrator:</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">def</span> iniciar_compra(user, event, seat_refs, *, clock, gateway):
+    <span class="tok-kw">with</span> transaction.atomic():
+        r = reservar(user, event, seat_refs, clock=clock)      <span class="tok-com"># strong TX (10)</span>
+        saga = PurchaseSaga.objects.create(reserva=r, intent_id=f<span class="tok-str">&quot;int_{r.public_ref}&quot;</span>)
+        transaction.on_commit(<span class="tok-kw">lambda</span>: cobrar.delay(saga.saga_id))  <span class="tok-com"># 29: never the ghost email/charge</span>
+    <span class="tok-kw">return</span> saga</code></pre></figure>
+<ol><li>The rollback before enqueueing: 29&#x27;s test (ghost email) applies to the charge — the duplicate-seat <code>DomainError</code> leaves zero saga rows and zero tasks. 3. The resume: <code>reanudar_sagas()</code> filters <code>estado=PENDING, updated_at &lt; now - 5min</code>, and calls the charge step with the EXISTING <code>intent_id</code> — the fake gateway with the Idempotency-Key returns the original charge: zero double charges. The table is the truth; the process, disposable.</li></ol>
+<h2 id="exercise-3-the-unknown">Exercise 3 — The UNKNOWN</h2>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">def</span> paso_cobrar(saga_id, *, gateway, clock, max_reconcilia=<span class="tok-num">6</span>):
+    saga = PurchaseSaga.objects.get(saga_id=saga_id)
+    <span class="tok-kw">try</span>:
+        out = gateway.cobrar(saga.intent_id, saga.reserva.total())
+    <span class="tok-kw">except</span> GatewayTimeout:
+        out = reconciliar(saga, gateway, clock, max_reconcilia)
+    <span class="tok-kw">if</span> out.status == <span class="tok-str">&quot;SUCCEEDED&quot;</span>:
+        saga.transicionar(PurchaseSaga.Estado.CONFIRMED); publicar(PaymentSucceeded(...))
+    <span class="tok-kw">elif</span> out.status == <span class="tok-str">&quot;DECLINED&quot;</span>:
+        saga.transicionar(PurchaseSaga.Estado.PAYMENT_FAILED); compensar(saga)
+    <span class="tok-com"># UNKNOWN unresolved: the task relaunches with backoff (29); when exhausted, runbook</span></code></pre></figure>
+<ol><li>The test&#x27;s three cases: the configurable fake gateway (<code>fake.charge_succeeds_once_then_timeout</code>) produces charged-declined-still-unknown. 2. The deadline: 6 reconciliations × backoff 1-2-4-8-16-32 min ≈ 1 h; on expiry: the saga stays <code>UNKNOWN_EXPIRED</code> and the runbook — (1) alert the on-call with saga_id; (2) check the gateway via panel/support; (3) if it charged: confirm manually and note it in the ledger; (4) if not: compensate and postmortem (47). Money in limbo &gt; 1 h gets paid for in support: the deadline is the internal promise.</li></ol>
+<ol><li>The sin&#x27;s red test:</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">def</span> test_compensar_en_ciego_pierde_dinero(<span class="tok-kw">self</span>):
+    gateway.que_timeout_pero_cobra()          <span class="tok-com"># the charge REALLY went through</span>
+    <span class="tok-kw">with</span> <span class="tok-kw">self</span>.assertRaises(AssertionError):
+        compensar_sin_reconciliar(saga)        <span class="tok-com"># refunds and frees: the seat sold 2×</span></code></pre></figure>
+<p>The documented warning: compensating on UNKNOWN assumes &quot;it didn&#x27;t charge&quot; without evidence — the worst case (it charged AND you freed the seat) is the only one that turns a technical incident into a net loss.</p>
+<h2 id="exercise-4-compensations">Exercise 4 — Compensations</h2>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">def</span> compensar(saga):
+    <span class="tok-kw">if</span> saga.estado == PurchaseSaga.Estado.COMPENSATED:
+        <span class="tok-kw">return</span>                                  <span class="tok-com"># idempotent by state (state machine)</span>
+    saga.transicionar(PurchaseSaga.Estado.COMPENSATED)
+    <span class="tok-kw">with</span> transaction.atomic():
+        LedgerEntry.reembolsar(saga.reserva)    <span class="tok-com"># inverse entry (08); unique per (intent, kind)</span>
+        saga.reserva.cancelar(motivo=<span class="tok-str">&quot;saga_compensated&quot;</span>)   <span class="tok-com"># state machine (00b)</span>
+        outbox.create(event_type=<span class="tok-str">&quot;ReservationCancelled&quot;</span>, payload={...})
+    transaction.on_commit(<span class="tok-kw">lambda</span>: email_fallo.delay(saga.reserva.public_ref))</code></pre></figure>
+<p>Two calls → the second exits through the state guard: one refund. The reverse order: refund → free seats → email; the stack undoes the latest first because the late steps depend on the early ones (you can&#x27;t free the seat of a reservation the refund will annul... or you can, but the FAILURE email must go out when the state is already stable). Non-compensable effects (the &quot;purchase started&quot; email already went out) are not un-sent: they are over-corrected with the failure email — the user sees the correction, not the deletion. 3. The chaser: <code>filter(estado=COMPENSATION_PENDING, updated_at &lt; now-24h)</code> → metric + alert; with FakeClock the test advances 25 h without sleeping.</p>
+<h2 id="exercise-5-choreography-and-e2e">Exercise 5 — Choreography and E2E</h2>
+<ol><li>The analytics consumer accumulates <code>PaymentSucceeded</code> in its own table (or better still: materializes from the ledger): if analytics is down 2 h, on return the XAUTOCLAIM (30) delivers the backlog and it converges — the test: pause the consumer (it doesn&#x27;t drain), publish 5 events, reactivate → the day&#x27;s sales end up correct. Nothing in the purchase flow waits for it: that is why it is choreography.</li></ol>
+<ol><li>The saga&#x27;s E2E (three scenarios, one story test):</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">def</span> test_historia_completa(<span class="tok-kw">self</span>):
+    saga = iniciar_compra(<span class="tok-kw">self</span>.user, <span class="tok-kw">self</span>.event, [<span class="tok-str">&quot;A1&quot;</span>], ...)     <span class="tok-com"># happy</span>
+    procesar_colas()      <span class="tok-com"># eager + drain the tasks</span>
+    <span class="tok-kw">self</span>.assertEqual(saga.refresh.estado, CONFIRMED); <span class="tok-kw">self</span>.assertEqual(len(mailbox), <span class="tok-num">1</span>)
+
+<span class="tok-kw">def</span> test_historia_declinada(<span class="tok-kw">self</span>):
+    <span class="tok-kw">self</span>.gateway.declina_todo = <span class="tok-kw">True</span>
+    ... → PAYMENT_FAILED + compensated + failure email + seat A1 free
+
+<span class="tok-kw">def</span> test_historia_timeout_cobro(<span class="tok-kw">self</span>):
+    <span class="tok-kw">self</span>.gateway.timeout_pero_cobra = <span class="tok-kw">True</span>
+    ... → reconciled → CONFIRMED + ONE charge (<span class="tok-kw">not</span> two) + seat sold</code></pre></figure>
+<p>The third scenario validates the saga&#x27;s entire value: the system recovers from the &quot;don&#x27;t know&quot; without a human and without loss.</p>
+<hr class="prose__hr">
+<h2 id="professor-s-summary">Professor&#x27;s summary</h2>
+<ul><li>Strong for money and inventory (local TX), eventual for the notifiable, with defined and watched convergence.</li><li>The orchestrated saga keeps its state in a table (resumable) and its remote boundary has three outcomes; on UNKNOWN: reconcile, never compensate blind.</li><li>The compensation is an inverse fact, idempotent, in reverse order and with a deadline; non-compensable effects are over-corrected, not deleted.</li></ul>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/31-scheduled-jobs-batches/"><span class="lesson-pager__dir">Previous</span>Lesson 31 — Scheduled tasks and batches</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/33-unit-testing/"><span class="lesson-pager__dir">Next</span>Lesson 33 — Unit testing done well</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

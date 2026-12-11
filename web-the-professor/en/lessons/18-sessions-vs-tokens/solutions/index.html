@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 18 — Solutions: Sessions vs tokens · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 18: Sessions vs tokens. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="18-sessions-vs-tokens" data-doc="solutions">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/18-sessions-vs-tokens/solutions/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/18-sessions-vs-tokens/solutions/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Authentication and security</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 18</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 4 · Authentication and security</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 18 — Sessions vs tokens</h1>
+      <p class="doc__lede">JWT and its risks, refresh tokens and what fits each client best.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab" href="../../../../en/lessons/18-sessions-vs-tokens/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab" href="../../../../en/lessons/18-sessions-vs-tokens/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab is-active" href="../../../../en/lessons/18-sessions-vs-tokens/solutions/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-exercise-1-login" href="#exercise-1-login">Exercise 1 — Login</a></li><li><a id="toc-exercise-2-anatomy" href="#exercise-2-anatomy">Exercise 2 — Anatomy</a></li><li><a id="toc-exercise-3-where-it-lives" href="#exercise-3-where-it-lives">Exercise 3 — Where it lives</a></li><li><a id="toc-exercise-4-adr-0008-skeleton" href="#exercise-4-adr-0008-skeleton">Exercise 4 — ADR-0008 (skeleton)</a></li><li><a id="toc-exercise-5-real-logout" href="#exercise-5-real-logout">Exercise 5 — Real logout</a></li><li><a id="toc-professor-s-summary" href="#professor-s-summary">Professor&amp;#x27;s summary</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<h2 id="exercise-1-login">Exercise 1 — Login</h2>
+<p>1-2. The correct flow: login → {access, refresh}; API with Bearer → 200; no header → 401 <code>credentials_not_provided</code>; expired → 401 <code>token_not_valid</code> (SimpleJWT answers 401 with the code in the body — your frontend uses it to silently refresh and retry once).</p>
+<ol><li>After <code>refresh</code>, the old pair is blacklisted (<code>BLACKLIST_AFTER_ROTATION</code>): the old refresh gives 401. This is what a real logout does (Ex. 5).</li></ol>
+<h2 id="exercise-2-anatomy">Exercise 2 — Anatomy</h2>
+<ol><li>Default claims: <code>token_type</code>, <code>exp</code>, <code>iat</code>, <code>jti</code>, <code>user_id</code>. No email (good: least privilege). Payment data NEVER: the payload is base64 readable by anyone holding the token — the signature protects integrity, not confidentiality.</li><li>One changed character → 401 <code>token_not_valid</code> (invalid signature: the payload&#x27;s HMAC no longer matches).</li><li>If the role traveled in the payload and someone edited it to ADMIN, the signature would not revalidate (the HMAC would change): the server rejects. The real risk of the role in the token is not editing but <strong>information staleness</strong>: a role changed in the DB stays alive in issued tokens until they expire — that is why the role is read from the DB on every request, not from the token.</li></ol>
+<h2 id="exercise-3-where-it-lives">Exercise 3 — Where it lives</h2>
+<ol><li>localStorage: the XSS reads the whole token and exports it (full compromise until expiry). HttpOnly cookie: <code>document.cookie</code> doesn&#x27;t show it — the XSS can USE the session from the victim&#x27;s browser while it lives, but cannot export the token nor persist access after closing. Memory + HttpOnly refresh: it steals only the live access; the refresh (7 days) is protected.</li><li>SameSite=Lax blocks sending the cookie on cross-site POSTs (curl with a fake Origin is NOT a browser: it doesn&#x27;t run SameSite — the protection lives in the browser; the real attacker is the user&#x27;s browser, and there Lax cuts it). Django&#x27;s CSRF token remains for the admin/classic forms.</li><li>Summary: 10-min access in memory; 7-day refresh in a rotated HttpOnly cookie + blacklist; mobile: the OS keychain.</li></ol>
+<h2 id="exercise-4-adr-0008-skeleton">Exercise 4 — ADR-0008 (skeleton)</h2>
+<p>Context: SPA web + mobile over the same API; revocable payments; compliance. Decision: short JWT access (10m) + rotated refresh (7d) with blacklist; refresh in an HttpOnly SameSite=Lax cookie on web, keychain on mobile. Alternatives: Django session only (mobile friction, state scaling), long JWT in localStorage (total XSS). Consequences: blacklist infrastructure (Redis/DB), logout = blacklist, mandatory rotation, refresh reuse detected = revoke the family (theft detection).</p>
+<h2 id="exercise-5-real-logout">Exercise 5 — Real logout</h2>
+<ol><li>Blacklist the refresh: <code>refresh.blacklist()</code> (or SimpleJWT&#x27;s TokenBlacklist endpoint). The user no longer gets new accesses: effective logout.</li><li>The live access (≤10 min) stays valid: acceptable in most threat models (a short window). If not: blacklist by <code>jti</code> checked on every request — you pay one lookup (Redis) per request: part of the state the JWT avoided comes back. A conscious decision: which exposure window you accept.</li></ol>
+<hr class="prose__hr">
+<h2 id="professor-s-summary">Professor&#x27;s summary</h2>
+<ul><li>State doesn&#x27;t disappear with JWT: it moves (blacklist, rotation). The question is what you revoke and how fast.</li><li>Short access + rotated HttpOnly refresh + blacklist: the defensible default pattern in 2026.</li><li>Readable JWT ≠ secret; signature ≠ encryption. Minimal payload.</li><li>Role and sensitive data get queried from the DB per request; the token only identifies.</li></ul>
+<p>Next: <strong>Lesson 19 — OAuth2 and OpenID Connect</strong>.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/17-webhooks/"><span class="lesson-pager__dir">Previous</span>Lesson 17 — Webhooks and third-party APIs</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/19-oauth2-oidc/"><span class="lesson-pager__dir">Next</span>Lesson 19 — OAuth2 and OpenID Connect</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

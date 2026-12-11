@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 50 — Solutions: code review · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 50: Code review. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="50-code-review" data-doc="solutions">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/50-code-review/solutions/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/50-code-review/solutions/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Non-technical skills</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 50</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 11 · Non-technical skills</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 50 — Code review</h1>
+      <p class="doc__lede">Giving and receiving feedback without breaking the team.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab" href="../../../../en/lessons/50-code-review/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab" href="../../../../en/lessons/50-code-review/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab is-active" href="../../../../en/lessons/50-code-review/solutions/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-exercise-1-the-review-with-order" href="#exercise-1-the-review-with-order">Exercise 1 — The review with order</a></li><li><a id="toc-exercise-2-the-comments-that-teach" href="#exercise-2-the-comments-that-teach">Exercise 2 — The comments that teach</a></li><li><a id="toc-exercise-3-the-disagreement-with-data" href="#exercise-3-the-disagreement-with-data">Exercise 3 — The disagreement with data</a></li><li><a id="toc-exercise-4-the-self-review" href="#exercise-4-the-self-review">Exercise 4 — The self-review</a></li><li><a id="toc-exercise-5-the-review-culture" href="#exercise-5-the-review-culture">Exercise 5 — The review culture</a></li><li><a id="toc-professor-s-summary" href="#professor-s-summary">Professor&amp;#x27;s summary</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<h2 id="exercise-1-the-review-with-order">Exercise 1 — The review with order</h2>
+<ol><li>The review with order (the reminders feature&#x27;s PR): the WHAT  (description with scope), contract  (no API changes), security  (the reminder leaks nothing), correctness  (the loop queries the fee per row: 09&#x27;s N+1 — BLOCKER), tests ~ (the test misses the no-fee case — should), style (2 nits: variable name, import order). The classification: 1 blocker, 1 should, 2 nits — the &quot;5 problems&quot; PR was 1+1.</li><li>The mirror: reviewing style first: 7 style comments and the N+1 appeared at minute 25 (if it appeared) — the documented comparison: order is 80% of the review&#x27;s effectiveness; style-first produces the panicked &quot;LGTM with 7 nits&quot; review.</li><li>The DNA caught what the normal review missed: the PR used <code>cache.get</code> of availability inside checkout (38 forbids it: 22 of the DNA &quot;lock/decision in TX&quot;) — the &quot;normal&quot; review passed it (cache looks innocent); the DNA&#x27;s question (&quot;does the cache decide the purchase?&quot;) catches it.</li></ol>
+<h2 id="exercise-2-the-comments-that-teach">Exercise 2 — The comments that teach</h2>
+<ol><li>The rewrites:</li></ol>
+<figure class="prose__code"><pre><code>&quot;This is a horrible N+1.&quot;
+→ &quot;This loop fires 1 query per reservation: with 40 that&#x27;s 83 queries (09).
+   prefetch_related takes it to 3 and the listing&#x27;s test to green. Does it block your case?&quot;
+
+&quot;Nobody does it this way.&quot;
+→ &quot;The repo centralizes errors in the handler (26): this view&#x27;s try/except
+   duplicates the format. Moving to DomainError keeps the problem+json consistent.&quot;
+
+&quot;Why didn&#x27;t you use X?&quot;
+→ &quot;Did you consider select_for_update here? With two simultaneous requests the balance
+   can go negative (10). If there&#x27;s a reason not to use it, shall we document why?&quot;
+
+&quot;This test proves nothing.&quot;
+→ &quot;This test verifies `save` was called (the HOW): with 28&#x27;s refactor it dies
+   without the behavior changing. Asserting the final state (status=CONFIRMED)
+   would prove the WHAT and survive.&quot;
+
+&quot;The legacy code was better.&quot;
+→ &quot;The previous version avoided the outbox in the same commit (25): if the atomicity
+   changed on purpose, does the outbox&#x27;s atomicity test cover it? If not, the outbox&#x27;s
+   rollback is lost — shall we review it?&quot;</code></pre></figure>
+<ol><li>The question that teaches (the real finding): &quot;What happens if two requests confirm the same intent at once?&quot; → answered: the second passes the state machine if there is no lock (10) → the fix: <code>select_for_update</code> in <code>confirmar_intent</code> + 34&#x27;s dispute test. The review&#x27;s question was the whole review.</li></ol>
+<ol><li>The honesty of marking: of the last PR&#x27;s 9 observations: 2 real blockers, 3 shoulds, 4 nits — 4 written with blocker tone. The honest marking (<code>nit:</code> in front) would have saved the author the battle over the variable name and the conversation for what mattered.</li></ol>
+<h2 id="exercise-3-the-disagreement-with-data">Exercise 3 — The disagreement with data</h2>
+<ol><li>The author&#x27;s answer:</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">markdown</span><pre><code>&quot;I keep the direct manager for Venue/Seat: 25&#x27;s ADR decides it (repository for
+AGGREGATES with logic; manager for trivial CRUD). Venue has no invariants nor
+locks: the repository would be an ORM wrapper with fewer features. If Venue grows
+invariants, we open the repository with the test demanding it. 36&#x27;s benchmark
+(the browse plateau) doesn&#x27;t change: the extra layer improves no numbers.
+If you want, we reopen it with a new ADR (48): the standard is the document, not my taste.&quot;</code></pre></figure>
+<ol><li>The 4-step resolution plan: (1) identify the REAL discussion (repo standard or taste? — docs/review.md separates them); (2) if standard: the existing ADR decides (or the new ADR gets created with context and numbers); (3) if technical-uncertain: the 30-min benchmark/prototype (data decides, not volume); (4) the documented decision is respected in the PR and reviewed with its trigger — the review does not re-decide it every sprint.</li></ol>
+<ol><li>The small PR: the 3 PRs (model+admin, service+tests, endpoint+contract) receive REAL reviews (the reviewer reads 400 lines with context vs 2000 with panic) — the change: the 2000-line PR receives &quot;LGTM&quot; (meaning &quot;I didn&#x27;t read it&quot;); the 3 small ones receive the N+1 and the lock the big one hid.</li></ol>
+<h2 id="exercise-4-the-self-review">Exercise 4 — The self-review</h2>
+<ol><li>The last PR&#x27;s self-review (32&#x27;s saga): it failed 2 items: the scope without inside/outside (&quot;resuming sagas&quot; was not in the description) and the outbox&#x27;s atomicity test did not enter the PR (left for &quot;later&quot; — the eternal later). The historically most-broken item: the self-review itself (not executed): the personal rule: the self-review IS EXECUTED (30 min) before the merge, not promised.</li></ol>
+<ol><li>The diff with a stranger&#x27;s eyes: the test <code>test_saga_2</code> does not document the behavior (33&#x27;s naming failed) → renamed to <code>test_saga_reanudada_no_duplica_cargo</code>; the PR description gained the hypothetical incident&#x27;s &quot;who/what/when&quot;. The stranger (47&#x27;s you) now reads the diff without asking.</li></ol>
+<ol><li>The team-of-1 virtual review: §5&#x27;s checklist + the linter (41) + the prior ADR (48) + the new rule the exercise revealed: <strong>the 24 h wait</strong> (your own PR opened 24 h before your own merge: tomorrow&#x27;s brain catches what the merge-day brain does not — &quot;tomorrow&#x27;s reviewer&quot; is the only free second pair of eyes there is).</li></ol>
+<h2 id="exercise-5-the-review-culture">Exercise 5 — The review culture</h2>
+<ol><li>The docs/review.md (excerpt): scale (blocker: contract/security/money · should: N+1/critical test · nit: style · question: dialogue) → §1&#x27;s order → the two checklists (author/reviewer) → timings (review &lt;4 h, re-review &lt;2 h) → the disagreement rule (ADR or benchmark). One page.</li></ol>
+<ol><li>The hard case: the author&#x27;s answer: &quot;Your proposed approach is valid but decides 3 unagreed standards (are they in the ADR?); the PR works and covers the case — I propose: merge with the current standards and the new ones go to the ADR/review.md for the next PR&quot;. The ideal reviewer: &quot;Correct: my preferences are not standards until the repo adopts them — I open the ADR and the next PR carries them&quot;. The line: the standard exists if documented (ADR/review.md); if not, it is taste — and taste is proposed, not imposed.</li></ol>
+<ol><li>The personal rule (excerpt): &quot;I review in impact order and classify before writing; the comment carries fact+impact+path or a question; disagreement is settled with data or ADR, never volume; the self-review is executed, not promised.&quot;</li></ol>
+<hr class="prose__hr">
+<h2 id="professor-s-summary">Professor&#x27;s summary</h2>
+<ul><li>The review reads by impact (WHAT→contract→security→correctness→tests→style); the repo&#x27;s DNAs are the 5 questions maintaining the system.</li><li>The grown-up comment: fact+impact+path, or a question; the scale (blocker/should/nit/question) avoids the nits&#x27; war.</li><li>The author answers everything and disagrees with data; disagreement closes with ADR or benchmark; the team-of-1&#x27;s self-review is EXECUTED (and the 24 h wait is the second pair of eyes).</li></ul>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/49-estimation-decomposition/"><span class="lesson-pager__dir">Previous</span>Lesson 49 — Estimating and splitting problems</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/51-understanding-the-business/"><span class="lesson-pager__dir">Next</span>Lesson 51 — Understanding the business</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

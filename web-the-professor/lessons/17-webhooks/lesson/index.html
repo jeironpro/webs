@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 17 — Webhooks y APIs de terceros · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 17: Webhooks y APIs de terceros. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="17-webhooks" data-doc="lesson">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/17-webhooks/lesson/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/17-webhooks/lesson/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Diseño de APIs</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 17</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 3 · Diseño de APIs</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 17 — Webhooks y APIs de terceros</h1>
+      <p class="doc__lede">Reintentos, timeouts y firmas: el webhook de la pasarela de pago que confirma tu entrada.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab is-active" href="../../../lessons/17-webhooks/lesson/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab" href="../../../lessons/17-webhooks/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab" href="../../../lessons/17-webhooks/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-objetivos" href="#objetivos">Objetivos</a></li><li><a id="toc-1-el-webhook-entrante-confianza-cero" href="#1-el-webhook-entrante-confianza-cero">1. El webhook entrante: confianza cero</a></li><li><a id="toc-2-responder-rapido-procesar-despues" href="#2-responder-rapido-procesar-despues">2. Responder rápido, procesar después</a></li><li><a id="toc-3-llamar-apis-de-terceros-tu-tambien-eres-cliente" href="#3-llamar-apis-de-terceros-tu-tambien-eres-cliente">3. Llamar APIs de terceros: tú también eres cliente</a></li><li><a id="toc-4-tu-webhook-saliente-cuando-otros-te-consumen" href="#4-tu-webhook-saliente-cuando-otros-te-consumen">4. Tu webhook saliente (cuando otros te consumen)</a></li><li><a id="toc-5-webhooks-entrantes-vs-salientes-la-asimetria-que-manda" href="#5-webhooks-entrantes-vs-salientes-la-asimetria-que-manda">5. Webhooks entrantes vs salientes: la asimetría que manda</a></li><li><a id="toc-6-seguridad-del-endpoint-entrante-checklist-de-la-fortaleza" href="#6-seguridad-del-endpoint-entrante-checklist-de-la-fortaleza">6. Seguridad del endpoint entrante: checklist de la fortaleza</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p><strong>Stack:</strong> DRF + Celery (adelanto) · <strong>Proyecto:</strong> TicketFlow <strong>Estado:</strong> Publicada — cierre del módulo de APIs <strong>Prerrequisito:</strong> <a href="../../../lessons/16-grpc-graphql-websockets/lesson/">Lección 16 — gRPC/GraphQL/WS/SSE</a></p></blockquote>
+<hr class="prose__hr">
+<h2 id="objetivos">Objetivos</h2>
+<ol><li>Recibir el webhook de la pasarela con seguridad: verificación de firma, replay y orden.</li><li>Responder 2xx rápido y procesar después (el patrón que evita reintentos tormentosos).</li><li>Diseñar tu webhook saliente para otros (idempotencia, reintentos, firmas) — la simetría del oficio.</li></ol>
+<hr class="prose__hr">
+<h2 id="1-el-webhook-entrante-confianza-cero">1. El webhook entrante: confianza cero</h2>
+<p>La pasarela (Stripe/PayPal/simulada) llama a tu URL pública cuando el pago cambia de estado. Tu handler no puede creer el cuerpo: cualquiera puede POSTear <code>{&quot;status&quot;: &quot;SUCCEEDED&quot;}</code>. Defensas, en orden:</p>
+<ol><li><strong>Firma HMAC</strong>: el proveedor firma el payload con un secreto compartido; tú recalculas con el raw body y comparas (constante-time). Sin coincidencia → 401/400 y log.</li><li><strong>Anti-replay</strong>: el payload lleva <code>timestamp</code>; si tiene más de 5 minutos, se rechaza (un cuerpo robado no vale para siempre). Stripe firma <code>timestamp.payload</code> y el timestamp es parte del HMAC.</li><li><strong>Idempotencia por event_id</strong>: el proveedor reintenta (at-least-once, la 14): buscar antes de crear; duplicado → 200 silencioso.</li><li><strong>Orden no garantizado</strong>: <code>payment.succeeded</code> puede llegar antes que <code>payment.pending</code> (reintentos). Tu procesamiento debe ser tolerante: el estado del pago lo gobierna la máquina de estados (00b), no el orden de llegada.</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-dec">@api_view</span>([<span class="tok-str">&quot;POST&quot;</span>])
+<span class="tok-dec">@authentication_classes</span>([])  <span class="tok-com"># el webhook no usa tu auth: usa su firma</span>
+<span class="tok-dec">@permission_classes</span>([AllowAny])
+<span class="tok-kw">def</span> gateway_webhook(request):
+    signature = request.headers.get(<span class="tok-str">&quot;X-Signature&quot;</span>, <span class="tok-str">&quot;&quot;</span>)
+    <span class="tok-kw">if</span> <span class="tok-kw">not</span> verify_hmac(request.body, signature, settings.GATEWAY_SECRET):
+        <span class="tok-kw">return</span> Response(status=<span class="tok-num">401</span>)
+    payload = json.loads(request.body)
+    <span class="tok-kw">if</span> abs(time.time() - payload[<span class="tok-str">&quot;timestamp&quot;</span>]) &gt; <span class="tok-num">300</span>:
+        <span class="tok-kw">return</span> Response(status=<span class="tok-num">400</span>)
+    process_gateway_event.delay(payload)   <span class="tok-com"># enqueue: la 29</span>
+    <span class="tok-kw">return</span> Response(status=<span class="tok-num">200</span>)            <span class="tok-com"># ACK inmediato</span></code></pre></figure>
+<h2 id="2-responder-rapido-procesar-despues">2. Responder rápido, procesar después</h2>
+<p>¿Por qué <code>delay()</code> y no procesar ahí? Porque el proveedor <strong>reintenta con timeout</strong> (típicamente 5-30s) y con backoff exponencial si fallas. Si tu handler hace: verificar pago en BD, enviar email, generar entradas PDF... y tarda 40s, el proveedor te marca fallo y reintenta mientras tu primer procesamiento sigue vivo → doble procesamiento + tormenta. El patrón: <strong>ACK 2xx al recibir (validado + encolado), procesamiento en worker</strong> (Celery, Lección 29), idempotencia del worker por event_id.</p>
+<p>Si aún no tienes Celery: procesar síncrono pero acotado (solo actualizar estado + crear entrada en BD, &lt;1s) es aceptable para empezar; la cola es la forma adulta.</p>
+<h2 id="3-llamar-apis-de-terceros-tu-tambien-eres-cliente">3. Llamar APIs de terceros: tú también eres cliente</h2>
+<p>Cuando TÚ llamas a la pasarela para crear el pago (antes del webhook):</p>
+<ul><li><strong>Timeout explícito</strong> (connect+read, p. ej. 3s/10s): el default de la librería es 60s+ = tu worker colgado.</li><li><strong>Reintentos con backoff solo para idempotentes</strong>: GET sí; POST de pago con la Idempotency-Key del proveedor (siempre que lo ofrezca) — así el reintento no cobra dos veces (14).</li><li><strong>Circuit breaker</strong> (adelanto 54): si la pasarela lleva 30 fallos, corta y falla rápido en vez de acumular timeouts.</li><li><strong>Nunca secretos en logs</strong> (la 05) y credenciales por entorno (27).</li></ul>
+<h2 id="4-tu-webhook-saliente-cuando-otros-te-consumen">4. Tu webhook saliente (cuando otros te consumen)</h2>
+<p>TicketFlow avisará a los organizadores (&quot;vendiste 50 entradas&quot;): misma disciplina al revés — firma HMAC del cuerpo + timestamp, reintentos con backoff (5 intentos, 1m/5m/30m/2h/6h), idempotencia con event_id, y un panel de entregas fallidas (endpoint de salud de webhooks salientes: última entrega, código, reintento programado). Un webhook saliente sin reintentos es una promesa que no cumples.</p>
+<h2 id="5-webhooks-entrantes-vs-salientes-la-asimetria-que-manda">5. Webhooks entrantes vs salientes: la asimetría que manda</h2>
+<p>Dos casas viven en TicketFlow y no se gobiernan igual:</p>
+<div class="prose__table-wrap"><table><thead><tr><th scope="col"></th><th scope="col">Entrantes (la pasarela nos llama)</th><th scope="col">Salientes (nosotros llamamos)</th></tr></thead><tbody><tr><td>Quién fija las reglas</td><td>El tercero (su formato, su firma)</td><td>Nosotros (nuestro formato, nuestra firma)</td></tr><tr><td>Verificación</td><td>Verificar SU HMAC (raw body + ventana)</td><td>Firmar NUESTRO HMAC y publicar la clave</td></tr><tr><td>Fiabilidad exigible</td><td>Sus reintentos (estándar: 24-72 h)</td><td>Nuestros reintentos (backoff 1m→6h, DLQ)</td></tr><tr><td>El fracaso típico</td><td>No verificar (el 402 que forjó pagos)</td><td>No deduplicar en el receptor ajeno (el doble evento)</td></tr><tr><td>Reconciliación</td><td>El GET del intent ante el UNKNOWN (32)</td><td>El log de intentos + el reporte de entrega</td></tr></tbody></table></div>
+<p>El detalle que conecta con el 25/30: los salientes NO se envían directamente del servicio — se escriben al outbox y un poller los publica (el mismo mecanismo de los eventos de dominio): la garantía transaccional (&quot;solo notificamos lo que de verdad pasó&quot;) es la misma para ambos usos. Y el receptor ajeno de nuestros webhooks merece la misma generosidad que exigimos: reintentos con backoff, firma verificable y documentación de la ventana — el webhook mal diseñado es el que obliga al ajeno a poller.</p>
+<h2 id="6-seguridad-del-endpoint-entrante-checklist-de-la-fortaleza">6. Seguridad del endpoint entrante: checklist de la fortaleza</h2>
+<p>El endpoint que recibe webhooks es público por definición (la pasarela debe alcanzarlo). El blindaje completo: (1) verificación HMAC SIEMPRE (raw body, clave por tercero, rotación dual de la 27); (2) ventana anti-replay (5 min) + guard de timestamp fuera de ventana; (3) dedup por <code>event_id</code> del tercero (la 30: at-least-once ES lo normal); (4) respuesta 200 inmediata + trabajo en cola (el ACK no es el trabajo: es el recibido); (5) rate limit por origen (23: la pasarela no necesita 1000 rps; un atacante sí); (6) el secret jamás en el log (23: el header Authorization con el HMAC se filtra en logs de proxy: filtrar la 45); (7) monitoreo de firma inválida (46: picos de firma inválida = alguien intentando forjar). Con las siete, el webhook entrante de TicketFlow es tan auditable como el resto del sistema.</p>
+<hr class="prose__hr">
+<ol><li>¿Por qué se verifica la firma sobre el <strong>raw body</strong> y no sobre <code>request.data</code> ya parseado?</li><li>¿Qué doble función cumple el timestamp firmado (anti-replay) y por qué 5 minutos?</li><li>¿Por qué ACK antes de procesar y qué pasa exactamente si procesas lento sin cola?</li><li>El webhook llegó fuera de orden (succeeded antes que pending): ¿qué componente de tu modelo absorbe el desorden?</li><li>Tu webhook saliente falló 5 veces para un organizador. ¿Qué sigue? ¿Y si la URL del organizador ahora devuelve 410?</li></ol>
+<p>Continúa con los <a href="../../../lessons/17-webhooks/exercises/">ejercicios</a>. Las <a href="../../../lessons/17-webhooks/solutions/">solutions.md</a> solo tras intentarlo.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/16-grpc-graphql-websockets/"><span class="lesson-pager__dir">Anterior</span>Lección 16 — gRPC, GraphQL, WebSockets y SSE</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/18-sessions-vs-tokens/"><span class="lesson-pager__dir">Siguiente</span>Lección 18 — Sesiones frente a tokens</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

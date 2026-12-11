@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 27 — Configuración por entorno (12-factor) · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 27: Configuración por entorno (12-factor). Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="27-twelve-factor-config" data-doc="lesson">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/27-twelve-factor-config/lesson/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/27-twelve-factor-config/lesson/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Arquitectura y código mantenible</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 27</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 5 · Arquitectura y código mantenible</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 27 — Configuración por entorno (12-factor)</h1>
+      <p class="doc__lede">Secretos y settings por entorno: la misma imagen, tres despliegues.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab is-active" href="../../../lessons/27-twelve-factor-config/lesson/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab" href="../../../lessons/27-twelve-factor-config/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab" href="../../../lessons/27-twelve-factor-config/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-objetivos" href="#objetivos">Objetivos</a></li><li><a id="toc-1-la-regla-config-codigo" href="#1-la-regla-config-codigo">1. La regla: config ≠ código</a></li><li><a id="toc-2-organizacion-de-settings" href="#2-organizacion-de-settings">2. Organización de settings</a></li><li><a id="toc-3-los-tres-entornos-de-ticketflow" href="#3-los-tres-entornos-de-ticketflow">3. Los tres entornos de TicketFlow</a></li><li><a id="toc-4-secretos-y-rotacion-dual" href="#4-secretos-y-rotacion-dual">4. Secretos y rotación dual</a></li><li><a id="toc-5-fail-fast-y-validacion-al-arrancar" href="#5-fail-fast-y-validacion-al-arrancar">5. Fail-fast y validación al arrancar</a></li><li><a id="toc-autoevaluacion" href="#autoevaluacion">Autoevaluación</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p><strong>Stack:</strong> Django/DRF · <strong>Proyecto:</strong> TicketFlow <strong>Estado:</strong> Publicada — la misma imagen, tres despliegues <strong>Prerrequisito:</strong> <a href="../../../lessons/26-centralized-error-handling/lesson/">Lección 26 — Errores centralizados</a></p></blockquote>
+<hr class="prose__hr">
+<h2 id="objetivos">Objetivos</h2>
+<ol><li>Aplicar el principio 12-factor: toda configuración vive en el entorno, el código no cambia entre dev/staging/prod.</li><li>Organizar settings de Django por entorno sin duplicar y sin <code>if &quot;prod&quot; in hostname</code>.</li><li>Gestionar secretos con rotación dual (23) y validar la configuración al arrancar, no a las 3 a.m.</li></ol>
+<hr class="prose__hr">
+<h2 id="1-la-regla-config-codigo">1. La regla: config ≠ código</h2>
+<p>El tercer principio 12-factor: la configuración es todo lo que varía entre despliegues (URL de BD, credenciales, <code>DEBUG</code>), y vive en el entorno — variables de ambiente — nunca en el código. La prueba: <strong>la misma imagen Docker (40) debe desplegarse en dev, staging y prod cambiando solo variables</strong>. Si tu Dockerfile tiene <code>ENV DJANGO_SETTINGS_MODULE=prod_settings</code>, viola el principio: la imagen ya sabe dónde vive.</p>
+<p>Apariencia de violación que NO lo es: <code>settings.DEBUG = False</code> por defecto es un default seguro en código; la var <code>DJANGO_DEBUG</code> lo sobreescribe en dev. Defaults seguros en código + diferencias en entorno = la combinación correcta.</p>
+<h2 id="2-organizacion-de-settings">2. Organización de settings</h2>
+<p>Tres formatos en la naturaleza: paquete con splits, settings moduleado, y variables. El paquete de splits (base/dev/prod) encaja con el brain de Django, pero invita a imports cruzados que esconden qué varía de verdad. El más honesto para 12-factor: <strong>un solo <code>settings.py</code> que lee TODO del entorno con defaults seguros</strong>, sin branches por entorno:</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-com"># settings.py — un solo módulo, todo del entorno</span>
+<span class="tok-kw">import</span> environ
+
+env = environ.Env(
+    DJANGO_DEBUG=(bool, <span class="tok-kw">False</span>),                 <span class="tok-com"># default SEGURO</span>
+    ALLOWED_HOSTS=(list, []),
+    DATABASE_URL=(str, <span class="tok-str">&quot;&quot;</span>),
+    CELERY_BROKER_URL=(str, <span class="tok-str">&quot;&quot;</span>),
+    PAYMENT_GATEWAY_URL=(str, <span class="tok-str">&quot;https://sandbox.gw.example&quot;</span>),
+)
+SECRET_KEY = env(<span class="tok-str">&quot;DJANGO_SECRET_KEY&quot;</span>)           <span class="tok-com"># sin default: si falta, explota al arrancar</span>
+DEBUG = env(<span class="tok-str">&quot;DJANGO_DEBUG&quot;</span>)
+ALLOWED_HOSTS = env.list(<span class="tok-str">&quot;ALLOWED_HOSTS&quot;</span>)
+DATABASES = {<span class="tok-str">&quot;default&quot;</span>: env.db(<span class="tok-str">&quot;DATABASE_URL&quot;</span>)}
+CACHES = {<span class="tok-str">&quot;default&quot;</span>: env.cache(<span class="tok-str">&quot;REDIS_URL&quot;</span>)}</code></pre></figure>
+<p>La diferencia con <code>if os.environ.get(&quot;IS_PROD&quot;):...</code>: aquí no hay branching, hay un diccionario plano de &quot;toda la config que este proceso puede necesitar&quot;. El entorno decide valores; el código decide claves y tipos. Para proyectos sin dependencia extra: <code>django-environ</code> o <code>pydantic-settings</code> — ambos parsean tipos (<code>DATABASE_URL</code> a dict, listas separadas por coma) y fallan con error legible.</p>
+<h2 id="3-los-tres-entornos-de-ticketflow">3. Los tres entornos de TicketFlow</h2>
+<div class="prose__table-wrap"><table><thead><tr><th scope="col">Var</th><th scope="col">Dev</th><th scope="col">Staging</th><th scope="col">Prod</th></tr></thead><tbody><tr><td><code>DJANGO_DEBUG</code></td><td>true</td><td>false</td><td>false</td></tr><tr><td><code>ALLOWED_HOSTS</code></td><td>localhost,127.0.0.1</td><td>staging.ticketflow.dev</td><td>ticketflow.com</td></tr><tr><td><code>DATABASE_URL</code></td><td>postgres://dev:dev@localhost/tf</td><td>postgres://staging:***@db-staging/tf</td><td>postgres://app:***@db-prod/tf</td></tr><tr><td><code>REDIS_URL</code></td><td>localhost:6379</td><td>redis-staging</td><td>redis-prod</td></tr><tr><td><code>PAYMENT_GATEWAY_URL</code></td><td>sandbox</td><td>sandbox</td><td>producción</td></tr><tr><td><code>DJANGO_SECRET_KEY</code></td><td>cualquiera</td><td>secreto staging</td><td>secreto prod</td></tr><tr><td><code>FEATURE_WEBHOOKS</code></td><td>true</td><td>true</td><td>true</td></tr></tbody></table></div>
+<p>El commit que toca settings.py para &quot;pasar a producción&quot; es el commit que se olvida: con 12-factor, pasar a producción = desplegar la misma imagen con otro.env/vars del orquestador. El staging con las mismas variables QUE PROD pero apuntando a sandboxes (pasarela, SMTP) es la prueba de integración realista: lo que valida staging es la COINCIDENCIA de configuración, no el valor.</p>
+<h2 id="4-secretos-y-rotacion-dual">4. Secretos y rotación dual</h2>
+<p>La 23 dejó la política; aquí el mecánico: los secretos NO van al repo (el <code>.gitignore</code> de la 06 cubre <code>.env<em></code>), no van al log (el de acceso de la 45 filtra <code>SECRET</code>/<code>TOKEN</code>), y no van a la imagen Docker (un <code>docker history</code> los filtra — van al entorno en runtime o al gestor de secretos del orquestador, 42/43). Rotación dual: <code>SECRET_KEY</code> y <code>PAYMENT_GATEWAY_KEY</code> aceptan <code></em>_OLD</code> en settings:</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code>SECRET_KEYS = [env(<span class="tok-str">&quot;DJANGO_SECRET_KEY&quot;</span>)] + (
+    [env(<span class="tok-str">&quot;DJANGO_SECRET_KEY_OLD&quot;</span>)] <span class="tok-kw">if</span> env.bool(<span class="tok-str">&quot;DJANGO_SECRET_KEY_OLD&quot;</span>, default=<span class="tok-kw">False</span>) <span class="tok-kw">else</span> []
+)</code></pre></figure>
+<p>Durante la rotación el proceso valida la nueva y acepta la vieja; después se elimina <code>*_OLD</code> (ventana corta, planificado, con la checklist de la 23). Idéntico patrón para claves de webhook de terceros (17): ambas activas durante la ventana.</p>
+<h2 id="5-fail-fast-y-validacion-al-arrancar">5. Fail-fast y validación al arrancar</h2>
+<p>El peor momento de un error de config es el primer request de un cliente; el segundo peor es el deploy; el mejor es el arranque del proceso. Checklist de validación:</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-com"># settings.py (o un check al final del módulo)</span>
+<span class="tok-kw">if</span> <span class="tok-kw">not</span> DEBUG <span class="tok-kw">and</span> <span class="tok-kw">not</span> SECRET_KEY:
+    <span class="tok-kw">raise</span> ImproperlyConfigured(<span class="tok-str">&quot;DJANGO_SECRET_KEY es obligatoria fuera de dev&quot;</span>)
+<span class="tok-kw">if</span> <span class="tok-kw">not</span> DEBUG <span class="tok-kw">and</span> <span class="tok-kw">not</span> ALLOWED_HOSTS:
+    <span class="tok-kw">raise</span> ImproperlyConfigured(<span class="tok-str">&quot;ALLOWED_HOSTS vacío en producción: imposible servir&quot;</span>)</code></pre></figure>
+<p>Más sistemático: <code>python manage.py check --deploy</code> (la 22) en el pipeline de la 41, y un test de humo de settings que instancia el conjunto completo por entorno fake: la config rota no llega a producción porque un test falla, no porque un usuario escribió a soporte.</p>
+<hr class="prose__hr">
+<h2 id="autoevaluacion">Autoevaluación</h2>
+<ol><li>¿Qué convierte un valor en &quot;configuración&quot; 12-factor y cuál es la prueba de la misma imagen?</li><li>Un solo settings.py sin branches vs splits base/dev/prod: ¿qué problema de legibilidad resuelve el primero?</li><li>¿Por qué el staging debe tener la MISMA ESTRUCTURA de variables que prod aunque los valores apunten a sandbox?</li><li>Explica la rotación dual de secretos en settings y su ventana. ¿Qué pasa si olvidas eliminar <code>*_OLD</code>?</li><li>¿Cuál es el mejor momento para detectar config rota y cómo lo garantizas (checklist + pipeline)?</li></ol>
+<p>Continúa con los <a href="../../../lessons/27-twelve-factor-config/exercises/">ejercicios</a>. Las <a href="../../../lessons/27-twelve-factor-config/solutions/">solutions.md</a> solo tras intentarlo.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/26-centralized-error-handling/"><span class="lesson-pager__dir">Anterior</span>Lección 26 — Manejo de errores centralizado</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/28-refactoring-with-tests/"><span class="lesson-pager__dir">Siguiente</span>Lección 28 — Refactorizar sin romper nada</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

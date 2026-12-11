@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CONTRIBUTING — Cómo contribuir · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/fonts.css">
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/consent.css">
+  <link rel="stylesheet" href="../css/progreso.css">
+  <script type="module" src="../js/main.js?v=8" defer></script>
+  <script src="../js/consent.js" defer></script>
+  <script type="module" src="../js/progreso.js"></script>
+  </head>
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../"><img class="nav-edge__logo" src="../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../contributing/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../en/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc doc--fill" id="principal">
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="page-title">
+      <p class="u-label">Contribuir</p>
+      <h1 class="lesson-hero__title" id="page-title">CONTRIBUTING — Cómo contribuir</h1>
+    </section>
+        <section class="doc__section lesson-body" aria-label="Contenido" id="contenido"><article class="prose" tabindex="-1"><!--TITLE:Contribuir a The Professor--><h2 id="contribuir-a-the-professor">Contribuir a The Professor</h2>
+<p>Gracias por el interés. Este repo es una academia con memoria: el contenido se escribe desde la memoria del curso y el sitio es una herramienta propia sin dependencias. Antes de abrir nada, lee <a href="../readme/">README.md</a> para entender el proyecto y, si vas a tocar contenido, <a href="../curriculum/">CURRICULUM.md</a> para ver dónde está cada lección.</p>
+<h2 id="la-regla-de-oro">La regla de oro</h2>
+<p><strong><code>memory/</code> es la memoria del curso, no un fichero más.</strong> <code>course-state.json</code> dice qué lección toca y qué está dominada; <code>progress-log.md</code> es la bitácora de cada sesión. Si no eres el profesor-agente del curso, no reescribas la memoria: si tu cambio la afecta, explícalo en la descripción de la PR y lo registra quien imparte.</p>
+<h2 id="tipos-de-cambio">Tipos de cambio</h2>
+<h3 id="1-contenido-lessons-curriculum-md">1. Contenido (<code>lessons/</code>, <code>CURRICULUM.md</code>)</h3>
+<ul><li><strong>Una PR = un módulo.</strong> Con convención de commits <code>docs/leccion-modulo-N:...</code>.</li><li><strong>El contenido es universal; el código, del stack del curso</strong> (Python + Django + DRF</li></ul>
+<p>sobre Linux, con PostgreSQL, Celery, Redis, Docker y pytest). No mezcles otros stacks.</p>
+<ul><li><strong>Cada lección sigue el ritual completo</strong>, tres documentos por lección:</li></ul>
+<p><code>lesson.md</code> (objetivos → teoría aplicada a TicketFlow → autoevaluación), <code>exercises.md</code> (ejercicios numerados con entrega) y <code>solutions.md</code> (comentados). Sin ejercicios no hay lección.</p>
+<ul><li><strong>El español es canónico.</strong> Las traducciones EN viven en <code>lessons/&lt;slug&gt;/en/</code> y van en</li></ul>
+<p>el mismo módulo o en PR aparte, nunca a medias dentro de un doc.</p>
+<ul><li>Todo el contenido vive en <strong>Markdown</strong>: nada de HTML dentro de las lecciones.</li></ul>
+<h3 id="2-sitio-site-tools-site-css-site-js-plantillas">2. Sitio (<code>site/tools/</code>, <code>site/css/</code>, <code>site/js/</code>, plantillas)</h3>
+<ul><li>Rama con nombre <code>feature/...</code> y commits <code>feature/site-tools:...</code>.</li><li><strong>Cero dependencias en runtime</strong>: el generador y el renderizador son Python stdlib;</li></ul>
+<p>el JS del navegador es vanilla y sin build. Si tu cambio necesita un paquete, la PR primero tiene que justificar por qué el stdlib no basta.</p>
+<ul><li><strong>El sitio funciona sin JavaScript</strong>: las lecciones y el conmutador ES/EN son HTML</li></ul>
+<p>servido (o congelado). El JS solo añade mejoras (tema, buscador, consentimiento).</p>
+<ul><li><strong>Bilingüe por diseño</strong>: si tocas cadenas de UI, toca los dos idiomas (el diccionario</li></ul>
+<p><code>UI</code> de <code>site/tools/chrome.py</code> tiene las claves es/en juntas). El español de la raíz y el inglés de <code>/en/</code> deben quedar espejados.</p>
+<ul><li><strong>Accesibilidad no negociable</strong>: landmarks, foco visible, contraste AA,</li></ul>
+<p><code>prefers-reduced-motion</code>. La auditoría axe del CI debe seguir en cero violaciones.</p>
+<ul><li><strong>Versionado de estáticos</strong>: si cambias <code>site/js/<em></code> o <code>site/css/</em></code>, sube el <code>?v=N</code></li></ul>
+<p>en las plantillas y el <code>CACHE</code> de <code>site/js/sw.js</code> para invalidar clientes.</p>
+<h2 id="verificacion-local">Verificación local</h2>
+<p>Sin instalar nada (Python 3.12+ con stdlib):</p>
+<figure class="prose__code"><span class="prose__code-lang">bash</span><pre><code><span class="tok-kw">git</span> clone <span class="tok-kw">git</span>@github.com:jeironpro/the-professor.<span class="tok-kw">git</span>
+<span class="tok-kw">cd</span> the-professor
+./start.sh                                   <span class="tok-com"># renderizador en http://127.0.0.1:8741/</span>
+
+<span class="tok-kw">python3</span> <span class="tok-var">-m</span> unittest discover <span class="tok-var">-s</span> site/tools   <span class="tok-com"># los tests en verde (82 hoy)</span>
+ruff check site/tools                        <span class="tok-com"># lint del sitio</span>
+<span class="tok-kw">python3</span> site/tools/build.py <span class="tok-var">--check</span>          <span class="tok-com"># render completo sin escribir</span></code></pre></figure>
+<p>Opcional (lo mismo que hace el CI, recomendado si tocas el sitio):</p>
+<figure class="prose__code"><span class="prose__code-lang">bash</span><pre><code><span class="tok-kw">python3</span> site/tools/check_links.py <span class="tok-var">--base</span> http://<span class="tok-num">127.0</span>.<span class="tok-num">0.1</span>:<span class="tok-num">8741</span>    <span class="tok-com"># enlaces internos</span>
+node site/tools/axe_audit.mjs <span class="tok-var">--base</span> http://<span class="tok-num">127.0</span>.<span class="tok-num">0.1</span>:<span class="tok-num">8741</span>        <span class="tok-com"># a11y (Chrome local)</span>
+<span class="tok-kw">python3</span> site/tools/build_static.py <span class="tok-var">--out</span> /tmp/tp-dist             <span class="tok-com"># humo del congelado</span></code></pre></figure>
+<p>Si usas <a href="https://pre-commit.com" rel="noopener">pre-commit</a>: <code>pip install pre-commit &amp;&amp; pre-commit install</code> (higiene de ficheros + ruff sobre <code>site/tools</code>).</p>
+<h2 id="que-comprueba-el-ci">Qué comprueba el CI</h2>
+<p>Dos jobs en cada push y PR:</p>
+<ol><li><strong>Generador y renderizador</strong>: ruff + tests + build check + humo del build estático.</li><li><strong>Auditoría web</strong>: enlaces rotos, axe (claro y oscuro a 360px) y Lighthouse contra el</li></ol>
+<p>dist congelado servido con el contrato de Pages.</p>
+<p>Una PR se revisa cuando los dos están verdes.</p>
+<h2 id="convenciones-de-commit">Convenciones de commit</h2>
+<div class="prose__table-wrap"><table><thead><tr><th scope="col">Área</th><th scope="col">Prefijo</th><th scope="col">Ejemplo</th></tr></thead><tbody><tr><td>Lecciones de un módulo</td><td><code>docs/leccion-modulo-N:</code></td><td><code>docs/leccion-modulo-3: lecciones 13-17 traducidas al ingles</code></td></tr><tr><td>Herramientas del sitio</td><td><code>feature/site-tools:</code></td><td><code>feature/site-tools: buscador EN sin huecos</code></td></tr></tbody></table></div>
+<p>Asunto en minúsculas, sin punto final, y el cuerpo explicando el porqué.</p>
+<h2 id="proceso">Proceso</h2>
+<ol><li>Fork o rama desde <code>main</code>.</li><li>Cambio pequeño y enfocado (una PR, una intención).</li><li>Verificación local en verde (los comandos de arriba).</li><li>PR con: qué cambia, por qué, y qué verificaste. Si toca contenido, menciona la</li></ol>
+<p>lección/módulo; si toca memoria (solo el profesor-agente), la sesión correspondiente.</p>
+<h2 id="licencia">Licencia</h2>
+<p>Al contribuir aceptas que tus cambios se publiquen bajo la licencia del proyecto (<a href="../security/">LICENSE</a>): contenido educativo.</p></article></section>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../">Portada</a>
+      <a class="ocean__link" href="../#curso">Índice</a>
+      <a class="ocean__link" href="../curriculum/">Temario</a>
+      <a class="ocean__link" href="../docs/requisitos/">Requisitos</a>
+      <a class="ocean__link" href="../memory/">Memoria</a>
+      <a class="ocean__link" href="../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

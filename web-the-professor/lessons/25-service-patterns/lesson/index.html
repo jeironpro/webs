@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 25 — Patrones de servicio · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 25: Patrones de servicio. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="25-service-patterns" data-doc="lesson">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/25-service-patterns/lesson/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/25-service-patterns/lesson/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Arquitectura y código mantenible</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 25</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 5 · Arquitectura y código mantenible</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 25 — Patrones de servicio</h1>
+      <p class="doc__lede">Repositorio, servicio, DTO, eventos de dominio y el patrón outbox.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab is-active" href="../../../lessons/25-service-patterns/lesson/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab" href="../../../lessons/25-service-patterns/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab" href="../../../lessons/25-service-patterns/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-objetivos" href="#objetivos">Objetivos</a></li><li><a id="toc-1-repositorio-la-frontera-con-la-base-de-datos" href="#1-repositorio-la-frontera-con-la-base-de-datos">1. Repositorio: la frontera con la base de datos</a></li><li><a id="toc-2-servicio-de-dominio-vs-servicio-de-aplicacion" href="#2-servicio-de-dominio-vs-servicio-de-aplicacion">2. Servicio de dominio vs. servicio de aplicación</a></li><li><a id="toc-3-dto-los-datos-que-cruzan-la-frontera" href="#3-dto-los-datos-que-cruzan-la-frontera">3. DTO: los datos que cruzan la frontera</a></li><li><a id="toc-4-eventos-de-dominio-y-el-patron-outbox" href="#4-eventos-de-dominio-y-el-patron-outbox">4. Eventos de dominio y el patrón Outbox</a></li><li><a id="toc-5-como-queda-el-checkout-de-ticketflow" href="#5-como-queda-el-checkout-de-ticketflow">5. Cómo queda el checkout de TicketFlow</a></li><li><a id="toc-autoevaluacion" href="#autoevaluacion">Autoevaluación</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p><strong>Stack:</strong> Django/DRF · <strong>Proyecto:</strong> TicketFlow <strong>Estado:</strong> Publicada — patrones sobre las capas de la 24 <strong>Prerrequisito:</strong> <a href="../../../lessons/24-solid-dependency-injection/lesson/">Lección 24 — SOLID e inyección de dependencias</a></p></blockquote>
+<hr class="prose__hr">
+<h2 id="objetivos">Objetivos</h2>
+<ol><li>Implementar el patrón Repositorio para aislar el acceso a datos del dominio, y decidir con criterio cuándo NO compensa en Django.</li><li>Modelar eventos de dominio y publicarlos con el patrón Outbox para que nunca se pierdan al notificar (el eslabón débil de la 17).</li><li>Distinguir servicio de dominio, servicio de aplicación y DTO, y colocar cada pieza en su capa.</li></ol>
+<hr class="prose__hr">
+<h2 id="1-repositorio-la-frontera-con-la-base-de-datos">1. Repositorio: la frontera con la base de datos</h2>
+<p>Un repositorio encapsula el acceso a datos detrás de una interfaz del dominio: el servicio pregunta <code>repos.reservas.por_evento_disponibles(event_id)</code>, no construye <code>Ticket.objects.filter(...)</code> en tres vistas distintas. Beneficios: la consulta complicada vive en UN lugar; el dominio no importa el ORM (la inversión de la 24); los fakes de test son listas en memoria.</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">class</span> ReservationRepository(Protocol):
+    <span class="tok-kw">def</span> get(<span class="tok-kw">self</span>, ref: str) -&gt; Reservation: ...
+    <span class="tok-kw">def</span> save(<span class="tok-kw">self</span>, r: Reservation) -&gt; <span class="tok-kw">None</span>: ...
+
+<span class="tok-kw">class</span> ORMCampaignRepository:
+    <span class="tok-kw">def</span> get(<span class="tok-kw">self</span>, ref: str) -&gt; Reservation:
+        <span class="tok-kw">return</span> Reservation.objects.select_for_update().get(public_ref=ref)
+
+    <span class="tok-kw">def</span> save(<span class="tok-kw">self</span>, r: Reservation) -&gt; <span class="tok-kw">None</span>:
+        r.save()</code></pre></figure>
+<p>La regla honesta: <strong>no por cada modelo</strong>. Django ya ES un repositorio por tabla (el manager). Un repositorio completo en Django puro suele ser una capa que duplica el ORM con menos features. Lo que sí aísla: los agregados con consultas complejas (<code>reservas por evento con asientos</code>), el acceso multi-tabla del checkout, y todo lo que un test sin BD quiera fingir. Repositorio para <code>Reservation</code> (agregado con invariantes), manager directo para CRUD trivial de <code>Venue</code>.</p>
+<h2 id="2-servicio-de-dominio-vs-servicio-de-aplicacion">2. Servicio de dominio vs. servicio de aplicación</h2>
+<p>Dos cosas se llaman &quot;servicio&quot; y no son lo mismo:</p>
+<ul><li><strong>Servicio de dominio</strong>: lógica de negocio que no cabe en una entidad — <code>reservar()</code>, <code>asignar_asientos()</code>, <code>liquidar_comisiones()</code>. Habla el idioma del negocio, orquesta entidades y repositorios, no conoce HTTP ni serializadores. Es el corazón de la capa services de la 24.</li><li><strong>Servicio de aplicación</strong>: casos de uso finos sobre el dominio — &quot;recibir una petición de reserva con este usuario&quot; (autenticación implícita, transacción, publicación de eventos, llamada a la pasarela). En Django suele fusionarse con el dominio; sepáralos cuando el mismo flujo deba dispararse desde API, management command y worker con aditamentos distintos (14, 29).</li></ul>
+<p>La vista de la 24 llama al servicio; el servicio llama a repositorios y modelos. La flecha de dependencias nunca vuelve hacia arriba.</p>
+<h2 id="3-dto-los-datos-que-cruzan-la-frontera">3. DTO: los datos que cruzan la frontera</h2>
+<p>Un DTO (Data Transfer Object) es un objeto de datos plano que viaja entre capas sin comportamiento. En Django ya tienes dos y a veces no lo sabías: el serializer de entrada valida y transporta (parsed_data), y el serializer de salida modela la respuesta. ¿Para qué un DTO propio? Cuando el servicio NO debe devolver un Model: la vista recibe <code>ReservationSummary(event, seats, total, expires_at)</code> — un dataclass inmutable — y decide cómo serializarlo. Ventajas: el servicio puede llamarse desde CLI/worker sin lazy-loading sorpresa; el contrato de salida es explícito; no filtras campos internos por descuido.</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-dec">@dataclass</span>(frozen=<span class="tok-kw">True</span>)
+<span class="tok-kw">class</span> ReservationSummary:
+    public_ref: str
+    event: str
+    seats: tuple[str, ...]
+    total: Money
+    expires_at: datetime
+
+<span class="tok-kw">def</span> resumen(r: Reservation) -&gt; ReservationSummary:
+    <span class="tok-kw">return</span> ReservationSummary(r.public_ref, r.event.title, r.seat_refs, r.total(), r.expires_at)</code></pre></figure>
+<p>Regla: DTO hacia fuera (respuesta, mensaje de cola, evento), Model dentro. Si un serializer DRF ya cubre el caso, no añadas DTO por moda — añádelo cuando el consumidor no es la vista HTTP (worker, cola, reporte) o cuando el shape de salida difiere del modelo.</p>
+<h2 id="4-eventos-de-dominio-y-el-patron-outbox">4. Eventos de dominio y el patrón Outbox</h2>
+<p>Un evento de dominio es un hecho consumado en el pasado: <code>ReservationConfirmed</code>, <code>PaymentFailed</code>. Se publica DESPUÉS de la transacción; el problema de la 17 era: si confirmas la reserva (commit) y el broker está caído, el webhook al comprador se pierde. El patrón <strong>outbox</strong>: en la MISMA transacción escribes el evento en una tabla <code>outbox_event</code>; un poller/worker lee la tabla y publica al broker. El evento sale a la red solo si la transacción fue real.</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">def</span> reservar(...) -&gt; Reservation:
+    <span class="tok-kw">with</span> transaction.atomic():
+        r = Reservation.objects.select_for_update().get(...)
+        r.confirm()
+        OutboxEvent.objects.create(
+            aggregate_type=<span class="tok-str">&quot;reservation&quot;</span>,
+            aggregate_id=r.public_ref,
+            event_type=<span class="tok-str">&quot;ReservationConfirmed&quot;</span>,
+            payload={<span class="tok-str">&quot;ref&quot;</span>: r.public_ref, <span class="tok-str">&quot;seats&quot;</span>: r.seat_refs, <span class="tok-str">&quot;total&quot;</span>: r.total_amount},
+        )
+    <span class="tok-com"># commit: el poller publicará (at-least-once, el consumidor deduplica por aggregate_id+type)</span></code></pre></figure>
+<p>Propiedades: el poller reintenta (el evento no se pierde), puede duplicar (at-least-once) — el consumidor deduplica con la clave única <code>event_id</code> (el UUID del outbox) — y conserva el orden por <code>created_at</code>/id por agregado. Es la respuesta de Django al problema del doble commit (17): no hay transacción distribuida, hay una tabla y un worker.</p>
+<h2 id="5-como-queda-el-checkout-de-ticketflow">5. Cómo queda el checkout de TicketFlow</h2>
+<figure class="prose__code"><pre><code>View (HTTP)              → serializer + status codes
+ApplicationService       → reservar(): transacción + outbox + clock + gateway inyectados
+DomainService/Model      → reglas: máquina de estados, invariantes, timeouts
+Repository               → agregados con consultas complejas, fakes de test
+DTO                      → ReservationSummary hacia fuera; Model dentro
+Outbox + poller          → eventos fiables hacia webhooks/emails (17)</code></pre></figure>
+<p>Señal de que lo aplicaste bien: el servicio de reserva se invoca igual desde la vista, desde <code>manage.py reservar_cli</code> y desde el worker de la 29 — y los tres cuelgan de la misma transacción y el mismo outbox.</p>
+<hr class="prose__hr">
+<h2 id="autoevaluacion">Autoevaluación</h2>
+<ol><li>¿Por qué un repositorio sobre un manager de Django puro puede ser sobreingeniería, y qué señales justifican uno?</li><li>¿Diferencia entre servicio de dominio y servicio de aplicación? ¿Qué gana el proyecto al separarlos (o al no hacerlo)?</li><li>¿Cuándo un DTO y no un Model en la salida del servicio? Da dos criterios concretos.</li><li>Explica el patrón outbox: ¿qué problema del doble commit resuelve y qué garantía entrega (at-least-once, orden)?</li><li>Si el poller del outbox se cae 10 minutos, ¿qué pasa con los eventos y cómo deduplica el consumidor?</li></ol>
+<p>Continúa con los <a href="../../../lessons/25-service-patterns/exercises/">ejercicios</a>. Las <a href="../../../lessons/25-service-patterns/solutions/">solutions.md</a> solo tras intentarlo.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/24-solid-dependency-injection/"><span class="lesson-pager__dir">Anterior</span>Lección 24 — SOLID e inyección de dependencias</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/26-centralized-error-handling/"><span class="lesson-pager__dir">Siguiente</span>Lección 26 — Manejo de errores centralizado</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

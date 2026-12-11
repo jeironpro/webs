@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 31 — Scheduled tasks and batches · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 31: Scheduled tasks and batches. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="31-scheduled-jobs-batches" data-doc="lesson">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/31-scheduled-jobs-batches/lesson/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/31-scheduled-jobs-batches/lesson/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Async processing and messaging</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 31</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 6 · Async processing and messaging</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 31 — Scheduled tasks and batches</h1>
+      <p class="doc__lede">Modern cron and batch processing without shooting yourself in the foot.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab is-active" href="../../../../en/lessons/31-scheduled-jobs-batches/lesson/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab" href="../../../../en/lessons/31-scheduled-jobs-batches/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab" href="../../../../en/lessons/31-scheduled-jobs-batches/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-objectives" href="#objectives">Objectives</a></li><li><a id="toc-1-scheduling-who-holds-the-truth" href="#1-scheduling-who-holds-the-truth">1. Scheduling: who holds the truth</a></li><li><a id="toc-2-the-batch-that-doesn-t-knock-the-db-over" href="#2-the-batch-that-doesn-t-knock-the-db-over">2. The batch that doesn&amp;#x27;t knock the DB over</a></li><li><a id="toc-3-idempotency-per-window-the-batch-may-run-twice" href="#3-idempotency-per-window-the-batch-may-run-twice">3. Idempotency per window: the batch may run twice</a></li><li><a id="toc-4-overlap-run-locks" href="#4-overlap-run-locks">4. Overlap: run locks</a></li><li><a id="toc-5-ticketflow-s-scheduled-catalog" href="#5-ticketflow-s-scheduled-catalog">5. TicketFlow&amp;#x27;s scheduled catalog</a></li><li><a id="toc-self-assessment" href="#self-assessment">Self-assessment</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p><strong>Stack:</strong> Django/DRF · <strong>Project:</strong> TicketFlow <strong>Status:</strong> Published — modern cron and batches without shooting yourself in the foot <strong>Prerequisite:</strong> <a href="../../../../en/lessons/30-message-brokers/lesson/">Lesson 30 — Message brokers</a></p></blockquote>
+<hr class="prose__hr">
+<h2 id="objectives">Objectives</h2>
+<ol><li>Schedule periodic jobs with beat/<code>crontab</code> knowing who owns the truth (the code, not the server&#x27;s crontab).</li><li>Write batch processing with cursor + <code>update_fields</code> + commit per batch: the monthly settlement without knocking the DB over.</li><li>Handle overlaps (a run taking longer than its interval) with locks and per-window idempotency.</li></ol>
+<hr class="prose__hr">
+<h2 id="1-scheduling-who-holds-the-truth">1. Scheduling: who holds the truth</h2>
+<p>Three homes for TicketFlow&#x27;s cron: the system crontab (<code>0 3 <em> </em> * /app/venv/bin/manage.py expirar_reservas</code>), celery beat (29), and an orchestrator scheduler (K8s CronJob, 43). The rule: <strong>the definition lives in the repo and deploys with the app</strong> — the server&#x27;s manual crontab is the config you don&#x27;t version (27): it is lost with the machine, diverges between nodes and nobody reviews it in a PR. Beat with <code>beat_schedule</code> in settings/code (27: config from the environment, schedule from code — the FREQUENCY is design, not environment) or a CronJob in the repo&#x27;s manifest (44).</p>
+<p>The detail that bites: the timezone. <code>crontab(hour=3)</code> in beat uses settings&#x27; TZ (<code>TIME_ZONE = &quot;Europe/Madrid&quot;</code>); the system crontab uses the server&#x27;s (UTC? who knows?). For business-bound tasks (&quot;reminder on the event&#x27;s day, the event&#x27;s local time&quot;) compute the firing in the domain with the Clock (24): a daily task that scans &quot;events within 24 h&quot; is TZ-immune; &quot;runs at 3&quot; depends on the TZ — pick the former whenever you can.</p>
+<h2 id="2-the-batch-that-doesn-t-knock-the-db-over">2. The batch that doesn&#x27;t knock the DB over</h2>
+<p>The monthly commission settlement (08&#x27;s org) touches 2M rows. The naïve loop (<code>for org in Organization.objects.all(): calcular(...)</code>) loads everything into memory and holds a transaction for hours. The batch pattern:</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">def</span> liquidar_mes(mes: str, *, lote: int = <span class="tok-num">500</span>) -&gt; int:
+    total = <span class="tok-num">0</span>
+    qs = (Organization.objects
+          .filter(activa=<span class="tok-kw">True</span>)
+          .order_by(<span class="tok-str">&quot;id&quot;</span>)                       <span class="tok-com"># STABLE order: the cutoff criterion</span>
+          .values_list(<span class="tok-str">&quot;id&quot;</span>, flat=<span class="tok-kw">True</span>))
+    ids = list(qs.iterator(chunk_size=lote))    <span class="tok-com"># server-side cursor, no 2M loaded</span>
+    <span class="tok-kw">for</span> i <span class="tok-kw">in</span> range(<span class="tok-num">0</span>, len(ids), lote):
+        <span class="tok-kw">with</span> transaction.atomic():
+            orgs = Organization.objects.select_for_update(skip_locked=<span class="tok-kw">True</span>).filter(id__in=ids[i:i+lote])
+            <span class="tok-kw">for</span> org <span class="tok-kw">in</span> orgs:
+                comision = calcular_comision(org, mes)       <span class="tok-com"># pure logic, unit-testable</span>
+                LedgerEntry.objects.create(org=org, mes=mes, amount=comision)
+                total += <span class="tok-num">1</span>
+        time.sleep(<span class="tok-num">0.05</span>)                        <span class="tok-com"># let replication breathe (55)</span>
+    <span class="tok-kw">return</span> total</code></pre></figure>
+<p>Pieces: <code>.iterator(chunk_size)</code> uses a server-side cursor (doesn&#x27;t materialize the queryset); commit PER BATCH (a 500-row transaction is healthy; a 2M one blocks, bloats the WAL and if it dies at 1.9M you lose ALL the work); <code>update_fields</code> on saves (&quot;avoids the signal-notice and the full save&quot;), and the stable order by id so you can RESUME: if it died halfway, the next run filters <code>id &gt; ultimo_procesado</code> (the checkpoint).</p>
+<h2 id="3-idempotency-per-window-the-batch-may-run-twice">3. Idempotency per window: the batch may run twice</h2>
+<p>The monthly batch overlaps (the day-1 run takes 3 h, the day-2 beat fires anyway) or repeats (30&#x27;s at-least-once). The protection: the run&#x27;s idempotency key — <code>(org, mes)</code> UNIQUE in <code>LedgerEntry</code> (08&#x27;s constraint):</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">class</span> Meta:
+    constraints = [models.UniqueConstraint(fields=[<span class="tok-str">&quot;org&quot;</span>, <span class="tok-str">&quot;mes&quot;</span>], name=<span class="tok-str">&quot;uniq_ledger_org_mes&quot;</span>)]</code></pre></figure>
+<p>With <code>get_or_create</code> or <code>ignore_conflicts</code>, the repetition doesn&#x27;t duplicate money: the second pass finds the existing rows and skips. Generalization to EVERY scheduled task: the &quot;business window&quot; (the month, the day, the minute) is the idempotency key, not the execution attempt. The reminders task uses <code>(reserva, kind, fecha_local_del_evento)</code>; the expiration one is naturally idempotent (the state machine doesn&#x27;t re-expire, 00b).</p>
+<h2 id="4-overlap-run-locks">4. Overlap: run locks</h2>
+<p>If the run takes longer than its interval, two instances run in parallel and even if the batch is idempotent, they fight over the same locks (skip_locked makes them split rows, but the checkpoint/resume gets corrupted). Run lock with Redis (12) or Postgres advisory locks:</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">def</span> with_run_lock(name: str, ttl: int):
+    <span class="tok-kw">def</span> deco(fn):
+        <span class="tok-dec">@wraps</span>(fn)
+        <span class="tok-kw">def</span> wrapper(*args, **kwargs):
+            got = cache.add(f<span class="tok-str">&quot;run-lock:{name}&quot;</span>, socket.gethostname(), ttl)
+            <span class="tok-kw">if</span> <span class="tok-kw">not</span> got:
+                logger.info(<span class="tok-str">&quot;run %s already going: skip&quot;</span>, name)
+                <span class="tok-kw">return</span> <span class="tok-kw">None</span>
+            <span class="tok-kw">try</span>:
+                <span class="tok-kw">return</span> fn(*args, **kwargs)
+            <span class="tok-kw">finally</span>:
+                cache.delete(f<span class="tok-str">&quot;run-lock:{name}&quot;</span>)
+        <span class="tok-kw">return</span> wrapper
+    <span class="tok-kw">return</span> deco
+
+<span class="tok-dec">@with_run_lock</span>(<span class="tok-str">&quot;liquidar_mes&quot;</span>, ttl=<span class="tok-num">4</span> * <span class="tok-num">3600</span>)
+<span class="tok-kw">def</span> liquidar_mes(mes: str, **kw): ...</code></pre></figure>
+<p>The TTL &gt; maximum expected duration (if the worker dies, the lock expires on its own); the skip with a log is explicit (not an error: it is the normal behavior of a short interval). The Postgres alternative: <code>pg_try_advisory_lock(hashtext(&#x27;liquidar_mes&#x27;))</code> — it survives containers&#x27; weird clocks better (43) and dies with the connection (no TTL to manage). Pick one and document it.</p>
+<h2 id="5-ticketflow-s-scheduled-catalog">5. TicketFlow&#x27;s scheduled catalog</h2>
+<div class="prose__table-wrap"><table><thead><tr><th scope="col">Task</th><th scope="col">Frequency</th><th scope="col">Batch</th><th scope="col">Idempotency</th><th scope="col">Lock</th></tr></thead><tbody><tr><td>expirar_reservas (29)</td><td>1 min</td><td>200 per pass</td><td>state machine</td><td>per-minute lock</td></tr><tr><td>24h-before reminder</td><td>15 min</td><td>500</td><td>(reservation, kind, event date)</td><td>run lock</td></tr><tr><td>closing past events</td><td>daily</td><td>1000</td><td>window <code>date &lt; today</code></td><td>advisory lock</td></tr><tr><td>monthly settlement</td><td>monthly</td><td>500</td><td>UniqueConstraint (org, month)</td><td>advisory lock + checkpoint</td></tr><tr><td>deferred GDPR export (23)</td><td>on-demand + daily queue drain</td><td>200</td><td>per request_id</td><td>—</td></tr></tbody></table></div>
+<p>The healthy scheduled task&#x27;s design in one sentence: <strong>business window as the idempotency key, batch with commit per chunk, run lock, and the logic in the service (28) with the Clock injected</strong> — the trigger (beat/cron/CronJob) is an interchangeable edge.</p>
+<hr class="prose__hr">
+<h2 id="self-assessment">Self-assessment</h2>
+<ol><li>Why does the server&#x27;s manual crontab violate what you learned in 27, and where does the definition live in this project?</li><li>List the 5 pieces of the batch that doesn&#x27;t knock the DB over and what each one&#x27;s omission breaks.</li><li>How do you turn the business window (month/day/minute) into the idempotency key? Give the ledger&#x27;s concrete constraint.</li><li>Run lock: why a TTL in Redis, and why is Postgres&#x27;s advisory lock the preferable alternative in containers?</li><li>&quot;Reminder on the event&#x27;s day, the event&#x27;s local time&quot;: why does scanning &quot;events within 24 h&quot; beat &quot;run at 3&quot;?</li></ol>
+<p>Continue with the <a href="../../../../en/lessons/31-scheduled-jobs-batches/exercises/">exercises</a>. The <a href="../../../../en/lessons/31-scheduled-jobs-batches/solutions/">solutions</a> only after trying it yourself.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/30-message-brokers/"><span class="lesson-pager__dir">Previous</span>Lesson 30 — Message brokers</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/32-eventual-consistency-saga/"><span class="lesson-pager__dir">Next</span>Lesson 32 — Eventual consistency and sagas</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

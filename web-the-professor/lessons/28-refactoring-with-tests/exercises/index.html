@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 28 — Ejercicios: refactor con pruebas · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 28: Refactorizar sin romper nada. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="28-refactoring-with-tests" data-doc="exercises">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/28-refactoring-with-tests/exercises/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/28-refactoring-with-tests/exercises/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Arquitectura y código mantenible</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 28</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 5 · Arquitectura y código mantenible</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 28 — Refactorizar sin romper nada</h1>
+      <p class="doc__lede">Refactor apoyado en pruebas: cambiar el interior sin mover el contrato.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab" href="../../../lessons/28-refactoring-with-tests/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab is-active" href="../../../lessons/28-refactoring-with-tests/exercises/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab" href="../../../lessons/28-refactoring-with-tests/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-ejercicio-1-la-auditoria-de-la-red" href="#ejercicio-1-la-auditoria-de-la-red">Ejercicio 1 — La auditoría de la red</a></li><li><a id="toc-ejercicio-2-la-extraccion-guiada" href="#ejercicio-2-la-extraccion-guiada">Ejercicio 2 — La extracción guiada</a></li><li><a id="toc-ejercicio-3-el-bug-de-pasada-el-experimento-prohibido" href="#ejercicio-3-el-bug-de-pasada-el-experimento-prohibido">Ejercicio 3 — El bug de pasada (el experimento prohibido)</a></li><li><a id="toc-ejercicio-4-feigning-del-contrato" href="#ejercicio-4-feigning-del-contrato">Ejercicio 4 — Feigning del contrato</a></li><li><a id="toc-ejercicio-5-la-extraccion-del-job-prep-de-la-29" href="#ejercicio-5-la-extraccion-del-job-prep-de-la-29">Ejercicio 5 — La extracción del job (prep de la 29)</a></li><li><a id="toc-entrega" href="#entrega">Entrega</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p>Refactor real sobre TicketFlow con red completa. Sin <a href="../../../lessons/28-refactoring-with-tests/solutions/">solutions.md</a> hasta entregar.</p></blockquote>
+<h2 id="ejercicio-1-la-auditoria-de-la-red">Ejercicio 1 — La auditoría de la red</h2>
+<ol><li>Antes de tocar nada: ¿qué cubre tu suite para <code>reservar()</code>? Lista por nivel (unitaria/integración/contrato/E2E) qué prueba existe HOY y qué hueco ves (¿la transacción con lock? ¿el outbox tras commit? ¿el problem+json del 409?).</li><li>Escribe los 2 tests de caracterización que faltan para poder refactorizar con red (si crees que no falta ninguno: escribe uno que falle si alguien mueve el outbox antes del commit).</li></ol>
+<h2 id="ejercicio-2-la-extraccion-guiada">Ejercicio 2 — La extracción guiada</h2>
+<ol><li>Ejecuta el refactor del servicio de reserva en 4 commits (validar_asientos / cobrar / ReservacionService / deprecación de la función vieja). Suite verde tras cada commit — pega los 4 hashes y el output de <code>git log --oneline</code>.</li><li>En cada paso anota: ¿cuántos tests se tocaron? La meta es que los de caracterización NO se toquen en ninguno.</li><li>El paso 4 (deprecación): la función vieja delega en el servicio y <code>DeprecationWarning</code>. ¿Quién todavía la llama y por cuánto tiempo muere?</li></ol>
+<h2 id="ejercicio-3-el-bug-de-pasada-el-experimento-prohibido">Ejercicio 3 — El bug de pasada (el experimento prohibido)</h2>
+<ol><li>PROPÓSITO didáctico: hazlo UNA vez para verlo romperse. En el branch del refactor, arregla de pasada el bug del redondeo del total (la 08) y añade un campo nuevo a la respuesta. Ejecuta la suite: ¿cuántos tests rojos? ¿Cuáles de contrato?</li><li>Ahora hazlo bien: <code>git revert</code> del commit mezclado, bug en commit separado con test de regresión primero, campo nuevo con su test y nota de versión (14). La suite entera en verde en ambos commits por separado.</li></ol>
+<h2 id="ejercicio-4-feigning-del-contrato">Ejercicio 4 — Feigning del contrato</h2>
+<ol><li>Enumera las 5 no-rompibles de TU front (status, tipos de problem, campos JSON, IDs, mensajes parseados). Escribe el test &quot;contract guard&quot;: una batería que falla si cualquiera cambia (puedes reutilizar <code>assert_problem</code> de la 26).</li><li>Rompe UNO a propósito (renombra <code>seat_refs</code> → <code>seats</code> en la respuesta): ¿qué test lo caza y en cuántos segundos lo supiste?</li></ol>
+<h2 id="ejercicio-5-la-extraccion-del-job-prep-de-la-29">Ejercicio 5 — La extracción del job (prep de la 29)</h2>
+<ol><li>Extrae <code>expirar_reservas(clock) -&gt; list[str]</code> (refs expiradas) al servicio, dejando el management command como puro disparador. Test con FakeClock: 3 reservas, una vencida, dos vigentes → devuelve 1 ref y las marcas <code>EXPIRED</code> con <code>expires_at</code> correcto.</li><li>Escribe el test del disparador: el comando llama al servicio una vez y devuelve el conteo. La lógica NO está en el comando — verifica con un mock que si el servicio lanza, el comando propaga.</li></ol>
+<hr class="prose__hr">
+<h2 id="entrega">Entrega</h2>
+<p>Pega los hashes del refactor, el experimento del bug de pasada (rojo), el contract guard y la extracción del job. Después: <strong>Lección 29 — Colas y jobs en segundo plano</strong> (módulo 6).</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/27-twelve-factor-config/"><span class="lesson-pager__dir">Anterior</span>Lección 27 — Configuración por entorno (12-factor)</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/29-queues-celery/"><span class="lesson-pager__dir">Siguiente</span>Lección 29 — Colas y jobs en segundo plano</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

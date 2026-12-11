@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 33 — Soluciones: pruebas unitarias · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 33: Pruebas unitarias bien hechas. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="33-unit-testing" data-doc="solutions">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/33-unit-testing/solutions/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/33-unit-testing/solutions/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Pruebas</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 33</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 7 · Pruebas</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 33 — Pruebas unitarias bien hechas</h1>
+      <p class="doc__lede">pytest, mocks sin abusar y pruebas que sobreviven al refactor.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab" href="../../../lessons/33-unit-testing/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab" href="../../../lessons/33-unit-testing/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab is-active" href="../../../lessons/33-unit-testing/solutions/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-ejercicio-1-auditoria" href="#ejercicio-1-auditoria">Ejercicio 1 — Auditoría</a></li><li><a id="toc-ejercicio-2-parametrizacion" href="#ejercicio-2-parametrizacion">Ejercicio 2 — Parametrización</a></li><li><a id="toc-ejercicio-3-fakes" href="#ejercicio-3-fakes">Ejercicio 3 — Fakes</a></li><li><a id="toc-ejercicio-4-los-cazados" href="#ejercicio-4-los-cazados">Ejercicio 4 — Los cazados</a></li><li><a id="toc-ejercicio-5-la-convencion" href="#ejercicio-5-la-convencion">Ejercicio 5 — La convención</a></li><li><a id="toc-resumen-del-profesor" href="#resumen-del-profesor">Resumen del profesor</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<h2 id="ejercicio-1-auditoria">Ejercicio 1 — Auditoría</h2>
+<ol><li>Durations típicas de un proyecto Django al llegar aquí: la E2E de compra (2.3 s, legítima pero NO unitaria), <code>test_expira_reservas</code> con <code>sleep(1)</code> (test del tiempo real), <code>test_envia_email</code> que arranca SMTP fake (integración disfrazada), y las unitarias honestas en 2-20 ms. La clasificación decide el destino: unitaria → tests/unit con fakes; lenta legítima → marcada <code>@pytest.mark.slow</code> y excluida del pre-commit.</li><li>Hallazgos modelo: <code>test_02_expira</code> rojo si corre solo (dependencia del 01); <code>assert &quot;mientras completabas la compra&quot; in str(...)</code> (literal); <code>time.sleep(1)</code> tras lanzar la tarea (tiempo real); <code>patch(&quot;reservations.models.Reservation.objects&quot;)</code> (mock de ORM con fake disponible). Cada hallazgo con su fix en la lección.</li><li>La migración: <code>setUp</code> → fixture (el boilerplate de 12 líneas a 3), y el parametrize reemplaza 3 tests casi-idénticos. Ambos runners en verde: la suite no es del runner, es del proyecto.</li></ol>
+<h2 id="ejercicio-2-parametrizacion">Ejercicio 2 — Parametrización</h2>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-dec">@pytest.mark.parametrize</span>(
+    <span class="tok-str">&quot;seats,total&quot;</span>,
+    [pytest.param(<span class="tok-num">1</span>, <span class="tok-num">5000</span>, id=<span class="tok-str">&quot;un-asiento&quot;</span>),
+     pytest.param(<span class="tok-num">3</span>, <span class="tok-num">13500</span>, id=<span class="tok-str">&quot;tres-descuento-10&quot;</span>),
+     pytest.param(<span class="tok-num">10</span>, <span class="tok-num">40000</span>, id=<span class="tok-str">&quot;diez-descuento-20&quot;</span>),
+     pytest.param(<span class="tok-num">0</span>, <span class="tok-kw">None</span>, id=<span class="tok-str">&quot;cero-lanza&quot;</span>, marks=pytest.mark.xfail(raises=DomainError)),
+     pytest.param(-<span class="tok-num">1</span>, <span class="tok-kw">None</span>, id=<span class="tok-str">&quot;negativo-lanza&quot;</span>, marks=pytest.mark.xfail(raises=DomainError)),
+     pytest.param(<span class="tok-num">1000</span>, 3_500_000, id=<span class="tok-str">&quot;limite-capacidad&quot;</span>)],
+)
+<span class="tok-kw">def</span> test_precio_por(seats, total, evento):
+    <span class="tok-kw">assert</span> precio_por(evento, seats) == total</code></pre></figure>
+<ol><li>Los refactors (renombrar + extraer <code>_descuento_volumen</code>) NO matan ninguno: el test habla de entradas y salidas, no de funciones internas. Si murió alguno: probabas el CÓMO (el nombre o la firma interna) — la lección se aplica a ti mismo. 3. Los <code>id=</code> legibles en el reporte: <code>test_precio_por[org-10-pct]</code> en vez de <code>test_precio_por[3]</code> — el reporte es documentación.</li></ol>
+<h2 id="ejercicio-3-fakes">Ejercicio 3 — Fakes</h2>
+<ol><li>El fixture configurable:</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-dec">@pytest.fixture</span>
+<span class="tok-kw">def</span> gateway_rechaza():
+    gw = FakeGateway()
+    gw.declina_todo = <span class="tok-kw">True</span>
+    <span class="tok-kw">return</span> gw
+
+<span class="tok-kw">def</span> test_pago_rechazado_compensa(reserva, gateway_rechaza, clock_fijo):
+    <span class="tok-kw">with</span> pytest.raises(PaymentDeclined):
+        confirmar_compra(reserva, gateway=gateway_rechaza, clock=clock_fijo)
+    <span class="tok-kw">assert</span> saga.refresh_from_db() <span class="tok-kw">or</span> saga.estado == <span class="tok-str">&quot;COMPENSATED&quot;</span>   <span class="tok-com"># assertion NUEVA: el estado del mundo</span></code></pre></figure>
+<p>El mock de interacción solo decía &quot;cobrar fue llamado&quot;; el fake permite assertion sobre el ESTADO resultante (saga compensada, asiento libre) — probar efectos, no llamadas. ~30% menos líneas y assertions más fuertes.</p>
+<ol><li>El test con repositorio en memoria: 3-8 ms (vs 120-400 ms del mismo test con BD+transacciones). La suite entera de unitarias en &lt;10 s es la diferencia entre &quot;corro los tests a cada guardado&quot; y &quot;corro los tests antes de pushear&quot;.</li></ol>
+<ol><li>El único mock legítimo:</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">def</span> test_reserva_encola_email_al_commit(reserva, mocker):
+    tarea = mocker.patch(<span class="tok-str">&quot;reservations.tasks.enviar_email_confirmacion.delay&quot;</span>)
+    <span class="tok-kw">with</span> captureOnCommitCallbacks(execute=<span class="tok-kw">True</span>):
+        reservar(...)
+    tarea.assert_called_once_with(reserva.public_ref)</code></pre></figure>
+<p>Aquí la INTERACCIÓN es el contrato (encolar al commit, la 29): el mock verifica exactamente lo observable desde fuera del proceso — no &quot;cómo lo hizo&quot;, sino &quot;qué dijo al mundo&quot;.</p>
+<h2 id="ejercicio-4-los-cazados">Ejercicio 4 — Los cazados</h2>
+<ol><li>La evidencia:</li></ol>
+<figure class="prose__code"><pre><code>test_malo_con_patch (tras refactor a select_for_update) → FAILED: filter not called
+test_reservar_asiento_ocupado_lanza_conflict            → PASSED (1.2s suite completa en verde)</code></pre></figure>
+<p>El test del CÓMO muere con un refactor legítimo y de rendimiento (¡el <code>select_for_update</code> ES la mejora de la 10!): haberlo tenido en la suite habría bloqueado la optimización o forzado su edición sin cambio de comportamiento — el costo exacto que busca eliminar esta lección.</p>
+<ol><li>Del literal al código: <code>with pytest.raises(DomainError, match=&quot;mientras&quot;)</code> queda descartado también (el texto es para humanos); la assertion es <code>err.code == &quot;seat-unavailable&quot;</code> — el texto puede reescribirse (26) sin tocar un test, porque el CONTRATO es el type del problem+json, no la prosa.</li></ol>
+<h2 id="ejercicio-5-la-convencion">Ejercicio 5 — La convención</h2>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-com"># conftest.py</span>
+<span class="tok-dec">@pytest.fixture</span>
+<span class="tok-kw">def</span> clock_fijo() -&gt; FakeClock:
+    <span class="tok-str">&quot;&quot;&quot;Reloj virtual a 2027-03-01 12:00 UTC: el tiempo es inyectado, nunca dormido.&quot;&quot;&quot;</span>
+
+<span class="tok-dec">@pytest.fixture</span>
+<span class="tok-kw">def</span> evento(db) -&gt; Event:
+    <span class="tok-str">&quot;&quot;&quot;Evento futuro con capacidad 100 y precios de la tarifa base.&quot;&quot;&quot;</span>
+    <span class="tok-kw">return</span> baker.make(<span class="tok-str">&quot;events.Event&quot;</span>, starts_at=..., capacity=<span class="tok-num">100</span>)
+
+<span class="tok-dec">@pytest.fixture</span>
+<span class="tok-kw">def</span> comprador(db) -&gt; User:
+    <span class="tok-str">&quot;&quot;&quot;Usuario buyer con perfil completo (sin permisos de staff).&quot;&quot;&quot;</span>
+
+<span class="tok-dec">@pytest.fixture</span>
+<span class="tok-kw">def</span> gateway() -&gt; FakeGateway:
+    <span class="tok-str">&quot;&quot;&quot;Pasarela fake que aprueba importes &lt; 1000; configurable por test.&quot;&quot;&quot;</span>
+
+<span class="tok-dec">@pytest.fixture</span>
+<span class="tok-kw">def</span> mailbox() -&gt; list:
+    <span class="tok-str">&quot;&quot;&quot;Bandeja fake de SMTP: assertions sobre emails enviados.&quot;&quot;&quot;</span></code></pre></figure>
+<ol><li><code>pytest -k reservar</code> encuentra los 5: los nombres son el índice de la suite. 3. La cobertura de servicios con la línea pelada: casi siempre es el <code>except</code> de un flujo de error (sin test: añádelo) o código muerto de un feature flag retirado (borra el código, no lo cubras). La cobertura mide lo que NO está probado; no prueba lo que está — el 100% con assertions débiles es vanity, el 90% con assertions de comportamiento es red.</li></ol>
+<hr class="prose__hr">
+<h2 id="resumen-del-profesor">Resumen del profesor</h2>
+<ul><li>Unitaria = rápida, determinista, de comportamiento observable; el nombre documenta el contrato (<code>test_&lt;sujeto&gt;_&lt;escenario&gt;_&lt;resultado&gt;</code>).</li><li>Fake antes que mock: el fake prueba estados resultantes, el mock solo llamadas — y solo la interacción que ES contrato.</li><li>La suite sobrevive al refactor cuando sus assertions hablan de entradas/salidas y códigos, no de funciones internas ni prosa.</li></ul>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/32-eventual-consistency-saga/"><span class="lesson-pager__dir">Anterior</span>Lección 32 — Consistencia eventual y saga</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/34-integration-testing/"><span class="lesson-pager__dir">Siguiente</span>Lección 34 — Pruebas de integración</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

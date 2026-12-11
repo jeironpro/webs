@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 35 — Soluciones: pruebas E2E y de contrato · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 35: Pruebas E2E y de contrato. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="35-e2e-contract-testing" data-doc="solutions">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/35-e2e-contract-testing/solutions/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/35-e2e-contract-testing/solutions/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Pruebas</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 35</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 7 · Pruebas</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 35 — Pruebas E2E y de contrato</h1>
+      <p class="doc__lede">El flujo completo de compra bajo prueba y contratos que no se rompen.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab" href="../../../lessons/35-e2e-contract-testing/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab" href="../../../lessons/35-e2e-contract-testing/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab is-active" href="../../../lessons/35-e2e-contract-testing/solutions/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-ejercicio-1-el-catalogo" href="#ejercicio-1-el-catalogo">Ejercicio 1 — El catálogo</a></li><li><a id="toc-ejercicio-2-las-historias" href="#ejercicio-2-las-historias">Ejercicio 2 — Las historias</a></li><li><a id="toc-ejercicio-3-el-flaky" href="#ejercicio-3-el-flaky">Ejercicio 3 — El flaky</a></li><li><a id="toc-ejercicio-4-el-contrato" href="#ejercicio-4-el-contrato">Ejercicio 4 — El contrato</a></li><li><a id="toc-ejercicio-5-la-sala-de-maquinas" href="#ejercicio-5-la-sala-de-maquinas">Ejercicio 5 — La sala de máquinas</a></li><li><a id="toc-resumen-del-profesor" href="#resumen-del-profesor">Resumen del profesor</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<h2 id="ejercicio-1-el-catalogo">Ejercicio 1 — El catálogo</h2>
+<ol><li>El catálogo de TicketFlow (8 historias):</li></ol>
+<div class="prose__table-wrap"><table><thead><tr><th scope="col">Historia</th><th scope="col">Flujo</th><th scope="col">Dobles</th></tr></thead><tbody><tr><td>Compra feliz</td><td>buscar→reservar→pagar→confirmar</td><td>pasarela sandbox, SMTP fake</td></tr><tr><td>Declinación → compensación</td><td>reservar→pagar(fail)→refund</td><td>pasarela sandbox</td></tr><tr><td>Un asiento, un ganador</td><td>2 clientes HTTP simultáneos</td><td>ninguno (la BD es la juez)</td></tr><tr><td>Expiración durante el pago</td><td>reservar→(clock avanza)→pagar</td><td>FakeClock en el entorno</td></tr><tr><td>Webhook de pasarela entrante</td><td>reservar→webhook firmado (17)→confirmado</td><td>pasarela sandbox</td></tr><tr><td>Saga UNKNOWN recuperada</td><td>cobro timeout→reconciliar (32)</td><td>pasarela fake configurable</td></tr><tr><td>Export RGPD</td><td>pedir→job (31)→descargar</td><td>SMTP fake</td></tr><tr><td>Registro + MFA (20)</td><td>registrar→TOTP→login→reset</td><td>SMTP fake, secret de TOTP</td></tr></tbody></table></div>
+<ol><li>Los reasignados: &quot;email sin @ → 400&quot; (unitaria del serializer), &quot;staff no puede reservar de otro org&quot; (integración de permissions), &quot;el refresh token rota&quot; (integración de la 18), &quot;el índice parcial funciona&quot; (integración, 34), &quot;el limit de rate limiting dispara&quot; (integración de la 23). Ninguno necesita el sistema entero: subirlos a E2E es pagar 20 s por lo que cuesta 3 ms.</li></ol>
+<ol><li><code>pytest -m e2e --collect-only</code> → 8 tests × ~20 s = 160 s ≈ 3 min: dentro del presupuesto de PR. El catálogo es una lista viva: nueva historia crítica entra, y ALGO SALE (el presupuesto es duro).</li></ol>
+<h2 id="ejercicio-2-las-historias">Ejercicio 2 — Las historias</h2>
+<ol><li>La trágica:</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">def</span> test_declinacion_compensa(client_api, pasarela_declina, mailbox):
+    ref = reservar_a1(client_api)
+    r = pagar(client_api, ref)
+    <span class="tok-kw">assert</span> r.status_code == <span class="tok-num">402</span> <span class="tok-kw">and</span> r.json()[<span class="tok-str">&quot;type&quot;</span>].endswith(<span class="tok-str">&quot;payment-declined&quot;</span>)
+    drenar_cola()
+    <span class="tok-kw">assert</span> estado_de(ref) == <span class="tok-str">&quot;CANCELLED&quot;</span>
+    <span class="tok-kw">assert</span> asiento_libre(<span class="tok-str">&quot;A1&quot;</span>)
+    <span class="tok-kw">assert</span> len(mailbox) == <span class="tok-num">1</span>          <span class="tok-com"># email de fallo</span>
+    <span class="tok-kw">assert</span> <span class="tok-kw">not</span> webhook_saliente_enviado()   <span class="tok-com"># el tercero no ve la venta fallida</span></code></pre></figure>
+<p>El assert del webhook NO enviado es el que convierte esta historia en póliza: la saga (32) decide quién notifica; el test lo fija.</p>
+<ol><li>La disputa:</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">def</span> test_un_asiento_un_ganador(client_a, client_b, evento):
+    <span class="tok-kw">with</span> ThreadPoolExecutor(<span class="tok-num">2</span>) <span class="tok-kw">as</span> pool:
+        f1 = pool.submit(reservar, client_a, evento, [<span class="tok-str">&quot;A1&quot;</span>])
+        f2 = pool.submit(reservar, client_b, evento, [<span class="tok-str">&quot;A1&quot;</span>])
+    refs = [f.result() <span class="tok-kw">for</span> f <span class="tok-kw">in</span> (f1, f2)]      <span class="tok-com"># uno 201, otro 409</span>
+    pagar_solo_el_ganador(...)
+    drenar_cola()
+    <span class="tok-kw">assert</span> suma_de_ingresos == precio_evento    <span class="tok-com"># y no 2×</span></code></pre></figure>
+<p>Con los dos clientes HTTP REALES (la concurrencia del pool, la 34 la probó a nivel de servicio; aquí, a nivel de historia): la garantía entera &quot;no vendemos el mismo asiento dos veces&quot; queda bajo contrato.</p>
+<h2 id="ejercicio-3-el-flaky">Ejercicio 3 — El flaky</h2>
+<ol><li>La cura:</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-com"># antes: time.sleep(1); assert saga.estado == &quot;CONFIRMED&quot;     # rojo en CI lento</span>
+<span class="tok-com"># después:</span>
+wait_for(<span class="tok-kw">lambda</span>: saga.refresh_from_db() <span class="tok-kw">or</span> saga.estado == <span class="tok-str">&quot;CONFIRMED&quot;</span>,
+         timeout=<span class="tok-num">5</span>, msg=f<span class="tok-str">&quot;saga {saga.saga_id} no confirmó&quot;</span>)</code></pre></figure>
+<p><code>--count=10</code> en verde estable: el sleep fallaba cuando el worker tardaba &gt;1 s (CI compartido); el wait_for espera LO NECESARIO con deadline — 10/10 verdes.</p>
+<ol><li>El dump que diagnostica:</li></ol>
+<figure class="prose__code"><pre><code>AssertionError: saga 8a2f no confirmó: dump={
+  &quot;saga&quot;: {&quot;estado&quot;: &quot;PENDING&quot;, &quot;intentos&quot;: 1},
+  &quot;cola_pendiente&quot;: [&quot;cobrar(int_9f2c)&quot;],
+  &quot;outbox_ultimos&quot;: [&quot;ReservationCreated&quot;, &quot;PaymentPending&quot;]
+}</code></pre></figure>
+<p>El dump dice el diagnosis: la tarea <code>cobrar</code> sigue PENDIENTE en la cola eager (no se drenó — el on_commit no disparó) o falló. Sin abrir el IDE: el test es su propio postmortem (47).</p>
+<ol><li>La regla del CONTRIBUTING: cuarentena máx 2, issue obligatorio con causa, caducidad 2 semanas (o se cura o se borra — un flaky eterno es ruido con flag). El re-run automático en CI marca el reporte (&quot;passed after retry&quot;) para que la estadística no mienta.</li></ol>
+<h2 id="ejercicio-4-el-contrato">Ejercicio 4 — El contrato</h2>
+<ol><li>El break del contrato: rojo en <code>test_el_front_puede[POST /api/v1/reservations]</code> en &lt;5 s (es unitaria de shape, rápida). La compatibilidad dual (14):</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-str">&quot;total&quot;</span>: <span class="tok-str">&quot;int|obj{amount,currency}&quot;</span>    <span class="tok-com"># el consumidor acepta ambos durante el sprint de transición</span></code></pre></figure>
+<p>y en el provider, la respuesta dual con header <code>X-API-Version</code> o el contenido negociado — al terminar el sprint, el test del front exige el formato nuevo (el contrato tiene versiones como la API).</p>
+<ol><li>El contrato de errores:</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-str">&quot;errores&quot;</span>: {<span class="tok-str">&quot;4xx&quot;</span>: {<span class="tok-str">&quot;type&quot;</span>: <span class="tok-str">&quot;uri&quot;</span>, <span class="tok-str">&quot;title&quot;</span>: <span class="tok-str">&quot;str&quot;</span>, <span class="tok-str">&quot;status&quot;</span>: <span class="tok-str">&quot;==HTTP&quot;</span>, <span class="tok-str">&quot;detail&quot;</span>: <span class="tok-str">&quot;str?&quot;</span>},
+            <span class="tok-str">&quot;409-seat&quot;</span>: {<span class="tok-str">&quot;type&quot;</span>: <span class="tok-str">&quot;…/seat-unavailable&quot;</span>, <span class="tok-str">&quot;extra&quot;</span>: [<span class="tok-str">&quot;conflicting_seats&quot;</span>]}}</code></pre></figure>
+<p>El 409 del disputa lo valida: el front programa contra <code>type</code>+<code>conflicting_seats</code> (26) sin parsear prosa — el contrato de errores es el que más peleas de integración evita.</p>
+<h2 id="ejercicio-5-la-sala-de-maquinas">Ejercicio 5 — La sala de máquinas</h2>
+<ol><li>Los números del reset: truncado de 12 tablas + flush de Redis DB 15 ≈ 400 ms; compose down/up ≈ 25-40 s. Con 8 tests: reset-in-place ahorra ~4 min por corrida — y en CI (donde corre 30×/día) son 2 horas de cómputo diarias. El healthcheck del compose (<code>pg_isready</code>, <code>redis-cli ping</code>) evita el arranque en falso del app container.</li></ol>
+<ol><li>El fixture de auth:</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-dec">@pytest.fixture</span>
+<span class="tok-kw">def</span> comprador_autenticado(db):
+    user = baker.make(User, email=<span class="tok-str">&quot;buyer@tf.test&quot;</span>)
+    token = str(RefreshToken.for_user(user).access_token)
+    <span class="tok-kw">return</span> ApiClient(HTTP_AUTHORIZATION=f<span class="tok-str">&quot;Bearer {token}&quot;</span>)</code></pre></figure>
+<ol><li>La métrica: 8 tests × 20 corridas = 160 ejecuciones, 2 fallos-no-causa (el sleep del ejercicio 3 antes de la cura) → flaky_rate 1.25% → tras la cura: 0.6%. Bajo 1%: la suite es creíble; el día que supere 2%, el equipo deja de confiar y la pirámide se hunde — la métrica es la alarma temprana de la sala.</li></ol>
+<hr class="prose__hr">
+<h2 id="resumen-del-profesor">Resumen del profesor</h2>
+<ul><li>E2E = la historia completa por HTTP con infraestructura real y dobles SOLO en la frontera del negocio; el catálogo es ≤8 historias, duro.</li><li>El flaky se cura con espera activa + dump de diagnóstico; la cuarentena con caducidad evita el re-relear cultural.</li><li>El contrato lo define el CONSUMIDOR: los breaks se ven en segundos en el pipeline, no en el teléfono del comprador.</li></ul>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/34-integration-testing/"><span class="lesson-pager__dir">Anterior</span>Lección 34 — Pruebas de integración</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/36-load-testing/"><span class="lesson-pager__dir">Siguiente</span>Lección 36 — Pruebas de carga (k6)</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

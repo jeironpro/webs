@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 54 — Resilience · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 54: Resilience. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="54-resilience" data-doc="lesson">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/54-resilience/lesson/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/54-resilience/lesson/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Enterprise level (capstone)</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 54</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 12 · Enterprise level (capstone)</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 54 — Resilience</h1>
+      <p class="doc__lede">Timeouts, retries with backoff and circuit breakers between services.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab is-active" href="../../../../en/lessons/54-resilience/lesson/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab" href="../../../../en/lessons/54-resilience/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab" href="../../../../en/lessons/54-resilience/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-objectives" href="#objectives">Objectives</a></li><li><a id="toc-1-the-timeout-the-piece-without-which-everything-else-is-the" href="#1-the-timeout-the-piece-without-which-everything-else-is-the">1. The timeout: the piece without which everything else is theory</a></li><li><a id="toc-2-the-retry-backoff-jitter-and-idempotency" href="#2-the-retry-backoff-jitter-and-idempotency">2. The retry: backoff, jitter and idempotency</a></li><li><a id="toc-3-the-circuit-breaker-stop-hammering-the-fallen" href="#3-the-circuit-breaker-stop-hammering-the-fallen">3. The circuit breaker: stop hammering the fallen</a></li><li><a id="toc-4-the-graceful-degradation-selling-less-instead-of-nothing" href="#4-the-graceful-degradation-selling-less-instead-of-nothing">4. The graceful degradation: selling &amp;quot;less&amp;quot; instead of &amp;quot;nothing&amp;quot;</a></li><li><a id="toc-5-controlled-chaos-the-proof-of-resilience" href="#5-controlled-chaos-the-proof-of-resilience">5. Controlled chaos: the proof of resilience</a></li><li><a id="toc-self-assessment" href="#self-assessment">Self-assessment</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p><strong>Stack:</strong> Django/DRF · <strong>Project:</strong> TicketFlow <strong>Status:</strong> Published — timeouts, retries and breakers between services <strong>Prerequisite:</strong> <a href="../../../../en/lessons/53-modular-monolith-microservices/lesson/">Lesson 53 — Modular monolith vs microservices</a></p></blockquote>
+<hr class="prose__hr">
+<h2 id="objectives">Objectives</h2>
+<ol><li>Armor every remote boundary of TicketFlow with per-operation timeouts (the no-timeout default is the chain collapse).</li><li>Apply retries with backoff + jitter ONLY to what is idempotent (14/29), and the circuit breaker to stop hammering the fallen.</li><li>Degrade with grace: the per-feature fallback (the listing without cache, the checkout without suggestions) that sells &quot;less&quot; instead of &quot;nothing&quot;.</li></ol>
+<hr class="prose__hr">
+<h2 id="1-the-timeout-the-piece-without-which-everything-else-is-the">1. The timeout: the piece without which everything else is theory</h2>
+<p>The rule: <strong>every remote call carries a timeout</strong> — without it, the thread/connection waits forever, the pool exhausts (39), and your system dies by the slow third party (the chain collapse: the cascading failure where YOU are the one falling from someone else&#x27;s fall). TicketFlow&#x27;s timeouts, per operation (not global — the charge tolerates more than availability):</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-com"># core/http.py — the client with the project&#x27;s timeouts</span>
+<span class="tok-kw">import</span> httpx
+
+<span class="tok-kw">class</span> GatewayClient:
+    TIMEOUTS = httpx.Timeout(connect=<span class="tok-num">2.0</span>, read=<span class="tok-num">8.0</span>, write=<span class="tok-num">2.0</span>, pool=<span class="tok-num">1.0</span>)   <span class="tok-com"># the charge (32)</span>
+
+    <span class="tok-kw">def</span> cobrar(<span class="tok-kw">self</span>, intent_id, amount):
+        <span class="tok-kw">return</span> <span class="tok-kw">self</span>._client.post(<span class="tok-str">&quot;/charges&quot;</span>, json=..., timeout=<span class="tok-kw">self</span>.TIMEOUTS)</code></pre></figure>
+<p>The timeout&#x27;s analysis: it must exceed the HEALTHY operation&#x27;s p99 (the charge: p99 400 ms → read 8 s = ×20: margin for the slow 2%) and be LESS than the system&#x27;s patience (42&#x27;s edge: 60 s; the user&#x27;s request: the front&#x27;s spinner ~10 s). And the connection timeout (2 s) separate from the read one: &quot;does not connect&quot; (down) differs from &quot;does not respond&quot; (overloaded) — the retry differs (§2). The timeout&#x27;s result is 32&#x27;s UNKNOWN: the saga handles it (reconciliation) — the timeout is not the end, it is the entry to the don&#x27;t-know protocol.</p>
+<h2 id="2-the-retry-backoff-jitter-and-idempotency">2. The retry: backoff, jitter and idempotency</h2>
+<p>The unconditional retry is the self-inflicted DDoS: hammering the fallen service finishes it off. The project&#x27;s rules: (1) <strong>only the idempotent</strong> (14: the GET, the charge with Idempotency-Key, the sending with 29&#x27;s dedup — the non-idempotent POST&#x27;s retry DUPLICATES the effect); (2) <strong>exponential backoff + jitter</strong> (29: 1s/2s/4s ± random — the jitter prevents 50 clients from retrying at once when the service returns: the retry&#x27;s thundering herd); (3) <strong>3-5 attempts maximum</strong> (after that: DLQ/compensation — the infinite retry is 32&#x27;s &quot;wait and pray&quot;); (4) <strong>the connect retry vs the read retry</strong>: the failed connect (never arrived) is safe to repeat; the read-timeout (arrived, we don&#x27;t know) demands idempotency — the rule separating the safe from the dangerous.</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">def</span> with_retry(fn, *, retries=<span class="tok-num">3</span>, base=<span class="tok-num">1.0</span>, retryable=(ConnectError, TimeoutError)):
+    <span class="tok-kw">for</span> attempt <span class="tok-kw">in</span> range(retries):
+        <span class="tok-kw">try</span>:
+            <span class="tok-kw">return</span> fn()
+        <span class="tok-kw">except</span> retryable <span class="tok-kw">as</span> exc:
+            <span class="tok-kw">if</span> attempt == retries - <span class="tok-num">1</span>:
+                <span class="tok-kw">raise</span>
+            sleep(base * <span class="tok-num">2</span> ** attempt + random.uniform(<span class="tok-num">0</span>, <span class="tok-num">0.5</span>))   <span class="tok-com"># backoff + jitter</span></code></pre></figure>
+<p>The fine piece: <code>retryable</code> — the 5xx and the timeout get retried; the 4xx (26&#x27;s business rejection) does NOT (the card&#x27;s decline does not improve with the attempt: it is compensation, not retry — 32).</p>
+<h2 id="3-the-circuit-breaker-stop-hammering-the-fallen">3. The circuit breaker: stop hammering the fallen</h2>
+<p>The breaker (the fuse): after N consecutive failures, calls ABORT immediately (fail-fast, without waiting for the timeout ×N) during the open window; then half-open (ONE probe tries) and it closes if healthy:</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">class</span> CircuitBreaker:
+    <span class="tok-kw">def</span> __init__(<span class="tok-kw">self</span>, umbral=<span class="tok-num">5</span>, ventana=<span class="tok-num">30</span>):
+        <span class="tok-kw">self</span>.fallos, <span class="tok-kw">self</span>.abierto_hasta = <span class="tok-num">0</span>, <span class="tok-num">0.0</span>
+
+    <span class="tok-kw">def</span> call(<span class="tok-kw">self</span>, fn, *args, **kw):
+        <span class="tok-kw">if</span> <span class="tok-kw">self</span>.abierto:                                   <span class="tok-com"># OPEN: fail-fast without touching the network</span>
+            <span class="tok-kw">raise</span> BreakerOpen(<span class="tok-str">&quot;pasarela en cuarentena 30 s&quot;</span>)
+        <span class="tok-kw">try</span>:
+            out = fn(*args, **kw)
+            <span class="tok-kw">self</span>.fallos = <span class="tok-num">0</span>                                 <span class="tok-com"># HALF-OPEN→CLOSED: healthy</span>
+            <span class="tok-kw">return</span> out
+        <span class="tok-kw">except</span> RetryableError:
+            <span class="tok-kw">self</span>.fallos += <span class="tok-num">1</span>
+            <span class="tok-kw">if</span> <span class="tok-kw">self</span>.fallos &gt;= <span class="tok-kw">self</span>.umbral:
+                <span class="tok-kw">self</span>.abierto_hasta = time.monotonic() + <span class="tok-kw">self</span>.ventana
+            <span class="tok-kw">raise</span></code></pre></figure>
+<p>The measurable benefit: without the breaker, every request of the peak waits the 8 s timeout against the fallen gateway (39&#x27;s pool exhausts: THE WHOLE CHECKOUT dies for the payment); with the breaker, requests fail in 1 ms with a clear 503 and the pool breathes — the breaker LOCALIZES the fall (only payment fails; browse continues: failure by compartment). And the breaker&#x27;s state is a METRIC (46): <code>breaker_state{servicio}</code> with the alert on OPEN — the breaker that opens and nobody knows is the silent failure.</p>
+<h2 id="4-the-graceful-degradation-selling-less-instead-of-nothing">4. The graceful degradation: selling &quot;less&quot; instead of &quot;nothing&quot;</h2>
+<p>The per-feature fallback: every remote dependency carries its degraded mode defined BEFOREHAND: (1) 38&#x27;s cache falls → the origin serves (slow but correct: the FLUSHALL test already proved it); (2) the gateway falls → the checkout gets queued &quot;we&#x27;ll notify you&quot; (32&#x27;s saga: the user does NOT lose the seat — the charge&#x27;s UNKNOWN waits); (3) the suggestions service (52) falls → the manual seat picker keeps working (27&#x27;s feature flag in reverse: turn off the nice, not the essential); (4) the email (29) falls → the queue accumulates (30&#x27;s convergence). The degradation&#x27;s hierarchy: first what the user does not notice (cache), then what they notice but can live with (suggestions), never the inventory nor the money (10&#x27;s invariants do not degrade: the duplicated seat is not &quot;degradation&quot;, it is dead business).</p>
+<p>The design rule: every endpoint of 13 carries its degradation response in the contract (26&#x27;s 503 with Retry-After, the checkout&#x27;s manual mode documented in 47&#x27;s runbook) — degradation is designed, not improvised the day of the fall.</p>
+<h2 id="5-controlled-chaos-the-proof-of-resilience">5. Controlled chaos: the proof of resilience</h2>
+<p>Resilience without proof is a hypothesis: the game day (46/47) systematized: (1) turn off the sandbox gateway → does the breaker open in &lt;30 s? does the pool breathe? does checkout show the degraded mode? does the saga resume when it returns? (2) add latency (the proxy with a 5 s delay) → does the timeout cut at 8 s? does 42&#x27;s edge not kill first? (3) turn off Redis → 38&#x27;s FLUSHALL at scale. Each exercise produces: the chronology (47), the gaps (the missing alert, the nonexistent fallback) and the fix with its test. The chaos game in an environment of 1: staging + calendar (31: the quarterly game day) — resilience is measured by what SURVIVES the chaos, not by what the code says.</p>
+<hr class="prose__hr">
+<h2 id="self-assessment">Self-assessment</h2>
+<ol><li>Which two collapses does the timeout prevent, and how is it sized (p99 ×20? the edge?)? Why are connection and read different timeouts?</li><li>Which are the 4 retry rules, and why does the read-timeout demand idempotency while the connect does not?</li><li>What does the breaker do in OPEN and which concrete collapse does it prevent (39&#x27;s pool?)? Why is its state a metric?</li><li>List TicketFlow&#x27;s degradation hierarchy: what DOES degrade and what NEVER does (10&#x27;s invariant)?</li><li>Which three chaos games test resilience, and what does each produce?</li></ol>
+<p>Continue with the <a href="../../../../en/lessons/54-resilience/exercises/">exercises</a>. The <a href="../../../../en/lessons/54-resilience/solutions/">solutions</a> only after trying it yourself.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/53-modular-monolith-microservices/"><span class="lesson-pager__dir">Previous</span>Lesson 53 — Modular monolith vs microservices</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/55-scaling/"><span class="lesson-pager__dir">Next</span>Lesson 55 — Scaling</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

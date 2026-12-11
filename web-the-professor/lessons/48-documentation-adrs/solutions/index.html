@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 48 — Soluciones: documentación y ADRs · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 48: Documentación y ADRs. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="48-documentation-adrs" data-doc="solutions">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/48-documentation-adrs/solutions/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/48-documentation-adrs/solutions/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Habilidades no técnicas</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 48</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 11 · Habilidades no técnicas</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 48 — Documentación y ADRs</h1>
+      <p class="doc__lede">Registrar decisiones de diseño para que nadie (ni tú) tenga que adivinar.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab" href="../../../lessons/48-documentation-adrs/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab" href="../../../lessons/48-documentation-adrs/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab is-active" href="../../../lessons/48-documentation-adrs/solutions/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-ejercicio-1-el-mapa-de-docs" href="#ejercicio-1-el-mapa-de-docs">Ejercicio 1 — El mapa de docs</a></li><li><a id="toc-ejercicio-2-los-adrs" href="#ejercicio-2-los-adrs">Ejercicio 2 — Los ADRs</a></li><li><a id="toc-ejercicio-3-la-referencia-viva" href="#ejercicio-3-la-referencia-viva">Ejercicio 3 — La referencia viva</a></li><li><a id="toc-ejercicio-4-la-caducidad" href="#ejercicio-4-la-caducidad">Ejercicio 4 — La caducidad</a></li><li><a id="toc-ejercicio-5-el-onboarding" href="#ejercicio-5-el-onboarding">Ejercicio 5 — El onboarding</a></li><li><a id="toc-resumen-del-profesor" href="#resumen-del-profesor">Resumen del profesor</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<h2 id="ejercicio-1-el-mapa-de-docs">Ejercicio 1 — El mapa de docs</h2>
+<ol><li>El audit honesto: un README de 380 líneas que mezcla instalación (tutorial), comandos (referencia), filosofía (explicación) y 3 howtos enterrados — nadie navega el README de todo: el lector busca SU pregunta y se pierde. Los hallazgos típicos: el runbook del 47 ( how-to bien), el.env.example ( referencia), la filosofía de la 24 escrita en comentario de código (: es explicación y va en ADR).</li><li>La estructura queda: <code>onboarding.md</code> (tutorial), <code>howtos/{nuevo-endpoint,rotar-secreto}.md</code>, <code>reference/{api,eventos,env}.md</code>, <code>adr/</code> (12 ficheros + índice), <code>postmortems/</code> (2). Cada doc con su cabecera de revisión.</li><li>El test del lector en la PR: &quot;este doc responde: ¿cómo añado un endpoint con problem+json?&quot; — el howto de 60 líneas que sirve a ESA pregunta; la filosofía del formato va enlazada al ADR-0002, no mezclada.</li></ol>
+<h2 id="ejercicio-2-los-adrs">Ejercicio 2 — Los ADRs</h2>
+<ol><li>El ADR modelo (el 0009, saga orquestada):</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">markdown</span><pre><code># ADR-0009 — Saga orquestada para el checkout
+Fecha: 2027-09-18 · Estado: aceptado · Decide: backend
+## Contexto
+El cobro es remoto (32): sin transacción distribuida. Volumen: 50k compras/día;
+el negocio exige &quot;el usuario queda confirmado en &lt;15 min&quot;. Equipo: 1.
+## Decisión
+Orquestación con tabla PurchaseSaga (32): estados, reconciliación por intent (14),
+compensaciones idempotentes. Coreografía para lo periférico (emails, analytics).
+## Consecuencias
++ La saga reanuda tras caídas (tabla = verdad); UNKNOWN manejado (32); auditable.
+− Una tabla + estados que mantener; el orquestador es código acoplado al negocio.
+## Revisión
+Si los flujos multi-servicio del 53 superan 3 sagas orquestadas, evaluar el motor
+(temporal/camunda). Trigger: número de sagas, no moda.</code></pre></figure>
+<ol><li>El índice: la tabla del §3 con 12 filas + enlaces dobles (ADR ↔ lección): el compañero nuevo lee 1 página y sabe POR QUÉ el sistema es como es.</li></ol>
+<ol><li>El ADR-0018 y el viejo: el 0011 queda con <code>Estado: superseded por ADR-0018</code> SIN borrarse ni editarse (la decisión histórica fue correcta CON su contexto de entonces: borrarla borra el aprendizaje); el 0018 enlaza hacia atrás. La cadena: la historia de decisiones es una lista enlazada, no un fichero mutable.</li></ol>
+<h2 id="ejercicio-3-la-referencia-viva">Ejercicio 3 — La referencia viva</h2>
+<ol><li>El test doc↔código:</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">def</span> test_referencia_de_eventos_coincide():
+    eventos_doc = parsear_tabla(<span class="tok-str">&quot;docs/reference/eventos.md&quot;</span>)          <span class="tok-com"># el doc</span>
+    eventos_cod = {e.event_type <span class="tok-kw">for</span> e <span class="tok-kw">in</span> EVENTOS_REGISTRADOS}         <span class="tok-com"># el código</span>
+    <span class="tok-kw">assert</span> eventos_cod == eventos_doc, <span class="tok-str">&quot;El doc de eventos miente: sincronízalo&quot;</span></code></pre></figure>
+<p>El doc que diverge del código rompe el build: la referencia viva es la única que sobrevive a los meses.</p>
+<ol><li>El schema de la API: <code>manage.py spectacular --file docs/reference/openapi.yaml</code> en el pipeline (41): el doc de la API se GENERA, jamás se copia — el PR que cambia el contrato regenera el yaml y el diff del doc aparece en la PR (la revisión del 50 lo ve).</li></ol>
+<ol><li>La referencia de env: el test que lee <code>.env.example</code> y el <code>settings.py</code> y verifica que cada <code>env(&quot;X&quot;)</code> del settings tiene su fila en el example (y viceversa): la divergencia settings↔doc rompe el build. El mecanismo (20 líneas) compra para siempre la verdad de la referencia de configuración.</li></ol>
+<h2 id="ejercicio-4-la-caducidad">Ejercicio 4 — La caducidad</h2>
+<ol><li>La cabecera + el check: <code>Última revisión: 2027-09-28 · Dueño: backend</code> en cada doc; el script del CI:</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-com"># tools/check_doc_freshness.py (20 líneas)</span>
+<span class="tok-kw">for</span> doc <span class="tok-kw">in</span> DOCS.glob(<span class="tok-str">&quot;**/*.md&quot;</span>):
+    dias = (hoy - parsea_revision(doc)).days
+    <span class="tok-kw">if</span> dias &gt; <span class="tok-num">180</span>: warn(doc, <span class="tok-str">&quot;posiblemente podrido: revisa o archiva&quot;</span>)</code></pre></figure>
+<p>El warning (no el error: no bloquea el merge) aparece en el build: la caducidad explícita vence al silencio — y el doc que se revisa y sigue válido actualiza la fecha en 10 s.</p>
+<ol><li>Los tests-guard de los docs: <code>test_listados_sin_total</code> (39) y <code>test_disponibilidad_no_cacheada_en_checkout</code> (38) con los nombres EXACTOS enlazados desde los docs: &quot;si este test muere, este doc miente&quot; — la afirmación documentada que es código es la única indestructible.</li></ol>
+<ol><li>El README de 30 líneas: la matriz (tutorial → onboarding.md · how-to → howtos/ · referencia → reference/ · porqué → adr/) + el estado del proyecto (compose up, tests, deploy). La puerta, no la casa: el README largo es el doc muerto más común del software.</li></ol>
+<h2 id="ejercicio-5-el-onboarding">Ejercicio 5 — El onboarding</h2>
+<ol><li>El tutorial (extracto):</li></ol>
+<figure class="prose__code"><pre><code>1. git clone &amp;&amp; cd ticketflow
+2. cp .env.example .env (27) — los valores de dev funcionan salvo DATABASE_URL
+3. docker compose up -d (40) — espera los healthchecks
+4. docker compose run --rm web python manage.py migrate &amp;&amp; seed_demo
+5. pytest tests/unit -q → verde en &lt;10 s (33)
+6. Lee docs/adr/README.md (12 decisiones, 1 página) y haz tu PR de presentación</code></pre></figure>
+<ol><li>La prueba real en máquina limpia: faltaban 3 pasos (el digest del node para el front de pruebas, la TZ del seed, el token de la pasarela sandbox del 14). El doc arreglado con lo descubierto: el tutorial que no se sigue paso a paso es ficción — la regla: cada PR de doc nueva se sigue una vez.</li></ol>
+<ol><li>Las 5 que más sirvieron (la respuesta modelo): el runbook del 47 (MTTR −40% el día del incidente), el ADR-0009 (la saga: el porqué que ahorró 2 debates), el.env.example del 27 (el onboarding sin piedras), la tabla de eventos del 45 (el diagnóstico por grep), y este onboarding probado (el day-1 de cualquiera). La regla personal: cuando el tiempo aprieta, documenta PRIMERO lo que el incidente o el onboarding van a preguntar mañana — el resto puede esperar el trimestre.</li></ol>
+<hr class="prose__hr">
+<h2 id="resumen-del-profesor">Resumen del profesor</h2>
+<ul><li>Un formato por lector (Diátaxis): tutorial, how-to, referencia, explicación — el README de todo es el doc que nadie lee.</li><li>El ADR: una decisión, contexto con números, consecuencias honestas, trigger de revisión; se reemplaza (Supersede), nunca se edita.</li><li>Docs-as-code: en el repo, en el PR, generados del código donde se pueda, con caducidad explícita y tests-guard para las afirmaciones que pueden ser código.</li></ul>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/47-debugging-production/"><span class="lesson-pager__dir">Anterior</span>Lección 47 — Depurar en producción</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/49-estimation-decomposition/"><span class="lesson-pager__dir">Siguiente</span>Lección 49 — Estimar y dividir problemas</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

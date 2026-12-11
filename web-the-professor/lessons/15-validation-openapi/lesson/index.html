@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 15 — Validación y contratos con OpenAPI · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 15: Validación y contratos con OpenAPI. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="15-validation-openapi" data-doc="lesson">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/15-validation-openapi/lesson/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/15-validation-openapi/lesson/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Diseño de APIs</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 15</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 3 · Diseño de APIs</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 15 — Validación y contratos con OpenAPI</h1>
+      <p class="doc__lede">Validación de entrada y un contrato que el cliente puede leer sin preguntarte.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab is-active" href="../../../lessons/15-validation-openapi/lesson/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab" href="../../../lessons/15-validation-openapi/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab" href="../../../lessons/15-validation-openapi/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-objetivos" href="#objetivos">Objetivos</a></li><li><a id="toc-1-las-capas-de-validacion-en-orden" href="#1-las-capas-de-validacion-en-orden">1. Las capas de validación (en orden)</a></li><li><a id="toc-2-serializers-honestos" href="#2-serializers-honestos">2. Serializers honestos</a></li><li><a id="toc-3-openapi-con-drf-spectacular" href="#3-openapi-con-drf-spectacular">3. OpenAPI con drf-spectacular</a></li><li><a id="toc-4-el-contrato-en-ci" href="#4-el-contrato-en-ci">4. El contrato en CI</a></li><li><a id="toc-autoevaluacion" href="#autoevaluacion">Autoevaluación</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p><strong>Stack:</strong> DRF + drf-spectacular · <strong>Proyecto:</strong> TicketFlow <strong>Estado:</strong> Publicada <strong>Prerrequisito:</strong> <a href="../../../lessons/14-idempotency-versioning/lesson/">Lección 14 — Idempotencia</a></p></blockquote>
+<hr class="prose__hr">
+<h2 id="objetivos">Objetivos</h2>
+<ol><li>Ordenar las capas de validación: sintaxis → tipos → negocio (y qué vive en cada una).</li><li>Escribir serializers que fallan con mensajes útiles (y que no filtran campos).</li><li>Generar el contrato OpenAPI con drf-spectacular y mantenerlo verificado en CI.</li></ol>
+<hr class="prose__hr">
+<h2 id="1-las-capas-de-validacion-en-orden">1. Las capas de validación (en orden)</h2>
+<ol><li><strong>Sintaxis/parsing</strong>: ¿es JSON válido? ¿Content-Type correcto? → 400 antes de tocar dominio.</li><li><strong>Forma/tipos</strong>: serializer: campos requeridos, tipos, max_length, choices, formato (email, fecha). → 400 con <code>errors</code> por campo.</li><li><strong>Negocio</strong>: reglas del dominio (asiento libre, evento abierto, saldo suficiente). → 409/422 con <code>type</code> del RFC 7807 (13).</li></ol>
+<p>El error de capas: validar negocio en el serializer (<code>validate_seats</code> que consulta la BD) puede estar bien para casos simples, pero la exclusión mutua vive en la transacción (10), no en el validador. Regla: el serializer valida <strong>forma y referencias triviales</strong>; el servicio valida <strong>estado del mundo bajo bloqueo</strong>.</p>
+<h2 id="2-serializers-honestos">2. Serializers honestos</h2>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">class</span> ReserveInputSerializer(serializers.Serializer):
+    event = serializers.UUIDField()                      <span class="tok-com"># uuid público (13)</span>
+    seats = serializers.ListField(
+        child=serializers.DictField(child=serializers.CharField()),
+        min_length=<span class="tok-num">1</span>, max_length=<span class="tok-num">8</span>)                      <span class="tok-com"># límites explícitos</span>
+
+    <span class="tok-kw">def</span> validate_seats(<span class="tok-kw">self</span>, value):
+        <span class="tok-com"># forma: cada entrada sector/row/number presente</span>
+        ...</code></pre></figure>
+<p>Detalles que separan al senior: <code>min_length/max_length</code> en listas (evita POSTs de 10.000 asientos); <code>write_only</code> para campos de entrada que no vuelven; <code>read_only</code> en uuid/created_at; mensajes de error en el idioma del negocio (&quot;El asiento A-12 no existe en este evento&quot;, no &quot;Invalid pk&quot;); <strong>nunca</strong> aceptar <code>id</code> del cliente en creación (mass assignment: <code>fields</code> explícitos, jamás <code>__all__</code>).</p>
+<h2 id="3-openapi-con-drf-spectacular">3. OpenAPI con drf-spectacular</h2>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code>INSTALLED_APPS += [<span class="tok-str">&quot;drf_spectacular&quot;</span>]
+REST_FRAMEWORK[<span class="tok-str">&quot;DEFAULT_SCHEMA_CLASS&quot;</span>] = <span class="tok-str">&quot;drf_spectacular.openapi.AutoSchema&quot;</span>
+
+<span class="tok-com"># urls.py</span>
+path(<span class="tok-str">&quot;api/schema/&quot;</span>, SpectacularAPIView.as_view(), name=<span class="tok-str">&quot;schema&quot;</span>),
+path(<span class="tok-str">&quot;api/docs/&quot;</span>, SpectacularSwaggerView.as_view(url_name=<span class="tok-str">&quot;schema&quot;</span>)),</code></pre></figure>
+<p>El contrato se genera del código (serializers + viewsets + <code>@extend_schema</code> para lo ambiguo). <code>@extend_schema(request=ReserveInputSerializer, responses=ReservationOut, parameters=[...])</code> — donde el AutoSchema adivina, tú declaras. El contrato publicado (<code>/api/schema/</code>) es lo que consume el frontend (TypeScript generado) y los integradores (OpenAPI en Postman/Insomnia).</p>
+<h2 id="4-el-contrato-en-ci">4. El contrato en CI</h2>
+<p>Contrato que no se verifica, caduca. Pipeline (Lección 41 adelantada):</p>
+<ol><li><code>manage.py spectacular --file schema.yml --fail-on-warn</code> — si un endpoint no documenta responses, falla.</li><li>Diff de schema en PR: si cambió, el PR lo dice en el título (contract change review).</li><li>Tests de contrato: el ejemplo del schema es válido contra la respuesta real (drf-spectacular lo audita; para E2E: schemathesis en la 35).</li></ol>
+<hr class="prose__hr">
+<h2 id="autoevaluacion">Autoevaluación</h2>
+<ol><li>¿Por qué la exclusión mutua de asientos NO vive en <code>validate_seats</code> del serializer?</li><li>¿Qué tres atributos del serializer evitan el mass assignment y los POSTs gigantes?</li><li>¿Qué gana un integrador con <code>/api/schema/</code> que no tenía leyendo tu documentación a mano?</li><li>¿Cuándo escribes <code>@extend_schema</code> a mano y qué pasa si nunca lo haces?</li><li>¿Qué rompe <code>--fail-on-warn</code> en un equipo y por qué vale la pena?</li></ol>
+<p>Continúa con los <a href="../../../lessons/15-validation-openapi/exercises/">ejercicios</a>. Las <a href="../../../lessons/15-validation-openapi/solutions/">solutions.md</a> solo tras intentarlo.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/14-idempotency-versioning/"><span class="lesson-pager__dir">Anterior</span>Lección 14 — Idempotencia y versionado</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/16-grpc-graphql-websockets/"><span class="lesson-pager__dir">Siguiente</span>Lección 16 — gRPC, GraphQL, WebSockets y SSE</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

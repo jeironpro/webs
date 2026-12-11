@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 36 — Ejercicios: pruebas de carga (k6) · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 36: Pruebas de carga (k6). Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="36-load-testing" data-doc="exercises">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/36-load-testing/exercises/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/36-load-testing/exercises/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Pruebas</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 36</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 7 · Pruebas</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 36 — Pruebas de carga (k6)</h1>
+      <p class="doc__lede">Encontrar el cuello de botella antes que la cola del concierto.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab" href="../../../lessons/36-load-testing/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab is-active" href="../../../lessons/36-load-testing/exercises/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab" href="../../../lessons/36-load-testing/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-ejercicio-1-el-script" href="#ejercicio-1-el-script">Ejercicio 1 — El script</a></li><li><a id="toc-ejercicio-2-el-checkout-bajo-presion" href="#ejercicio-2-el-checkout-bajo-presion">Ejercicio 2 — El checkout bajo presión</a></li><li><a id="toc-ejercicio-3-el-cuello-localizado" href="#ejercicio-3-el-cuello-localizado">Ejercicio 3 — El cuello, localizado</a></li><li><a id="toc-ejercicio-4-la-curva-completa" href="#ejercicio-4-la-curva-completa">Ejercicio 4 — La curva completa</a></li><li><a id="toc-ejercicio-5-la-mejora-medida" href="#ejercicio-5-la-mejora-medida">Ejercicio 5 — La mejora medida</a></li><li><a id="toc-entrega" href="#entrega">Entrega</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p>El pico de pre-venta bajo control. Sin <a href="../../../lessons/36-load-testing/solutions/">solutions.md</a> hasta entregar.</p></blockquote>
+<h2 id="ejercicio-1-el-script">Ejercicio 1 — El script</h2>
+<ol><li>Instala k6 y escribe <code>load/browse.js</code>: 50 VUs, rampa 1m/3m/1m, GET /events y /events/:id con think time 0.5-2 s. Thresholds: p95&lt;300 ms, rate error&lt;0.1%.</li><li>Corre contra <code>manage.py runserver</code> y luego contra gunicorn (4 workers): pega los dos p95. La diferencia ES la lección (¿qué estabas midiendo la primera vez?).</li><li>Añade el check de corrección: el detalle devuelve <code>seats_available &gt;= 0</code> y el schema del listado cumple el contrato (35). La carga sin corrección solo mide velocidad del caos.</li></ol>
+<h2 id="ejercicio-2-el-checkout-bajo-presion">Ejercicio 2 — El checkout bajo presión</h2>
+<ol><li>Escribe <code>load/checkout.js</code> (el de la lección): mezcla 70/20/9/1, thresholds de p95/p99, y la autenticación por usuario de test (18). Corre la meseta de 200 × 5 min contra el entorno honesto (gunicorn+PG real+seed de 2M asientos).</li><li>El 409 como éxito: añade <code>rate_409</code> como métrica propia (<code>Counter</code>) y verifica que en la meseta los 409 NO cuentan como fallos pero SÍ se registran (¿cuántos? ¿qué porcentaje del total de intentos?).</li><li>El seed realista: 50k eventos, 2M asientos con distribuciones (eventos pequeños 500 asientos vs arenas 20k). Corre el checkout SOLO contra arenas y SOLO contra eventos pequeños: ¿difiere el p95? ¿Por qué (¿el lock del evento grande, 10?)?</li></ol>
+<h2 id="ejercicio-3-el-cuello-localizado">Ejercicio 3 — El cuello, localizado</h2>
+<ol><li>Con <code>pg_stat_statements</code>: en la meseta de 200, lista las 5 queries top por tiempo total. ¿Cuál es y cuánto del p95 explica?</li><li>El pool de conexiones (39): mide con <code>SELECT * FROM pg_stat_activity</code> durante la corrida: ¿cuántas conexiones en <code>idle in transaction</code>? ¿El p95 del endpoint lento coincide con &quot;esperando conexión&quot;? Documenta el finding.</li><li>La latencia remota: la pasarela fake con delay configurable (0/200/500 ms). Corre 3 mesetas: ¿cuánto del p99 del checkout es la pasarela? ¿Qué conclusiones de capacidad PUEDES sacar sin controlar la red real? (la 54 tratará el timeout/breaker).</li></ol>
+<h2 id="ejercicio-4-la-curva-completa">Ejercicio 4 — La curva completa</h2>
+<ol><li>Ejecuta el escenario completo (rampa/meseta/pico 400/descarga) y grafica (o lee del JSON): ¿el pico degrada elegante (409/429 crecen, latencia estable) o colapsa (timeouts en cadena)? Pega las cifras.</li><li>La descarga: después del pico, ¿en cuántos segundos vuelve el p95 a la línea base? Si tarda &gt;60 s: ¿qué acumuló (cola de Celery pendiente, caché invalidada, conexiones zombis)? Documenta el finding.</li><li>El número de capacidad: con la meseta limpia, escribe <code>load/results/2027-09-28.md</code> con hardware, seed, escenario, resultados y conclusiones en ≤15 líneas. Es el documento que el negocio entiende.</li></ol>
+<h2 id="ejercicio-5-la-mejora-medida">Ejercicio 5 — La mejora medida</h2>
+<ol><li>Toma el cuello del ejercicio 3 (el UPDATE masivo de asientos) y aplica la mejora: un solo UPDATE con <code>CASE</code>/<code>bulk_update</code> por lotes (09). Re-corre la MISMA meseta: pega el antes/después del p95 y de <code>pg_stat_statements</code>.</li><li>¿Subió la capacidad? ¿A cuántos VUs aguanta ahora la meseta limpia? ¿Qué mejora aplicaría SIGUIENTE y por qué (¿partición por evento, 55, o replicas de lectura)?</li><li>El plan de preventa: con el número de capacidad medido, escribe la decisión de producto: ¿admito N usuarios por turno al checkout (23/32) o escalo horizontal (55)? Justifica con los números de la corrida.</li></ol>
+<hr class="prose__hr">
+<h2 id="entrega">Entrega</h2>
+<p>Pega los p95 de runserver vs gunicorn, el resultado de la meseta con 409s, el finding del cuello con pg_stat_statements y el before/after de la mejora. Después: <strong>Lección 37 — Perfilado</strong> (módulo 8).</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/35-e2e-contract-testing/"><span class="lesson-pager__dir">Anterior</span>Lección 35 — Pruebas E2E y de contrato</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/37-profiling/"><span class="lesson-pager__dir">Siguiente</span>Lección 37 — Perfilado</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

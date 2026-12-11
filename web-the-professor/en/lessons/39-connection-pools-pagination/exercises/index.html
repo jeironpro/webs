@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 39 — Exercises: pools, pagination and compression · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 39: Pools, pagination and compression. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="39-connection-pools-pagination" data-doc="exercises">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/39-connection-pools-pagination/exercises/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/39-connection-pools-pagination/exercises/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Performance and caching</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 39</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 8 · Performance and caching</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 39 — Pools, pagination and compression</h1>
+      <p class="doc__lede">Connections, listings and lighter responses without cutting content.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab" href="../../../../en/lessons/39-connection-pools-pagination/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab is-active" href="../../../../en/lessons/39-connection-pools-pagination/exercises/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab" href="../../../../en/lessons/39-connection-pools-pagination/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-exercise-1-the-pool-s-arithmetic" href="#exercise-1-the-pool-s-arithmetic">Exercise 1 — The pool&amp;#x27;s arithmetic</a></li><li><a id="toc-exercise-2-the-cursor" href="#exercise-2-the-cursor">Exercise 2 — The cursor</a></li><li><a id="toc-exercise-3-the-client-s-limits" href="#exercise-3-the-client-s-limits">Exercise 3 — The client&amp;#x27;s limits</a></li><li><a id="toc-exercise-4-compression" href="#exercise-4-compression">Exercise 4 — Compression</a></li><li><a id="toc-exercise-5-the-edges-report" href="#exercise-5-the-edges-report">Exercise 5 — The edges report</a></li><li><a id="toc-submit" href="#submit">Submit</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p>The performance of the edges. No <a href="../../../../en/lessons/39-connection-pools-pagination/solutions/">solutions.md</a> before submitting.</p></blockquote>
+<h2 id="exercise-1-the-pool-s-arithmetic">Exercise 1 — The pool&#x27;s arithmetic</h2>
+<ol><li>Compute your connection budget: gunicorn (workers × threads × replicas), Celery workers (concurrency), beat, commands. Write it as a table with the total and compare against <code>SHOW max_connections</code>.</li><li>Configure CONN_MAX_AGE + psycopg 3&#x27;s pool (min 2 / max 10) and measure with <code>pg_stat_activity</code> before and after the k6 plateau (36): how many connections <code>idle</code>? How many <code>active</code>?</li><li>The controlled disaster: in a test environment, lower <code>max_connections</code> to 20 and launch the 200-VU plateau. Which error appears and where (app, worker, both)? Document the EXACT symptom for 47&#x27;s runbook.</li></ol>
+<h2 id="exercise-2-the-cursor">Exercise 2 — The cursor</h2>
+<ol><li>Implement cursor pagination on the events listing (encode/decode of the uuid, <code>limit</code> with a ceiling of 100) and the contract test: 3 consecutive pages with no overlap, <code>next_cursor: null</code> at the end, stable order.</li><li>The honest measurement: with a 2M-row seed, measure (EXPLAIN ANALYZE, 09) page 1 vs page 1000 with offset and with cursor: paste both plans. How much does deep offset cost?</li><li>The moving window: insert 5 events between reading page 2 and requesting page 3 with offset: does anything repeat or get skipped? Repeat with the cursor: what happens? Paste both evidences.</li><li>The removed <code>total</code>: rewrite the front contract (35) without <code>total</code> and add the test that the response NO LONGER carries it. Which endpoint DOES keep a total and why (the admin with filters? cached, 38?)?</li></ol>
+<h2 id="exercise-3-the-client-s-limits">Exercise 3 — The client&#x27;s limits</h2>
+<ol><li>Add the <code>limit</code> ceiling (min(limit, 100)) and the test: <code>?limit=100000</code> returns 100 items WITHOUT an error (or a 400? decide and justify: silent or explicit, 13).</li><li>The bandwidth attack: with k6 (36), launch 50 VUs continuously requesting <code>limit=100</code> and compare p95/DB bandwidth against <code>limit=20</code>. Which ceiling protects more? Write the decision in the API docs.</li></ol>
+<h2 id="exercise-4-compression">Exercise 4 — Compression</h2>
+<ol><li>Measure the 400-event listing: bytes uncompressed, with gzip 4, with gzip 9, and the CPU time of each level (37&#x27;s cProfile or timeit). Where is the trade-off zone?</li><li>Configure gzip in nginx (or gunicorn if there is no proxy): <code>gzip_comp_level 4</code>, <code>gzip_min_length 1024</code>, <code>gzip_types application/json</code>. Test with curl <code>--compressed</code>: the <code>Content-Encoding</code> header and the real bytes.</li><li>The cache and Vary: with 38&#x27;s ETag active, serve one compressed response and one uncompressed for the same resource: does the cache confuse them without <code>Vary: Accept-Encoding</code>? Demonstrate it with the 304 test (the client without gzip support must receive it UNcompressed).</li></ol>
+<h2 id="exercise-5-the-edges-report">Exercise 5 — The edges report</h2>
+<ol><li>Write <code>docs/perf/2027-09-bordes.md</code>: the pool&#x27;s arithmetic, the cursor&#x27;s plan (before/after of page 1000), the limit ceiling, and the compression decision with numbers.</li><li>The project&#x27;s rule for EVERY new listing: cursor by default, limit ceiling, no COUNT, gzip at the proxy. Where do you make that rule live (a mixin/base view? a parametrized contract test over all listings?)? Implement it.</li></ol>
+<hr class="prose__hr">
+<h2 id="submit">Submit</h2>
+<p>Paste the connections table, the EXPLAIN plans of page 1000, the moving window&#x27;s evidence and the edges report. Next: <strong>Lesson 40 — Docker</strong> (module 9).</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/38-caching-strategies/"><span class="lesson-pager__dir">Previous</span>Lesson 38 — Caching strategies</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/40-docker/"><span class="lesson-pager__dir">Next</span>Lesson 40 — Docker</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

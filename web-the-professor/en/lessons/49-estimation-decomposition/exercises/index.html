@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 49 — Exercises: estimating and splitting · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 49: Estimating and splitting problems. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="49-estimation-decomposition" data-doc="exercises">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/49-estimation-decomposition/exercises/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/49-estimation-decomposition/exercises/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Non-technical skills</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 49</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 11 · Non-technical skills</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 49 — Estimating and splitting problems</h1>
+      <p class="doc__lede">Breaking down big tasks and communicating trade-offs honestly.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab" href="../../../../en/lessons/49-estimation-decomposition/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab is-active" href="../../../../en/lessons/49-estimation-decomposition/exercises/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab" href="../../../../en/lessons/49-estimation-decomposition/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-exercise-1-the-honest-estimate" href="#exercise-1-the-honest-estimate">Exercise 1 — The honest estimate</a></li><li><a id="toc-exercise-2-the-vertical-split" href="#exercise-2-the-vertical-split">Exercise 2 — The vertical split</a></li><li><a id="toc-exercise-3-the-explicit-scope" href="#exercise-3-the-explicit-scope">Exercise 3 — The explicit scope</a></li><li><a id="toc-exercise-4-the-visible-plan" href="#exercise-4-the-visible-plan">Exercise 4 — The visible plan</a></li><li><a id="toc-exercise-5-the-applied-skill" href="#exercise-5-the-applied-skill">Exercise 5 — The applied skill</a></li><li><a id="toc-submit" href="#submit">Submit</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p>The method on TicketFlow&#x27;s features. No <a href="../../../../en/lessons/49-estimation-decomposition/solutions/">solutions.md</a> before submitting.</p></blockquote>
+<h2 id="exercise-1-the-honest-estimate">Exercise 1 — The honest estimate</h2>
+<ol><li>Take the &quot;automatic seat assignment (the system picks the best free seats)&quot; feature and estimate it with §1&#x27;s method: the 3 parts (well known/medium/unknown), the range with confidence, and the re-estimation trigger.</li><li>The multiplier: review the last task you estimated &quot;2 h&quot;: how long did it REALLY take? Note the deviation and explain its cause (did scope grow? did the unknown weigh?).</li><li>The history: create your <code>docs/estimates/Q4.md</code> with the course&#x27;s last 5 tasks (estimated vs actual, the deviation&#x27;s why). Which pattern do you see (infra tasks underestimated? data ones ×2)?</li></ol>
+<h2 id="exercise-2-the-vertical-split">Exercise 2 — The vertical split</h2>
+<ol><li>Split exercise 1&#x27;s feature into 4-6 VERTICAL pieces (each: model+service+endpoint+test, demonstrable). Happy path first, edges after (§3&#x27;s gift card pattern).</li><li>Piece 1 in detail: what does day 1 deliver (the admin sees suggested seats with the fake gateway?)? If your piece 1 is &quot;just the model&quot;: rewrite it vertical.</li><li>The limit: does any piece exceed 3 days? Split it with the question &quot;what is this piece&#x27;s happy path?&quot; and verify each piece has ITS demonstrable test.</li></ol>
+<h2 id="exercise-3-the-explicit-scope">Exercise 3 — The explicit scope</h2>
+<ol><li>For the full feature: write §4&#x27;s &quot;yes, but&quot; with the 3 pieces (conditions, scope in/out, options for the business). The out-of-scope must be EXPLICIT (automatic-assignment refunds: in or out? decide and communicate).</li><li>The impossible-deadline scenario: the business asks for the feature in 3 days (your estimate: 7-10). Write the 3 structured options (smaller scope / displace something else / resources) with each one&#x27;s real cost. Which do you recommend and why?</li><li>Early communication: your re-estimation trigger fires on day 2 (the unknown component is taking longer). Write the EXACT message you send that day 2 (to the stakeholder, 5 lines): what do you say, what do you ask, what do you propose?</li></ol>
+<h2 id="exercise-4-the-visible-plan">Exercise 4 — The visible plan</h2>
+<ol><li>Turn the pieces into the sprint plan: the piece/days/deliverable/demo table — with the demo day for each (the business sees progress, not smoke).</li><li>The plan&#x27;s risk: mark the 3 biggest risks with their mitigation (the provider&#x27;s sandbox, the assignment&#x27;s concurrency, the suggestion&#x27;s UX) — the plan&#x27;s risk/impact/mitigation table.</li><li>The post-sprint: when you finish (or simulate the close), fill the history&#x27;s actual column (§1): which piece deviated and why? The calibration loop closed.</li></ol>
+<h2 id="exercise-5-the-applied-skill">Exercise 5 — The applied skill</h2>
+<ol><li>The BIG problem: &quot;migrate checkout from the monolith to the separate payments service (53)&quot;. Estimate it with the method (the 3 levels) and split it into vertical phases (the strangle pattern? which phase delivers value?). Honest total range.</li><li>The big problem&#x27;s communication: write the stakeholder&#x27;s &quot;yes, but&quot;: which options do you present (phases? not doing it? buying instead of building?) with their cost/risk?</li><li>The personal rule: write YOUR estimation rule in 3 lines (the one history taught you) and paste it into your onboarding (48: the doc future-you reads).</li></ol>
+<hr class="prose__hr">
+<h2 id="submit">Submit</h2>
+<p>Paste the estimate with trigger, the vertical split with demos, the deadline&#x27;s &quot;yes, but&quot; and the visible plan. Next: <strong>Lesson 50 — Code review</strong>.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/48-documentation-adrs/"><span class="lesson-pager__dir">Previous</span>Lesson 48 — Documentation and ADRs</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/50-code-review/"><span class="lesson-pager__dir">Next</span>Lesson 50 — Code review</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

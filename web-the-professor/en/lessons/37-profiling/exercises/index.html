@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 37 — Exercises: profiling · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 37: Profiling. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="37-profiling" data-doc="exercises">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/37-profiling/exercises/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/37-profiling/exercises/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Performance and caching</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 37</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 8 · Performance and caching</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 37 — Profiling</h1>
+      <p class="doc__lede">Measure before optimizing: where the time actually goes.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab" href="../../../../en/lessons/37-profiling/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab is-active" href="../../../../en/lessons/37-profiling/exercises/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab" href="../../../../en/lessons/37-profiling/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-exercise-1-the-baseline" href="#exercise-1-the-baseline">Exercise 1 — The baseline</a></li><li><a id="toc-exercise-2-the-n-1-in-disguise" href="#exercise-2-the-n-1-in-disguise">Exercise 2 — The N+1 in disguise</a></li><li><a id="toc-exercise-3-the-honest-micro-profile" href="#exercise-3-the-honest-micro-profile">Exercise 3 — The honest micro-profile</a></li><li><a id="toc-exercise-4-py-spy-on-the-worker" href="#exercise-4-py-spy-on-the-worker">Exercise 4 — py-spy on the worker</a></li><li><a id="toc-exercise-5-the-profiling-report" href="#exercise-5-the-profiling-report">Exercise 5 — The profiling report</a></li><li><a id="toc-submit" href="#submit">Submit</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p>Measure before optimizing, on TicketFlow. No <a href="../../../../en/lessons/37-profiling/solutions/">solutions.md</a> before submitting.</p></blockquote>
+<h2 id="exercise-1-the-baseline">Exercise 1 — The baseline</h2>
+<ol><li>Write the local profiling test: 500 reservations of one event with <code>cProfile</code> and the top 12 by cumulative. Paste the complete output.</li><li>The hypothesis: read the output and write ONE hypothesis of the form &quot;X% of the time is in Y because of Z&quot;. Is it the function you suspected or another one?</li><li>The minimal improvement your hypothesis suggests (without touching the DB) and the re-measurement with the SAME test: paste the total time&#x27;s and the top 3&#x27;s before/after.</li></ol>
+<h2 id="exercise-2-the-n-1-in-disguise">Exercise 2 — The N+1 in disguise</h2>
+<ol><li>Implement the &quot;my reservations&quot; view with the DELIBERATE N+1: a serializer with a <code>SerializerMethodField</code> querying the tariff per row. Measure with django-debug-toolbar (or silk): how many queries for 40 reservations?</li><li>Fix it with <code>select_related</code>/<code>prefetch_related</code> and re-measure. How many queries and how much time?</li><li>The second disguise: the same serializer accessing <code>reserva.seats.all()</code> inside the loop (the related manager&#x27;s lazy evaluation). Why does <code>prefetch_related</code> cure it and what happens if you ONLY do <code>.iterator()</code>? (hint: the N+1 is per row, not per batch).</li></ol>
+<h2 id="exercise-3-the-honest-micro-profile">Exercise 3 — The honest micro-profile</h2>
+<ol><li>With <code>timeit</code>: compare <code>str(uuid)</code> vs <code>f&quot;{uuid}&quot;</code> vs <code>uuid.hex</code> over 100k iterations. Does it matter? Note the real number (expected: it doesn&#x27;t; the lesson is learning to say no).</li><li><code>line_profiler</code> on <code>calcular_total()</code> (08): which line concentrates the time? Is it the Decimal or the tariff query? (if it&#x27;s the query: it&#x27;s the N+1 again, not a CPU problem).</li><li>The snapshot finding: apply §5&#x27;s denormalization (precompute <code>total_amount</code> at confirmation) and verify with 08&#x27;s test that the price snapshot holds (the tariff&#x27;s price may change afterwards; the reservation&#x27;s total does NOT).</li></ol>
+<h2 id="exercise-4-py-spy-on-the-worker">Exercise 4 — py-spy on the worker</h2>
+<ol><li>Launch the local stack (gunicorn with 4 workers + 36&#x27;s k6 suite in smoke mode) and <code>py-spy dump</code> a worker DURING the plateau: what is it doing? Paste the 3 workers&#x27; dumps.</li><li>The flamegraph: <code>py-spy record</code> for 60 s during the plateau and paste the SVG (or the stack top if you export it to text). Which function dominates? Does it match 36&#x27;s DB bottleneck or did it discover something new?</li><li>The stuck case: simulate a stuck worker (a Celery task sleeping 120 s) and use <code>py-spy dump</code> to diagnose WITHOUT restarting: what would you tell the on-call with only the dump?</li></ol>
+<h2 id="exercise-5-the-profiling-report">Exercise 5 — The profiling report</h2>
+<ol><li>Write the <code>docs/perf/2027-09-checkout.md</code> report with: baseline (k6), findings per tool (cProfile/silk/py-spy), applied improvements and re-measurement, and the decided NON-improvements (what did you see slow and is NOT worth fixing?).</li><li>The project&#x27;s rule: every performance improvement in a PR carries ITS measured before/after. Write the PR template (5 lines) and paste it into CONTRIBUTING.md.</li></ol>
+<hr class="prose__hr">
+<h2 id="submit">Submit</h2>
+<p>Paste the cProfile output, the N+1&#x27;s before/after, the py-spy dump and the report. Next: <strong>Lesson 38 — Caching strategies</strong>.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/36-load-testing/"><span class="lesson-pager__dir">Previous</span>Lesson 36 — Load testing (k6)</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/38-caching-strategies/"><span class="lesson-pager__dir">Next</span>Lesson 38 — Caching strategies</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

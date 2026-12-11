@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 19 — OAuth2 y OpenID Connect · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 19: OAuth2 y OpenID Connect. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="19-oauth2-oidc" data-doc="lesson">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/19-oauth2-oidc/lesson/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/19-oauth2-oidc/lesson/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Autenticación y seguridad</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 19</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 4 · Autenticación y seguridad</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 19 — OAuth2 y OpenID Connect</h1>
+      <p class="doc__lede">Flujos, scopes y por qué «conectar con Google» es más difícil de lo que parece.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab is-active" href="../../../lessons/19-oauth2-oidc/lesson/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab" href="../../../lessons/19-oauth2-oidc/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab" href="../../../lessons/19-oauth2-oidc/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-objetivos" href="#objetivos">Objetivos</a></li><li><a id="toc-1-los-cuatro-roles-y-el-flujo-que-usaras" href="#1-los-cuatro-roles-y-el-flujo-que-usaras">1. Los cuatro roles y el flujo que usarás</a></li><li><a id="toc-2-los-tokens-que-llegan-y-para-que-sirven" href="#2-los-tokens-que-llegan-y-para-que-sirven">2. Los tokens que llegan y para qué sirven</a></li><li><a id="toc-3-scopes-y-consentimiento" href="#3-scopes-y-consentimiento">3. Scopes y consentimiento</a></li><li><a id="toc-4-implementacion-honesta-en-django" href="#4-implementacion-honesta-en-django">4. Implementación honesta en Django</a></li><li><a id="toc-5-cuando-no-oauth" href="#5-cuando-no-oauth">5. Cuándo NO OAuth</a></li><li><a id="toc-5-el-mapa-completo-de-los-flujos-oauth2-y-cual-no-usar-jamas" href="#5-el-mapa-completo-de-los-flujos-oauth2-y-cual-no-usar-jamas">5. El mapa completo de los flujos OAuth2 (y cuál NO usar jamás)</a></li><li><a id="toc-6-scopes-de-ticketflow-el-diseno-que-la-autorizacion-21-agra" href="#6-scopes-de-ticketflow-el-diseno-que-la-autorizacion-21-agra">6. Scopes de TicketFlow: el diseño que la autorización (21) agradece</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p><strong>Stack:</strong> DRF + django-allauth/authlib · <strong>Proyecto:</strong> TicketFlow <strong>Estado:</strong> Publicada <strong>Prerrequisito:</strong> <a href="../../../lessons/18-sessions-vs-tokens/lesson/">Lección 18 — Sesiones vs tokens</a></p></blockquote>
+<hr class="prose__hr">
+<h2 id="objetivos">Objetivos</h2>
+<ol><li>Explicar el flujo Authorization Code + PKCE sin dibujar en la pizarra.</li><li>Distinguir los cuatro roles (resource owner, client, auth server, resource server) y los tokens que emite.</li><li>Añadir &quot;entrar con Google&quot; a TicketFlow usando OIDC (id_token → usuario local) sin inventar flujos.</li></ol>
+<hr class="prose__hr">
+<h2 id="1-los-cuatro-roles-y-el-flujo-que-usaras">1. Los cuatro roles y el flujo que usarás</h2>
+<ul><li><strong>Resource owner</strong>: el usuario (dueño de su identidad/cuentas).</li><li><strong>Client</strong>: TicketFlow (tu app pide acceso en su nombre).</li><li><strong>Authorization server</strong>: Google/Auth0/Keycloak (autentica y emite tokens).</li><li><strong>Resource server</strong>: la API que guarda lo protegido (perfil de Google, o tu API).</li></ul>
+<p>El flujo moderno (y el único para SPA/móvil): <strong>Authorization Code + PKCE</strong>:</p>
+<figure class="prose__code"><pre><code>1. Frontend → Auth server:  /authorize?client_id&amp;redirect_uri&amp;code_challenge&amp;state
+2. Usuario inicia sesión en el AUTH SERVER (tú nunca ves su contraseña)
+3. Auth server → redirect_uri:  ?code=ABC&amp;state=...
+4. Frontend → TU backend:  code + code_verifier
+5. Tu backend ↔ Auth server:  intercambia code por tokens (con client_secret + verifier)
+6. Tu backend valida id_token (firma JWKS, iss, aud, exp) → usuario local (crea/matching)</code></pre></figure>
+<p>PKCE (<code>code_challenge</code> = hash del <code>verifier</code>) evita que un código interceptado sea canjeable (el canje exige el verifier que solo conoce el cliente que lo inició). <code>state</code> enlaza la respuesta con la solicitud (CSRF del flujo OAuth).</p>
+<h2 id="2-los-tokens-que-llegan-y-para-que-sirven">2. Los tokens que llegan y para qué sirven</h2>
+<ul><li><strong>id_token</strong> (OIDC): JWT con identidad (<code>sub</code>, <code>email</code>, <code>email_verified</code>): es lo que tú VALIDAS para crear tu usuario. No lo uses para llamar APIs.</li><li><strong>access_token</strong>: para llamar al resource server del proveedor (API de Google en nombre del usuario). TicketFlow raramente lo necesita (no lees su calendario): si solo haces login, validas id_token y descartas el resto.</li><li><strong>refresh_token</strong> del proveedor: solo si necesitas llamar su API continuamente.</li></ul>
+<p>Errores de entrevista: &quot;el access token de Google lo uso para autenticar en MI API&quot; — no: tu API valida TU sesión/JWT (18) emitido tras validar el id_token. El login social es un mecanismo de <strong>autenticación</strong>, y tu sistema emite su propia identidad.</p>
+<h2 id="3-scopes-y-consentimiento">3. Scopes y consentimiento</h2>
+<p>Pides el mínimo: <code>openid email profile</code> para login. Cada scope extra (calendario, contactos) pide confianza y revisión del proveedor. En tu propia API (si TicketFlow ofreciera API a terceros), los scopes serían TU contrato: <code>tickets:read</code>, <code>tickets:write</code> — con el access token local llevando <code>scope</code> y tu autorización (21) comprobándolos.</p>
+<h2 id="4-implementacion-honesta-en-django">4. Implementación honesta en Django</h2>
+<p><code>django-allauth</code> (o <code>authlib</code>) para el flujo: proveedor Google/OIDC, callback que valida el id_token (JWKS del auth server, <code>aud</code> = tu client_id, <code>iss</code> correcto, <code>exp</code> vigente) y hace <strong>account linking</strong> (mismo email verificado → misma cuenta local; email no verificado → nunca enlazar, crea cuenta aparte o rechaza). Con el usuario local, emites TU auth (18): sesión o JWT. El proveedor de identidad puede caerse: tu auth sigue (el usuario ya existe localmente; el login social solo es la puerta de entrada).</p>
+<h2 id="5-cuando-no-oauth">5. Cuándo NO OAuth</h2>
+<p>OAuth resuelve &quot;acceder con la identidad de otro&quot;. Para un backend interno con 5 usuarios, un login propio + MFA (20) es más simple. Y jamás implementes el flujo a mano con <code>requests</code>: las librerías manejan PKCE, JWKS caching, nonce y estados — reinventarlo es fabricar vulnerabilidades.</p>
+<h2 id="5-el-mapa-completo-de-los-flujos-oauth2-y-cual-no-usar-jamas">5. El mapa completo de los flujos OAuth2 (y cuál NO usar jamás)</h2>
+<p>OAuth2 define más flujos de los que has oído; el mapa honesto:</p>
+<div class="prose__table-wrap"><table><thead><tr><th scope="col">Flujo</th><th scope="col">Quién</th><th scope="col">Estado</th><th scope="col">Uso</th></tr></thead><tbody><tr><td>Authorization Code + PKCE</td><td>App con backend o SPA</td><td>el estándar actual</td><td>TicketFlow web, móviles, SPA</td></tr><tr><td>Client Credentials</td><td>Servicio→servicio, sin usuario</td><td>válido</td><td>El worker del 29 pidiendo tokens de la pasarela</td></tr><tr><td>Device Code</td><td>TV, consolas, IoT</td><td>válido, nicho</td><td>El terminal de taquilla física</td></tr><tr><td>Implicit</td><td>SPA vieja</td><td>DEPRECATED</td><td>Ninguno (los tokens iban en el fragmento de URL: filtraban)</td></tr><tr><td>Resource Owner Password</td><td>Apps de confianza del proveedor</td><td>DEPRECATED</td><td>Ninguno (el usuario entrega su contraseña: rompe MFA, 20)</td></tr></tbody></table></div>
+<p>El PKCE (Proof Key for Code Exchange) en tres pasos: el cliente genera un <code>code_verifier</code> aleatorio (43-128 chars), envía su hash <code>code_challenge = S256(verifier)</code> al iniciar, y al canjear el código demuestra el verifier. Sirve para que un código interceptado (app maliciosa en el redirect, log del proxy) sea inútil sin el verifier — obligatorio en flujos de app pública DESDE OAuth 2.1.</p>
+<h2 id="6-scopes-de-ticketflow-el-diseno-que-la-autorizacion-21-agra">6. Scopes de TicketFlow: el diseño que la autorización (21) agradece</h2>
+<p>El scope es el permiso que el USUARIO concede a la APP (no confundir con los roles del 21, que son permisos del usuario en TU sistema). El diseño de TicketFlow:</p>
+<figure class="prose__code"><pre><code>openid profile email        ← identidad (OIDC: el id_token y sus claims)
+tickets:read                ← leer disponibilidad y eventos (público de todos modos)
+tickets:purchase            ← reservar y pagar (el scope que pide el checkout)
+organizer:manage_events     ← crear/editar eventos (solo apps del organizador)
+organizer:read_sales        ← informes de ventas (el CSV del 31)
+offline_access              ← refresh token (la 18): pedirlo EXPLÍCITAMENTE</code></pre></figure>
+<p>Las reglas: scopes en plural y por recurso (<code>tickets:purchase</code>, no <code>write</code>); el token de acceso lleva sus scopes y CADA endpoint verifica el suyo (el 403 del 21 cuando el scope no cubre); el front pide el mínimo (principio de minimización del 23); y la pantalla de consentimiento del IdP muestra en lenguaje humano lo que cada scope concede — el usuario decide con información, no con jerga.</p>
+<hr class="prose__hr">
+<ol><li>¿Qué problema exacto resuelve PKCE y qué ataque anula en SPA/móvil?</li><li>¿Por qué validas el <code>id_token</code> y no usas el <code>access_token</code> de Google para autenticar en tu API?</li><li>Un atacante registra &quot;juan+promo@gmail.com&quot; no verificado y tu sistema enlaza por email: ¿qué recibe? ¿Qué regla lo evita?</li><li>¿Qué comprueba tu backend del id_token además de la firma (mínimo 4 claims)?</li><li>¿Por qué tu login social no depende del uptime del proveedor después del primer login?</li></ol>
+<p>Continúa con los <a href="../../../lessons/19-oauth2-oidc/exercises/">ejercicios</a>. Las <a href="../../../lessons/19-oauth2-oidc/solutions/">solutions.md</a> solo tras intentarlo.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/18-sessions-vs-tokens/"><span class="lesson-pager__dir">Anterior</span>Lección 18 — Sesiones frente a tokens</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/20-hashing-mfa/"><span class="lesson-pager__dir">Siguiente</span>Lección 20 — Hash de contraseñas y MFA</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

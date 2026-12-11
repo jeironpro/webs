@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 43 — Kubernetes and managed services · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 43: Kubernetes and managed services. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="43-kubernetes-managed-services" data-doc="lesson">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/43-kubernetes-managed-services/lesson/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/43-kubernetes-managed-services/lesson/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Deployment and operations</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 43</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 9 · Deployment and operations</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 43 — Kubernetes and managed services</h1>
+      <p class="doc__lede">Basic K8s, Cloud Run or ECS: choosing the complexity your product needs.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab is-active" href="../../../../en/lessons/43-kubernetes-managed-services/lesson/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab" href="../../../../en/lessons/43-kubernetes-managed-services/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab" href="../../../../en/lessons/43-kubernetes-managed-services/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-objectives" href="#objectives">Objectives</a></li><li><a id="toc-1-the-complexity-level-the-product-pays-for" href="#1-the-complexity-level-the-product-pays-for">1. The complexity level the product pays for</a></li><li><a id="toc-2-ticketflow-s-minimal-k8s-objects" href="#2-ticketflow-s-minimal-k8s-objects">2. TicketFlow&amp;#x27;s minimal K8s objects</a></li><li><a id="toc-3-the-hpa-and-the-cronjob-the-automatic-and-the-periodic" href="#3-the-hpa-and-the-cronjob-the-automatic-and-the-periodic">3. The HPA and the CronJob: the automatic and the periodic</a></li><li><a id="toc-4-the-database-managed-outside-never-inside" href="#4-the-database-managed-outside-never-inside">4. The database: managed outside, never inside</a></li><li><a id="toc-5-deployment-in-k8s-41-s-objects-translated" href="#5-deployment-in-k8s-41-s-objects-translated">5. Deployment in K8s: 41&amp;#x27;s objects translated</a></li><li><a id="toc-self-assessment" href="#self-assessment">Self-assessment</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p><strong>Stack:</strong> basic K8s / Cloud Run / ECS · <strong>Project:</strong> TicketFlow <strong>Status:</strong> Published — choosing the complexity level your product needs <strong>Prerequisite:</strong> <a href="../../../../en/lessons/42-cloud/lesson/">Lesson 42 — Cloud</a></p></blockquote>
+<hr class="prose__hr">
+<h2 id="objectives">Objectives</h2>
+<ol><li>Read and write TicketFlow&#x27;s minimal K8s objects: Deployment, Service, ConfigMap/Secret, HPA and CronJob.</li><li>Decide with judgment between K8s, container PaaS and compose: the decision matrix by team and product size.</li><li>Apply the managed Postgres + K8s rules (the correct pair) and know why the DB inside K8s is the classic mistake.</li></ol>
+<hr class="prose__hr">
+<h2 id="1-the-complexity-level-the-product-pays-for">1. The complexity level the product pays for</h2>
+<p>Kubernetes is not a maturity trophy: it is a permanent operating cost (cluster upgrades, networking, RBAC, infinite YAML). The honest matrix:</p>
+<div class="prose__table-wrap"><table><thead><tr><th scope="col">Scenario</th><th scope="col">Tool</th><th scope="col">Why</th></tr></thead><tbody><tr><td>Personal project / MVP (team of 1, 1 app)</td><td>compose / PaaS</td><td>K8s&#x27;s cost &gt; its benefit</td></tr><tr><td>Growing SaaS (team 1-5, 2-10 services)</td><td><strong>container PaaS</strong> (Cloud Run/Fargate)</td><td>scaling and patching free, 0 nodes</td></tr><tr><td>Multi-service with complex networking, strict multi-tenant, or a dedicated platform team</td><td>K8s</td><td>the platform IS the product</td></tr><tr><td>Edge/on-prem/regulatory</td><td>K8s (or VMs)</td><td>when the cloud doesn&#x27;t reach</td></tr></tbody></table></div>
+<p>TicketFlow today: <strong>PaaS</strong> (42). This lesson teaches K8s anyway — because K8s-literacy is the backend&#x27;s literacy (every big deployment speaks it) and because the migration arrives when the product asks: reading a Deployment stops being optional.</p>
+<h2 id="2-ticketflow-s-minimal-k8s-objects">2. TicketFlow&#x27;s minimal K8s objects</h2>
+<figure class="prose__code"><span class="prose__code-lang">yaml</span><pre><code>apiVersion: apps/v1
+kind: Deployment
+metadata: {name: ticketflow-web}
+spec:
+  replicas: 3
+  selector: {matchLabels: {app: ticketflow-web}}
+  template:
+    metadata: {labels: {app: ticketflow-web}}
+    spec:
+      containers:
+        - name: web
+          image: ghcr.io/ticketflow/app:git-a1b2c3d     # 41&#x27;s digest/SHA, never :latest
+          ports: [{containerPort: 8000}]
+          envFrom:
+            - configMapRef: {name: ticketflow-config}    # non-secret config (27)
+            - secretRef: {name: ticketflow-secrets}      # the secrets (27/42)
+          readinessProbe: {httpGet: {path: /healthz/, port: 8000}, initialDelaySeconds: 5}
+          livenessProbe:  {httpGet: {path: /healthz/, port: 8000}, periodSeconds: 10}
+          resources:
+            requests: {cpu: 250m, memory: 512Mi}
+            limits:   {cpu: &quot;1&quot;,  memory: 1Gi}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: ticketflow-web}
+spec: {selector: {app: ticketflow-web}, ports: [{port: 80, targetPort: 8000}]}</code></pre></figure>
+<p>40&#x27;s dictionary translated: the compose service → Deployment (replicas are explicit or HPA-driven), the port → Service, the <code>.env</code> → ConfigMap+Secret, the healthcheck → readiness (can it take traffic?) + liveness (is it alive and should it restart?). The two probes ARE different: a liveness touching the DB can kill pods in cascade (the DB goes down → all pods &quot;not alive&quot; → mass restart → the DB comes back → thundering herd) — liveness&#x27;s /healthz is cheap and local; the DB&#x27;s /ready goes in readiness (the pod leaves the load balancing without dying).</p>
+<h2 id="3-the-hpa-and-the-cronjob-the-automatic-and-the-periodic">3. The HPA and the CronJob: the automatic and the periodic</h2>
+<p>CPU/memory autoscaling (K8s&#x27;s answer to 55&#x27;s scaling):</p>
+<figure class="prose__code"><span class="prose__code-lang">yaml</span><pre><code>apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata: {name: web-hpa}
+spec:
+  scaleTargetRef: {apiVersion: apps/v1, kind: Deployment, name: ticketflow-web}
+  minReplicas: 2
+  maxReplicas: 10
+  metrics:
+    - type: Resource
+      resource: {name: cpu, target: {type: Utilization, averageUtilization: 70}}</code></pre></figure>
+<p>36&#x27;s nuance: the HPA reacts to CPU, but TicketFlow&#x27;s bottleneck was the DB (the event&#x27;s lock) — scaling web replicas doesn&#x27;t fix the UPDATE&#x27;s contention: the HPA scales the tier that scales (web), and the real bottleneck gets attacked with 36/55&#x27;s decisions (partitioning, presale turns). And the CronJob (31&#x27;s beat in K8s language): the Celery beat stays a singleton (Deployment replicas=1) OR migrates to a K8s CronJob per task — 31&#x27;s run lock makes both safe: 28&#x27;s &quot;stable logic, replaceable transport&quot; pattern.</p>
+<figure class="prose__code"><span class="prose__code-lang">yaml</span><pre><code>apiVersion: batch/v1
+kind: CronJob
+metadata: {name: expirar-reservas}
+spec:
+  schedule: &quot;*/1 * * * *&quot;
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: expirar
+              image: ghcr.io/ticketflow/app:git-a1b2c3d
+              command: [&quot;python&quot;, &quot;manage.py&quot;, &quot;expirar_reservas&quot;]</code></pre></figure>
+<h2 id="4-the-database-managed-outside-never-inside">4. The database: managed outside, never inside</h2>
+<p>The K8s-enthusiast&#x27;s classic mistake: a Postgres StatefulSet inside the cluster. The NO reasons: pod storage (PersistentVolume) is the ecosystem&#x27;s most fragile resource (the volume failing to mount after a zone outage = the DB that doesn&#x27;t boot), failover is artisanal compared to managed&#x27;s (42), the provider&#x27;s backups (with PITR) disappear, and node drain/maintenance can kick the DB in production. The correct pair: <strong>K8s (or PaaS) for everything stateless in the app + managed Postgres/Redis outside the cluster</strong>, talking over the VPC (42). The corollary: 39&#x27;s connection arithmetic becomes critical (each pod × pool × HPA replicas: the HPA scaling to 10 pods can knock over managed&#x27;s max_connections — 39&#x27;s budget includes the HPA&#x27;s maxReplicas).</p>
+<h2 id="5-deployment-in-k8s-41-s-objects-translated">5. Deployment in K8s: 41&#x27;s objects translated</h2>
+<p>The rolling update replaces artisanal blue-green (41): the Deployment with <code>maxSurge: 1, maxUnavailable: 0</code> brings up new pods (with readiness deciding), drains the old ones: 41&#x27;s blue-green is still better for atomic rollback, but rolling + <code>kubectl rollout undo</code> is the K8s world&#x27;s default. Secret/config stays 27&#x27;s (the ConfigMap/Secret gets versioned in the repo via 44&#x27;s IaC, never hand-edited with kubectl — the 3 a.m. &quot;kubectl edit&quot; is the config nobody will find tomorrow). And migrations (41): a pre-deploy Job in the pipeline (the migrate job runs BEFORE the rollout, from the same image): the release&#x27;s canonical order is identical on any platform — that is what dockerizing well means (40).</p>
+<hr class="prose__hr">
+<h2 id="self-assessment">Self-assessment</h2>
+<ol><li>Which scenario pays for K8s and which pays for PaaS? Where is TicketFlow and what would the real migration trigger be?</li><li>Deployment/Service/ConfigMap+Secret/readiness+liveness: which compose object does each translate, and why are the two probes different?</li><li>Why can a liveness touching the DB cause a cascade restart, and which probe does what?</li><li>Why doesn&#x27;t the HPA fix the checkout&#x27;s bottleneck, and which piece of 39 becomes critical with the HPA?</li><li>Which three reasons kill a Postgres StatefulSet inside the cluster, and how does the app connect to the managed one?</li></ol>
+<p>Continue with the <a href="../../../../en/lessons/43-kubernetes-managed-services/exercises/">exercises</a>. The <a href="../../../../en/lessons/43-kubernetes-managed-services/solutions/">solutions</a> only after trying it yourself.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/42-cloud/"><span class="lesson-pager__dir">Previous</span>Lesson 42 — Cloud</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/44-infrastructure-as-code/"><span class="lesson-pager__dir">Next</span>Lesson 44 — Infrastructure as code (Terraform)</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

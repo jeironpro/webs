@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 33 — Exercises: unit testing · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 33: Unit testing done well. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="33-unit-testing" data-doc="exercises">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/33-unit-testing/exercises/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/33-unit-testing/exercises/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Testing</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 33</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 7 · Testing</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 33 — Unit testing done well</h1>
+      <p class="doc__lede">pytest, mocks without abusing them and tests that survive refactors.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab" href="../../../../en/lessons/33-unit-testing/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab is-active" href="../../../../en/lessons/33-unit-testing/exercises/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab" href="../../../../en/lessons/33-unit-testing/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-exercise-1-the-suite-audit" href="#exercise-1-the-suite-audit">Exercise 1 — The suite audit</a></li><li><a id="toc-exercise-2-the-parametrization-that-survives" href="#exercise-2-the-parametrization-that-survives">Exercise 2 — The parametrization that survives</a></li><li><a id="toc-exercise-3-fakes-before-mocks" href="#exercise-3-fakes-before-mocks">Exercise 3 — Fakes before mocks</a></li><li><a id="toc-exercise-4-the-how-tests-hunted" href="#exercise-4-the-how-tests-hunted">Exercise 4 — The HOW tests, hunted</a></li><li><a id="toc-exercise-5-the-project-s-convention" href="#exercise-5-the-project-s-convention">Exercise 5 — The project&amp;#x27;s convention</a></li><li><a id="toc-submit" href="#submit">Submit</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p>pytest over TicketFlow&#x27;s services. No <a href="../../../../en/lessons/33-unit-testing/solutions/">solutions.md</a> before submitting.</p></blockquote>
+<h2 id="exercise-1-the-suite-audit">Exercise 1 — The suite audit</h2>
+<ol><li>Run <code>pytest --durations=10</code> (or <code>manage.py test</code>): list the 10 slowest tests. Classify each: legitimate unit / integration in disguise / real-time test.</li><li>Hunt the anti-patterns in YOUR suite: a test that depends on another (run the whole file vs test by test), a literal-message assertion, a <code>sleep</code>, an ORM mock. Document each finding with the test&#x27;s name.</li><li>Migrate 3 tests from the old suite (<code>manage.py test</code> → pytest): the setUp → fixture, and one of them parametrized. Verify the whole suite stays green with both runners.</li></ol>
+<h2 id="exercise-2-the-parametrization-that-survives">Exercise 2 — The parametrization that survives</h2>
+<ol><li>Write <code>test_calcular_total</code> with 6 parametrized cases (1 seat, 3, 10, 0 [error], -1 [error], 1000 [limit]) — case table on top, single assert below.</li><li>The test must survive TWO refactors: rename <code>calcular_total</code> → <code>precio_por</code> and change its internal signature (extract <code>_descuento_volumen</code>). The tests are NOT edited. How many died? (expected: 0 if you tested the WHAT).</li><li>Add the org&#x27;s commission case (08) with <code>parametrize</code> over <code>pytest.param(..., id=&quot;org-10-pct&quot;)</code> — readable ids in the report.</li></ol>
+<h2 id="exercise-3-fakes-before-mocks">Exercise 3 — Fakes before mocks</h2>
+<ol><li>Write the <code>gateway_rechaza</code> fixture (a configurable FakeGateway: <code>declina_todo</code>, <code>timeout_pero_cobra</code> — 32&#x27;s one) and rewrite 3 tests that mocked the gateway with <code>patch</code>. How many lines were saved and which new assertion did it enable (the saga&#x27;s state)?</li><li>The repository test: rewrite the duplicate-reservation test (10) with <code>InMemoryReservationRepository</code> (25) WITHOUT a DB. How many ms does it run in? (measure with <code>--durations</code>).</li><li>The one legitimate mock: verify that <code>enviar_email_confirmacion.delay</code> gets ENQUEUED via on_commit (here the interaction IS the contract). Write the test with <code>captureOnCommitCallbacks</code> and the task mock.</li></ol>
+<h2 id="exercise-4-the-how-tests-hunted">Exercise 4 — The HOW tests, hunted</h2>
+<ol><li>Write a BAD test on purpose: <code>with patch(&quot;reservations.services.Seat.objects&quot;) as mock_seat:... mock_seat.filter.assert_called_once()</code>. Now refactor <code>reservar()</code> (use <code>select_for_update</code> instead of <code>filter</code>): the good test stays green, the bad one dies. Paste the evidence of both.</li><li>The literal message: find a test with a full-text assertion and change it to <code>err.code</code>. Verify: change the human error&#x27;s text → the test stays green.</li></ol>
+<h2 id="exercise-5-the-project-s-convention">Exercise 5 — The project&#x27;s convention</h2>
+<ol><li>Write the project&#x27;s <code>conftest.py</code> with the 5 base fixtures (clock_fijo, evento, comprador, gateway, mailbox) and document each with a one-line docstring.</li><li>Rename 5 tests to the <code>test_&lt;subject&gt;_&lt;scenario&gt;_&lt;result&gt;</code> convention and run the suite: <code>pytest -k &quot;reservar&quot;</code> must find them all by keyword.</li><li>Measure <code>services/</code> coverage: <code>pytest --cov=reservations.services --cov-report=term</code>. Which service is below 90% and which line is NOT tested? (the answer is not &quot;add a test&quot;: it is &quot;is that line dead code?&quot;).</li></ol>
+<hr class="prose__hr">
+<h2 id="submit">Submit</h2>
+<p>Paste the durations report, the 3 migrated tests, the mocks→fakes before/after and the services coverage. Next: <strong>Lesson 34 — Integration testing</strong>.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/32-eventual-consistency-saga/"><span class="lesson-pager__dir">Previous</span>Lesson 32 — Eventual consistency and sagas</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/34-integration-testing/"><span class="lesson-pager__dir">Next</span>Lesson 34 — Integration testing</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

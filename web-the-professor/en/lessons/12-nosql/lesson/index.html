@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 12 — NoSQL · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 12: NoSQL. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="12-nosql" data-doc="lesson">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/12-nosql/lesson/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/12-nosql/lesson/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Databases</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 12</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 2 · Databases</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 12 — NoSQL</h1>
+      <p class="doc__lede">Redis, MongoDB and search engines: what you sacrifice with each one and when it pays off.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab is-active" href="../../../../en/lessons/12-nosql/lesson/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab" href="../../../../en/lessons/12-nosql/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab" href="../../../../en/lessons/12-nosql/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-objectives" href="#objectives">Objectives</a></li><li><a id="toc-1-what-you-sacrifice-with-each-store" href="#1-what-you-sacrifice-with-each-store">1. What you sacrifice with each store</a></li><li><a id="toc-2-redis-the-five-uses-that-are-worth-it" href="#2-redis-the-five-uses-that-are-worth-it">2. Redis: the five uses that are worth it</a></li><li><a id="toc-3-jsonb-the-nosql-you-already-have" href="#3-jsonb-the-nosql-you-already-have">3. JSONB: the NoSQL you already have</a></li><li><a id="toc-4-anti-patterns-you-will-see-and-how-to-respond" href="#4-anti-patterns-you-will-see-and-how-to-respond">4. Anti-patterns you will see (and how to respond)</a></li><li><a id="toc-self-assessment" href="#self-assessment">Self-assessment</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p><strong>Stack:</strong> PostgreSQL + Redis · <strong>Project:</strong> TicketFlow <strong>Status:</strong> Published — closing the data module <strong>Prerequisite:</strong> <a href="../../../../en/lessons/11-versioned-migrations/lesson/">Lesson 11 — Migrations</a></p></blockquote>
+<hr class="prose__hr">
+<h2 id="objectives">Objectives</h2>
+<ol><li>Choose between Postgres and a specialized store with judgement (what you sacrifice with each).</li><li>Use Redis as cache, atomic counter, distributed lock and leaderboard — with sane TTLs.</li><li>Use PostgreSQL&#x27;s JSONB when the &quot;NoSQL&quot; you need fits inside your current DB.</li><li>Recognize the anti-patterns: Mongo &quot;because it&#x27;s modern&quot;, Redis as the primary database.</li></ol>
+<hr class="prose__hr">
+<h2 id="1-what-you-sacrifice-with-each-store">1. What you sacrifice with each store</h2>
+<div class="prose__table-wrap"><table><thead><tr><th scope="col">Store</th><th scope="col">Gains</th><th scope="col">Sacrifices</th><th scope="col">In TicketFlow</th></tr></thead><tbody><tr><td>PostgreSQL</td><td>ACID, constraints, SQL, EXPLAIN</td><td>simple writes at extreme scale</td><td>the source of truth (always)</td></tr><tr><td>Redis</td><td>µs latency, atomics, TTL, structures</td><td>durability (by default), no SQL, RAM</td><td>cache, counters, locks, queues (broker)</td></tr><tr><td>MongoDB</td><td>flexible documents, easy sharding</td><td>joins/multi-doc ACID (improved, but not its point)</td><td>varied read-only catalogs (here: no)</td></tr><tr><td>Elasticsearch</td><td>text search, aggregations</td><td>consistency, sync cost</td><td>event search (later, if demand exists)</td></tr></tbody></table></div>
+<p>The senior rule: <strong>Postgres is the primary database; everything else is specialization justified by a metric</strong> (availability latency, counter throughput, text search). &quot;I need NoSQL&quot; is not a metric.</p>
+<h2 id="2-redis-the-five-uses-that-are-worth-it">2. Redis: the five uses that are worth it</h2>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">import</span> redis
+r = redis.Redis(host=<span class="tok-str">&quot;localhost&quot;</span>, port=<span class="tok-num">6379</span>, db=<span class="tok-num">0</span>)
+
+<span class="tok-com"># 1. Cache with TTL (availability, public listing)</span>
+r.setex(f<span class="tok-str">&quot;avail:{event_id}&quot;</span>, <span class="tok-num">10</span>, json.dumps(free_seats))   <span class="tok-com"># TTL 10s: &quot;fresher-ish&quot; data</span>
+
+<span class="tok-com"># 2. Atomic counter (per-IP rate limit, tickets per user)</span>
+r.incr(f<span class="tok-str">&quot;rate:{ip}:{minute}&quot;</span>, ex=<span class="tok-num">60</span>)
+
+<span class="tok-com"># 3. Distributed lock (prevent double gift-card redemption across 2 pods)</span>
+lock = r.lock(f<span class="tok-str">&quot;gift:{card_code}&quot;</span>, timeout=<span class="tok-num">5</span>, blocking_timeout=<span class="tok-num">2</span>)
+<span class="tok-kw">with</span> lock:                       <span class="tok-com"># SET NX + expiry: the lock dies if the pod dies</span>
+    charge_the_ledger(...)
+
+<span class="tok-com"># 4. Leaderboard (top sales) — sorted sets</span>
+r.zincrby(<span class="tok-str">&quot;sales:ranking&quot;</span>, amount, event_id)
+r.zrevrange(<span class="tok-str">&quot;sales:ranking&quot;</span>, <span class="tok-num">0</span>, <span class="tok-num">9</span>, withscores=<span class="tok-kw">True</span>)
+
+<span class="tok-com"># 5. Simple queue (Celery&#x27;s broker: Lesson 29)</span>
+r.lpush(<span class="tok-str">&quot;jobs:emails&quot;</span>, job_id)</code></pre></figure>
+<p>What you must know: Redis is <strong>single-threaded</strong> (atomic commands: that is why INCR and SET NX solve concurrency without locks on your side), <strong>in-memory</strong> (durability depends on RDB/AOF config: it is not your source of truth), and <strong>SQL-less</strong> (key-based access patterns: if you need &quot;all the X where condition&quot;, that&#x27;s not Redis).</p>
+<h2 id="3-jsonb-the-nosql-you-already-have">3. JSONB: the NoSQL you already have</h2>
+<p>Semi-structured fields with an index, inside Postgres:</p>
+<figure class="prose__code"><span class="prose__code-lang">sql</span><pre><code>ALTER <span class="tok-kw">TABLE</span> events_event ADD COLUMN metadata JSONB DEFAULT <span class="tok-str">&#x27;{}&#x27;</span>;
+<span class="tok-kw">CREATE</span> <span class="tok-kw">INDEX</span> idx_event_metadata <span class="tok-kw">ON</span> events_event USING GIN (metadata);
+
+<span class="tok-kw">SELECT</span> * <span class="tok-kw">FROM</span> events_event
+<span class="tok-kw">WHERE</span> metadata @&gt; <span class="tok-str">&#x27;{&quot;venue_type&quot;: &quot;stadium&quot;}&#x27;</span>;   <span class="tok-com">-- the GIN index serves it</span></code></pre></figure>
+<p>When: attributes that vary per event (capacity config per zone, organizer preferences) without a schema that evolves through migrations. What you lose: per-field constraints, NOT NULLs, hard types. Rule: JSONB for <em>decorations</em>; columns for <em>identity and money</em>.</p>
+<h2 id="4-anti-patterns-you-will-see-and-how-to-respond">4. Anti-patterns you will see (and how to respond)</h2>
+<ul><li><strong>&quot;Mongo because the schema changes fast&quot;</strong> → the schema changes through versioned migrations precisely to control that change (Lesson 11). What changes daily is not the schema: it&#x27;s the discipline.</li><li><strong>&quot;Redis as primary DB&quot;</strong> → the queue loses messages if Redis dies (partial persistence), no ad hoc queries, everything must fit in RAM. Redis is a co-factor, not the protagonist.</li><li><strong>&quot;Polyglot everywhere&quot;</strong> → every new store is: another deploy, another backup, another failure mode, another set of drivers. The cost is paid in operations (Module 9), not in the MVP.</li><li><strong>Cache stampede</strong> → 1000 requests hit the DB when the hot cache expires. Antidote: TTL with jitter, or a regeneration lock (only one worker recomputes).</li></ul>
+<hr class="prose__hr">
+<h2 id="self-assessment">Self-assessment</h2>
+<ol><li>Which three questions do you ask before adding a new store to the stack?</li><li>Why does Redis&#x27;s INCR solve the rate limit without a race condition, while a Postgres <code>SELECT + UPDATE</code> (without FOR UPDATE) doesn&#x27;t?</li><li>What happens in production if the gift-card lock has no TTL and the pod dies holding it?</li><li>When do you choose JSONB over real columns, and which constraint do you lose along the way?</li><li>Your availability cache&#x27;s hit rate is 40% with a 10s TTL. What do you look at: the TTL, the key, or that the query shouldn&#x27;t be cached at all?</li></ol>
+<p>Continue with the <a href="../../../../en/lessons/12-nosql/exercises/">exercises</a>. The <a href="../../../../en/lessons/12-nosql/solutions/">solutions</a> only after trying it yourself.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/11-versioned-migrations/"><span class="lesson-pager__dir">Previous</span>Lesson 11 — Versioned migrations</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/13-rest-done-right/"><span class="lesson-pager__dir">Next</span>Lesson 13 — REST done right</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

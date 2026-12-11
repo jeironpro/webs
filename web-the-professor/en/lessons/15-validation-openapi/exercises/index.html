@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 15 — Exercises: Validation and OpenAPI · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 15: Validation and contracts with OpenAPI. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="15-validation-openapi" data-doc="exercises">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/15-validation-openapi/exercises/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/15-validation-openapi/exercises/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">API design</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 15</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 3 · API design</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 15 — Validation and contracts with OpenAPI</h1>
+      <p class="doc__lede">Input validation and a contract the client can read without asking you.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab" href="../../../../en/lessons/15-validation-openapi/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab is-active" href="../../../../en/lessons/15-validation-openapi/exercises/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab" href="../../../../en/lessons/15-validation-openapi/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-exercise-1-the-serializer-with-limits" href="#exercise-1-the-serializer-with-limits">Exercise 1 — The serializer with limits</a></li><li><a id="toc-exercise-2-the-layers-in-action" href="#exercise-2-the-layers-in-action">Exercise 2 — The layers in action</a></li><li><a id="toc-exercise-3-the-living-contract" href="#exercise-3-the-living-contract">Exercise 3 — The living contract</a></li><li><a id="toc-exercise-4-the-contract-as-a-test" href="#exercise-4-the-contract-as-a-test">Exercise 4 — The contract as a test</a></li><li><a id="toc-submit" href="#submit">Submit</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p>DRF + <code>pip install drf-spectacular</code>. Do not look at <a href="../../../../en/lessons/15-validation-openapi/solutions/">solutions.md</a> before submitting.</p></blockquote>
+<h2 id="exercise-1-the-serializer-with-limits">Exercise 1 — The serializer with limits</h2>
+<ol><li>Write the full <code>ReserveInputSerializer</code> (event UUID, seats 1-8 with sector/row/number, optional write_only promo_code).</li><li>Test from the shell with <code>serializer.is_valid()</code>: 0 seats, 9 seats, malformed seats, nonexistent uuid. Useful messages in every case?</li><li>Add <code>validate_event</code> checking existence (shape/reference) and justify why &quot;past event&quot; (business) goes in the service and not here.</li></ol>
+<h2 id="exercise-2-the-layers-in-action">Exercise 2 — The layers in action</h2>
+<ol><li>Send a POST with malformed JSON, another with wrong types and another with impossible business (seat taken). Document which layer answers each and with which status.</li><li>Move (hypothetically) the &quot;seat free&quot; check into the serializer: which race do you reintroduce? (connect it with 10).</li></ol>
+<h2 id="exercise-3-the-living-contract">Exercise 3 — The living contract</h2>
+<ol><li>Install drf-spectacular, publish <code>/api/schema/</code> and <code>/api/docs/</code>. Download the YAML and review what it guessed wrong (undocumented responses, ambiguous request bodies).</li><li>Annotate <code>@extend_schema</code> on your 3 most complex endpoints (reserve, webhook, card redeem) with documented request/responses/errors.</li><li>Add <code>spectacular --fail-on-warn</code> to the pipeline (or a local script) and make it pass.</li></ol>
+<h2 id="exercise-4-the-contract-as-a-test">Exercise 4 — The contract as a test</h2>
+<ol><li>Write a test that: calls your reserve endpoint, takes the JSON response and validates that its status/structure matches the schema&#x27;s declaration (minimum: status code and body keys).</li><li>Extract the schema&#x27;s <code>examples</code> and validate a real response against the example (by hand or with jsonschema). How many times have you seen docs that lie? This test is the vaccine.</li></ol>
+<hr class="prose__hr">
+<h2 id="submit">Submit</h2>
+<p>Paste the serializer, the trimmed schema and the CI results. Next: <strong>Lesson 16 — gRPC, GraphQL, WebSockets/SSE</strong>.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/14-idempotency-versioning/"><span class="lesson-pager__dir">Previous</span>Lesson 14 — Idempotency and versioning</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/16-grpc-graphql-websockets/"><span class="lesson-pager__dir">Next</span>Lesson 16 — gRPC, GraphQL, WebSockets and SSE</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

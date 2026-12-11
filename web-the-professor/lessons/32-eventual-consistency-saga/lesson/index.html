@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 32 — Consistencia eventual y saga · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 32: Consistencia eventual y saga. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="32-eventual-consistency-saga" data-doc="lesson">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/32-eventual-consistency-saga/lesson/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/32-eventual-consistency-saga/lesson/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Procesamiento asíncrono y mensajería</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 32</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 6 · Procesamiento asíncrono y mensajería</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 32 — Consistencia eventual y saga</h1>
+      <p class="doc__lede">El pago, la reserva y el correo: tres sistemas, una historia coherente.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab is-active" href="../../../lessons/32-eventual-consistency-saga/lesson/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab" href="../../../lessons/32-eventual-consistency-saga/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab" href="../../../lessons/32-eventual-consistency-saga/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-objetivos" href="#objetivos">Objetivos</a></li><li><a id="toc-1-fuerte-donde-importa-eventual-donde-no" href="#1-fuerte-donde-importa-eventual-donde-no">1. Fuerte donde importa, eventual donde no</a></li><li><a id="toc-2-la-saga-de-compra-orquestacion-sobre-coreografia" href="#2-la-saga-de-compra-orquestacion-sobre-coreografia">2. La saga de compra: orquestación sobre coreografía</a></li><li><a id="toc-3-el-borde-remoto-si-no-y-no-se" href="#3-el-borde-remoto-si-no-y-no-se">3. El borde remoto: sí, no y NO SÉ</a></li><li><a id="toc-4-compensaciones-el-deshacer-que-si-existe" href="#4-compensaciones-el-deshacer-que-si-existe">4. Compensaciones: el deshacer que sí existe</a></li><li><a id="toc-5-el-diagrama-completo-y-las-garantias-resultantes" href="#5-el-diagrama-completo-y-las-garantias-resultantes">5. El diagrama completo y las garantías resultantes</a></li><li><a id="toc-autoevaluacion" href="#autoevaluacion">Autoevaluación</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p><strong>Stack:</strong> Django/DRF · <strong>Proyecto:</strong> TicketFlow <strong>Estado:</strong> Publicada — cierre del módulo de procesamiento asíncrono <strong>Prerrequisito:</strong> <a href="../../../lessons/31-scheduled-jobs-batches/lesson/">Lección 31 — Tareas programadas y lotes</a></p></blockquote>
+<hr class="prose__hr">
+<h2 id="objetivos">Objetivos</h2>
+<ol><li>Distinguir consistencia fuerte (transacción local, 10) de eventual, y definir QUÉ es consistente al final en TicketFlow.</li><li>Orquestar la saga de compra: pago + reserva + email con compensaciones cuando un paso remoto ya no se puede deshacer con rollback.</li><li>Manejar los tres estados del borde remoto (sí/no/no-sé) con timeouts y reconocimiento por evento.</li></ol>
+<hr class="prose__hr">
+<h2 id="1-fuerte-donde-importa-eventual-donde-no">1. Fuerte donde importa, eventual donde no</h2>
+<p>La transacción de Postgres (10) da consistencia FUERTE dentro de una BD: reserva + asientos + outbox son atómicos. Pero el pago vive en la pasarela y el email en SMTP: no hay rollback en sistemas ajenos. La decisión de arquitectura es elegir qué es fuerte y qué es eventual: <strong>el dinero y el inventario son fuertes</strong> (transacción local + locks); <strong>las notificaciones y los reportes son eventuales</strong> (el email llega 30 s después; el dashboard, 2 min). &quot;Eventual&quot; no es &quot;espera y reza&quot;: es una garantía con convergencia definida — si no hay fallo permanente, el estado converge (los reintentos de la 29-30); si lo hay, la alerta (46) dispara la reparación humana.</p>
+<p>La trampa del principiante: hacer eventuales cosas que el usuario espera (la disponibilidad al comprar) o fuertes cosas imposibles (confirmar la reserva en la MISMA transacción que cobra la pasarela — dos recursos, sin transacción distribuida; por eso existe la saga).</p>
+<h2 id="2-la-saga-de-compra-orquestacion-sobre-coreografia">2. La saga de compra: orquestación sobre coreografía</h2>
+<p>Una saga es la secuencia de transacciones locales con compensaciones: cada paso remoto tiene su deshacer (o su aceptación del hecho). Dos estilos: <strong>coreografía</strong> (cada servicio reacciona a eventos, nadie manda) y <strong>orquestación</strong> (un orquestador conoce la historia y manda comandos). TicketFlow elige orquestación para la compra (la historia tiene estados y plazos legales: el usuario ve &quot;tu reserva se confirmará en breve&quot;) y coreografía para lo periférico (analytics, emails informativos reaccionan al stream de la 30).</p>
+<figure class="prose__code"><pre><code>ESTADOS:  PENDING → PAID → CONFIRMED
+                     ↘ PAYMENT_FAILED → (compensación) → EXPIRED/CANCELLED
+
+Orquestador (servicio Django, transacciones locales):
+1. reservar (TX local: asientos+outbox)                    [fuerte, 10]
+2. cobrar en pasarela (comando remoto, intent.id idempotente, 14)
+3. al recibir PaymentSucceeded (evento, 25) → CONFIRMED + email + webhooks (on_commit, 29)
+4. si PaymentFailed → compensar: liberar asientos + email &quot;prueba otro método&quot;</code></pre></figure>
+<p>El orquestador NO es un microservicio: es un servicio Django con una tabla de estados (<code>PurchaseSaga</code>: saga_id, reserva, intent_id, estado, intentos). Persistente, no en memoria: el proceso puede morir y otro retoma (la tabla es la verdad, el estilo stateless del 55).</p>
+<h2 id="3-el-borde-remoto-si-no-y-no-se">3. El borde remoto: sí, no y NO SÉ</h2>
+<p>El paso remoto tiene tres resultados, no dos: éxito, fallo claro, y <strong>no sé</strong> (timeout: ¿cobró o no?). El manejo del &quot;no sé&quot; es la diferencia entre un backend adulto y una pesadilla de soporte:</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">def</span> ejecutar_paso(<span class="tok-kw">self</span>, comando) -&gt; Outcome:
+    <span class="tok-kw">try</span>:
+        <span class="tok-kw">return</span> <span class="tok-kw">self</span>.gateway.cobrar(comando)           <span class="tok-com"># SUCCEEDED | DECLINED</span>
+    <span class="tok-kw">except</span> GatewayTimeout:
+        <span class="tok-com"># NO SÉ: NO compensar todavía (podría haber cobrado)</span>
+        <span class="tok-kw">return</span> Outcome.UNKNOWN</code></pre></figure>
+<p>Reglas del UNKNOWN: (1) nunca compensar en ciego — liberar asientos de una reserva cuyo cargo SÍ entró es regalar dinero y asiento; (2) preguntar: <code>GET /charges/{intent.id}</code> (la pasarela responde el estado final, por eso el intent.id es idempotente, 14); (3) si sigue sin saberse, reintentar la consulta con backoff (30) hasta el plazo máximo, y ahí sí compensar con registro auditable (el ledger de la 08 deja la pista). El timeout SIEMPRE se define por operación (la 54 lo sistematiza): sin timeout, el &quot;no sé&quot; es eterno.</p>
+<h2 id="4-compensaciones-el-deshacer-que-si-existe">4. Compensaciones: el deshacer que sí existe</h2>
+<p>La compensación no borra el pasado: añade un hecho inverso. El cargo no se &quot;borra&quot;: se REEMBOLSA (ledger: dos entradas, la 08); la reserva no se des-configura: pasa a CANCELLED con motivo <code>saga_compensated</code>. Reglas de las compensaciones:</p>
+<ul><li><strong>Idempotentes</strong> (pueden ejecutarse dos veces: el reembolso con el mismo intent/clave no duplica, 14).</li><li><strong>Con orden inverso al de ejecución</strong> (si cobraste y reservaste, compensa reembolsando y liberando — la pila).</li><li><strong>Registradas como eventos</strong> (<code>RefundIssued</code>, <code>ReservationExpired</code>) para que los consumidores periféricos (emails, analytics) converjan sin orquestación (30).</li><li><strong>Con plazo</strong>: la compensación pendiente es un estado visible (<code>compensation_pending</code>) que el job diario (31) persigue y alerta si envejece.</li></ul>
+<h2 id="5-el-diagrama-completo-y-las-garantias-resultantes">5. El diagrama completo y las garantías resultantes</h2>
+<figure class="prose__code"><pre><code>                ┌────────────────────────────────────────────┐
+                │  PurchaseSaga (tabla: estado, intentos)    │
+                └────────────────────────────────────────────┘
+   comando         │ evento (stream, 30)          comando
+        ┌──────────┴──────────┐               ┌───────────┴──────────┐
+   Pasarela ──PaymentSucceeded──▶ CONFIRMED │  Pasarela (cobro)    │
+        │        (webhook 17 / poll)          │  timeout → UNKNOWN   │
+        ▼                                     │  → GET intent → fix  │
+   PaymentFailed ──▶ compensar (refund + liberar + email)            │</code></pre></figure>
+<p>Garantías que el sistema ofrece al negocio: la reserva y los asientos son fuertes (10); el pago converge (el intent responde sí/no con consulta de reconciliación); los emails/webhooks son eventuales con at-least-once + dedup (29/30); la saga entera es observable (cada transición es evento + métrica, 46) y reanudable (la tabla sobrevive reinicios). Lo que NO ofrece: atomicidad global entre BD y pasarela — nadie la ofrece; la saga es la respuesta honesta.</p>
+<hr class="prose__hr">
+<h2 id="autoevaluacion">Autoevaluación</h2>
+<ol><li>¿Qué eliges hacer fuerte y qué eventual en TicketFlow, y qué significa &quot;convergencia definida&quot; para lo eventual?</li><li>Orquestación vs coreografía: ¿por qué la compra se orquesta y los emails se coreografían?</li><li>Los tres resultados del borde remoto: ¿qué JAMÁS se hace ante UNKNOWN y cuál es la secuencia correcta?</li><li>¿Por qué la compensación es un hecho inverso y no un borrado? Enumera sus 4 reglas.</li><li>¿Qué garantiza la tabla PurchaseSaga que la memoria del proceso no, y qué pasa cuando el worker muere a mitad de saga?</li></ol>
+<p>Continúa con los <a href="../../../lessons/32-eventual-consistency-saga/exercises/">ejercicios</a>. Las <a href="../../../lessons/32-eventual-consistency-saga/solutions/">solutions.md</a> solo tras intentarlo.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/31-scheduled-jobs-batches/"><span class="lesson-pager__dir">Anterior</span>Lección 31 — Tareas programadas y lotes</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/33-unit-testing/"><span class="lesson-pager__dir">Siguiente</span>Lección 33 — Pruebas unitarias bien hechas</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

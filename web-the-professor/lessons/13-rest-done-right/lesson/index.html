@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 13 — REST bien hecho · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 13: REST bien hecho. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="13-rest-done-right" data-doc="lesson">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/13-rest-done-right/lesson/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/13-rest-done-right/lesson/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Diseño de APIs</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 13</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 3 · Diseño de APIs</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 13 — REST bien hecho</h1>
+      <p class="doc__lede">Recursos, verbos, errores consistentes, paginación, filtros y ordenación.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab is-active" href="../../../lessons/13-rest-done-right/lesson/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab" href="../../../lessons/13-rest-done-right/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab" href="../../../lessons/13-rest-done-right/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-objetivos" href="#objetivos">Objetivos</a></li><li><a id="toc-1-recursos-sustantivos-en-plural-jerarquia-corta" href="#1-recursos-sustantivos-en-plural-jerarquia-corta">1. Recursos: sustantivos en plural, jerarquía corta</a></li><li><a id="toc-2-errores-un-formato-todos-los-endpoints" href="#2-errores-un-formato-todos-los-endpoints">2. Errores: un formato, todos los endpoints</a></li><li><a id="toc-3-paginacion-filtros-y-ordenacion" href="#3-paginacion-filtros-y-ordenacion">3. Paginación, filtros y ordenación</a></li><li><a id="toc-4-identidad-publica-uuids-fuera-enteros-dentro" href="#4-identidad-publica-uuids-fuera-enteros-dentro">4. Identidad pública: UUIDs fuera, enteros dentro</a></li><li><a id="toc-5-contrato-antes-que-suerte-openapi-adelantado" href="#5-contrato-antes-que-suerte-openapi-adelantado">5. Contrato antes que suerte: OpenAPI adelantado</a></li><li><a id="toc-6-cabeceras-la-mitad-oculta-del-contrato-rest" href="#6-cabeceras-la-mitad-oculta-del-contrato-rest">6. Cabeceras: la mitad oculta del contrato REST</a></li><li><a id="toc-7-idempotencia-de-los-verbos-por-la-practica" href="#7-idempotencia-de-los-verbos-por-la-practica">7. Idempotencia de los verbos, por la práctica</a></li><li><a id="toc-autoevaluacion" href="#autoevaluacion">Autoevaluación</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p><strong>Stack:</strong> Django REST Framework · <strong>Proyecto:</strong> TicketFlow <strong>Estado:</strong> Publicada <strong>Prerrequisito:</strong> <a href="../../../lessons/12-nosql/lesson/">Lección 12 — NoSQL</a></p></blockquote>
+<hr class="prose__hr">
+<h2 id="objetivos">Objetivos</h2>
+<ol><li>Diseñar la API de TicketFlow como recursos consistentes (nombres, jerarquía, verbos).</li><li>Definir un formato de error único (RFC 7807) que el frontend pueda tratar como contrato.</li><li>Paginar, filtrar y ordenar con criterio (offset vs cursor).</li><li>Decidir identidad pública: UUIDs expuestos, IDs internos nunca.</li></ol>
+<hr class="prose__hr">
+<h2 id="1-recursos-sustantivos-en-plural-jerarquia-corta">1. Recursos: sustantivos en plural, jerarquía corta</h2>
+<figure class="prose__code"><pre><code>GET    /api/events/                    listado público
+POST   /api/events/                    (organizador) crear
+GET    /api/events/{uuid}/             detalle
+PATCH  /api/events/{uuid}/             editar parcial
+GET    /api/events/{uuid}/seats/       asientos de un evento
+GET    /api/events/{uuid}/availability/  disponibilidad (cacheada)
+POST   /api/reservations/              crear reserva (los asientos van en el cuerpo)
+GET    /api/reservations/{uuid}/       mi reserva
+DELETE /api/reservations/{uuid}/       cancelar (idempotente)
+POST   /api/reservations/{uuid}/payments/  iniciar pago de esa reserva
+POST   /api/payments/webhook/          webhook de la pasarela</code></pre></figure>
+<p>Reglas del oficio: <strong>verbos en el body, no en la ruta</strong> (la acción es el verbo HTTP; si de verdad es una acción de dominio, sub-recurso o POST corto como <code>/payments/webhook/</code>); <strong>sin verbos tipo /getEvents/</strong>; <strong>anidación máxima 1 nivel</strong> (más profundo = URLs frágiles); <strong>plurales</strong> consistentes.</p>
+<h2 id="2-errores-un-formato-todos-los-endpoints">2. Errores: un formato, todos los endpoints</h2>
+<p>RFC 7807 (<code>application/problem+json</code>) — el contrato de error:</p>
+<figure class="prose__code"><span class="prose__code-lang">json</span><pre><code>{
+  <span class="tok-var">&quot;type&quot;</span>: <span class="tok-str">&quot;https://docs.ticketflow.app/errors/seat-already-reserved&quot;</span>,
+  <span class="tok-var">&quot;title&quot;</span>: <span class="tok-str">&quot;El asiento ya está reservado&quot;</span>,
+  <span class="tok-var">&quot;status&quot;</span>: <span class="tok-num">409</span>,
+  <span class="tok-var">&quot;detail&quot;</span>: <span class="tok-str">&quot;El asiento A-12 acaba de reservarse por otra persona&quot;</span>,
+  <span class="tok-var">&quot;instance&quot;</span>: <span class="tok-str">&quot;/api/reservations/&quot;</span>,
+  <span class="tok-var">&quot;errors&quot;</span>: [{<span class="tok-var">&quot;field&quot;</span>: <span class="tok-str">&quot;seats&quot;</span>, <span class="tok-var">&quot;index&quot;</span>: <span class="tok-num">1</span>, <span class="tok-var">&quot;code&quot;</span>: <span class="tok-str">&quot;taken&quot;</span>}]
+}</code></pre></figure>
+<p>En DRF: un exception handler centralizado (Lección 26 lo sistematiza; aquí el diseño): todo error —validación de serializer, negocio, auth— sale con esta forma. <code>type</code> es un URI documentado (el frontend puede mapear códigos a textos/iconos); <code>errors</code> lleva el detalle por campo. Los códigos HTTP correctos (Lección 01) + este cuerpo = contrato completo.</p>
+<h2 id="3-paginacion-filtros-y-ordenacion">3. Paginación, filtros y ordenación</h2>
+<ul><li><strong>Offset</strong> (<code>?page=2&amp;page_size=25</code>): simple, pero salta filas si insertan mientras paginas, y <code>page=99999</code> es caro (OFFSET escanea). Para paneles de admin: suficiente.</li><li><strong>Cursor</strong> (<code>?cursor=eyJpZCI6MTIzfQ</code>): estable ante inserciones y O(1) por página; opaco y solo-adelante. Para listados públicos de alto tráfico (feed de eventos): el correcto.</li><li><strong>Filtros</strong>: <code>?state=PUBLISHED&amp;starts_after=2027-01-01</code> — nombres de campo reales, sin DSL inventado; <code>django-filter</code> lo estandariza. Rango: <code>_after/_before</code> mejor que <code>_min/_max</code> cuando es temporal.</li><li><strong>Orden</strong>: <code>?ordering=-starts_at</code> con lista blanca de campos (nunca <code>ordering=; DROP</code> — el serializer no es SQL, pero el whitelist es higiene).</li></ul>
+<h2 id="4-identidad-publica-uuids-fuera-enteros-dentro">4. Identidad pública: UUIDs fuera, enteros dentro</h2>
+<p>La API expone <code>uuid</code> (no secuencial: no filtra volumen de negocio ni permite enumerar recursos); la PK entera queda interna. En DRF: <code>lookup_field = &quot;uuid&quot;</code> en el router/viewset, y <code>SERIALIZE</code> el uuid, no el id. Bonus de seguridad por oscuridad justificada: enumerar reservas ajenas probando IDs consecutivos deja de ser viable (la auth de la 18-21 es la barrera real; esto es higiene).</p>
+<h2 id="5-contrato-antes-que-suerte-openapi-adelantado">5. Contrato antes que suerte: OpenAPI adelantado</h2>
+<p>Con <code>drf-spectacular</code>, el schema OpenAPI se genera del código: los 15/26 consolidan esta práctica (validación y errores centralizados). Desde hoy: cada endpoint nuevo de TicketFlow se añade con su serializer documentado — el contrato se despliega con el código, no se escribe a mano después.</p>
+<h2 id="6-cabeceras-la-mitad-oculta-del-contrato-rest">6. Cabeceras: la mitad oculta del contrato REST</h2>
+<p>El REST que se diseña en el cuerpo ignora que muchas decisiones viven en CABECERAS — y son parte del contrato exactamente igual:</p>
+<div class="prose__table-wrap"><table><thead><tr><th scope="col">Cabecera</th><th scope="col">Qué promete</th><th scope="col">Lección que la explota</th></tr></thead><tbody><tr><td><code>ETag</code> / <code>If-None-Match</code></td><td>&quot;si no cambió, 304 sin body&quot;</td><td>38/39: ahorro de ancho en el browse</td></tr><tr><td><code>Vary: Accept-Encoding</code></td><td>&quot;la respuesta depende del encoding&quot;</td><td>39: el caché no sirve comprimido a quien no lo pide</td></tr><tr><td><code>Cache-Control</code></td><td>&quot;quién puede cachear y hasta cuándo&quot;</td><td>38: public para el catálogo, no-store para lo personal</td></tr><tr><td><code>Retry-After</code></td><td>&quot;cuándo vale la pena reintentar&quot;</td><td>26/54: el 429 y el 503 se acompañan de segundos</td></tr><tr><td><code>X-Request-ID</code></td><td>&quot;el hilo de esta petición&quot;</td><td>45: el trace_id que el cliente puede reportar</td></tr><tr><td><code>X-RateLimit-Remaining</code></td><td>&quot;cuántas peticiones le quedan&quot;</td><td>23: el cliente ajusta su ritmo sin recibir 429</td></tr><tr><td><code>Location</code></td><td>&quot;dónde quedó el recurso creado&quot;</td><td>14: el 202 del pago apunta al endpoint de estado</td></tr></tbody></table></div>
+<p>Las dos reglas del proyecto: (1) si una cabecera cambia el comportamiento del cliente, entra en el test de contrato (35: los headers se verifican como el body); (2) <code>Location</code> en el 201 SIEMPRE — el cliente que crea no adivina la URL del recurso nuevo.</p>
+<h2 id="7-idempotencia-de-los-verbos-por-la-practica">7. Idempotencia de los verbos, por la práctica</h2>
+<p>La tabla de verbos con su promesa de idempotencia (la que hace posible el retry de la 54): <code>GET</code> idempotente y seguro (no cambia nada); <code>PUT</code> idempotente (la misma entidad, el mismo resultado); <code>DELETE</code> idempotente (borrar lo ya borrado → 404 o 204, pero el estado final es el mismo); <code>POST</code> NO idempotente (por eso el Idempotency-Key de la 14 existe); <code>PATCH</code> depende del tipo de parche (un <code>SET status=X</code> es idempotente; un incremento NO). El diseño de TicketFlow respeta la tabla: el cobro es POST con clave de idempotencia; la cancelación de reserva es DELETE sobre la reserva (idempotente: cancelar dos veces no doble-cancela) — y el job de la 29 puede reintentarla sin miedo.</p>
+<hr class="prose__hr">
+<h2 id="autoevaluacion">Autoevaluación</h2>
+<ol><li>¿Por qué <code>POST /api/reservations/</code> con asientos en el cuerpo y no <code>POST /api/events/{id}/reserve/</code>? ¿Cuándo sí justificarías el sub-recurso de acción?</li><li>¿Qué gana el frontend con <code>type</code> (URI) en cada error, además del <code>title</code>?</li><li>Un listado público tendrá picos de 100 rps y crece sin fin: ¿offset o cursor y por qué?</li><li>¿Qué ataca el uso de UUIDs públicos y por qué NO sustituye a la autenticación/autorización?</li><li>¿Por qué el whitelist de campos de <code>ordering</code> es obligatorio aunque DRF escape el parámetro?</li></ol>
+<p>Continúa con los <a href="../../../lessons/13-rest-done-right/exercises/">ejercicios</a>. Las <a href="../../../lessons/13-rest-done-right/solutions/">soluciones</a> solo tras intentarlo.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/12-nosql/"><span class="lesson-pager__dir">Anterior</span>Lección 12 — NoSQL</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/14-idempotency-versioning/"><span class="lesson-pager__dir">Siguiente</span>Lección 14 — Idempotencia y versionado</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

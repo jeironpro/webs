@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 40 — Exercises: Docker · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 40: Docker. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="40-docker" data-doc="exercises">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/40-docker/exercises/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/40-docker/exercises/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Deployment and operations</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 40</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 9 · Deployment and operations</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 40 — Docker</h1>
+      <p class="doc__lede">Images, multi-stage Dockerfiles and compose for TicketFlow development.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab" href="../../../../en/lessons/40-docker/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab is-active" href="../../../../en/lessons/40-docker/exercises/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab" href="../../../../en/lessons/40-docker/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-exercise-1-the-dockerfile" href="#exercise-1-the-dockerfile">Exercise 1 — The Dockerfile</a></li><li><a id="toc-exercise-2-the-secret-and-the-cve" href="#exercise-2-the-secret-and-the-cve">Exercise 2 — The secret and the CVE</a></li><li><a id="toc-exercise-3-the-compose" href="#exercise-3-the-compose">Exercise 3 — The compose</a></li><li><a id="toc-exercise-4-migrations-at-boot" href="#exercise-4-migrations-at-boot">Exercise 4 — Migrations at boot</a></li><li><a id="toc-exercise-5-the-production-image" href="#exercise-5-the-production-image">Exercise 5 — The production image</a></li><li><a id="toc-submit" href="#submit">Submit</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p>TicketFlow&#x27;s image, grown up. No <a href="../../../../en/lessons/40-docker/solutions/">solutions.md</a> before submitting.</p></blockquote>
+<h2 id="exercise-1-the-dockerfile">Exercise 1 — The Dockerfile</h2>
+<ol><li>Write the complete multi-stage Dockerfile (builder + runtime, non-root user, healthcheck) and compare against your previous image: <code>docker images</code> — how many MB did it save?</li><li>The non-root user: run <code>docker run --rm ticketflow whoami</code> (expected: uid 10001) and demonstrate it CANNOT write to <code>/usr</code> (<code>docker run --rm ticketflow touch /usr/x</code> → Permission denied). Why does this matter with 22 in hand?</li><li>Reproducibility: build twice and compare the image IDs. Change ONE code comment and rebuild: does the hash change? Which layer got invalidated and which survived (docker build with the cached-steps output)?</li></ol>
+<h2 id="exercise-2-the-secret-and-the-cve">Exercise 2 — The secret and the CVE</h2>
+<ol><li>The secret test: <code>docker history ticketflow --no-trunc | grep -iE &quot;secret|password|key&quot;</code> → empty? And add the <code>.dockerignore</code> (<code>.env*</code>, <code>.git</code>, <code>tests/</code>, <code>db.sqlite3</code>). Break it on purpose: do a <code>COPY..</code> WITHOUT the dockerignore with a <code>.env</code> present and find the secret with <code>docker export</code>/<code>docker history</code>. Document the finding.</li><li>The scan: <code>trivy image ticketflow:latest</code> (or <code>docker scout cves</code>). List the base layer&#x27;s top 3 CVEs. Which one is &quot;real&quot; (exploitable in your context) and which is noise? Write the triage criterion in 3 lines.</li><li>The pinned digest: change <code>python:3.12-slim</code> to <code>python:3.12-slim@sha256:...</code> (your current version&#x27;s digest) and verify the build stays identical. Which disaster does pinning avoid?</li></ol>
+<h2 id="exercise-3-the-compose">Exercise 3 — The compose</h2>
+<ol><li>Assemble the complete compose (db, redis, web, worker, beat with healthchecks and <code>service_healthy</code>) and bring it up: <code>docker compose up</code> — paste the boot log showing web WAITED for db&#x27;s health.</li><li>Hot-reload: edit a view from your editor and verify runserver reloads inside the container (the bind mount). Then: edit <code>requirements.txt</code> and rebuild: did the pip cache survive a code change? (the COPY order).</li><li>The worker on the same image: <code>docker compose run --rm worker shell</code> — a shell inside the full environment (DB, Redis). What do you use it for day to day (24&#x27;s shell without a request)?</li></ol>
+<h2 id="exercise-4-migrations-at-boot">Exercise 4 — Migrations at boot</h2>
+<ol><li>Break it on purpose: <code>command: sh -c &quot;python manage.py migrate &amp;&amp; runserver&quot;</code> and scale <code>docker compose up --scale web=3</code>. Watch the 3 migrates compete (logs). Which lock saved it from corrupting (10), and what annoyance does it generate?</li><li>The grown-up pattern: remove migrate from web, run <code>docker compose run --rm web python manage.py migrate</code> ONCE (the deployment&#x27;s job) and then scale to 3 replicas: clean boots with no migrate.</li><li>The clean-boot proof: kill web (docker compose restart web) and time until the first 200 on /healthz/. What does the boot wait for, and what doesn&#x27;t it wait for?</li></ol>
+<h2 id="exercise-5-the-production-image">Exercise 5 — The production image</h2>
+<ol><li>Size: list the top 5 directories with <code>docker export | du</code> (or dive if you have it): what is heaviest and what would you shave? Is the effort worth it (distroless for real, or is slim enough)?</li><li>The E2E compose (35): reuse the compose with <code>command: pytest tests/e2e</code> and a data seed: how long does the full environment take from zero (build+up+ready)? The metric deciding whether E2E runs on every PR (41).</li><li>Write the ADR (48) &quot;TicketFlow&#x27;s image&quot;: multi-stage slim, non-root user, pinned digest, config per environment. The 3 reasons and the discarded alternative (one giant image? a base VM?). 10 lines.</li></ol>
+<hr class="prose__hr">
+<h2 id="submit">Submit</h2>
+<p>Paste the Dockerfile with its MB, the non-root and secret evidence, the service_healthy log and the image ADR. Next: <strong>Lesson 41 — CI/CD</strong>.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/39-connection-pools-pagination/"><span class="lesson-pager__dir">Previous</span>Lesson 39 — Pools, pagination and compression</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/41-ci-cd/"><span class="lesson-pager__dir">Next</span>Lesson 41 — CI/CD</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

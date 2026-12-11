@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 18 — Sesiones frente a tokens · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 18: Sesiones frente a tokens. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="18-sessions-vs-tokens" data-doc="lesson">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/18-sessions-vs-tokens/lesson/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/18-sessions-vs-tokens/lesson/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Autenticación y seguridad</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 18</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 4 · Autenticación y seguridad</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 18 — Sesiones frente a tokens</h1>
+      <p class="doc__lede">JWT y sus riesgos, refresh tokens y qué encaja mejor con cada cliente.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab is-active" href="../../../lessons/18-sessions-vs-tokens/lesson/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab" href="../../../lessons/18-sessions-vs-tokens/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab" href="../../../lessons/18-sessions-vs-tokens/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-objetivos" href="#objetivos">Objetivos</a></li><li><a id="toc-1-las-dos-familias" href="#1-las-dos-familias">1. Las dos familias</a></li><li><a id="toc-2-simplejwt-en-ticketflow" href="#2-simplejwt-en-ticketflow">2. SimpleJWT en TicketFlow</a></li><li><a id="toc-3-donde-vive-el-token-la-decision-xss" href="#3-donde-vive-el-token-la-decision-xss">3. Dónde vive el token (la decisión XSS)</a></li><li><a id="toc-4-la-eleccion-de-ticketflow-y-su-porque" href="#4-la-eleccion-de-ticketflow-y-su-porque">4. La elección de TicketFlow (y su porqué)</a></li><li><a id="toc-autoevaluacion" href="#autoevaluacion">Autoevaluación</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p><strong>Stack:</strong> DRF · <strong>Proyecto:</strong> TicketFlow <strong>Estado:</strong> Publicada — apertura del módulo de seguridad <strong>Prerrequisito:</strong> <a href="../../../lessons/17-webhooks/lesson/">Lección 17 — Webhooks</a></p></blockquote>
+<hr class="prose__hr">
+<h2 id="objetivos">Objetivos</h2>
+<ol><li>Comparar sesión-servidor y token-stateless con su impacto real (revocación, escala, CSRF/XSS).</li><li>Implementar auth por token con refresh en DRF (SimpleJWT) y decidir dónde vive el token en el frontend.</li><li>Elegir la autenticación de TicketFlow con argumentos de entrevista.</li></ol>
+<hr class="prose__hr">
+<h2 id="1-las-dos-familias">1. Las dos familias</h2>
+<p><strong>Sesión con cookie</strong> (Django default): el servidor guarda el estado (tabla session), el cliente lleva solo un ID opaco en cookie <code>HttpOnly</code>. Revocación: borrar la fila — instantánea. Escala: sesiones en BD/Redis compartidos (o sticky sessions, a evitar).</p>
+<p><strong>Token stateless</strong> (JWT): el servidor firma {user_id, exp, scopes}; no guarda nada. Cada request valida la firma. Revocación: NO trivial (el token vive hasta expirar) → se mitiga con expiraciones cortas + refresh token + blacklist (que ya es estado: admitirlo). Escala: cualquier pod valida sin consulta compartida.</p>
+<div class="prose__table-wrap"><table><thead><tr><th scope="col"></th><th scope="col">Cookie sesión</th><th scope="col">JWT access+refresh</th></tr></thead><tbody><tr><td>Revocación inmediata</td><td>trivial</td><td>solo con blacklist/rotación</td></tr><tr><td>Escala horizontal</td><td>estado compartido</td><td>sin estado</td></tr><tr><td>CSRF</td><td>riesgo (mitigar SameSite/token)</td><td>si va en header, inmune</td></tr><tr><td>XSS</td><td>cookie HttpOnly roba poco</td><td>token en JS roba todo</td></tr><tr><td>Apps móviles</td><td>cookies meh</td><td>nativo</td></tr></tbody></table></div>
+<p>El mito a desmontar en entrevistas: &quot;JWT = sin estado = mejor&quot;. El access token corto + refresh revocable + blacklist = estado en el servidor de vuelta. La pregunta real es <strong>dónde quieres el estado y qué revocas</strong>: comprar entradas con dinero revocable gana la sesión/cookie para la web; tokens para móviles y APIs de terceros.</p>
+<h2 id="2-simplejwt-en-ticketflow">2. SimpleJWT en TicketFlow</h2>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code>REST_FRAMEWORK[<span class="tok-str">&quot;DEFAULT_AUTHENTICATION_CLASSES&quot;</span>] = [
+    <span class="tok-str">&quot;rest_framework_simplejwt.authentication.JWTAuthentication&quot;</span>,
+]
+
+SIMPLE_JWT = {
+    <span class="tok-str">&quot;ACCESS_TOKEN_LIFETIME&quot;</span>: timedelta(minutes=<span class="tok-num">10</span>),   <span class="tok-com"># corto: el daño de un robo expira</span>
+    <span class="tok-str">&quot;REFRESH_TOKEN_LIFETIME&quot;</span>: timedelta(days=<span class="tok-num">7</span>),
+    <span class="tok-str">&quot;ROTATE_REFRESH_TOKENS&quot;</span>: <span class="tok-kw">True</span>,                    <span class="tok-com"># cada refresh emite refresh nuevo</span>
+    <span class="tok-str">&quot;BLACKLIST_AFTER_ROTATION&quot;</span>: <span class="tok-kw">True</span>,                 <span class="tok-com"># el viejo muere: revocable</span>
+}</code></pre></figure>
+<p>Endpoints: <code>POST /api/auth/token/</code> (login), <code>POST /api/auth/token/refresh/</code>. El payload mínimo: <code>user_id</code>, <code>exp</code>; <strong>nada de datos sensibles</strong> (el JWT es legible en base64, firma ≠ cifrado).</p>
+<h2 id="3-donde-vive-el-token-la-decision-xss">3. Dónde vive el token (la decisión XSS)</h2>
+<ul><li><strong>localStorage</strong>: cómodo pero todo JS (incluido un XSS de terceros en tu bundle) lo lee y lo exporta.</li><li><strong>Cookie HttpOnly + SameSite</strong>: el JS no la lee; CSRF se mitiga con SameSite=Lax/Strict (la 01). El access token en cookie HttpOnly corta el robo por XSS.</li><li><strong>Memoria del SPA + refresh en HttpOnly cookie</strong>: el patrón moderno — access en memoria (muere con la pestaña), refresh silencioso vía cookie HttpOnly rotada. Un XSS roba el access de la sesión viva (no el refresh de larga vida).</li></ul>
+<p>Regla: refresh token <strong>siempre</strong> HttpOnly cookie con rotación y blacklist; access corto en memoria o cookie HttpOnly. localStorage solo si el threat model lo acepta explícitamente.</p>
+<h2 id="4-la-eleccion-de-ticketflow-y-su-porque">4. La elección de TicketFlow (y su porqué)</h2>
+<p>Web + móvil sobre la misma API: <strong>JWT corto + refresh rotado en cookie HttpOnly</strong> para la web; los mismos endpoints sirven al móvil (el móvil guarda el refresh en el keychain del SO, no en localStorage). Sesiones de Django siguen para el admin (<code>/admin/</code>), porque Django las trae reforzadas y es otro canal. Documentar la decisión (ADR-0008 en los ejercicios) vale tanto como implementarla.</p>
+<hr class="prose__hr">
+<h2 id="autoevaluacion">Autoevaluación</h2>
+<ol><li>¿Por qué &quot;JWT elimina el estado del servidor&quot; es a medias mentira cuando hay refresh + blacklist?</li><li>Un XSS entra en tu SPA: ¿qué puede robar con el token en localStorage, en cookie HttpOnly, en memoria + refresh en cookie?</li><li>¿Por qué el access token es de 10 minutos y no de 7 días, y qué equilibra la rotación de refresh?</li><li>¿Por qué el JWT firmado NO es secreto y qué NO debe llevar dentro?</li><li>¿Qué elegirías para <code>/admin/</code> de Django y por qué no hay que cambiarlo?</li></ol>
+<p>Continúa con los <a href="../../../lessons/18-sessions-vs-tokens/exercises/">ejercicios</a>. Las <a href="../../../lessons/18-sessions-vs-tokens/solutions/">solutions.md</a> solo tras intentarlo.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/17-webhooks/"><span class="lesson-pager__dir">Anterior</span>Lección 17 — Webhooks y APIs de terceros</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/19-oauth2-oidc/"><span class="lesson-pager__dir">Siguiente</span>Lección 19 — OAuth2 y OpenID Connect</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

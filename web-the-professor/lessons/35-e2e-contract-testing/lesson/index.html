@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 35 — Pruebas E2E y de contrato · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 35: Pruebas E2E y de contrato. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="35-e2e-contract-testing" data-doc="lesson">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/35-e2e-contract-testing/lesson/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/35-e2e-contract-testing/lesson/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Pruebas</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 35</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 7 · Pruebas</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 35 — Pruebas E2E y de contrato</h1>
+      <p class="doc__lede">El flujo completo de compra bajo prueba y contratos que no se rompen.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab is-active" href="../../../lessons/35-e2e-contract-testing/lesson/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab" href="../../../lessons/35-e2e-contract-testing/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab" href="../../../lessons/35-e2e-contract-testing/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-objetivos" href="#objetivos">Objetivos</a></li><li><a id="toc-1-que-es-e2e-aqui-y-que-no" href="#1-que-es-e2e-aqui-y-que-no">1. Qué es E2E aquí (y qué no)</a></li><li><a id="toc-2-el-catalogo-e2e-pocas-y-valiosas" href="#2-el-catalogo-e2e-pocas-y-valiosas">2. El catálogo E2E: pocas y valiosas</a></li><li><a id="toc-3-estabilidad-el-flakiness-es-un-bug" href="#3-estabilidad-el-flakiness-es-un-bug">3. Estabilidad: el flakiness es un bug</a></li><li><a id="toc-4-pruebas-de-contrato-el-front-falla-antes" href="#4-pruebas-de-contrato-el-front-falla-antes">4. Pruebas de contrato: el front falla antes</a></li><li><a id="toc-5-la-sala-de-maquinas-del-e2e" href="#5-la-sala-de-maquinas-del-e2e">5. La sala de máquinas del E2E</a></li><li><a id="toc-autoevaluacion" href="#autoevaluacion">Autoevaluación</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p><strong>Stack:</strong> Django/DRF · <strong>Proyecto:</strong> TicketFlow <strong>Estado:</strong> Publicada — el flujo de compra completo bajo prueba <strong>Prerrequisito:</strong> <a href="../../../lessons/34-integration-testing/lesson/">Lección 34 — Pruebas de integración</a></p></blockquote>
+<hr class="prose__hr">
+<h2 id="objetivos">Objetivos</h2>
+<ol><li>Cubrir el flujo completo de compra (buscar → reservar → pagar → confirmar → tickets) con pocas pruebas E2E rápidas y estables.</li><li>Fijar los contratos entre equipos con pruebas de consumidor (pact-style) que fallan antes que el front.</li><li>Decidir qué NO probar en E2E: la pirámide se sostiene porque la cúpula es pequeña.</li></ol>
+<hr class="prose__hr">
+<h2 id="1-que-es-e2e-aqui-y-que-no">1. Qué es E2E aquí (y qué no)</h2>
+<p>E2E = el sistema desplegado como en producción (app + Postgres + Redis reales), ejercitado por su interfaz real (HTTP), con las dependencias externas dobladas SOLO en la frontera del negocio (pasarela sandbox, SMTP fake). No es &quot;abrir un navegador con Selenium para comprobar que el botón es azul&quot;: TicketFlow es una API; su E2E es un cliente HTTP que ejecuta la HISTORIA del usuario. La diferencia con la integración (34): allí probabas UNA costura (el lock); aquí la HISTORIA completa — el valor entero: &quot;compro una entrada y llega confirmada&quot;.</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-com"># tests/e2e/test_compra_completa.py</span>
+<span class="tok-kw">def</span> test_compra_feliz(client_api, pasarela_sandbox, mailbox):
+    r1 = client_api.post(<span class="tok-str">&quot;/api/v1/events?city=Madrid&amp;date=2027-03-01&quot;</span>)
+    <span class="tok-kw">assert</span> r1.status_code == <span class="tok-num">200</span>
+    evento = r1.json()[<span class="tok-str">&quot;items&quot;</span>][<span class="tok-num">0</span>]
+
+    r2 = client_api.post(<span class="tok-str">&quot;/api/v1/reservations&quot;</span>, {evento: evento[<span class="tok-str">&quot;id&quot;</span>], <span class="tok-str">&quot;seats&quot;</span>: [<span class="tok-str">&quot;A1&quot;</span>, <span class="tok-str">&quot;A2&quot;</span>]})
+    <span class="tok-kw">assert</span> r2.status_code == <span class="tok-num">201</span>
+    ref = r2.json()[<span class="tok-str">&quot;public_ref&quot;</span>]
+
+    r3 = client_api.post(f<span class="tok-str">&quot;/api/v1/reservations/{ref}/pay&quot;</span>, {<span class="tok-str">&quot;method&quot;</span>: <span class="tok-str">&quot;card&quot;</span>})
+    <span class="tok-kw">assert</span> r3.status_code == <span class="tok-num">200</span>
+
+    drenar_cola()                                     <span class="tok-com"># eager mode del worker (29)</span>
+    r4 = client_api.get(f<span class="tok-str">&quot;/api/v1/reservations/{ref}&quot;</span>)
+    <span class="tok-kw">assert</span> r4.json()[<span class="tok-str">&quot;status&quot;</span>] == <span class="tok-str">&quot;CONFIRMED&quot;</span>          <span class="tok-com"># la historia terminó bien</span>
+    <span class="tok-kw">assert</span> len(mailbox) == <span class="tok-num">1</span></code></pre></figure>
+<p>El <code>drenar_cola()</code> es la pieza honesta de asincronía en tests: el worker corre en eager dentro del proceso; el test espera a que la historia CONVERGE (la garantía eventual de la 32), no a un sleep.</p>
+<h2 id="2-el-catalogo-e2e-pocas-y-valiosas">2. El catálogo E2E: pocas y valiosas</h2>
+<p>El presupuesto: <strong>&lt;20 tests E2E</strong>, las historias de negocio críticas: compra feliz, compra con declinación → compensación (32), compra con asiento disputado (un asiento, un ganador), expiración de reserva durante el pago, export RGPD (23), webhook entrante de la pasarela (17), recovery de saga (UNKNOWN). Cada una es la póliza de un flujo que vende el producto. Lo que NO sube a E2E: casos límite de validación (400 con cada campo mal — son unitarias del serializer), permisos por rol (unitarias/integración de permissions), rendimiento (36). El error del E2E-obeso: 400 tests E2E &quot;porque es lo real&quot; — suite de 90 min, frágil (cada test depende del estado global), nadie la mantiene: la cúpula se hunde.</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-com"># la marca que separa y el presupuesto en CI (41)</span>
+<span class="tok-dec">@pytest.mark.e2e</span>
+<span class="tok-kw">def</span> test_compra_feliz(...): ...
+<span class="tok-com"># pytest -m &quot;not e2e&quot; en el pre-push; pytest -m e2e en el pipeline</span></code></pre></figure>
+<h2 id="3-estabilidad-el-flakiness-es-un-bug">3. Estabilidad: el flakiness es un bug</h2>
+<p>Un test E2E que falla &quot;a veces&quot; destruye la suite entera: el equipo aprende a re-relear y en tres meses nadie mira el rojo. Las tres causas y sus curas: (1) <strong>asincronía</strong>: sleep → drenar_cola/espera activa con timeout (<code>wait_for(lambda: saga.estado == &quot;CONFIRMED&quot;)</code> con deadline de 5 s y fallo con dump de estado); (2) <strong>orden de datos</strong>: cada test crea SU evento/usuario (baker), nunca un fixture &quot;global sembrado&quot; en la BD; (3) <strong>recursos compartidos</strong>: puertos, ficheros temporales, Redis DB 15 (34). La regla del equipo: un test que falla 2 veces sin causa clara se QUARANTINA (<code>@pytest.mark.flaky</code> en CI o marcador propio) con issue abierto — no se borra ni se ignora: se cura o se amaestra.</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">def</span> wait_for(cond, timeout=<span class="tok-num">5.0</span>, msg=<span class="tok-str">&quot;condición no llegó&quot;</span>):
+    fin = time.monotonic() + timeout
+    <span class="tok-kw">while</span> time.monotonic() &lt; fin:
+        <span class="tok-kw">if</span> cond():
+            <span class="tok-kw">return</span>
+        time.sleep(<span class="tok-num">0.05</span>)
+    <span class="tok-kw">raise</span> AssertionError(f<span class="tok-str">&quot;{msg}: dump={dump_estado()}&quot;</span>)</code></pre></figure>
+<p>Espera activa con deadline y dump: el fallo del test se lee solo (qué saga, qué estado, qué cola pendiente), no se investiga con prints.</p>
+<h2 id="4-pruebas-de-contrato-el-front-falla-antes">4. Pruebas de contrato: el front falla antes</h2>
+<p>El contrato entre el backend de TicketFlow y el front (o la app móvil) se rompe en silencio: renombras <code>seat_refs</code> → <code>seats</code> (28) y el rojo aparece en producción, en el teléfono del comprador. La prueba de contrato fija el acuerdo ANTES: el CONSUMIDOR describe lo que usa y el PROVIDER la verifica. Formato pact-style (en su versión mínima, tests nativos):</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-com"># tests/contract/test_front_puede_comprar.py — el consumidor (front) define:</span>
+CONTRATO_FRONT = {
+    <span class="tok-str">&quot;POST /api/v1/reservations&quot;</span>: {
+        <span class="tok-str">&quot;request&quot;</span>: {<span class="tok-str">&quot;event&quot;</span>: <span class="tok-str">&quot;uuid&quot;</span>, <span class="tok-str">&quot;seats&quot;</span>: [<span class="tok-str">&quot;str&quot;</span>]},
+        <span class="tok-str">&quot;response&quot;</span>: {<span class="tok-str">&quot;status&quot;</span>: <span class="tok-num">201</span>, <span class="tok-str">&quot;body&quot;</span>: {<span class="tok-str">&quot;public_ref&quot;</span>: <span class="tok-str">&quot;str&quot;</span>, <span class="tok-str">&quot;seats&quot;</span>: [<span class="tok-str">&quot;str&quot;</span>],
+                                              <span class="tok-str">&quot;total&quot;</span>: <span class="tok-str">&quot;int&quot;</span>, <span class="tok-str">&quot;expires_at&quot;</span>: <span class="tok-str">&quot;iso8601&quot;</span>}},
+    },
+    <span class="tok-str">&quot;GET /api/v1/reservations/{ref}&quot;</span>: {<span class="tok-str">&quot;response&quot;</span>: {<span class="tok-str">&quot;status&quot;</span>: <span class="tok-num">200</span>, <span class="tok-str">&quot;body&quot;</span>: {<span class="tok-str">&quot;status&quot;</span>: <span class="tok-str">&quot;str&quot;</span>}}},
+}
+
+<span class="tok-dec">@pytest.mark.contract</span>
+<span class="tok-dec">@pytest.mark.parametrize</span>(<span class="tok-str">&quot;interaccion&quot;</span>, CONTRATO_FRONT.items(), ids=<span class="tok-kw">lambda</span> kv: kv[<span class="tok-num">0</span>])
+<span class="tok-kw">def</span> test_el_front_puede(interaccion, client_api, evento_publicado):
+    ruta, esperado = interaccion
+    ...ejecuta la petición según el contrato y valida status + shape <span class="tok-kw">del</span> body...</code></pre></figure>
+<p>Regla de oro: el contrato prueba lo que el CONSUMIDOR USA, no todo el body — un campo nuevo no rompe (backwards compatible, 14); un campo usado que cambia, sí. En equipo de 1 (el curso), el contrato te protege de TI mismo en 6 meses; en equipo, es el acuerdo ejecutable que sustituye la reunion de &quot;¿el front ya adaptó el campo?&quot;.</p>
+<h2 id="5-la-sala-de-maquinas-del-e2e">5. La sala de máquinas del E2E</h2>
+<p>La infraestructura que hace posible la cúpula: (1) <strong>el entorno de test aislado</strong> (compose con app+PG+Redis, la 40 lo formaliza con <code>depends_on: condition: service_healthy</code>); (2) <strong>el drenado determinista</strong> de colas (eager mode o worker real con <code>wait_for</code>); (3) <strong>el usuario y el token de test</strong> (18: fixture que crea usuario y saca access token, sin login &quot;manual&quot;); (4) <strong>el sandbox de pasarela</strong> (FakeGateway montado como app o la sandbox real si tiene modo test — la 14 le da idempotencia); (5) <strong>el reset limpio</strong> entre tests (truncado de tablas + flush de Redis, no &quot;reiniciar el mundo&quot; — 30 s vs 3 min por test).</p>
+<p>La métrica de salud del E2E: <code>flaky_rate = fallos-no-causa / ejecuciones</code> &lt; 1%. Y la regla de la sala: si mañana el negocio pregunta &quot;¿está roto el checkout?&quot;, la respuesta es <code>pytest -m e2e -k compra</code> en 8 minutos — no &quot;probemos en staging a ver&quot;.</p>
+<hr class="prose__hr">
+<h2 id="autoevaluacion">Autoevaluación</h2>
+<ol><li>¿Qué diferencia a la E2E de la integración y por qué el E2E dobla solo las dependencias del NEGOCIO (pasarela) y no las de infra (Postgres)?</li><li>Presupuesto de &lt;20 E2E: ¿qué historias entran en el catálogo de TicketFlow y qué pruebas quedan FUERA deliberadamente?</li><li>Las tres causas del flakiness y su cura: ¿por qué un test flaky se contagia a toda la suite?</li><li>En la prueba de contrato, ¿qué define el consumidor y qué hace el provider? ¿Por qué un campo NUEVO no rompe el contrato?</li><li><code>wait_for</code> con deadline y dump: ¿qué sustituye y qué aporta al diagnóstico del fallo?</li></ol>
+<p>Continúa con los <a href="../../../lessons/35-e2e-contract-testing/exercises/">ejercicios</a>. Las <a href="../../../lessons/35-e2e-contract-testing/solutions/">solutions.md</a> solo tras intentarlo.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/34-integration-testing/"><span class="lesson-pager__dir">Anterior</span>Lección 34 — Pruebas de integración</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/36-load-testing/"><span class="lesson-pager__dir">Siguiente</span>Lección 36 — Pruebas de carga (k6)</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 41 — CI/CD · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 41: CI/CD. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="41-ci-cd" data-doc="lesson">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/41-ci-cd/lesson/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/41-ci-cd/lesson/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Despliegue y operaciones</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 41</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 9 · Despliegue y operaciones</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 41 — CI/CD</h1>
+      <p class="doc__lede">Pipelines con pruebas, análisis y despliegue automático al merge.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab is-active" href="../../../lessons/41-ci-cd/lesson/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab" href="../../../lessons/41-ci-cd/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab" href="../../../lessons/41-ci-cd/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-objetivos" href="#objetivos">Objetivos</a></li><li><a id="toc-1-el-pipeline-los-gates-del-merge" href="#1-el-pipeline-los-gates-del-merge">1. El pipeline: los gates del merge</a></li><li><a id="toc-2-el-build-la-imagen-con-digest-y-el-scan" href="#2-el-build-la-imagen-con-digest-y-el-scan">2. El build: la imagen con digest y el scan</a></li><li><a id="toc-3-la-estrategia-de-despliegue-la-que-el-riesgo-pide" href="#3-la-estrategia-de-despliegue-la-que-el-riesgo-pide">3. La estrategia de despliegue: la que el riesgo pide</a></li><li><a id="toc-4-las-migraciones-en-el-pipeline-la-pareja-del-11" href="#4-las-migraciones-en-el-pipeline-la-pareja-del-11">4. Las migraciones en el pipeline (la pareja del 11)</a></li><li><a id="toc-5-el-circulo-completo-observar-el-deploy" href="#5-el-circulo-completo-observar-el-deploy">5. El círculo completo: observar el deploy</a></li><li><a id="toc-autoevaluacion" href="#autoevaluacion">Autoevaluación</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p><strong>Stack:</strong> GitHub Actions · <strong>Proyecto:</strong> TicketFlow <strong>Estado:</strong> Publicada — pipelines con pruebas, análisis y despliegue al merge <strong>Prerrequisito:</strong> <a href="../../../lessons/40-docker/lesson/">Lección 40 — Docker</a></p></blockquote>
+<hr class="prose__hr">
+<h2 id="objetivos">Objetivos</h2>
+<ol><li>Escribir el pipeline de TicketFlow: los jobs, su orden, su paralelismo y qué gatea el merge (y qué no).</li><li>Decidir la estrategia de despliegue (directo al merge, blue-green, canary) según el riesgo del release.</li><li>Cerrar el círculo con observabilidad del propio pipeline: el deploy que nadie sabe si corrió no despliega nada.</li></ol>
+<hr class="prose__hr">
+<h2 id="1-el-pipeline-los-gates-del-merge">1. El pipeline: los gates del merge</h2>
+<p>El pipeline de un PR corre lo BARATO y lo DETERMINISTA; lo lento corre después del merge o programado. Los jobs:</p>
+<figure class="prose__code"><span class="prose__code-lang">yaml</span><pre><code># .github/workflows/ci.yml (resumen del proyecto)
+jobs:
+  lint:       ruff + black --check + mypy (services/, &lt;30 s)      # gatea
+  unit:       pytest tests/unit (cacheado, &lt;30 s)                 # gatea
+  integration: pytest tests/integration (servicios PG/Redis en el runner, &lt;3 min)  # gatea
+  e2e:        compose up + pytest -m e2e (~4 min)                 # gatea con cache de imagen
+  build:      docker build + trivy + push :sha (paralelo, gatea por CVE bloqueante)
+  check-deploy: python manage.py check --deploy (22/27)           # gatea
+  load:       k6 humo (meseta 1 min) — SOLO nightly o manual      # NO gatea</code></pre></figure>
+<p>El gate del merge: lint + unit + integration + e2e + build + check-deploy en verde → el botón de merge se desbloquea. El <code>load</code> NO gatea (una meseta de 5 min por PR sería el impuesto que mata el ciclo de feedback; corre nightly y en tags). La disciplina del pipeline: <strong>todo lo que gatea debe ser verde y determinista</strong> — un test flaky en el gate es una puerta que se abre con re-run (la cultura del &quot;retry hasta que pase&quot;, la 35 lo prohíbe).</p>
+<h2 id="2-el-build-la-imagen-con-digest-y-el-scan">2. El build: la imagen con digest y el scan</h2>
+<p>El job de build usa el cache del registry (<code>cache-from: type=registry</code>): el builder de la 40 reutiliza capas de deps entre PRs (el build de 90 s baja a 15 s). El push lleva el SHA del commit como tag (<code>ticketflow:git-a1b2c3d</code>) y el digest resultante es EL artefacto del release: el deploy no reconstruye — despliega EL digest que pasó los tests (la cadena commit→imagen→entorno es auditable de punta a punta). El scan (trivy) gatea en modo &quot;fallo por CVEs CRITICAL explotables&quot; (el triage del 40: los OTHERS entran al reporte, no bloquean) — el pipeline es quien hace cumplir la política de seguridad sin la reunión de las 3 a.m.</p>
+<h2 id="3-la-estrategia-de-despliegue-la-que-el-riesgo-pide">3. La estrategia de despliegue: la que el riesgo pide</h2>
+<p>Tres opciones, en orden de sofisticación: <strong>redeploy directo</strong> (parar, desplegar, arrancar: 30 s de downtime — sirve hasta ~10 usuarios internos, no para TicketFlow), <strong>blue-green</strong> (dos entornos completos; el switch del proxy cambia de azul a verde: rollback = re-switch en 5 s; costo: 2× infra), <strong>canary</strong> (la nueva versión recibe 5% → 25% → 100% del tráfico con las métricas del 46 decidiendo: rollback automático si el p95 o el error-rate se disparan; costo: la complejidad del enrutado). TicketFlow elige: <strong>blue-green para el app + migraciones expand-contract (11)</strong> — la pareja exacta: la migración EXPAND es backward compatible (la versión vieja sigue funcionando con el esquema nuevo), el deploy green convive con blue durante la ventana, y el CONTRACT del siguiente release cierra el ciclo.</p>
+<figure class="prose__code"><span class="prose__code-lang">yaml</span><pre><code>deploy:
+  steps:
+    - run: docker pull ticketflow:git-a1b2c3d
+    - run: ./deploy.sh green        # el green arranca con la config del entorno (27)
+    - run: ./wait_healthy.sh green  # el healthcheck del 40 decide
+    - run: ./switch_traffic.sh blue → green   # el proxy cambia en caliente
+    - run: ./smoke.sh &amp;&amp; ./rollback.sh if_smoke_fails</code></pre></figure>
+<p>El smoke post-deploy (los 3 checks de la 35: listado, reserva, healthz) decide el switch definitivo; el rollback es el script hermano: el despliegue sin rollback probado no es un despliegue, es una apuesta.</p>
+<h2 id="4-las-migraciones-en-el-pipeline-la-pareja-del-11">4. Las migraciones en el pipeline (la pareja del 11)</h2>
+<p>El orden canónico de un release de TicketFlow: (1) CI en verde; (2) <code>migrate</code> EXPAND contra la BD de prod (el job corre desde la imagen del release: <code>docker run ticketflow:git-a1b2c3d python manage.py migrate</code> — las migraciones viajan EN la imagen, no en un branch mágico); (3) deploy blue-green (la app nueva con el esquema expandido); (4) smoke + switch; (5) el CONTRACT queda para el release siguiente (el job de limpieza semanal lo ejecuta). Lo que JAMÁS: migrar DESPUÉS del deploy (la app nueva pega contra el esquema viejo: 500 en cadena) ni migrar en el arranque del contenedor (40). El ADR del 11 vive en el pipeline: la CI es donde las decisiones se vuelven código.</p>
+<h2 id="5-el-circulo-completo-observar-el-deploy">5. El círculo completo: observar el deploy</h2>
+<p>El deploy es un EVENTO del sistema (45/46): el pipeline anota <code>deployment_started/completed</code> con commit, digest y actor en el monitoreo — las gráficas del p95 llevan la línea vertical del deploy (la 47 pregunta &quot;¿qué cambió a las 14:20?&quot; y la anotación lo responde). Y el loop del release: la cadencia (¿deploy al merge directo o train semanal?) se decide por el costo del rollback: blue-green con rollback de 5 s → deploy al merge es razonable (TicketFlow); rollback doloroso → train y staging más largo. La métrica del propio pipeline (DORA reducida): lead time PR→prod, frecuencia de deploy, tasa de fallo del deploy, MTTR — cuatro números que el equipo de 1 revisa mensualmente y que se imprimen en el dashboard del 46.</p>
+<hr class="prose__hr">
+<h2 id="autoevaluacion">Autoevaluación</h2>
+<ol><li>¿Qué gatea el merge en TicketFlow y qué corre después/programado? ¿Por qué el load NO gatea?</li><li>El digest como artefacto: ¿qué cadena auditable construye y por qué el deploy NO reconstruye?</li><li>Blue-green vs canary: ¿qué exige cada uno de tus métricas y por qué TicketFlow elige blue-green?</li><li>Enumera el orden canónico del release con migraciones y los dos JAMÁS del §4.</li><li>¿Por qué el deploy es un evento del monitoreo y qué cuatro métricas DORA revisa el equipo?</li></ol>
+<p>Continúa con los <a href="../../../lessons/41-ci-cd/exercises/">ejercicios</a>. Las <a href="../../../lessons/41-ci-cd/solutions/">solutions.md</a> solo tras intentarlo.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/40-docker/"><span class="lesson-pager__dir">Anterior</span>Lección 40 — Docker</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/42-cloud/"><span class="lesson-pager__dir">Siguiente</span>Lección 42 — Nube</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 15 — Ejercicios: Validación y OpenAPI · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 15: Validación y contratos con OpenAPI. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="15-validation-openapi" data-doc="exercises">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/15-validation-openapi/exercises/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/15-validation-openapi/exercises/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Diseño de APIs</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 15</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 3 · Diseño de APIs</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 15 — Validación y contratos con OpenAPI</h1>
+      <p class="doc__lede">Validación de entrada y un contrato que el cliente puede leer sin preguntarte.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab" href="../../../lessons/15-validation-openapi/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab is-active" href="../../../lessons/15-validation-openapi/exercises/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab" href="../../../lessons/15-validation-openapi/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-ejercicio-1-el-serializer-con-limites" href="#ejercicio-1-el-serializer-con-limites">Ejercicio 1 — El serializer con límites</a></li><li><a id="toc-ejercicio-2-las-capas-en-accion" href="#ejercicio-2-las-capas-en-accion">Ejercicio 2 — Las capas en acción</a></li><li><a id="toc-ejercicio-3-el-contrato-vivo" href="#ejercicio-3-el-contrato-vivo">Ejercicio 3 — El contrato vivo</a></li><li><a id="toc-ejercicio-4-el-contrato-como-test" href="#ejercicio-4-el-contrato-como-test">Ejercicio 4 — El contrato como test</a></li><li><a id="toc-entrega" href="#entrega">Entrega</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p>DRF + <code>pip install drf-spectacular</code>. No mires <a href="../../../lessons/15-validation-openapi/solutions/">solutions.md</a> hasta entregar.</p></blockquote>
+<h2 id="ejercicio-1-el-serializer-con-limites">Ejercicio 1 — El serializer con límites</h2>
+<ol><li>Escribe <code>ReserveInputSerializer</code> completo (event UUID, seats 1-8 con sector/row/number, promo_code opcional write_only).</li><li>Prueba desde shell con <code>serializer.is_valid()</code>: 0 asientos, 9 asientos, seats mal formado, uuid inexistente. ¿Mensajes útiles en cada caso?</li><li>Añade <code>validate_event</code> que comprueba existencia (forma/referencia) y justifica por qué el &quot;evento pasado&quot; (negocio) va en el servicio y no aquí.</li></ol>
+<h2 id="ejercicio-2-las-capas-en-accion">Ejercicio 2 — Las capas en acción</h2>
+<ol><li>Envía un POST con JSON malformado, otro con tipos mal y otro con negocio imposible (asiento ocupado). Documenta qué capa responde cada uno y con qué status.</li><li>Mueve (hipotéticamente) la comprobación &quot;asiento libre&quot; al serializer: ¿qué raza reintroduce? (conéctalo con la 10).</li></ol>
+<h2 id="ejercicio-3-el-contrato-vivo">Ejercicio 3 — El contrato vivo</h2>
+<ol><li>Instala drf-spectacular, publica <code>/api/schema/</code> y <code>/api/docs/</code>. Descarga el YAML y revisa qué adivinó mal (responses sin documentar, request bodies ambiguos).</li><li>Anota <code>@extend_schema</code> en tus 3 endpoints más complejos (reservar, webhook, redeem tarjeta) con request/responses/errores documentados.</li><li>Añade al pipeline (o script local) <code>spectacular --fail-on-warn</code> y hazlo pasar.</li></ol>
+<h2 id="ejercicio-4-el-contrato-como-test">Ejercicio 4 — El contrato como test</h2>
+<ol><li>Escribe un test que: llame a tu endpoint de reserva, tome la respuesta JSON y valide que su status/estructura coincide con lo declarado en el schema (mínimo: status code y claves del body).</li><li>Extrae los <code>examples</code> del schema y valida una respuesta real contra el example (a mano o con jsonschema). ¿Cuántas veces has visto docs que mienten? Este test es la vacuna.</li></ol>
+<hr class="prose__hr">
+<h2 id="entrega">Entrega</h2>
+<p>Pega serializer, schema recortado y resultados del CI. Después: <strong>Lección 16 — gRPC, GraphQL, WebSockets/SSE</strong>.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/14-idempotency-versioning/"><span class="lesson-pager__dir">Anterior</span>Lección 14 — Idempotencia y versionado</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/16-grpc-graphql-websockets/"><span class="lesson-pager__dir">Siguiente</span>Lección 16 — gRPC, GraphQL, WebSockets y SSE</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

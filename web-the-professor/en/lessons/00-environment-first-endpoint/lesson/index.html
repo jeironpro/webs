@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 00 — Environment and your first endpoint · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 00: Environment and your first endpoint. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="00-environment-first-endpoint" data-doc="lesson">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/00-environment-first-endpoint/lesson/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/00-environment-first-endpoint/lesson/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Getting set up</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 00</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 0 · Getting set up</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 00 — Environment and your first endpoint</h1>
+      <p class="doc__lede">Django + DRF on Linux, project structure and your first health endpoint with Git from minute one.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab is-active" href="../../../../en/lessons/00-environment-first-endpoint/lesson/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><span class="lesson-tabs__tab is-disabled" aria-disabled="true"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</span><span class="lesson-tabs__tab is-disabled" aria-disabled="true"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</span>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-objectives" href="#objectives">Objectives</a></li><li><a id="toc-1-installing-the-stack-linux" href="#1-installing-the-stack-linux">1. Installing the stack (Linux)</a></li><li><a id="toc-2-creating-the-ticketflow-project" href="#2-creating-the-ticketflow-project">2. Creating the TicketFlow project</a></li><li><a id="toc-3-your-first-endpoint" href="#3-your-first-endpoint">3. Your first endpoint</a></li><li><a id="toc-4-git-from-minute-one" href="#4-git-from-minute-one">4. Git from minute one</a></li><li><a id="toc-lesson-wrap-up" href="#lesson-wrap-up">Lesson wrap-up</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p><strong>Stack:</strong> Python 3.12+ · Django 5.x · Django REST Framework · Linux <strong>Status:</strong>  Mastered</p></blockquote>
+<hr class="prose__hr">
+<h2 id="objectives">Objectives</h2>
+<p>By the end of this lesson you will be able to:</p>
+<ol><li>Install and isolate the stack&#x27;s tools on Linux — and explain <strong>why</strong> isolation matters.</li><li>Create a Django + DRF project with an enterprise-grade structure from minute one.</li><li>Ship your first endpoint and verify it with <code>curl</code>, reading the full response.</li><li>Initialize Git with a proper Python <code>.gitignore</code>.</li><li>Know the course workflow: theory → exercises → feedback → project.</li></ol>
+<hr class="prose__hr">
+<h2 id="1-installing-the-stack-linux">1. Installing the stack (Linux)</h2>
+<figure class="prose__code"><span class="prose__code-lang">bash</span><pre><code><span class="tok-com"># Check your Python version (you need 3.12+)</span>
+<span class="tok-kw">python3</span> <span class="tok-var">--version</span>
+
+<span class="tok-com"># Create the project directory and an isolated virtual environment</span>
+<span class="tok-kw">mkdir</span> <span class="tok-var">-p</span> ~/dev/ticketflow &amp;&amp; <span class="tok-kw">cd</span> ~/dev/ticketflow
+<span class="tok-kw">python3</span> <span class="tok-var">-m</span> venv .venv
+<span class="tok-kw">source</span> .venv/bin/activate        <span class="tok-com"># your prompt will show (.venv)</span>
+
+<span class="tok-com"># Install Django and DRF</span>
+<span class="tok-kw">pip</span> install <span class="tok-var">--upgrade</span> <span class="tok-kw">pip</span>
+<span class="tok-kw">pip</span> install django djangorestframework
+
+<span class="tok-com"># Freeze the dependencies (always, from the very beginning)</span>
+<span class="tok-kw">pip</span> freeze &gt; requirements.txt</code></pre></figure>
+<blockquote class="prose__note"><p><strong>Why <code>venv</code>:</strong> every project has its own dependencies and versions. Without isolation, two projects fight over a library version. This is the seed of Lesson 27 (12-factor configuration). If you ever wonder &quot;where should this dependency live?&quot;, the answer is: pinned in <code>requirements.txt</code>, never global.</p></blockquote>
+<p>Tools we&#x27;ll use later (install them now, take them easy):</p>
+<figure class="prose__code"><span class="prose__code-lang">bash</span><pre><code><span class="tok-kw">sudo</span> <span class="tok-kw">apt</span> install postgresql redis-server   <span class="tok-com"># Modules 2 and 6 (DB and queues)</span>
+docker <span class="tok-var">--version</span>                            <span class="tok-com"># Module 9</span></code></pre></figure>
+<hr class="prose__hr">
+<h2 id="2-creating-the-ticketflow-project">2. Creating the TicketFlow project</h2>
+<figure class="prose__code"><span class="prose__code-lang">bash</span><pre><code><span class="tok-kw">django-admin</span> startproject config .      <span class="tok-com"># the dot matters!</span>
+<span class="tok-kw">python</span> manage.py startapp events</code></pre></figure>
+<p><strong>Resulting structure (and the one we&#x27;ll keep):</strong></p>
+<figure class="prose__code"><pre><code>ticketflow/
+├── config/            ← configuration (settings, urls, wsgi) — the &quot;project&quot;
+│   ├── settings.py
+│   ├── urls.py
+│   └── wsgi.py
+├── events/            ← first app: events and capacity — the domain
+│   ├── models.py
+│   ├── views.py
+│   └── ...
+├── manage.py
+└── requirements.txt</code></pre></figure>
+<blockquote class="prose__note"><p><strong>Enterprise convention:</strong> we name the project <code>config</code> because its only job is to configure and boot; the logic lives in apps. This avoids the classic confusing <code>ticketflow/ticketflow/</code> layout. When a newcomer opens the repo, the structure itself explains the architecture: config at the edge, domain in apps.</p></blockquote>
+<p>Register DRF in <code>config/settings.py</code>:</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code>INSTALLED_APPS = [
+    <span class="tok-com"># ...default Django apps...</span>
+    <span class="tok-str">&quot;rest_framework&quot;</span>,
+    <span class="tok-str">&quot;events&quot;</span>,
+]</code></pre></figure>
+<hr class="prose__hr">
+<h2 id="3-your-first-endpoint">3. Your first endpoint</h2>
+<p>Plain Django works with <code>HttpRequest</code>/<code>HttpResponse</code>; <strong>DRF</strong> adds <code>Request</code>/<code>Response</code> with content negotiation, serializers and auth. For an API, we&#x27;ll live in DRF.</p>
+<p><code>events/views.py</code>:</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">from</span> rest_framework.decorators <span class="tok-kw">import</span> api_view
+<span class="tok-kw">from</span> rest_framework.response <span class="tok-kw">import</span> Response
+
+
+<span class="tok-dec">@api_view</span>([<span class="tok-str">&quot;GET&quot;</span>])
+<span class="tok-kw">def</span> health(request):
+    <span class="tok-str">&quot;&quot;&quot;Health endpoint: the first one of any serious backend.&quot;&quot;&quot;</span>
+    <span class="tok-kw">return</span> Response({<span class="tok-str">&quot;status&quot;</span>: <span class="tok-str">&quot;ok&quot;</span>, <span class="tok-str">&quot;service&quot;</span>: <span class="tok-str">&quot;ticketflow&quot;</span>})</code></pre></figure>
+<p><code>config/urls.py</code>:</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">from</span> django.contrib <span class="tok-kw">import</span> admin
+<span class="tok-kw">from</span> django.urls <span class="tok-kw">import</span> path
+<span class="tok-kw">from</span> events <span class="tok-kw">import</span> views
+
+urlpatterns = [
+    path(<span class="tok-str">&quot;admin/&quot;</span>, admin.site.urls),
+    path(<span class="tok-str">&quot;api/health/&quot;</span>, views.health),
+]</code></pre></figure>
+<p>Boot the server and check:</p>
+<figure class="prose__code"><span class="prose__code-lang">bash</span><pre><code><span class="tok-kw">python</span> manage.py migrate       <span class="tok-com"># creates the initial DB (SQLite for now)</span>
+<span class="tok-kw">python</span> manage.py runserver     <span class="tok-com"># http://127.0.0.1:8000</span></code></pre></figure>
+<figure class="prose__code"><span class="prose__code-lang">bash</span><pre><code><span class="tok-kw">curl</span> <span class="tok-var">-i</span> http://<span class="tok-num">127.0</span>.<span class="tok-num">0.1</span>:<span class="tok-num">8000</span>/api/health/</code></pre></figure>
+<p>Expected output (note the headers — they&#x27;re Lesson 01!):</p>
+<figure class="prose__code"><span class="prose__code-lang">http</span><pre><code><span class="tok-kw">HTTP/1.1</span> <span class="tok-num">200</span> OK
+<span class="tok-var">Date:</span> ...
+<span class="tok-var">Content-Type:</span> application/json
+...
+{<span class="tok-str">&quot;status&quot;</span>: <span class="tok-str">&quot;ok&quot;</span>, <span class="tok-str">&quot;service&quot;</span>: <span class="tok-str">&quot;ticketflow&quot;</span>}</code></pre></figure>
+<blockquote class="prose__note"><p><strong>Go deeper:</strong> why is a health endpoint the first thing any serious backend ships? Because observability starts here: a load balancer (Lesson 02), a container orchestrator (Lesson 43) and your monitoring (Lesson 46) all ask this URL to decide whether your service is alive. Design it to check what actually matters — later it will hit the database too, and report degraded instead of dead.</p></blockquote>
+<hr class="prose__hr">
+<h2 id="4-git-from-minute-one">4. Git from minute one</h2>
+<figure class="prose__code"><span class="prose__code-lang">bash</span><pre><code><span class="tok-kw">git</span> init</code></pre></figure>
+<p>Create <code>.gitignore</code> with this Python minimum:</p>
+<figure class="prose__code"><span class="prose__code-lang">gitignore</span><pre><code>__pycache__/
+*.pyc
+.venv/
+db.sqlite3
+.env</code></pre></figure>
+<figure class="prose__code"><span class="prose__code-lang">bash</span><pre><code><span class="tok-kw">git</span> add .
+<span class="tok-kw">git</span> commit <span class="tok-var">-m</span> <span class="tok-str">&quot;chore: initial TicketFlow project (Django + DRF)&quot;</span></code></pre></figure>
+<blockquote class="prose__note"><p>Never commit <code>db.sqlite3</code> or <code>.env</code>. Secrets live in environment variables (Lesson 27); the schema lives in migrations, not in the database file.</p></blockquote>
+<hr class="prose__hr">
+<h2 id="lesson-wrap-up">Lesson wrap-up</h2>
+<ul><li>[ ] Stack installed and venv working</li><li>[ ] The <code>/api/health/</code> endpoint answers 200 with JSON</li><li>[ ] Git repository initialized with <code>.gitignore</code></li><li>[ ] You can explain what <code>startapp</code> does vs <code>startproject</code></li></ul>
+<p><strong>You&#x27;re ready for <a href="../../../../en/lessons/01-http-in-depth/lesson/">Lesson 01 — HTTP in depth</a>.</strong></p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <span class="lesson-pager__link is-ghost"></span>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/00b-ticketflow-initial-modeling/"><span class="lesson-pager__dir">Next</span>Lesson 00b — TicketFlow initial modeling</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

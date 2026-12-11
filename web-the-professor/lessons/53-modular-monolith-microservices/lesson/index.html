@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 53 — Monolito modular frente a microservicios · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 53: Monolito modular frente a microservicios. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="53-modular-monolith-microservices" data-doc="lesson">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/53-modular-monolith-microservices/lesson/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/53-modular-monolith-microservices/lesson/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Nivel empresarial (integración)</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 53</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 12 · Nivel empresarial (integración)</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 53 — Monolito modular frente a microservicios</h1>
+      <p class="doc__lede">Una decisión razonada, no una moda: cuándo trocear y cuándo no.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab is-active" href="../../../lessons/53-modular-monolith-microservices/lesson/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab" href="../../../lessons/53-modular-monolith-microservices/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab" href="../../../lessons/53-modular-monolith-microservices/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-objetivos" href="#objetivos">Objetivos</a></li><li><a id="toc-1-la-comparacion-honesta-lo-que-cada-uno-compra-y-cobra" href="#1-la-comparacion-honesta-lo-que-cada-uno-compra-y-cobra">1. La comparación honesta: lo que cada uno compra y cobra</a></li><li><a id="toc-2-el-monolito-modular-de-ticketflow-los-modulos-y-sus-fronte" href="#2-el-monolito-modular-de-ticketflow-los-modulos-y-sus-fronte">2. El monolito modular de TicketFlow: los módulos y sus fronteras</a></li><li><a id="toc-3-los-contratos-entre-modulos-sincronos-y-asincronos" href="#3-los-contratos-entre-modulos-sincronos-y-asincronos">3. Los contratos entre módulos: síncronos y asíncronos</a></li><li><a id="toc-4-el-umbral-de-extraccion-cuando-un-servicio-sale" href="#4-el-umbral-de-extraccion-cuando-un-servicio-sale">4. El umbral de extracción: cuándo UN servicio sale</a></li><li><a id="toc-5-lo-que-el-monolito-modular-te-regala-hoy" href="#5-lo-que-el-monolito-modular-te-regala-hoy">5. Lo que el monolito modular te regala HOY</a></li><li><a id="toc-autoevaluacion" href="#autoevaluacion">Autoevaluación</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p><strong>Stack:</strong> Django/DRF · <strong>Proyecto:</strong> TicketFlow <strong>Estado:</strong> Publicada — una decisión razonada, no una moda <strong>Prerrequisito:</strong> <a href="../../../lessons/52-clean-hexagonal-ddd/lesson/">Lección 52 — Clean/Hexagonal y DDD aplicados</a></p></blockquote>
+<hr class="prose__hr">
+<h2 id="objetivos">Objetivos</h2>
+<ol><li>Comparar monolito modular y microservicios con los costos REALES de cada uno (red, datos, operación, equipo), sin el marketing de Netflix.</li><li>Modularizar TicketFlow como monolito modular: los módulos con fronteras explícitas y el contrato entre ellos.</li><li>Identificar los umbrales que justifican extraer UN servicio (el strangle) y el camino de salida si algún día hace falta.</li></ol>
+<hr class="prose__hr">
+<h2 id="1-la-comparacion-honesta-lo-que-cada-uno-compra-y-cobra">1. La comparación honesta: lo que cada uno compra y cobra</h2>
+<div class="prose__table-wrap"><table><thead><tr><th scope="col">Dimensión</th><th scope="col">Monolito modular</th><th scope="col">Microservicios</th></tr></thead><tbody><tr><td>Transacciones (10)</td><td>Una BD, ACID local</td><td>Sagas/composición eventuales (32) EN CADA flujo</td></tr><tr><td>Red entre piezas</td><td>Llamadas de función (0 ms, 0 fallos)</td><td>Latencia + timeouts + breakers (54) en cada borde</td></tr><tr><td>Datos</td><td>Un schema, joins libres</td><td>BD por servicio, duplicación + sincronización (25)</td></tr><tr><td>Despliegue</td><td>Uno (41: blue-green de todo)</td><td>N pipelines, versionado de contratos (14)</td></tr><tr><td>Operación</td><td>1 app, 1 dash</td><td>N apps, N dash, service mesh, el 46×N</td></tr><tr><td>Equipo</td><td>1-10 devs felices</td><td>La orquesta necesita director y músicos por servicio</td></tr><tr><td>Independencia de despliegue</td><td>Ninguna (un merge = un deploy)</td><td>Total (el gran beneficio real)</td></tr><tr><td>Fronteras</td><td>Disciplina (el linter/las reglas)</td><td>Físicas (la red las obliga)</td></tr></tbody></table></div>
+<p>El punto que el marketing esconde: los microservicios NO arreglan el acoplamiento — lo hacen PAGABLE: lo que en el monolito era un mal import (el 24: la vista que consulta el ORM de otro módulo) en microservicios es una llamada de red que FALLA con latencia y retries. Si tus fronteras conceptuales son malas, las físicas las harán malas Y lentas. El orden correcto: fronteras modulares primero (hoy), fronteras físicas si el negocio las exige (mañana).</p>
+<h2 id="2-el-monolito-modular-de-ticketflow-los-modulos-y-sus-fronte">2. El monolito modular de TicketFlow: los módulos y sus fronteras</h2>
+<p>La modularización sobre lo que el curso ya hizo (los bounded contexts del 52):</p>
+<figure class="prose__code"><pre><code>ticketflow/
+  tickets/      # el dominio del asiento: reserva, disponibilidad, expiración (10/25/31)
+  payments/     # el dinero: pasarela, intent, refunds, comisiones (32/08)
+  events/       # el catálogo: eventos, venues, precios (00b)
+  identity/     # auth, MFA, roles (18-21)
+  shared/       # el dominio compartido: Money, Clock, outbox, el handler del 26</code></pre></figure>
+<p>Las reglas de frontera (la constitución del monolito modular, aplicable con tests): (1) un módulo habla con otro por SU interfaz pública (el servicio de la 24) — jamás por sus models/managers internos; (2) los eventos entre módulos van por el outbox/stream (25/30) — jamás por import directo del módulo ajeno en el flujo de negocio; (3) la BD: UN schema (por ahora) con los FK entre módulos prohibidos (la referencia es por UUID público, la 13: el FK crea el acoplamiento físico que mañana impide extraer); (4) el <code>shared/</code> es pequeño y estable (el Money, el Clock): el cajón de sastre del 24 es el anti-patrón de la modularidad.</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-com"># tickets/api.py — la interfaz pública del módulo (lo que otros importan)</span>
+<span class="tok-kw">def</span> reservar(user, event_uuid, seat_refs, *, clock=<span class="tok-kw">None</span>) -&gt; ReservationSummary: ...
+<span class="tok-kw">def</span> disponibilidad(event_uuid) -&gt; list[SeatFree]: ...
+
+<span class="tok-com"># y el import que la constitución prohíbe (el test del CI lo caza, 41):</span>
+<span class="tok-com"># from tickets.models import ReservationModel   ← en payments/: PROHIBIDO</span></code></pre></figure>
+<p>El test de frontera (el que hace la modularidad REAL):</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">def</span> test_modulos_no_importan_entres_si():
+    <span class="tok-kw">with</span> open(<span class="tok-str">&quot;payments/services.py&quot;</span>) <span class="tok-kw">as</span> f:
+        <span class="tok-kw">assert</span> <span class="tok-str">&quot;from tickets.models&quot;</span> <span class="tok-kw">not</span> <span class="tok-kw">in</span> f.read()      <span class="tok-com"># la interfaz o nada</span></code></pre></figure>
+<h2 id="3-los-contratos-entre-modulos-sincronos-y-asincronos">3. Los contratos entre módulos: síncronos y asíncronos</h2>
+<p>La comunicación entre módulos: <strong>síncrona</strong> (la función pública: el checkout de payments llama a <code>tickets.reservar()</code>: la transacción es UNA — el mayor regalo del monolito) y <strong>asíncrona</strong> (los eventos del outbox: <code>PaymentSucceeded</code> llega a tickets sin acoplamiento del emisor al receptor — la coreografía del 32). La regla de elección: síncrono cuando la operación pertenece a la MISMA transacción (el asiento y el estado de la compra); asíncrono cuando el receptor es periférico (emails, analytics) o el acoplamiento temporal es aceptable. Y el contrato de cada interfaz: testado (la 35: el test de contrato entre módulos = el pacto que el día del servicio externo será HTTP).</p>
+<p>La decisión del equipo de 1 (el 51): el monolito modular compra el 90% del beneficio (fronteras, dominios separados, extraíbles mañana) por el 10% del costo. Los microservicios de TicketFlow HOY: 5 despliegues, 5 pipelines, la saga del 32 en CADA flujo de negocio, y 1 solo dev orquestándolo: la factura de operación supera el beneficio por un orden de magnitud.</p>
+<h2 id="4-el-umbral-de-extraccion-cuando-un-servicio-sale">4. El umbral de extracción: cuándo UN servicio sale</h2>
+<p>El strangle pattern (la salida progresiva): extraer el módulo cuando su contexto exige FÍSICA: (1) <strong>el ciclo de vida diverge</strong> (payments despliega 10×/día por compliance mientras tickets 2×/mes: el monolito acopla los ritmos); (2) <strong>el escalado diverge</strong> (payments necesita 3 réplicas y tickets 1: el monolito escala la caja entera, el 55); (3) <strong>la tecnología diverge</strong> (el motor de pricing en Go/C: la frontera del lenguaje); (4) <strong>la seguridad diverge</strong> (payments con acceso a PCI: la frontera del cumplimiento, el 56); (5) <strong>el equipo diverge</strong> (2 equipos que pelean el mismo repo: Conway lo decide). TicketFlow HOY: nada diverge — el trigger documentado (el ADR): &quot;se extrae payments cuando el PCI del 56 lo exija o el volumen de pagos ×10 frente al resto&quot;.</p>
+<p>El strangle (la extracción sin big-bang): (1) el módulo ya tiene interfaz pública (§2: la frontera hecha desde hoy); (2) el servicio nuevo DUPLICA la funcionalidad con el flag del 27 decidiendo quién sirve; (3) el tráfico migrado por porcentaje (el canary del 46); (4) el monolito destrona el código (el 11: expand-contract aplicado a la arquitectura); (5) la limpieza. La extracción de UN módulo con la frontera preparada: 2-4 semanas (la estimación del 49); sin ella: 2-4 meses (el re-write del acoplamiento escondido).</p>
+<h2 id="5-lo-que-el-monolito-modular-te-regala-hoy">5. Lo que el monolito modular te regala HOY</h2>
+<p>La lista concreta de TicketFlow modular: el dominio del asiento (tickets) testable sin tocar el dinero (payments); el onboardinng del compañero nuevo (48): 5 módulos con ADRs vs un repo anónimo; el deploy UNO (41) con las 5 métricas DORA sanas; el costo de la nube del 42 (1 PaaS, no 5); y la salida abierta: cada módulo con su interfaz es el candidato al strangle cuando el trigger llegue — el monolito modular NO es &quot;microservicios aplazados por pereza&quot;: es la decisión INFORMADA de pagar la red solo cuando la red pague su costo (el 51: cada pieza, su línea de negocio).</p>
+<hr class="prose__hr">
+<h2 id="autoevaluacion">Autoevaluación</h2>
+<ol><li>¿Qué compra y qué cobra cada modelo en las 8 dimensiones del §1? ¿Qué hace el microservicio con el acoplamiento que el monolito ignora?</li><li>Enumera las 4 reglas de frontera del monolito modular de TicketFlow y qué test del CI las hace reales.</li><li>¿Cuándo síncrono y cuándo asíncrono entre módulos, y qué regalo del monolito se pierde al hacerlo async?</li><li>Los 5 umbrales del strangle: ¿cuál es el más probable en TicketFlow y qué documento lo activa?</li><li>¿Qué pasos tiene el strangle y cuánto cambia el costo de extraer CON frontera preparada vs SIN ella?</li></ol>
+<p>Continúa con los <a href="../../../lessons/53-modular-monolith-microservices/exercises/">ejercicios</a>. Las <a href="../../../lessons/53-modular-monolith-microservices/solutions/">solutions.md</a> solo tras intentarlo.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/52-clean-hexagonal-ddd/"><span class="lesson-pager__dir">Anterior</span>Lección 52 — Clean/Hexagonal y DDD aplicados</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/54-resilience/"><span class="lesson-pager__dir">Siguiente</span>Lección 54 — Resiliencia</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

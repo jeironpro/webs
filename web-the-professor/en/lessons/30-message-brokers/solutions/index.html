@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 30 — Solutions: message brokers · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 30: Message brokers. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="30-message-brokers" data-doc="solutions">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/30-message-brokers/solutions/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/30-message-brokers/solutions/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Async processing and messaging</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 30</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 6 · Async processing and messaging</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 30 — Message brokers</h1>
+      <p class="doc__lede">RabbitMQ, Kafka and SQS: at-least-once delivery, ordering and dead-letter queues.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab" href="../../../../en/lessons/30-message-brokers/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab" href="../../../../en/lessons/30-message-brokers/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab is-active" href="../../../../en/lessons/30-message-brokers/solutions/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-exercise-1-consumer-groups" href="#exercise-1-consumer-groups">Exercise 1 — Consumer groups</a></li><li><a id="toc-exercise-2-dedup-and-ordering" href="#exercise-2-dedup-and-ordering">Exercise 2 — Dedup and ordering</a></li><li><a id="toc-exercise-3-an-operated-dlq" href="#exercise-3-an-operated-dlq">Exercise 3 — An operated DLQ</a></li><li><a id="toc-exercise-4-decision-matrix" href="#exercise-4-decision-matrix">Exercise 4 — Decision matrix</a></li><li><a id="toc-exercise-5-command-vs-event" href="#exercise-5-command-vs-event">Exercise 5 — Command vs event</a></li><li><a id="toc-professor-s-summary" href="#professor-s-summary">Professor&amp;#x27;s summary</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<h2 id="exercise-1-consumer-groups">Exercise 1 — Consumer groups</h2>
+<ol><li>The evidence:</li></ol>
+<figure class="prose__code"><pre><code>&gt; XADD ticketflow:events * event_id e1 type ReservationConfirmed ref RF-8A21
+1695800000000-0
+&gt; XGROUP CREATE ticketflow:events notificaciones $ 0
+OK
+(worker-1) XREADGROUP GROUP notificaciones worker-1 COUNT 10 STREAMS ticketflow:events &quot;&gt;&quot;
+  → receives e1, e3     (worker-2 got e2: fair share, no duplication)</code></pre></figure>
+<ol><li>Without ACK, the message stays in the dead consumer&#x27;s PEL; <code>XAUTOCLAIM ticketflow:events notificaciones worker-2 60000 0-0</code> transfers it (idle &gt; 60 s) and the new consumer processes and acks it. The PEL is the &quot;shame queue&quot; that prevents silent loss.</li></ol>
+<ol><li>The poller with skip_locked:</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">with</span> transaction.atomic():
+    batch = list(OutboxEvent.objects.select_for_update(skip_locked=<span class="tok-kw">True</span>)
+                 .filter(publicado_at__isnull=<span class="tok-kw">True</span>).order_by(<span class="tok-str">&quot;id&quot;</span>)[:<span class="tok-num">50</span>])
+    <span class="tok-kw">for</span> ev <span class="tok-kw">in</span> batch:
+        xadd(<span class="tok-str">&quot;ticketflow:events&quot;</span>, {<span class="tok-str">&quot;event_id&quot;</span>: str(ev.id), ...})
+        ev.publicado_at = timezone.now()</code></pre></figure>
+<p>Two pollers in parallel: <code>skip_locked</code> makes the second not see the first&#x27;s rows (10) — no duplication, no stepping. It is the same lock as the expiration job (28): the &quot;batch with lock + mark&quot; pattern is the basis of all background processing over Postgres.</p>
+<h2 id="exercise-2-dedup-and-ordering">Exercise 2 — Dedup and ordering</h2>
+<ol><li>The test (25&#x27;s same one, now on the stream&#x27;s consumer):</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">def</span> test_duplicado_un_efecto(<span class="tok-kw">self</span>):
+    publicar(ev)      <span class="tok-com"># fake email: mailbox 1</span>
+    publicar(ev)      <span class="tok-com"># the broker&#x27;s at-least-once: it arrives again</span>
+    <span class="tok-kw">self</span>.assertEqual(len(mailbox), <span class="tok-num">1</span>)</code></pre></figure>
+<ol><li>The ordering guard:</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">def</span> aplicar(msg, estado):
+    <span class="tok-kw">if</span> msg.updated_at &lt; estado.updated_at:
+        <span class="tok-kw">return</span> <span class="tok-str">&quot;stale&quot;</span>          <span class="tok-com"># arrived late: the state is already newer</span>
+    estado.update(msg)</code></pre></figure>
+<p>With events 10:00 → 10:05 → 10:02: the 10:02 is discarded (stale) even though it arrived last. It is optimistic concurrency (10) applied to messaging: the data carries its version.</p>
+<ol><li>By reservation and not global: ordering ONLY matters between events of the same reservation; partitioning by <code>ref</code> parallelizes (each partition with its consumer), partitioning globally serializes the whole system to 1 consumer. With 1M concurrent reservations and a global partition: throughput = 1 consumer = 55&#x27;s bottleneck; by ref: throughput = number of partitions.</li></ol>
+<h2 id="exercise-3-an-operated-dlq">Exercise 3 — An operated DLQ</h2>
+<ol><li>The worker&#x27;s policy (Celery):</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-dec">@shared_task</span>(bind=<span class="tok-kw">True</span>, max_retries=<span class="tok-num">5</span>, retry_backoff=<span class="tok-kw">True</span>, retry_jitter=<span class="tok-kw">True</span>)
+<span class="tok-kw">def</span> procesar(<span class="tok-kw">self</span>, payload):
+    <span class="tok-kw">try</span>:
+        ...
+    <span class="tok-kw">except</span> PermanentError:
+        dlq_push({<span class="tok-str">&quot;task&quot;</span>: <span class="tok-str">&quot;procesar&quot;</span>, <span class="tok-str">&quot;payload&quot;</span>: payload,
+                  <span class="tok-str">&quot;cause&quot;</span>: repr(<span class="tok-kw">self</span>.request.last_exception <span class="tok-kw">or</span> exc),
+                  <span class="tok-str">&quot;trace_id&quot;</span>: get_trace_id(), <span class="tok-str">&quot;attempts&quot;</span>: <span class="tok-kw">self</span>.request.retries})</code></pre></figure>
+<p>The test: an always-failing task → the <code>dlq_push</code> mock receives 1 call with <code>attempts=5</code>; the main queue stays empty (not clogged). The detail: the PERMANENT exception (invalid payload) goes straight to the DLQ without burning 5 retries — backoff is for TRANSIENT failures (network, DB), not for &quot;this will never work&quot;.</p>
+<ol><li>The &gt; 50 alert runbook:</li></ol>
+<ol><li>Freeze: don&#x27;t mass re-enqueue (it repeats the same failure × 50).</li><li>Group by <code>cause</code>: a DLQ with 50 messages is almost never 50 problems — it is 1 problem × 50 messages.</li><li>Identify the deploy/change from ~2 h ago (the oldest message dates the cause).</li><li>Fix + regression test; deploy.</li><li><code>dlq_replay --since 2h</code> (no dry-run) and watch <code>dlq_depth → 0</code> and <code>task_failed_total</code> (46).</li></ol>
+<p>Dry-run first ALWAYS: mass re-processing without a fix is the definition of a repeated tsunami.</p>
+<h2 id="exercise-4-decision-matrix">Exercise 4 — Decision matrix</h2>
+<p>TicketFlow&#x27;s estimated volumes (~2 domain events per reservation, 50k reservations/day peak → 150k events/day; emails ~60k; outgoing webhooks ~40k):</p>
+<div class="prose__table-wrap"><table><thead><tr><th scope="col">Broker</th><th scope="col">Guarantee</th><th scope="col">Ordering</th><th scope="col">Replay</th><th scope="col">Operation</th><th scope="col">Estimated monthly cost</th></tr></thead><tbody><tr><td>Redis lists</td><td>at-least-once</td><td>FIFO per list</td><td>no</td><td>trivial</td><td>~0 (you already pay it)</td></tr><tr><td>Redis streams</td><td>at-least-once + PEL</td><td>per stream</td><td>yes (with XREAD from id)</td><td>trivial-moderate</td><td>~0</td></tr><tr><td>RabbitMQ</td><td>at-least-once</td><td>FIFO per queue</td><td>no (dead-letter yes)</td><td>moderate</td><td>VPS ~€20</td></tr><tr><td>Kafka</td><td>at-least-once (intra-app EOS)</td><td>per partition</td><td>yes (configurable retention)</td><td>high</td><td>3 nodes ~€90-150</td></tr><tr><td>SQS</td><td>at-least-once (FIFO opt.)</td><td>by MessageGroupId (FIFO)</td><td>no</td><td>none</td><td>~€5-20 at this volume</td></tr></tbody></table></div>
+<p>The ADR (excerpt):</p>
+<blockquote class="prose__note"><p><strong>ADR-0011 — Event broker: Redis Streams.</strong> Status: accepted. Context: ~150k events/day, a backend team of 1, Redis already operated for cache. Decision: outbox → stream with consumer groups; Celery-Redis for tasks. Reasons: basic replay, PEL for claims, zero new infrastructure. Discarded alternative: Kafka (better replay, but 3× the operation and the volume doesn&#x27;t demand it). Review: if volume ×10 or the saga (32) demands weekly retention for repairs, re-evaluate.</p></blockquote>
+<p>The ADR&#x27;s pattern: decision + reasons + alternative + review threshold — the threshold turns the ADR into a living document, not a tombstone.</p>
+<h2 id="exercise-5-command-vs-event">Exercise 5 — Command vs event</h2>
+<ol><li>Task broker (commands): <code>enviar_email</code>, <code>cobrar_intent</code>, <code>expirar_reservas</code>. Event stream: <code>ReservationConfirmed</code>, <code>PaymentFailed</code>, <code>EventPublished</code>.</li></ol>
+<ol><li>What breaks conceptually: <code>enviar_email</code> as an event says &quot;it happened that an email must be sent&quot; — a fact that didn&#x27;t happen, emitted by whoever is NOT the fact&#x27;s source: nobody can audit or re-process with confidence (did the email already go out? who ordered it?). And <code>ReservationConfirmed</code> as a task assigns the consumer&#x27;s knowledge to the producer: the reservations service would have to know that &quot;the one who processes confirmations&quot; exists — the coupling events eliminate (32 exploits this). The command has ONE recipient that expects the effect; the event has N subscribers reacting without the emitter&#x27;s permission.</li></ol>
+<hr class="prose__hr">
+<h2 id="professor-s-summary">Professor&#x27;s summary</h2>
+<ul><li>The broker is chosen by guarantees + operation, not by README: Redis streams cover TicketFlow&#x27;s volume with the operation you already pay for.</li><li>At-least-once + dedup by business key = exactly-once-effect; ordering per aggregate with a version guard.</li><li>Operated DLQ: cause + trace_id + dry-run + runbook; a growing DLQ is an incident with a single problem multiplied.</li></ul>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/29-queues-celery/"><span class="lesson-pager__dir">Previous</span>Lesson 29 — Queues and background jobs</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/31-scheduled-jobs-batches/"><span class="lesson-pager__dir">Next</span>Lesson 31 — Scheduled tasks and batches</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

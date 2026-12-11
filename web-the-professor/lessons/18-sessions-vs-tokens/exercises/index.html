@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 18 — Ejercicios: Sesiones vs tokens · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 18: Sesiones frente a tokens. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="18-sessions-vs-tokens" data-doc="exercises">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/18-sessions-vs-tokens/exercises/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/18-sessions-vs-tokens/exercises/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Autenticación y seguridad</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 18</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 4 · Autenticación y seguridad</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 18 — Sesiones frente a tokens</h1>
+      <p class="doc__lede">JWT y sus riesgos, refresh tokens y qué encaja mejor con cada cliente.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab" href="../../../lessons/18-sessions-vs-tokens/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab is-active" href="../../../lessons/18-sessions-vs-tokens/exercises/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab" href="../../../lessons/18-sessions-vs-tokens/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-ejercicio-1-login-con-tokens" href="#ejercicio-1-login-con-tokens">Ejercicio 1 — Login con tokens</a></li><li><a id="toc-ejercicio-2-mira-dentro-del-jwt" href="#ejercicio-2-mira-dentro-del-jwt">Ejercicio 2 — Mira dentro del JWT</a></li><li><a id="toc-ejercicio-3-donde-vive-el-token" href="#ejercicio-3-donde-vive-el-token">Ejercicio 3 — Dónde vive el token</a></li><li><a id="toc-ejercicio-4-el-adr-0008" href="#ejercicio-4-el-adr-0008">Ejercicio 4 — El ADR-0008</a></li><li><a id="toc-ejercicio-5-logout-que-funciona-de-verdad" href="#ejercicio-5-logout-que-funciona-de-verdad">Ejercicio 5 — Logout que funciona de verdad</a></li><li><a id="toc-entrega" href="#entrega">Entrega</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p><code>pip install djangorestframework-simplejwt</code>. No mires <a href="../../../lessons/18-sessions-vs-tokens/solutions/">solutions.md</a> hasta entregar.</p></blockquote>
+<h2 id="ejercicio-1-login-con-tokens">Ejercicio 1 — Login con tokens</h2>
+<ol><li>Configura SimpleJWT (access 10 min, refresh 7 días, rotación + blacklist) y los endpoints de token. Haz login con tu usuario de prueba y anota los dos tokens.</li><li>Llama a <code>GET /api/reservations/</code> con <code>Authorization: Bearer &lt;access&gt;</code>: 200. Sin header: 401. Con token expirado (espera o ajusta el lifetime a 5s): 401 con <code>token_not_valid</code>.</li><li>Refresh: obtén un nuevo access y verifica que el refresh viejo ya no sirve (blacklist tras rotación).</li></ol>
+<h2 id="ejercicio-2-mira-dentro-del-jwt">Ejercicio 2 — Mira dentro del JWT</h2>
+<ol><li>Copia tu access token en jwt.io (o <code>base64 -d</code> por partes): ¿qué claims ves? ¿Está tu email? ¿Podría ir tu número de tarjeta?</li><li>Cambia un carácter del payload y usa el token: ¿qué error exacto? (firma inválida).</li><li>Pregunta: ¿qué pasaría si el payload llevara el rol y alguien lo editara? (sin la firma no puede — explica el mecanismo).</li></ol>
+<h2 id="ejercicio-3-donde-vive-el-token">Ejercicio 3 — Dónde vive el token</h2>
+<ol><li>Sirve una mini-página de prueba que haga fetch a tu API con el access en localStorage vs en cookie <code>HttpOnly; SameSite=Lax</code>. Inyecta un &quot;XSS&quot; simulado (<code>script</code> que lee storage/document.cookie): ¿qué puede robar en cada caso?</li><li>Configura <code>CSRF_TRUSTED_ORIGINS</code> y prueba el flujo con cookie + SameSite=Lax desde un &quot;origen malo&quot; (curl con Origin falso): ¿pasa el CSRF de Django?</li><li>Escribe el resumen de 3 líneas para tu README: dónde vive qué token en TicketFlow y por qué.</li></ol>
+<h2 id="ejercicio-4-el-adr-0008">Ejercicio 4 — El ADR-0008</h2>
+<p>Escribe el ADR &quot;Autenticación: JWT corto + refresh rotado en cookie HttpOnly&quot; — contexto (web + móvil, revocación de compras), decisión, alternativas descartadas (solo sesión, JWT largo en localStorage), consecuencias (blacklist en Redis/BD, logout = blacklist del refresh, móviles con keychain).</p>
+<h2 id="ejercicio-5-logout-que-funciona-de-verdad">Ejercicio 5 — Logout que funciona de verdad</h2>
+<ol><li>Implementa <code>POST /api/auth/logout/</code> autenticado: blacklist del refresh del usuario. Verifica: tras logout, el refresh ya no da access.</li><li>¿Y el access ya emitido (válido hasta 10 min)? ¿Es aceptable? ¿Cómo lo cortarías si no (pista: blacklist por jti con check en cada request — y qué pagas)?</li></ol>
+<hr class="prose__hr">
+<h2 id="entrega">Entrega</h2>
+<p>Pega configuración, tokens (recortados: ¡no el real!) y conclusiones. Después: <strong>Lección 19 — OAuth2 y OIDC</strong>.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/17-webhooks/"><span class="lesson-pager__dir">Anterior</span>Lección 17 — Webhooks y APIs de terceros</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/19-oauth2-oidc/"><span class="lesson-pager__dir">Siguiente</span>Lección 19 — OAuth2 y OpenID Connect</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

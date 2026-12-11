@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 03 — Concurrencia y asincronía · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 03: Concurrencia y asincronía. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="03-concurrency-async" data-doc="lesson">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/03-concurrency-async/lesson/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/03-concurrency-async/lesson/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Fundamentos que sostienen todo</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 03</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 1 · Fundamentos que sostienen todo</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 03 — Concurrencia y asincronía</h1>
+      <p class="doc__lede">Hilos, procesos, event loop, condiciones de carrera y deadlocks — con la cola de compra de TicketFlow.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab is-active" href="../../../lessons/03-concurrency-async/lesson/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab" href="../../../lessons/03-concurrency-async/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab" href="../../../lessons/03-concurrency-async/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-objetivos" href="#objetivos">Objetivos</a></li><li><a id="toc-1-concurrency-no-es-parallelism-empieza-por-el-vocabulario" href="#1-concurrency-no-es-parallelism-empieza-por-el-vocabulario">1. Concurrency no es parallelism (empieza por el vocabulario)</a></li><li><a id="toc-2-el-gil-la-regla-del-juego-en-cpython" href="#2-el-gil-la-regla-del-juego-en-cpython">2. El GIL: la regla del juego en CPython</a></li><li><a id="toc-3-la-condicion-de-carrera-el-bug-que-no-se-ve-en-demo" href="#3-la-condicion-de-carrera-el-bug-que-no-se-ve-en-demo">3. La condición de carrera: el bug que no se ve en demo</a></li><li><a id="toc-4-deadlocks-el-abrazo-mortal" href="#4-deadlocks-el-abrazo-mortal">4. Deadlocks: el abrazo mortal</a></li><li><a id="toc-5-async-en-django-que-resuelve-y-que-no" href="#5-async-en-django-que-resuelve-y-que-no">5. Async en Django: qué resuelve y qué no</a></li><li><a id="toc-6-mapa-de-concurrencia-de-ticketflow-cierra-el-circulo" href="#6-mapa-de-concurrencia-de-ticketflow-cierra-el-circulo">6. Mapa de concurrencia de TicketFlow (cierra el círculo)</a></li><li><a id="toc-autoevaluacion-respondeme-en-el-chat" href="#autoevaluacion-respondeme-en-el-chat">Autoevaluación (respóndeme en el chat)</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p><strong>Stack:</strong> Django + DRF · <strong>Proyecto:</strong> TicketFlow <strong>Estado:</strong> Publicada — impartición tras corregir la 02 <strong>Prerrequisito:</strong> <a href="../../../lessons/02-networking-fundamentals/lesson/">Lección 02 — Redes básicas</a></p></blockquote>
+<hr class="prose__hr">
+<h2 id="objetivos">Objetivos</h2>
+<p>Al terminar esta lección podrás:</p>
+<ol><li>Explicar la diferencia entre proceso, hilo y event loop — y qué modelo usa tu stack en cada capa.</li><li>Demostrar una condición de carrera con código (la misma que puede vender dos veces un asiento).</li><li>Razonar sobre el GIL de Python: qué bloquea y qué no, y por qué Django sigue escalando con hilos.</li><li>Decidir cuándo una vista async (ASGI) aporta y cuándo es ruido.</li><li>Reconocer un deadlock antes de crearlo, con reglas de adquisición de bloqueos.</li></ol>
+<hr class="prose__hr">
+<h2 id="1-concurrency-no-es-parallelism-empieza-por-el-vocabulario">1. Concurrency no es parallelism (empieza por el vocabulario)</h2>
+<ul><li><strong>Concurrencia</strong>: el programa <em>gestiona</em> varias tareas a la vez (entrelazándolas). Una cafetera con dos colas y un barista.</li><li><strong>Paralelismo</strong>: el programa <em>ejecuta</em> varias tareas al mismo instante físico. Dos baristas.</li></ul>
+<p>Un servidor web necesita concurrencia siempre (mientras tu vista espera a la BD, otro request debe poder atenderse) y paralelismo cuando hay CPU real (parsear un CSV grande).</p>
+<p>Los tres modelos que existen:</p>
+<div class="prose__table-wrap"><table><thead><tr><th scope="col">Modelo</th><th scope="col">Quién decide el turno</th><th scope="col">Ejemplo en tu stack</th></tr></thead><tbody><tr><td>Procesos</td><td>El SO (preemptivo)</td><td>workers de Gunicorn (<code>--workers 4</code>)</td></tr><tr><td>Hilos</td><td>El SO (preemptivo)</td><td>hilos dentro de cada worker, workers de Celery</td></tr><tr><td>Event loop</td><td>El programa (cooperativo)</td><td>vistas async de Django sobre ASGI (Uvicorn), Celery con gevent</td></tr></tbody></table></div>
+<blockquote class="prose__note"><p>Clave: los modelos se combinan. Gunicorn: 4 procesos × 2 hilos. Uvicorn: 1 proceso con event loop + workers para lo bloqueante. Celery: procesos por concurrencia prefork o hilos con <code>--pool=threads</code>.</p></blockquote>
+<h2 id="2-el-gil-la-regla-del-juego-en-cpython">2. El GIL: la regla del juego en CPython</h2>
+<p>El <strong>GIL</strong> (Global Interpreter Lock) permite que solo un hilo ejecute bytecode Python a la vez. Consecuencias:</p>
+<ul><li>Dos hilos de Python <strong>no paralelizan</strong> trabajo de CPU (aunque tengas 8 núcleos).</li><li>Las <strong>operaciones de I/O</strong> (red, disco, BD) liberan el GIL mientras esperan: por eso los hilos sí sirven para servidores web, cuyo tiempo se va esperando.</li><li>Las extensiones en C (psycopg2, lxml, numpy) liberan el GIL en sus partes pesadas.</li></ul>
+<p>Entonces, ¿cómo escala Django si el GIL impide paralelismo por hilo? Con la <strong>combinación correcta en cada capa</strong>:</p>
+<figure class="prose__code"><pre><code>Gunicorn --workers 4        ← paralelismo real (4 procesos, GIL por proceso)
+         hilos/async        ← concurrencia barata dentro de cada proceso
+         BD y Redis fuera   ← el estado compartido vive en otro proceso (¡y por eso hay que sincronizar!)</code></pre></figure>
+<blockquote class="prose__note"><p>Clave de entrevista: &quot;el GIL impide paralelismo de CPU entre hilos, no concurrencia de I/O&quot;. Y para CPU: procesos o workers más finos. (CPython 3.13 experimenta con el free-threaded build; en 2026 sigue siendo la excepción, no el estándar de producción.)</p></blockquote>
+<h2 id="3-la-condicion-de-carrera-el-bug-que-no-se-ve-en-demo">3. La condición de carrera: el bug que no se ve en demo</h2>
+<p>Una carrera ocurre cuando el resultado depende del entrelazado de dos flujos. Patrón clásico <em>check-then-act</em>:</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">def</span> reserve(seat_id, user):
+    seat = Seat.objects.get(pk=seat_id)
+    <span class="tok-kw">if</span> seat.is_reserved:                      <span class="tok-com"># CHECK</span>
+        <span class="tok-kw">raise</span> Conflict(<span class="tok-str">&quot;ocupado&quot;</span>)
+    ReservationItem.objects.create(           <span class="tok-com"># ACT</span>
+        seat=seat, reservation=..., price_at_purchase=...)</code></pre></figure>
+<p>Entre el CHECK y el ACT hay una ventana de milisegundos. Dos peticiones concurrentes pueden ambas leer <code>is_reserved=False</code> y ambas crear su ítem. En tu portátil con un solo usuario nunca pasa; con 500 usuarios el día del concierto, pasa cada hora.</p>
+<p>Demostración controlada (la harás en los ejercicios):</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">import</span> threading
+
+counter = <span class="tok-num">0</span>
+
+<span class="tok-kw">def</span> increment():
+    <span class="tok-kw">global</span> counter
+    <span class="tok-kw">for</span> _ <span class="tok-kw">in</span> range(100_000):
+        counter += <span class="tok-num">1</span>          <span class="tok-com"># leer, sumar, escribir: tres pasos, no uno</span>
+
+t1 = threading.Thread(target=increment)
+t2 = threading.Thread(target=increment)
+t1.start(); t2.start(); t1.join(); t2.join()
+print(counter)                <span class="tok-com"># ¿200_000? Ejecútalo varias veces...</span></code></pre></figure>
+<p><code>counter += 1</code> no es atómico: son tres operaciones (leer, sumar, escribir) y el planificador puede interrumpir entre ellas. Con dos hilos, el resultado sale por debajo de 200.000 y <strong>distinto en cada ejecución</strong>. Eso es una carrera: ni determinista ni reproducible con fiabilidad.</p>
+<p>Las defensas, de más barata a más fuerte:</p>
+<ol><li><strong>Nada compartido mutable</strong> (aísla: una reserva la procesa un solo worker).</li><li><strong>Locks en memoria</strong> (<code>threading.Lock</code>) — solo sirve dentro de un proceso: con 4 workers de Gunicorn no te protege. Error clásico.</li><li><strong>Atomicidad en la BD</strong>: <code>update</code> atómicos, constraints únicas, transacciones con bloqueo (Lección 10).</li><li><strong>Colas</strong>: serializa el acceso (un job Celery por reserva; el productor-consumidor hace el resto).</li></ol>
+<blockquote class="prose__note"><p>Clave: tu invariante I1 de TicketFlow (un asiento, una reserva activa) ya está garantizada por constraints parciales (Lección 00b, ADR-0004). Esta lección te enseña a reconocer <em>todas</em> las ventanas donde el código puede intercalarse, aunque la BD tape las más caras.</p></blockquote>
+<h2 id="4-deadlocks-el-abrazo-mortal">4. Deadlocks: el abrazo mortal</h2>
+<p>Un deadlock necesita cuatro condiciones simultáneas (Coffman): exclusión mutua, retención y espera, no expropiación y <strong>espera circular</strong>. El caso típico en BD:</p>
+<figure class="prose__code"><pre><code>Transacción A: UPDATE seats WHERE id=1 → luego UPDATE seats WHERE id=2
+Transacción B: UPDATE seats WHERE id=2 → luego UPDATE seats WHERE id=1</code></pre></figure>
+<p>Cada una retiene su primer bloqueo y espera el que la otra retiene: nadie avanza hasta que la BD mata a una (PostgreSQL lanza <code>Deadlock detected</code> y hace rollback de una transacción; tu código debe reintentarla).</p>
+<p>Reglas del oficio para no crearlos:</p>
+<ol><li><strong>Orden global de adquisición</strong>: todos los recursos (filas, locks) se toman en el mismo orden (por ejemplo, siempre por <code>id</code> ascendente). Rompe la espera circular.</li><li><strong>Transacciones cortas</strong>: dentro de una transacción, ni red ni llamadas lentas (nunca llamar a la pasarela de pago dentro de la transacción de reserva — lo serio llega en la Lección 54).</li><li><strong>Un solo lock si basta</strong>: agrupa la adquisición (lock de grano grueso cuando la contención es baja).</li><li><strong>Timeout + reintento</strong>: asume que puede pasar y responde con reintentos idempotentes (Lección 14).</li></ol>
+<h2 id="5-async-en-django-que-resuelve-y-que-no">5. Async en Django: qué resuelve y qué no</h2>
+<p>Django 5 soporta vistas <code>async def</code> servidas por Uvicorn/Daphne (ASGI). El event loop atiende miles de conexiones con un solo hilo <strong>si las esperas son asíncronas</strong> (<code>await</code>): una vista que espera a la BD con <code>sync_to_async</code> o drivers async no bloquea a las demás.</p>
+<p>Aporta cuando: tu vista hace <strong>I/O paralelizable</strong> (llamar a dos APIs externas a la vez con <code>asyncio.gather</code>, webhooks, agregadores de pago) o tienes muchísimas conexiones lentas (SSE/WebSockets — Lección 16).</p>
+<p>No aporta cuando: la vista es CPU (el event loop es un solo hilo: bloquea a todos), o usas librerías síncronas sin envolverlas (un <code>requests.get</code> en una vista async <strong>bloquea el event loop entero</strong>: peor que sync).</p>
+<figure class="prose__code"><pre><code>sync (Gunicorn):    1 request → 1 worker/hilo ocupado
+async (Uvicorn):    1 request → &quot;await&quot; libre → el loop atiende otros</code></pre></figure>
+<p>Regla práctica para TicketFlow: el proyecto vive feliz con Gunicorn sync + Celery. Async entra cuando llegue el streaming de disponibilidad (Lección 16) o las llamadas paralelas a pasarelas. <strong>Elegir por necesidad medible, no por moda.</strong></p>
+<h2 id="6-mapa-de-concurrencia-de-ticketflow-cierra-el-circulo">6. Mapa de concurrencia de TicketFlow (cierra el círculo)</h2>
+<div class="prose__table-wrap"><table><thead><tr><th scope="col">Capa</th><th scope="col">Modelo</th><th scope="col">Qué protege</th></tr></thead><tbody><tr><td>Gunicorn workers</td><td>procesos</td><td>paralelismo CPU; crash isolation</td></tr><tr><td>Hilos dentro del worker</td><td>hilos</td><td>I/O simultánea por request</td></tr><tr><td>PostgreSQL</td><td>locks + transacciones</td><td>invariante I1 (asiento no vendible dos veces)</td></tr><tr><td>Redis</td><td>atómico single-threaded</td><td>contadores, rate limits</td></tr><tr><td>Celery</td><td>procesos/hilos por cola</td><td>serializar trabajos lentos (pagos, correos)</td></tr></tbody></table></div>
+<p>Cada capa sincroniza lo suyo. El error de arquitectura es mezclarlas: un lock de Python no protege contra otro proceso; una constraint de BD no acelera una cola; un rate limit en Redis no sustituye una transacción.</p>
+<hr class="prose__hr">
+<h2 id="autoevaluacion-respondeme-en-el-chat">Autoevaluación (respóndeme en el chat)</h2>
+<ol><li>Con 4 workers de Gunicorn, ¿te protege un <code>threading.Lock</code> contra dos peticiones concurrentes que incrementan el mismo contador? ¿Por qué no, y qué usarías?</li><li>¿Por qué el patrón check-then-act falla aunque el CHECK sea el primer statement? ¿Qué parte del sistema garantiza la atomicidad que falta?</li><li>Una vista async llama a <code>requests.get(...)</code> (síncrono). ¿Qué pasa con el event loop y con las demás peticiones? ¿Cómo se arregla?</li><li>Diseña el orden de adquisición correcto para una operación que toca la fila del asiento 1051 y la fila del usuario 7. ¿Qué regla aplicas?</li><li>¿Cuándo dirías &quot;a TicketFlow le toca ASGI&quot;? Nombra el gatillo concreto del proyecto.</li></ol>
+<p>Continúa con los <a href="../../../lessons/03-concurrency-async/exercises/">ejercicios</a>. Las <a href="../../../lessons/03-concurrency-async/solutions/">solutions.md</a> solo tras intentarlo.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/02-networking-fundamentals/"><span class="lesson-pager__dir">Anterior</span>Lección 02 — Redes básicas</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/04-data-structures-algorithms/"><span class="lesson-pager__dir">Siguiente</span>Lección 04 — Estructuras de datos y algoritmos</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

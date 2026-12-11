@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 54 — Resiliencia · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 54: Resiliencia. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="54-resilience" data-doc="lesson">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/54-resilience/lesson/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/54-resilience/lesson/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Nivel empresarial (integración)</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 54</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 12 · Nivel empresarial (integración)</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 54 — Resiliencia</h1>
+      <p class="doc__lede">Timeouts, reintentos con backoff y circuit breakers entre servicios.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab is-active" href="../../../lessons/54-resilience/lesson/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab" href="../../../lessons/54-resilience/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab" href="../../../lessons/54-resilience/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-objetivos" href="#objetivos">Objetivos</a></li><li><a id="toc-1-el-timeout-la-pieza-sin-la-que-todo-lo-demas-es-teoria" href="#1-el-timeout-la-pieza-sin-la-que-todo-lo-demas-es-teoria">1. El timeout: la pieza sin la que todo lo demás es teoría</a></li><li><a id="toc-2-el-reintento-backoff-jitter-e-idempotencia" href="#2-el-reintento-backoff-jitter-e-idempotencia">2. El reintento: backoff, jitter e idempotencia</a></li><li><a id="toc-3-el-circuit-breaker-dejar-de-martillar-al-caido" href="#3-el-circuit-breaker-dejar-de-martillar-al-caido">3. El circuit breaker: dejar de martillar al caído</a></li><li><a id="toc-4-la-degradacion-elegante-vender-menos-en-vez-de-nada" href="#4-la-degradacion-elegante-vender-menos-en-vez-de-nada">4. La degradación elegante: vender &amp;quot;menos&amp;quot; en vez de &amp;quot;nada&amp;quot;</a></li><li><a id="toc-5-el-caos-controlado-la-prueba-de-la-resiliencia" href="#5-el-caos-controlado-la-prueba-de-la-resiliencia">5. El caos controlado: la prueba de la resiliencia</a></li><li><a id="toc-autoevaluacion" href="#autoevaluacion">Autoevaluación</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p><strong>Stack:</strong> Django/DRF · <strong>Proyecto:</strong> TicketFlow <strong>Estado:</strong> Publicada — timeouts, reintentos y breakers entre servicios <strong>Prerrequisito:</strong> <a href="../../../lessons/53-modular-monolith-microservices/lesson/">Lección 53 — Monolito modular frente a microservicios</a></p></blockquote>
+<hr class="prose__hr">
+<h2 id="objetivos">Objetivos</h2>
+<ol><li>Blindar cada frontera remota de TicketFlow con timeouts por operación (el default sin timeout es el colapso en cadena).</li><li>Aplicar reintentos con backoff + jitter SOLO en lo idempotente (la 14/29), y el circuit breaker para dejar de martillar al caído.</li><li>Degradar con gracia: el fallback por feature (el listado sin caché, el checkout sin sugerencias) que vende &quot;menos&quot; en vez de &quot;nada&quot;.</li></ol>
+<hr class="prose__hr">
+<h2 id="1-el-timeout-la-pieza-sin-la-que-todo-lo-demas-es-teoria">1. El timeout: la pieza sin la que todo lo demás es teoría</h2>
+<p>La regla: <strong>toda llamada remota lleva timeout</strong> — sin él, el hilo/conexión espera infinito, el pool se agota (39), y tu sistema muere por el tercero lento (el colapso en cadena: el fallo en cascada donde TÚ eres el que se cae por la caída ajena). Los timeouts de TicketFlow, por operación (no globales — el cobro tolera más que la disponibilidad):</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-com"># core/http.py — el cliente con los timeouts del proyecto</span>
+<span class="tok-kw">import</span> httpx
+
+<span class="tok-kw">class</span> GatewayClient:
+    TIMEOUTS = httpx.Timeout(connect=<span class="tok-num">2.0</span>, read=<span class="tok-num">8.0</span>, write=<span class="tok-num">2.0</span>, pool=<span class="tok-num">1.0</span>)   <span class="tok-com"># el cobro (32)</span>
+
+    <span class="tok-kw">def</span> cobrar(<span class="tok-kw">self</span>, intent_id, amount):
+        <span class="tok-kw">return</span> <span class="tok-kw">self</span>._client.post(<span class="tok-str">&quot;/charges&quot;</span>, json=..., timeout=<span class="tok-kw">self</span>.TIMEOUTS)</code></pre></figure>
+<p>El análisis del timeout: debe exceder el p99 de la operación SANA (el cobro: p99 400 ms → read 8 s = ×20: margen para el 2% lento) y ser MENOR que la paciencia del sistema (el edge del 42: 60 s; el request del usuario: el spinner del front ~10 s). Y el timeout de conexión (2 s) separado del de lectura: el &quot;no conecta&quot; (caída) es distinto del &quot;no responde&quot; (sobrecarga) — el reintento difiere (§2). El resultado del timeout es el UNKNOWN del 32: la saga lo maneja (reconciliación) — el timeout no es el final, es la entrada del protocolo del no-sé.</p>
+<h2 id="2-el-reintento-backoff-jitter-e-idempotencia">2. El reintento: backoff, jitter e idempotencia</h2>
+<p>El reintento sin condiciones es el DDoS propio: martillar al servicio caído lo tumba del todo. Las reglas del proyecto: (1) <strong>solo lo idempotente</strong> (la 14: el GET, el cobro con Idempotency-Key, el envío con dedup del 29 — el reintento del POST no-idempotente DUPLICA el efecto); (2) <strong>backoff exponencial + jitter</strong> (la 29: 1s/2s/4s ± aleatorio — el jitter evita que 50 clientes reinten a la vez al volver el servicio: el thundering herd del reintento); (3) <strong>máximo 3-5 intentos</strong> (después: DLQ/compensación — el reintento infinito es el &quot;espera y reza&quot; del 32); (4) <strong>el reintento del connect vs del read</strong>: el connect fallido (no llegó) es seguro de repetir; el read-timeout (llegó, no sabemos) exige idempotencia — la regla que separa el seguro del peligroso.</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">def</span> with_retry(fn, *, retries=<span class="tok-num">3</span>, base=<span class="tok-num">1.0</span>, retryable=(ConnectError, TimeoutError)):
+    <span class="tok-kw">for</span> attempt <span class="tok-kw">in</span> range(retries):
+        <span class="tok-kw">try</span>:
+            <span class="tok-kw">return</span> fn()
+        <span class="tok-kw">except</span> retryable <span class="tok-kw">as</span> exc:
+            <span class="tok-kw">if</span> attempt == retries - <span class="tok-num">1</span>:
+                <span class="tok-kw">raise</span>
+            sleep(base * <span class="tok-num">2</span> ** attempt + random.uniform(<span class="tok-num">0</span>, <span class="tok-num">0.5</span>))   <span class="tok-com"># backoff + jitter</span></code></pre></figure>
+<p>La pieza fina: <code>retryable</code> — el 5xx y el timeout se reintentan; el 4xx (el rechazo de negocio del 26) NO (la declinación de la tarjeta no mejora con el intento: es compensación, no retry — la 32).</p>
+<h2 id="3-el-circuit-breaker-dejar-de-martillar-al-caido">3. El circuit breaker: dejar de martillar al caído</h2>
+<p>El breaker (el fusible): tras N fallos consecutivos, las llamadas se ABORTAN de inmediato (fail-fast, sin esperar el timeout ×N) durante la ventana abierta; luego half-open (UNA sonda prueba) y se cierra si sana:</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">class</span> CircuitBreaker:
+    <span class="tok-kw">def</span> __init__(<span class="tok-kw">self</span>, umbral=<span class="tok-num">5</span>, ventana=<span class="tok-num">30</span>):
+        <span class="tok-kw">self</span>.fallos, <span class="tok-kw">self</span>.abierto_hasta = <span class="tok-num">0</span>, <span class="tok-num">0.0</span>
+
+    <span class="tok-kw">def</span> call(<span class="tok-kw">self</span>, fn, *args, **kw):
+        <span class="tok-kw">if</span> <span class="tok-kw">self</span>.abierto:                                   <span class="tok-com"># OPEN: fail-fast sin tocar la red</span>
+            <span class="tok-kw">raise</span> BreakerOpen(<span class="tok-str">&quot;pasarela en cuarentena 30 s&quot;</span>)
+        <span class="tok-kw">try</span>:
+            out = fn(*args, **kw)
+            <span class="tok-kw">self</span>.fallos = <span class="tok-num">0</span>                                 <span class="tok-com"># HALF-OPEN→CLOSED: sana</span>
+            <span class="tok-kw">return</span> out
+        <span class="tok-kw">except</span> RetryableError:
+            <span class="tok-kw">self</span>.fallos += <span class="tok-num">1</span>
+            <span class="tok-kw">if</span> <span class="tok-kw">self</span>.fallos &gt;= <span class="tok-kw">self</span>.umbral:
+                <span class="tok-kw">self</span>.abierto_hasta = time.monotonic() + <span class="tok-kw">self</span>.ventana
+            <span class="tok-kw">raise</span></code></pre></figure>
+<p>El beneficio medible: sin breaker, cada request del pico espera el timeout de 8 s contra la pasarela caída (el pool del 39 se agota: EL CHECKOUT ENTERO muere por el pago); con breaker, los requests fallan en 1 ms con 503 claro y el pool respira — el breaker LOCALIZA la caída (solo el pago falla; el browse sigue: el fallo por compartimento). Y el estado del breaker es MÉTRICA (46): <code>breaker_state{servicio}</code> con alerta en OPEN — el breaker que abre y nadie lo sabe es el fallo silencioso.</p>
+<h2 id="4-la-degradacion-elegante-vender-menos-en-vez-de-nada">4. La degradación elegante: vender &quot;menos&quot; en vez de &quot;nada&quot;</h2>
+<p>El fallback por feature: cada dependencia remota lleva su modo degradado definido ANTES: (1) la caché del 38 cae → el origen sirve (lento pero correcto: el test del FLUSHALL ya lo probó); (2) la pasarela cae → el checkout se pone en cola &quot;te avisamos&quot; (la saga del 32: el usuario NO pierde el asiento — el UNKNOWN del cobro espera); (3) el servicio de sugerencias (52) cae → el selector manual de asientos sigue (el feature flag del 27 al revés: apagar lo bonito, no lo esencial); (4) el email (29) cae → la cola acumula (la convergencia del 30). La jerarquía de la degradación: primero lo que el usuario no nota (caché), luego lo que nota pero puede vivir (sugerencias), jamás el inventario ni el dinero (las invariantes de la 10 no se degradan: el asiento duplicado no es &quot;degradación&quot;, es el negocio muerto).</p>
+<p>La regla de diseño: cada endpoint del 13 lleva su respuesta de degradación en el contrato (el 503 con Retry-After del 26, el modo manual del checkout documentado en el runbook del 47) — la degradación se diseña, no se improvisa el día de la caída.</p>
+<h2 id="5-el-caos-controlado-la-prueba-de-la-resiliencia">5. El caos controlado: la prueba de la resiliencia</h2>
+<p>La resiliencia sin prueba es una hipótesis: el game day (46/47) sistematizado: (1) apaga la pasarela sandbox → ¿el breaker abre en &lt;30 s? ¿el pool respira? ¿el checkout muestra el modo degradado? ¿la saga retoma al volver? (2) añade latencia (el proxy con delay de 5 s) → ¿el timeout corta en 8 s? ¿el edge del 42 no mata antes? (3) apaga Redis → el FLUSHALL del 38 a escala. Cada ejercicio produce: la cronología (el 47), los gaps (la alerta que faltó, el fallback que no existía) y el fix con su test. El juego del caos en un entorno de 1: staging + calendario (31: el game day trimestral) — la resiliencia se mide por lo que SOBREVIVE el caos, no por lo que dice el código.</p>
+<hr class="prose__hr">
+<h2 id="autoevaluacion">Autoevaluación</h2>
+<ol><li>¿Qué dos colapsos evita el timeout y cómo se dimensiona (¿p99 ×20? ¿el edge?)? ¿Por qué conexión y lectura son timeouts distintos?</li><li>¿Cuáles son las 4 reglas del reintento y por qué el read-timeout exige idempotencia mientras el connect no?</li><li>¿Qué hace el breaker en OPEN y qué colapso concreto evita (¿el pool del 39?)? ¿Por qué su estado es métrica?</li><li>Enumera la jerarquía de degradación de TicketFlow: ¿qué SE degrada y qué JAMÁS (¿la invariante de la 10)?</li><li>¿Qué tres juegos de caos prueban la resiliencia y qué produce cada uno?</li></ol>
+<p>Continúa con los <a href="../../../lessons/54-resilience/exercises/">ejercicios</a>. Las <a href="../../../lessons/54-resilience/solutions/">solutions.md</a> solo tras intentarlo.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/53-modular-monolith-microservices/"><span class="lesson-pager__dir">Anterior</span>Lección 53 — Monolito modular frente a microservicios</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/55-scaling/"><span class="lesson-pager__dir">Siguiente</span>Lección 55 — Escalado</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

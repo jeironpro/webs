@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 48 — Documentation and ADRs · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 48: Documentation and ADRs. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="48-documentation-adrs" data-doc="lesson">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/48-documentation-adrs/lesson/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/48-documentation-adrs/lesson/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Non-technical skills</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 48</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 11 · Non-technical skills</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 48 — Documentation and ADRs</h1>
+      <p class="doc__lede">Recording design decisions so nobody (including you) has to guess.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab is-active" href="../../../../en/lessons/48-documentation-adrs/lesson/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab" href="../../../../en/lessons/48-documentation-adrs/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab" href="../../../../en/lessons/48-documentation-adrs/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-objectives" href="#objectives">Objectives</a></li><li><a id="toc-1-the-four-formats-and-their-reader" href="#1-the-four-formats-and-their-reader">1. The four formats and their reader</a></li><li><a id="toc-2-the-adr-the-minimum-unit-of-technical-memory" href="#2-the-adr-the-minimum-unit-of-technical-memory">2. The ADR: the minimum unit of technical memory</a></li><li><a id="toc-3-the-adrs-this-course-already-made-the-index" href="#3-the-adrs-this-course-already-made-the-index">3. The ADRs this course already made (the index)</a></li><li><a id="toc-4-docs-as-code-in-the-repo-in-the-pr-with-expiry" href="#4-docs-as-code-in-the-repo-in-the-pr-with-expiry">4. Docs-as-code: in the repo, in the PR, with expiry</a></li><li><a id="toc-5-documentation-as-a-craft-skill" href="#5-documentation-as-a-craft-skill">5. Documentation as a craft skill</a></li><li><a id="toc-self-assessment" href="#self-assessment">Self-assessment</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p><strong>Stack:</strong> Docs as code · <strong>Project:</strong> TicketFlow <strong>Status:</strong> Published — opening the soft-skills module <strong>Prerequisite:</strong> <a href="../../../../en/lessons/47-debugging-production/lesson/">Lesson 47 — Debugging in production</a></p></blockquote>
+<hr class="prose__hr">
+<h2 id="objectives">Objectives</h2>
+<ol><li>Tell documentation types apart (tutorial, how-to, reference, explanation — Diátaxis) and pick the format by reader.</li><li>Write ADRs recording the course&#x27;s decisions (you already made 10+ in the exercises): context, decision, consequences, review.</li><li>Keep documentation alive with docs-as-code: in the repo, in the PR, with expiry and tests wherever possible.</li></ol>
+<hr class="prose__hr">
+<h2 id="1-the-four-formats-and-their-reader">1. The four formats and their reader</h2>
+<p>The Diátaxis matrix (the map avoiding the &quot;doc of everything&quot;): <strong>tutorial</strong> (teaches a beginner: the course itself, the repo&#x27;s onboarding — &quot;do this step by step, you will learn&quot;), <strong>how-to</strong> (solves the problem of someone who already knows: &quot;how to add an endpoint with problem+json&quot; — recipe, not class), <strong>reference</strong> (the dry lookup: 15&#x27;s API, 45&#x27;s events table, 27&#x27;s settings — exactness, zero narration), <strong>explanation</strong> (the why: ADRs, 47&#x27;s postmortems, this lesson). The classic mistake: the README mixing all four (500 lines nobody navigates). The test: which reader&#x27;s question does this doc answer? — &quot;how do I start?&quot; (tutorial), &quot;how do I do X?&quot; (how-to), &quot;what does this field mean?&quot; (reference), &quot;why is it this way?&quot; (explanation). Each question deserves ITS doc, linked.</p>
+<figure class="prose__code"><span class="prose__code-lang">markdown</span><pre><code>docs/
+  onboarding.md        # tutorial: day 1 in the repo
+  howtos/              # how-to: one recipe per file
+    nuevo-endpoint.md
+    rotar-secreto.md   # 27&#x27;s checklist
+  reference/           # reference: API (15), events (45), runbooks (47)
+  adr/                 # explanation: the decisions, §2
+  postmortems/         # explanation: 47</code></pre></figure>
+<h2 id="2-the-adr-the-minimum-unit-of-technical-memory">2. The ADR: the minimum unit of technical memory</h2>
+<p>The ADR (Architecture Decision Record) records ONE costly-to-reverse decision. The course&#x27;s format (the one the exercises have been asking for):</p>
+<figure class="prose__code"><span class="prose__code-lang">markdown</span><pre><code># ADR-0011 — Event broker: Redis Streams
+Date: 2027-09-20 · Status: accepted · Decider: backend · Supersede: —
+## Context
+~150k events/day; team of 1; Redis already operated (12); 32&#x27;s saga demands per-aggregate ordering.
+## Decision
+Outbox (25) → Redis Streams with consumer groups; Celery-Redis for tasks (commands).
+## Consequences
++ Zero new infra, PEL for reclaims, basic replay.
+− Short retention; massive replay demands a per-day export.
+## Review
+Re-evaluate if volume ×10 or the saga demands weekly retention (the written trigger: the ADR with
+an implicit expiry date lives; the one without a trigger dies in the drawer).</code></pre></figure>
+<p>The format&#x27;s 5 keys: ONE decision per ADR (the 3-decision ADR decides none well); context with NUMBERS (the justifying volume); consequences with + and − (the honesty: every decision loses something); the <strong>review trigger</strong> (the living ADR reopens when the world changed, not when someone argues for taste); and the <code>Supersede:</code> (ADR-0018 replacing 0011 links it: the decision history is a chain, not an edited file — ADRs are NOT corrected, they are replaced).</p>
+<h2 id="3-the-adrs-this-course-already-made-the-index">3. The ADRs this course already made (the index)</h2>
+<p>The course&#x27;s review produces the decision index (each with its lesson):</p>
+<div class="prose__table-wrap"><table><thead><tr><th scope="col">ADR</th><th scope="col">Decision</th><th scope="col">Lesson</th></tr></thead><tbody><tr><td>0001</td><td>Public UUID + internal IDs</td><td>13</td></tr><tr><td>0002</td><td>RFC 7807 as error format</td><td>13/26</td></tr><tr><td>0003</td><td>Short JWT + rotated refresh + blacklist</td><td>18</td></tr><tr><td>0004</td><td>Argon2id + TOTP</td><td>20</td></tr><tr><td>0005</td><td>State machines in the model, flows in services</td><td>00b/24</td></tr><tr><td>0006</td><td>Outbox for reliable events</td><td>25</td></tr><tr><td>0007</td><td>Blue-green + expand-contract in releases</td><td>11/41</td></tr><tr><td>0008</td><td>Run locks with PG advisory</td><td>31</td></tr><tr><td>0009</td><td>Orchestrated saga for checkout</td><td>32</td></tr><tr><td>0010</td><td>Redis Streams as event broker</td><td>30</td></tr><tr><td>0011</td><td>Container PaaS, not K8s</td><td>43</td></tr><tr><td>0012</td><td>Infra as code with remote state</td><td>44</td></tr></tbody></table></div>
+<p>The index (the <code>docs/adr/README.md</code> file) is the system&#x27;s why-map: the new teammate reads 12 one-page ADRs and understands the system in an hour (vs 3 months of folklore). And the documented-decision test: when someone asks &quot;why Redis and not Kafka?&quot;, the answer is a link, not an anecdote.</p>
+<h2 id="4-docs-as-code-in-the-repo-in-the-pr-with-expiry">4. Docs-as-code: in the repo, in the PR, with expiry</h2>
+<p>Documentation outside the repo (wiki, Google Doc, the mind) diverges within weeks. The project&#x27;s rules: (1) docs live in the repo&#x27;s <code>docs/</code> (markdown, reviewed in PR like code — 44 proved it with infra, here with text); (2) the <strong>per-PR doc</strong>: if the PR changes the contract (13/14), the API reference regenerates (15&#x27;s drf-spectacular: the doc NOT updated by hand is the only one that survives); (3) docs with date and owner (<code>Last reviewed: 2027-09-28, buffy</code>) and 31&#x27;s runner: the quarterly doc review (the doc unreviewed for 6 months gets flagged &quot;possibly rotten&quot; — explicit expiry beats silence); (4) what is testable gets tested: the doc saying &quot;listings carry no <code>total</code>&quot; is ALREADY a contract test (39) — the doc that can be code, IS code.</p>
+<figure class="prose__code"><span class="prose__code-lang">markdown</span><pre><code>&lt;!-- the doc-linked-to-code pattern --&gt;
+The availability that decides the purchase is NEVER cached (see ADR-0006 and the test
+test_disponibilidad_no_cacheada_en_checkout) — if this test dies, this doc lies.</code></pre></figure>
+<h2 id="5-documentation-as-a-craft-skill">5. Documentation as a craft skill</h2>
+<p>What documentation buys (measured in this course): onboarding (the ADR index: 1 h vs 3 months), the incident (47&#x27;s runbook: MTTR −40%), future-you (the 4-month-old postmortem explains today&#x27;s system), and decision review (the ADR&#x27;s trigger avoids both fashion and fossil). The effort rule: document the decision when you MAKE it (10 min in the PR) — the post-hoc doc never gets written. And the final honesty: rotten documentation is WORSE than absent documentation (the reader trusts and errs); hence expiry (§4) and the reference generated from code (15) are the only two guarantees of truth.</p>
+<hr class="prose__hr">
+<h2 id="self-assessment">Self-assessment</h2>
+<ol><li>Diátaxis&#x27;s 4 formats: which question does each answer, and what is the everything-README&#x27;s mistake?</li><li>Which 5 keys does the course&#x27;s ADR carry, and why are ADRs replaced (Supersede) rather than edited?</li><li>The course&#x27;s ADR index: what does the index buy that the loose lessons do not?</li><li>What does docs-as-code mean in this project, and which two mechanisms keep documentation from rotting?</li><li>Why does documenting the decision WHEN MAKING it (10 min) beat &quot;I&#x27;ll document it once it&#x27;s stable&quot;?</li></ol>
+<p>Continue with the <a href="../../../../en/lessons/48-documentation-adrs/exercises/">exercises</a>. The <a href="../../../../en/lessons/48-documentation-adrs/solutions/">solutions</a> only after trying it yourself.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/47-debugging-production/"><span class="lesson-pager__dir">Previous</span>Lesson 47 — Debugging in production</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/49-estimation-decomposition/"><span class="lesson-pager__dir">Next</span>Lesson 49 — Estimating and splitting problems</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

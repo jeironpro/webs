@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 47 — Depurar en producción · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 47: Depurar en producción. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="47-debugging-production" data-doc="lesson">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/47-debugging-production/lesson/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/47-debugging-production/lesson/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Observabilidad y depuración</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 47</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 10 · Observabilidad y depuración</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 47 — Depurar en producción</h1>
+      <p class="doc__lede">Reproducir fallos y escribir postmortems sin señalar culpables.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab is-active" href="../../../lessons/47-debugging-production/lesson/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab" href="../../../lessons/47-debugging-production/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab" href="../../../lessons/47-debugging-production/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-objetivos" href="#objetivos">Objetivos</a></li><li><a id="toc-1-el-protocolo-el-orden-que-evita-los-tres-errores-clasicos" href="#1-el-protocolo-el-orden-que-evita-los-tres-errores-clasicos">1. El protocolo: el orden que evita los tres errores clásicos</a></li><li><a id="toc-2-la-caja-de-herramientas-del-diagnostico-en-vivo" href="#2-la-caja-de-herramientas-del-diagnostico-en-vivo">2. La caja de herramientas del diagnóstico en vivo</a></li><li><a id="toc-3-reproducir-fuera-de-prod-el-laboratorio-del-incidente" href="#3-reproducir-fuera-de-prod-el-laboratorio-del-incidente">3. Reproducir fuera de prod: el laboratorio del incidente</a></li><li><a id="toc-4-el-postmortem-sin-culpables" href="#4-el-postmortem-sin-culpables">4. El postmortem sin culpables</a></li><li><a id="toc-5-el-estado-mental-el-on-call-sostenible" href="#5-el-estado-mental-el-on-call-sostenible">5. El estado mental: el on-call sostenible</a></li><li><a id="toc-autoevaluacion" href="#autoevaluacion">Autoevaluación</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p><strong>Stack:</strong> Django · <strong>Proyecto:</strong> TicketFlow <strong>Estado:</strong> Publicada — cierre del módulo de observabilidad <strong>Prerrequisito:</strong> <a href="../../../lessons/46-metrics-tracing-alerts/lesson/">Lección 46 — Métricas, trazas y alertas</a></p></blockquote>
+<hr class="prose__hr">
+<h2 id="objetivos">Objetivos</h2>
+<ol><li>Ejecutar el protocolo de diagnóstico de un incidente real: confirmar → acotar → localizar → mitigar → explicar.</li><li>Reproducir el fallo fuera de prod con los datos del incidente (anonimizados, 23) y las herramientas del 34/37.</li><li>Escribir el postmortem sin culpables: la línea de tiempo, las causas raíz, y las acciones que se cierran (o no cierran nada).</li></ol>
+<hr class="prose__hr">
+<h2 id="1-el-protocolo-el-orden-que-evita-los-tres-errores-clasicos">1. El protocolo: el orden que evita los tres errores clásicos</h2>
+<p>Los errores del incidente mal llevado: arreglar antes de entender (el fix a ciegas que añade una variable más), el detective intrusivo (el debugger/profiler pesado en prod: el 37 lo prohíbe), y la colmena (5 personas editando el mismo archivo). El protocolo de TicketFlow, en orden:</p>
+<figure class="prose__code"><pre><code>1. CONFIRMAR: ¿es real? (el dash del 46: ¿el síntoma que la alerta dice?) — 2 min
+2. ACOTAR: ¿quiénes/dónde? (¿un endpoint? ¿un tenant? ¿desde cuándo? — el trace/log de la 45) — 5 min
+3. MITIGAR lo que la mitigación sea: rollback del 41, feature flag del 27, rate limit del 23 — el usuario primero
+4. LOCALIZAR la causa con las herramientas (trace → log → py-spy dump del 37) SIN cambiar nada más
+5. EXPLICAR: el postmortem (§4) y las acciones</code></pre></figure>
+<p>El orden importa: mitigar ANTES de localizar (el usuario no espera tu root cause); localizar ANTES de arreglar (el fix sin causa es una apuesta más). La línea del on-call: &quot;primero estabiliza, después diagnostica, al final explica — y ninguna línea de código entra entre 1 y 2 si puede evitarse&quot;.</p>
+<h2 id="2-la-caja-de-herramientas-del-diagnostico-en-vivo">2. La caja de herramientas del diagnóstico en vivo</h2>
+<p>Lo que el on-call tiene a mano en prod (sin tumbar nada): (1) el <strong>dash</strong> (46: el síntoma y su surgimiento — ¿gradual o tras el deploy de las 14:20? la anotación responde); (2) la <strong>traza</strong> de un request afectado (el trace_id del 45/46: el timeline del request roto); (3) el <strong>log</strong> filtrado por tid/tenant/error (la consulta del 45); (4) el <strong>py-spy dump</strong> del worker lento (37: el dump que dice dónde está colgado AHORA); (5) las <strong>consultas de BD</strong>: <code>pg_stat_activity</code> (¿quién tiene los locks del 10?), <code>pg_locks</code>, <code>pg_stat_statements</code> (¿qué query encabeza?); (6) la <strong>consulta del feature/deploy diff</strong>: <code>git diff a1b2c3d..d4e5f6a --stat</code> (¿qué cambió entre el último bien y el primer mal? — el bisect del 06 a nivel de deploy). El caso del curso: &quot;los checkouts de las 14:20 en adelante tardan 3 s&quot;:</p>
+<figure class="prose__code"><pre><code>Dash: p95 checkout 2.8 s desde 14:22 — anotación: deploy a1b2c3d a las 14:20  ← sospechoso
+Trace: el span nuevo &quot;seat_availability_prefetch&quot; 2.1 s (no existía en la traza de ayer)
+Log: WARNING rate_limited × 4000 (la 23: el prefetch golpea Redis: su propio rate limit)
+pg_stat_statements: la query del prefetch, top 1 por 14× más que ayer
+git diff: la PR &quot;optimización de disponibilidad&quot; (¡ironía: el caché mal puesto, la 38!)
+Mitigación: FEATURE_SEAT_PREFETCH=false (el flag del 27) → p95 vuelve en 4 min, sin deploy</code></pre></figure>
+<p>El ciclo completo en 20 minutos: dash→trace→log→diff→flag. El rollback era el plan B (el flag fue más quirúrgico).</p>
+<h2 id="3-reproducir-fuera-de-prod-el-laboratorio-del-incidente">3. Reproducir fuera de prod: el laboratorio del incidente</h2>
+<p>La reproducción honesta: (1) capturar el estado del incidente (la query lenta, el payload problemático, el patrón de concurrencia — con PII anonimizada: la 23 define el método del dataset de test); (2) reproducir en el entorno del 34/36: el test de integración que falla con la MIMA firma (¿la concurrencia del lock? ¿el volumen?); (3) el fix con su test de regresión (33: el test ES la memory del bug). El hallazgo típico: el incidente de concurrencia (el lock del asiento) NO se reproduce secuencialmente — la reproducción necesita las herramientas del 34 (dos transacciones reales) y las del 36 (la meseta). Si no se reproduce: la causa se documentó como hipótesis con evidencia (el postmortem lo marca: &quot;causa probable, no reproduciendo: el flag/monitor lo vigila&quot;).</p>
+<h2 id="4-el-postmortem-sin-culpables">4. El postmortem sin culpables</h2>
+<p>El postmortem (blameless) es el documento del incidente: qué pasó (la línea de tiempo con UTC), el impacto (usuarios/dinero/SLO del 46), las causas raíz (contribuyentes: el bug es LA causa; el deploy sin canary, la alerta sin runbook y el flag ausente son contribuyentes), y las ACCIONES con dueño y fecha. La regla de las causas: se escribe el sistema, no la persona (&quot;el deploy no pasó por canary&quot;, no &quot;Juan lo desplegó sin canary&quot; — la cultura del blame silencia los reportes: el incidente que no se reporta se repite). Las acciones de la plantilla:</p>
+<figure class="prose__code"><span class="prose__code-lang">markdown</span><pre><code>## Acciones (cada una con issue, dueño, fecha)
+- [ ] FEATURE_SEAT_PREFETCH con default false en prod (hecho en el incidente, codificado)
+- [ ] Test de regresión: prefetch bajo rate limit (34) — P1, esta semana
+- [ ] La alerta de &quot;p95 checkout +2× tras deploy&quot; (46): canary automático del 41 — P2
+- [ ] Runbook de rate_limited WARNING masivo — P3</code></pre></figure>
+<p>Y el test de calidad del postmortem: en 6 meses, ¿un ingeniero nuevo lo lee y entiende el incidente sin preguntar? El postmortem que depende de &quot;estaba yo ese día&quot; no es un documento.</p>
+<h2 id="5-el-estado-mental-el-on-call-sostenible">5. El estado mental: el on-call sostenible</h2>
+<p>La depuración en prod es un deporte de cabeza fría: el protocolo (§1) existe porque el pánico salta pasos. Las reglas del on-call de TicketFlow (equipo de 1: tú): el MOC de apoyo (la hotline del proveedor, el colega de la comunidad: &quot;el que no sabe el sistema pero pregunta lo que el pánico no ve&quot;); el blackout de cambios (nada se despliega durante un incidente activo salvo la mitigación); y el tiempo de recuperación (el on-call que duerme 2 h después del incidente no revisa el postmortem esa noche — el 31 lo agenda). Y la métrica de la madurez: el MTTR de los últimos incidentes (41/46): la tendencia descendente es la prueba de que el sistema de diagnóstico (alertas → runbooks → reproducción) mejora.</p>
+<hr class="prose__hr">
+<h2 id="autoevaluacion">Autoevaluación</h2>
+<ol><li>Enumera el protocolo de 5 pasos y explica por qué mitigar va ANTES de localizar y localizar ANTES de arreglar.</li><li>En el caso del §2: ¿qué herramienta dio cada hallazgo y por qué el flag venció al rollback como mitigación?</li><li>¿Qué requiere la reproducción honesta de un incidente de concurrencia y qué pasa si no se reproduce?</li><li>¿Qué distingue al postmortem blameless y por qué el &quot;bug&quot; no es la única causa raíz?</li><li>¿Qué tres reglas sostienen al on-call de un equipo de 1 y qué métrica mide la madurez del diagnóstico?</li></ol>
+<p>Continúa con los <a href="../../../lessons/47-debugging-production/exercises/">ejercicios</a>. Las <a href="../../../lessons/47-debugging-production/solutions/">solutions.md</a> solo tras intentarlo.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/46-metrics-tracing-alerts/"><span class="lesson-pager__dir">Anterior</span>Lección 46 — Métricas, trazas y alertas</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/48-documentation-adrs/"><span class="lesson-pager__dir">Siguiente</span>Lección 48 — Documentación y ADRs</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

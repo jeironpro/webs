@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 47 — Solutions: debugging in production · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 47: Debugging in production. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="47-debugging-production" data-doc="solutions">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/47-debugging-production/solutions/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/47-debugging-production/solutions/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Observability and debugging</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 47</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 10 · Observability and debugging</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 47 — Debugging in production</h1>
+      <p class="doc__lede">Reproducing failures and writing postmortems without pointing fingers.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab" href="../../../../en/lessons/47-debugging-production/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab" href="../../../../en/lessons/47-debugging-production/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab is-active" href="../../../../en/lessons/47-debugging-production/solutions/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-exercise-1-the-cold-protocol" href="#exercise-1-the-cold-protocol">Exercise 1 — The cold protocol</a></li><li><a id="toc-exercise-2-the-incident" href="#exercise-2-the-incident">Exercise 2 — The incident</a></li><li><a id="toc-exercise-3-the-reproduction" href="#exercise-3-the-reproduction">Exercise 3 — The reproduction</a></li><li><a id="toc-exercise-4-the-postmortem" href="#exercise-4-the-postmortem">Exercise 4 — The postmortem</a></li><li><a id="toc-exercise-5-the-sustainable-on-call" href="#exercise-5-the-sustainable-on-call">Exercise 5 — The sustainable on-call</a></li><li><a id="toc-professor-s-summary" href="#professor-s-summary">Professor&amp;#x27;s summary</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<h2 id="exercise-1-the-cold-protocol">Exercise 1 — The cold protocol</h2>
+<ol><li>The checklist (oncall.md excerpt):</li></ol>
+<figure class="prose__code"><pre><code>1. CONFIRM (2 min):  46&#x27;s dash → the symptom? since when? after a deploy?
+2. SCOPE (5 min):     trace (46) + log (45) → endpoint/tenant? how many affected?
+3. MITIGATE:          flag (27) → rollback (41) → scale (55)  [in this order]
+4. LOCATE:            trace → log → py-spy dump (37) → pg_stat_* → git diff
+5. EXPLAIN:           blameless postmortem (§4) with actions</code></pre></figure>
+<ol><li>The drill: 31&#x27;s heavy job raises CPU to 90% for 4 min; step 1 asks &quot;does the USER suffer it?&quot; → endpoints&#x27; p95 flat, error rate flat → NO page (the CPU alert does not exist: 46 made it a ticket by symptom-vs-cause). The criterion: page the USER&#x27;s SYMPTOM; the cause goes to ticket with a dash. The &quot;CPU 90%!&quot; panic dies at step 1.</li></ol>
+<ol><li>The incident&#x27;s 5 answers: (who?) all tenants&#x27; checkouts since 14:22 (the per-tenant log confirms: not just one); (where?) the checkout endpoint (the dash separates it); (since when?) 14:22 (the deploy&#x27;s annotation); (what changed?) the prefetch PR (the diff); (how much impact?) p95 2.8 s, ~180 checkouts affected, 46&#x27;s budget burning at burn 9 — the quantified impact is what prioritizes mitigation.</li></ol>
+<h2 id="exercise-2-the-incident">Exercise 2 — The incident</h2>
+<ol><li>The measured mitigations: (a) flag: <code>FEATURE_SEAT_PREFETCH=false</code> + settings-cache reload (30 s) → base p95 in ~4 min; NOTHING is lost (the flag only turns the prefetch off). (b) rollback: 11 s switch (41) + the blue&#x27;s re-deploy + the deploy&#x27;s other 2 features OUT of prod (the rollback is the hammer: it reverts everything). (c) scale-out: 3 more replicas → the p95 drops to 1.9 s (disguise: the contention at Redis remains; the bill goes up forever). The decision: flag for being surgical and reversible; rollback plan B if the flag does not exist (lesson: EVERY risky feature is born with its flag, 27/41).</li></ol>
+<ol><li>The regression guard: 50&#x27;s review with the checklist &quot;does the optimization touch a limited resource? what happens under rate limit/contention?&quot; would have asked &quot;does the prefetch respect the rate limiter?&quot; — and 36&#x27;s test with the mix under the limit would have measured it. The postmortem&#x27;s lesson: &quot;optimizations&quot; enter through the review&#x27;s door with the same rigor as features (38&#x27;s badly-placed cache is the most common performance antipattern).</li></ol>
+<h2 id="exercise-3-the-reproduction">Exercise 3 — The reproduction</h2>
+<ol><li>The anonymized dataset: 200 request tokens with synthetic UUIDs (same arrival pattern: 14:22&#x27;s rate), 1 event with 20k seats, the rate limiter&#x27;s exhausted token. No real email/name/IP (23: the pattern is the data; the identity is not).</li></ol>
+<ol><li>The red test (integration + miniature load):</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-dec">@pytest.mark.django_db</span>(transaction=<span class="tok-kw">True</span>)
+<span class="tok-kw">def</span> test_prefetch_bajo_rate_limit_degrada_checkout(rate_limiter, evento, meseta_local):
+    rate_limiter.agota(<span class="tok-str">&quot;prefetch&quot;</span>)          <span class="tok-com"># the incident&#x27;s state</span>
+    <span class="tok-kw">with</span> <span class="tok-kw">self</span>.assertLess(  <span class="tok-com"># the p95 of 30 checkouts</span>
+        p95(<span class="tok-kw">lambda</span>: checkout(client, evento)), <span class="tok-num">0.8</span>):
+        ...
+<span class="tok-com"># FAILED: p95 = 2.71 s (the incident&#x27;s signature)</span></code></pre></figure>
+<ol><li>The chosen fix: the ASYNC prefetch (29: the &quot;recently seen&quot; availability refreshes in the background, the request serves from the consistent state) + 38&#x27;s cache with single-flight for the sync case. Green test (p95 0.42 s) + 36&#x27;s plateau green. The regression test: <code>test_prefetch_no_bloquea_checkout_bajo_rate_limit</code> — the name IS the miniature postmortem.</li></ol>
+<h2 id="exercise-4-the-postmortem">Exercise 4 — The postmortem</h2>
+<ol><li>The document (excerpt):</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">markdown</span><pre><code># Postmortem: checkout degradation — 2027-09-28 14:22 UTC
+Impact: 180 checkouts at p95 2.8 s (48 min), 46&#x27;s budget: -12% of the month. No money lost.
+Timeline (UTC):
+  14:20  deploy a1b2c3d (PR &quot;availability optimization&quot;: synchronous prefetch)
+  14:22  checkout p95 crosses 800 ms; burn-rate page alert
+  14:31  trace+log locate the seat_availability_prefetch span under rate limit
+  14:36  FEATURE_SEAT_PREFETCH=false → base p95 at 14:40
+Causes: root — the synchronous prefetch competes for Redis&#x27;s rate limit under contention.
+Contributors: (1) the PR entered as an &quot;optimization&quot; without a load test; (2) the feature
+without a flag in the first deploy; (3) the review without a limited-resources checklist.
+Actions: [§4&#x27;s 4 with issue/owner/date]</code></pre></figure>
+<ol><li>The blameless test: the first version said &quot;the junior deployed without a flag&quot; → rewritten: &quot;the deployment does not require a flag for new features (the pipeline does not ask for it)&quot; — the system changes (41&#x27;s policy), the person is not marked. The tone changes: the document goes from judgment to engineering.</li></ol>
+<ol><li>The actions: P1 the regression test (protects TODAY), P2 41&#x27;s automatic canary (protects the next one), P3 the rate_limited runbook (protects the on-call). The no-issue one is a wish: all 4 ended with issue, owner and date — the postmortem without closed actions is a confession without penance.</li></ol>
+<h2 id="exercise-5-the-sustainable-on-call">Exercise 5 — The sustainable on-call</h2>
+<ol><li>The maturity metric: incident A (§2&#x27;s): MTTR 18 min (manual diagnosis, no runbook); game day B (Redis): MTTR 11 min (46&#x27;s runbook); finding C (44&#x27;s drift): 4 min (the plan hunts it). The downward trend EXPLAINS the investment: module 10 bought MTTR minutes with logs (45), metrics (46) and the protocol (47) — MTTR is the metric that justifies observability to the ones billing the time.</li></ol>
+<ol><li>The final oncall.md (2 pages): the 5-step protocol with commands → the 5 page alerts with runbook (checkout burn, sagas, outbox, heartbeat, 5xx) → the postmortem checklist with the blameless rule → the on-call-of-1 rules (MOC, change blackout during an incident, scheduled recovery). The document&#x27;s test: the 3 a.m. you follows it without thinking — and the week-30 you is grateful because the system learned from every incident.</li></ol>
+<hr class="prose__hr">
+<h2 id="professor-s-summary">Professor&#x27;s summary</h2>
+<ul><li>Confirm → scope → mitigate → locate → explain: the user first, the cause after, the ego never.</li><li>The incident resolves with the dash→trace→log→diff→flag chain; the surgical mitigation (flag) beats the hammer (rollback) if the feature was born with a flag.</li><li>The blameless postmortem with closed actions is the only mechanism through which the system learns; the downward MTTR is the proof.</li></ul>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/46-metrics-tracing-alerts/"><span class="lesson-pager__dir">Previous</span>Lesson 46 — Metrics, traces and alerts</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/48-documentation-adrs/"><span class="lesson-pager__dir">Next</span>Lesson 48 — Documentation and ADRs</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 32 — Eventual consistency and sagas · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 32: Eventual consistency and sagas. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="32-eventual-consistency-saga" data-doc="lesson">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/32-eventual-consistency-saga/lesson/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/32-eventual-consistency-saga/lesson/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Async processing and messaging</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 32</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 6 · Async processing and messaging</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 32 — Eventual consistency and sagas</h1>
+      <p class="doc__lede">The payment, the reservation and the email: three systems, one coherent story.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab is-active" href="../../../../en/lessons/32-eventual-consistency-saga/lesson/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab" href="../../../../en/lessons/32-eventual-consistency-saga/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab" href="../../../../en/lessons/32-eventual-consistency-saga/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-objectives" href="#objectives">Objectives</a></li><li><a id="toc-1-strong-where-it-matters-eventual-where-it-doesn-t" href="#1-strong-where-it-matters-eventual-where-it-doesn-t">1. Strong where it matters, eventual where it doesn&amp;#x27;t</a></li><li><a id="toc-2-the-purchase-saga-orchestration-over-choreography" href="#2-the-purchase-saga-orchestration-over-choreography">2. The purchase saga: orchestration over choreography</a></li><li><a id="toc-3-the-remote-boundary-yes-no-and-don-t-know" href="#3-the-remote-boundary-yes-no-and-don-t-know">3. The remote boundary: yes, no and DON&amp;#x27;T KNOW</a></li><li><a id="toc-4-compensations-the-undo-that-does-exist" href="#4-compensations-the-undo-that-does-exist">4. Compensations: the undo that does exist</a></li><li><a id="toc-5-the-complete-diagram-and-the-resulting-guarantees" href="#5-the-complete-diagram-and-the-resulting-guarantees">5. The complete diagram and the resulting guarantees</a></li><li><a id="toc-self-assessment" href="#self-assessment">Self-assessment</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p><strong>Stack:</strong> Django/DRF · <strong>Project:</strong> TicketFlow <strong>Status:</strong> Published — closing the async processing module <strong>Prerequisite:</strong> <a href="../../../../en/lessons/31-scheduled-jobs-batches/lesson/">Lesson 31 — Scheduled tasks and batches</a></p></blockquote>
+<hr class="prose__hr">
+<h2 id="objectives">Objectives</h2>
+<ol><li>Distinguish strong consistency (local transaction, 10) from eventual, and define WHAT ends up consistent in TicketFlow.</li><li>Orchestrate the purchase saga: payment + reservation + email with compensations when a remote step can no longer be undone with a rollback.</li><li>Handle the remote boundary&#x27;s three states (yes/no/don&#x27;t-know) with timeouts and recognition by event.</li></ol>
+<hr class="prose__hr">
+<h2 id="1-strong-where-it-matters-eventual-where-it-doesn-t">1. Strong where it matters, eventual where it doesn&#x27;t</h2>
+<p>The Postgres transaction (10) gives STRONG consistency inside one DB: reservation + seats + outbox are atomic. But the payment lives at the gateway and the email in SMTP: there is no rollback in other people&#x27;s systems. The architecture decision is choosing what is strong and what is eventual: <strong>money and inventory are strong</strong> (local transaction + locks); <strong>notifications and reports are eventual</strong> (the email arrives 30 s later; the dashboard, 2 min). &quot;Eventual&quot; is not &quot;wait and pray&quot;: it is a guarantee with defined convergence — if there is no permanent failure, the state converges (29-30&#x27;s retries); if there is, the alert (46) triggers human repair.</p>
+<p>The beginner&#x27;s trap: making eventual the things the user waits for (availability at purchase time) or strong the impossible things (confirming the reservation in the SAME transaction that charges the gateway — two resources, no distributed transaction; that is why the saga exists).</p>
+<h2 id="2-the-purchase-saga-orchestration-over-choreography">2. The purchase saga: orchestration over choreography</h2>
+<p>A saga is the sequence of local transactions with compensations: every remote step has its undo (or its acceptance of the fact). Two styles: <strong>choreography</strong> (each service reacts to events, nobody commands) and <strong>orchestration</strong> (an orchestrator knows the story and sends commands). TicketFlow picks orchestration for the purchase (the story has states and legal deadlines: the user sees &quot;your reservation will be confirmed shortly&quot;) and choreography for the periphery (analytics, informational emails react to 30&#x27;s stream).</p>
+<figure class="prose__code"><pre><code>STATES:   PENDING → PAID → CONFIRMED
+                     ↘ PAYMENT_FAILED → (compensation) → EXPIRED/CANCELLED
+
+Orchestrator (a Django service, local transactions):
+1. reserve (local TX: seats+outbox)                       [strong, 10]
+2. charge at the gateway (remote command, idempotent intent.id, 14)
+3. on receiving PaymentSucceeded (event, 25) → CONFIRMED + email + webhooks (on_commit, 29)
+4. if PaymentFailed → compensate: free seats + &quot;try another method&quot; email</code></pre></figure>
+<p>The orchestrator is NOT a microservice: it is a Django service with a state table (<code>PurchaseSaga</code>: saga_id, reservation, intent_id, state, attempts). Persistent, not in memory: the process can die and another one picks it up (the table is the truth, 55&#x27;s stateless style).</p>
+<h2 id="3-the-remote-boundary-yes-no-and-don-t-know">3. The remote boundary: yes, no and DON&#x27;T KNOW</h2>
+<p>The remote step has three outcomes, not two: success, clear failure, and <strong>don&#x27;t know</strong> (timeout: did it charge or not?). Handling the &quot;don&#x27;t know&quot; is the difference between a grown-up backend and a support nightmare:</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">def</span> ejecutar_paso(<span class="tok-kw">self</span>, comando) -&gt; Outcome:
+    <span class="tok-kw">try</span>:
+        <span class="tok-kw">return</span> <span class="tok-kw">self</span>.gateway.cobrar(comando)           <span class="tok-com"># SUCCEEDED | DECLINED</span>
+    <span class="tok-kw">except</span> GatewayTimeout:
+        <span class="tok-com"># DON&#x27;T KNOW: do NOT compensate yet (it may have charged)</span>
+        <span class="tok-kw">return</span> Outcome.UNKNOWN</code></pre></figure>
+<p>UNKNOWN rules: (1) never compensate blind — freeing the seats of a reservation whose charge DID go through is giving away money and a seat; (2) ask: <code>GET /charges/{intent.id}</code> (the gateway answers the final state — that is why intent.id is idempotent, 14); (3) if it remains unknown, retry the query with backoff (30) until the maximum deadline, and only then compensate with an auditable record (08&#x27;s ledger leaves the trail). The timeout is ALWAYS defined per operation (54 systematizes it): without a timeout, the &quot;don&#x27;t know&quot; is eternal.</p>
+<h2 id="4-compensations-the-undo-that-does-exist">4. Compensations: the undo that does exist</h2>
+<p>The compensation doesn&#x27;t erase the past: it adds an inverse fact. The charge isn&#x27;t &quot;deleted&quot;: it is REFUNDED (ledger: two entries, 08); the reservation isn&#x27;t un-confirmed: it goes to CANCELLED with reason <code>saga_compensated</code>. Compensation rules:</p>
+<ul><li><strong>Idempotent</strong> (they may run twice: the refund with the same intent/key doesn&#x27;t duplicate, 14).</li><li><strong>In reverse order of execution</strong> (if you charged and reserved, compensate by refunding and freeing — the stack).</li><li><strong>Recorded as events</strong> (<code>RefundIssued</code>, <code>ReservationExpired</code>) so the peripheral consumers (emails, analytics) converge without orchestration (30).</li><li><strong>With a deadline</strong>: a pending compensation is a visible state (<code>compensation_pending</code>) that the daily job (31) chases and alerts on if it ages.</li></ul>
+<h2 id="5-the-complete-diagram-and-the-resulting-guarantees">5. The complete diagram and the resulting guarantees</h2>
+<figure class="prose__code"><pre><code>                ┌────────────────────────────────────────────┐
+                │  PurchaseSaga (table: state, attempts)     │
+                └────────────────────────────────────────────┘
+   command         │ event (stream, 30)           command
+        ┌──────────┴──────────┐               ┌───────────┴──────────┐
+   Gateway ──PaymentSucceeded──▶ CONFIRMED │  Gateway (charge)    │
+        │        (webhook 17 / poll)         │  timeout → UNKNOWN   │
+        ▼                                    │  → GET intent → fix  │
+   PaymentFailed ──▶ compensate (refund + free + email)             │</code></pre></figure>
+<p>Guarantees the system offers the business: reservation and seats are strong (10); the payment converges (the intent answers yes/no with a reconciliation query); emails/webhooks are eventual with at-least-once + dedup (29/30); the whole saga is observable (every transition is event + metric, 46) and resumable (the table survives restarts). What it does NOT offer: global atomicity between DB and gateway — nobody offers that; the saga is the honest answer.</p>
+<hr class="prose__hr">
+<h2 id="self-assessment">Self-assessment</h2>
+<ol><li>What do you choose to make strong and what eventual in TicketFlow, and what does &quot;defined convergence&quot; mean for the eventual parts?</li><li>Orchestration vs choreography: why is the purchase orchestrated and the emails choreographed?</li><li>The remote boundary&#x27;s three outcomes: what is NEVER done on UNKNOWN, and what is the correct sequence?</li><li>Why is the compensation an inverse fact and not a deletion? List its 4 rules.</li><li>What does the PurchaseSaga table guarantee that process memory doesn&#x27;t, and what happens when the worker dies mid-saga?</li></ol>
+<p>Continue with the <a href="../../../../en/lessons/32-eventual-consistency-saga/exercises/">exercises</a>. The <a href="../../../../en/lessons/32-eventual-consistency-saga/solutions/">solutions</a> only after trying it yourself.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/31-scheduled-jobs-batches/"><span class="lesson-pager__dir">Previous</span>Lesson 31 — Scheduled tasks and batches</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/33-unit-testing/"><span class="lesson-pager__dir">Next</span>Lesson 33 — Unit testing done well</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

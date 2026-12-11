@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 29 — Exercises: queues and background jobs · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 29: Queues and background jobs. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="29-queues-celery" data-doc="exercises">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/29-queues-celery/exercises/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/29-queues-celery/exercises/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Async processing and messaging</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 29</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 6 · Async processing and messaging</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 29 — Queues and background jobs</h1>
+      <p class="doc__lede">Celery in TicketFlow: reservation expiry stops being a human cron.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab" href="../../../../en/lessons/29-queues-celery/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab is-active" href="../../../../en/lessons/29-queues-celery/exercises/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab" href="../../../../en/lessons/29-queues-celery/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-exercise-1-the-local-worker" href="#exercise-1-the-local-worker">Exercise 1 — The local worker</a></li><li><a id="toc-exercise-2-the-expiration-with-a-new-transport" href="#exercise-2-the-expiration-with-a-new-transport">Exercise 2 — The expiration with a new transport</a></li><li><a id="toc-exercise-3-on-commit-or-the-ghost-email" href="#exercise-3-on-commit-or-the-ghost-email">Exercise 3 — on_commit or the ghost email</a></li><li><a id="toc-exercise-4-task-idempotency" href="#exercise-4-task-idempotency">Exercise 4 — Task idempotency</a></li><li><a id="toc-exercise-5-task-classification" href="#exercise-5-task-classification">Exercise 5 — Task classification</a></li><li><a id="toc-submit" href="#submit">Submit</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p>Celery on top of the logic extracted in 28. No <a href="../../../../en/lessons/29-queues-celery/solutions/">solutions.md</a> before submitting.</p></blockquote>
+<h2 id="exercise-1-the-local-worker">Exercise 1 — The local worker</h2>
+<ol><li>Bring up the stack: Redis (broker), worker (<code>celery -A ticketflow worker -l info --concurrency=2</code>) and beat (<code>celery -A ticketflow beat</code>). Write the dev <code>docker-compose.override.yml</code> if you use compose (40 formalizes it).</li><li>Create the <code>saludo(name)</code> task returning &quot;hola, {name}&quot; and launch it with <code>saludo.delay(&quot;TicketFlow&quot;)</code> from the shell. Verify the result with AsyncResult.</li><li>Kill the worker WHILE it processes a slow task (sleep 30) and bring it back up: with <code>acks_late</code>, did the task re-execute? Paste the log evidence.</li></ol>
+<h2 id="exercise-2-the-expiration-with-a-new-transport">Exercise 2 — The expiration with a new transport</h2>
+<ol><li>Turn <code>expirar_reservas</code> (28) into a task with <code>autoretry_for=(OperationalError,)</code>, <code>retry_backoff=True</code>, <code>retry_jitter=True</code>, <code>max_retries=5</code>.</li><li>Schedule beat every minute. Verify across 3 consecutive minutes that only ONE run touches reservations (the logs must show refs <code>[]</code> in the two minutes without expirations — no double-marking).</li><li>Test with eager mode: <code>override_settings(CELERY_TASK_ALWAYS_EAGER=True)</code> and FakeClock — the task runs in the test&#x27;s own process and the assert counts the expired refs.</li></ol>
+<h2 id="exercise-3-on-commit-or-the-ghost-email">Exercise 3 — on_commit or the ghost email</h2>
+<ol><li>Write the test that DEMONSTRATES the bug: enqueue <code>enviar_email_confirmacion.delay()</code> inside a transaction that then fails (forced duplicate seat); in eager mode, the fake email went out anyway. Paste it red.</li><li>Switch to <code>transaction.on_commit(...)</code> and verify: rollback → zero emails; commit → one email.</li><li>Apply on_commit to ALL the project&#x27;s <code>.delay()</code> calls: <code>git grep -n &quot;\.delay(&quot; | grep -v on_commit</code> must return empty.</li></ol>
+<h2 id="exercise-4-task-idempotency">Exercise 4 — Task idempotency</h2>
+<ol><li>Add Redis dedup to <code>enviar_email_confirmacion</code> (<code>email:{ref}:confirmed</code>, 7-day TTL, <code>cache.add</code>). Test: launch the task 3 times in a row (simulating the broker&#x27;s at-least-once) → ONE email in the SMTP fake&#x27;s outbox.</li><li>The charge task: pass <code>intent.id</code> as the <code>Idempotency-Key</code> to the fake gateway (14). Test: the fake gateway receives 2 calls with the same intent → 1 charge registered, the same response both times.</li></ol>
+<h2 id="exercise-5-task-classification">Exercise 5 — Task classification</h2>
+<ol><li>Build TicketFlow&#x27;s task table: confirmation email, 24h-before reminder email, outgoing webhooks (17), expiration, monthly commission settlement, availability. Mark each: critical (infinite retry + alert) vs disposable (3 retries then DLQ), tolerated latency, and idempotency mechanism.</li><li>Implement &quot;infinite retry with alert&quot; for the critical ones: <code>max_retries=None</code> + a task header that after 10 attempts publishes to the <code>task_retry_total{task}</code> metric (46 formalizes the alert).</li></ol>
+<hr class="prose__hr">
+<h2 id="submit">Submit</h2>
+<p>Paste the acks_late evidence, the on_commit red→green test, the dedup test and the classification table. Next: <strong>Lesson 30 — Message brokers</strong>.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/28-refactoring-with-tests/"><span class="lesson-pager__dir">Previous</span>Lesson 28 — Refactoring without breaking anything</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/30-message-brokers/"><span class="lesson-pager__dir">Next</span>Lesson 30 — Message brokers</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

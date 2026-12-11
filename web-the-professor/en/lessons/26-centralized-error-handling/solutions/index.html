@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 26 — Solutions: centralized errors · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 26: Centralized error handling. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="26-centralized-error-handling" data-doc="solutions">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/26-centralized-error-handling/solutions/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/26-centralized-error-handling/solutions/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Architecture and maintainable code</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 26</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 5 · Architecture and maintainable code</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 26 — Centralized error handling</h1>
+      <p class="doc__lede">One consistent error format for the whole API, not 40 different responses.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab" href="../../../../en/lessons/26-centralized-error-handling/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab" href="../../../../en/lessons/26-centralized-error-handling/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab is-active" href="../../../../en/lessons/26-centralized-error-handling/solutions/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-exercise-1-taxonomy" href="#exercise-1-taxonomy">Exercise 1 — Taxonomy</a></li><li><a id="toc-exercise-2-complete-handler" href="#exercise-2-complete-handler">Exercise 2 — Complete handler</a></li><li><a id="toc-exercise-3-extra-header" href="#exercise-3-extra-header">Exercise 3 — Extra + header</a></li><li><a id="toc-exercise-4-the-healthy-500" href="#exercise-4-the-healthy-500">Exercise 4 — The healthy 500</a></li><li><a id="toc-exercise-5-assert-problem" href="#exercise-5-assert-problem">Exercise 5 — assert_problem</a></li><li><a id="toc-professor-s-summary" href="#professor-s-summary">Professor&amp;#x27;s summary</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<h2 id="exercise-1-taxonomy">Exercise 1 — Taxonomy</h2>
+<div class="prose__table-wrap"><table><thead><tr><th scope="col">Exception</th><th scope="col">Status</th><th scope="col">type</th><th scope="col">Discussed decision</th></tr></thead><tbody><tr><td><code>SeatUnavailable</code></td><td>409</td><td><code>problems/seat-unavailable</code></td><td>State conflict: the resource exists, the operation collides with another transaction (10)</td></tr><tr><td><code>ReservationExpired</code></td><td>410</td><td><code>problems/reservation-expired</code></td><td>The resource existed and is no longer valid; with Retry-After if the flow allows retrying</td></tr><tr><td><code>EventSoldOut</code></td><td>409</td><td><code>problems/event-sold-out</code></td><td>Same as seat taken: current state vs request</td></tr><tr><td><code>PaymentDeclined</code></td><td>402</td><td><code>problems/payment-declined</code></td><td>402 is semantically exact (&quot;Payment Required&quot;); 409 would work if you prefer the conflict family. The key: ONE documented decision. Many APIs choose 402 with <code>reason</code> in extra</td></tr><tr><td><code>GiftCardInsufficient</code></td><td>409</td><td><code>problems/gift-card-insufficient</code></td><td>It is not a syntax error of the resource (422) but a state/value issue at that moment; 422 would argue &quot;the entity is valid but the balance isn&#x27;t&quot;. Either is defensible — the mistake is mixing both in the same failure class</td></tr><tr><td>Not authenticated</td><td>401</td><td>DRF generates it (<code>NotAuthenticated</code>)</td><td>The handler rewraps it as a problem, <code>type: problems/unauthenticated</code></td></tr></tbody></table></div>
+<p>Mental rule: 400 the client wrote it wrong; 401/403 who you are/what you may; 404 what you seek isn&#x27;t there; 409 the current state prevents it; 410 it was there and expired; 422 syntax ok, semantics no; 429 too fast. The 500 never explains the inside.</p>
+<h2 id="exercise-2-complete-handler">Exercise 2 — Complete handler</h2>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-com"># core/exceptions.py</span>
+<span class="tok-kw">import</span> logging
+<span class="tok-kw">from</span> rest_framework.views <span class="tok-kw">import</span> exception_handler <span class="tok-kw">as</span> drf_exception_handler
+
+logger = logging.getLogger(__name__)
+
+BASE = <span class="tok-str">&quot;https://api.ticketflow.dev/problems/&quot;</span>
+
+<span class="tok-kw">def</span> problem_response(status, code, title, detail=<span class="tok-kw">None</span>, extra=<span class="tok-kw">None</span>, headers=<span class="tok-kw">None</span>):
+    body = {<span class="tok-str">&quot;type&quot;</span>: BASE + code, <span class="tok-str">&quot;title&quot;</span>: title, <span class="tok-str">&quot;status&quot;</span>: status, <span class="tok-str">&quot;detail&quot;</span>: detail}
+    <span class="tok-kw">if</span> extra:
+        body.update(extra)
+    <span class="tok-kw">return</span> Response(body, status=status, headers=headers <span class="tok-kw">or</span> {},
+                    content_type=<span class="tok-str">&quot;application/problem+json&quot;</span>)
+
+<span class="tok-kw">def</span> problem_handler(exc, context):
+    response = drf_exception_handler(exc, context)
+    request = context.get(<span class="tok-str">&quot;request&quot;</span>)
+
+    <span class="tok-kw">if</span> response <span class="tok-kw">is</span> <span class="tok-kw">not</span> <span class="tok-kw">None</span>:
+        <span class="tok-com"># DRF already decided the status (validation, auth, 404, throttled...)</span>
+        view = context.get(<span class="tok-str">&quot;view&quot;</span>)
+        code = getattr(view, <span class="tok-str">&quot;problem_code&quot;</span>, <span class="tok-kw">None</span>) <span class="tok-kw">or</span> default_code(response.status_code)
+        data = response.data
+        extra = {}
+        <span class="tok-kw">if</span> isinstance(data, dict) <span class="tok-kw">and</span> <span class="tok-str">&quot;detail&quot;</span> <span class="tok-kw">not</span> <span class="tok-kw">in</span> data:   <span class="tok-com"># per-field validation</span>
+            extra = {<span class="tok-str">&quot;errors&quot;</span>: data}
+            detail = <span class="tok-str">&quot;The request contains invalid data.&quot;</span>
+        <span class="tok-kw">else</span>:
+            detail = data.get(<span class="tok-str">&quot;detail&quot;</span>) <span class="tok-kw">if</span> isinstance(data, dict) <span class="tok-kw">else</span> str(data)
+        body = {<span class="tok-str">&quot;type&quot;</span>: BASE + code, <span class="tok-str">&quot;title&quot;</span>: default_title(response.status_code),
+                <span class="tok-str">&quot;status&quot;</span>: response.status_code, <span class="tok-str">&quot;detail&quot;</span>: detail, **extra}
+        <span class="tok-kw">if</span> response.status_code &gt;= <span class="tok-num">500</span>:
+            body[<span class="tok-str">&quot;trace_id&quot;</span>] = get_trace_id(request)
+        response.data = body
+        response.content_type = <span class="tok-str">&quot;application/problem+json&quot;</span>
+        <span class="tok-kw">return</span> response
+
+    <span class="tok-kw">if</span> isinstance(exc, DomainError):
+        <span class="tok-kw">return</span> problem_response(exc.status, exc.code, exc.title, str(exc),
+                                extra=getattr(exc, <span class="tok-str">&quot;extra&quot;</span>, <span class="tok-kw">None</span>),
+                                headers=getattr(exc, <span class="tok-str">&quot;headers&quot;</span>, <span class="tok-kw">None</span>))
+
+    logger.exception(<span class="tok-str">&quot;Unhandled error&quot;</span>, extra={<span class="tok-str">&quot;path&quot;</span>: getattr(request, <span class="tok-str">&quot;path&quot;</span>, <span class="tok-str">&quot;?&quot;</span>),
+                                               <span class="tok-str">&quot;trace_id&quot;</span>: get_trace_id(request)})
+    body = {<span class="tok-str">&quot;type&quot;</span>: BASE + <span class="tok-str">&quot;internal-error&quot;</span>, <span class="tok-str">&quot;title&quot;</span>: <span class="tok-str">&quot;Internal error&quot;</span>,
+            <span class="tok-str">&quot;status&quot;</span>: <span class="tok-num">500</span>, <span class="tok-str">&quot;detail&quot;</span>: <span class="tok-str">&quot;Something went wrong. Retry in a few minutes.&quot;</span>,
+            <span class="tok-str">&quot;trace_id&quot;</span>: get_trace_id(request)}
+    <span class="tok-kw">return</span> Response(body, status=<span class="tok-num">500</span>, content_type=<span class="tok-str">&quot;application/problem+json&quot;</span>)</code></pre></figure>
+<p>With <code>REST_FRAMEWORK = {&quot;EXCEPTION_HANDLER&quot;: &quot;core.exceptions.problem_handler&quot;}</code>. The contract test (2):</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">def</span> test_validacion_sale_como_problem(<span class="tok-kw">self</span>):
+    res = <span class="tok-kw">self</span>.client.post(<span class="tok-str">&quot;/api/v1/reservations&quot;</span>, data={}, format=<span class="tok-str">&quot;json&quot;</span>)
+    <span class="tok-kw">self</span>.assertEqual(res.status_code, <span class="tok-num">400</span>)
+    <span class="tok-kw">self</span>.assertEqual(res[<span class="tok-str">&quot;Content-Type&quot;</span>], <span class="tok-str">&quot;application/problem+json&quot;</span>)
+    <span class="tok-kw">self</span>.assertTrue(res.json()[<span class="tok-str">&quot;type&quot;</span>].endswith(<span class="tok-str">&quot;validation-error&quot;</span>))
+    <span class="tok-kw">self</span>.assertIn(<span class="tok-str">&quot;errors&quot;</span>, res.json())</code></pre></figure>
+<ol><li>The view&#x27;s migration: the existing response test (200/400 with the same body) passes after deleting the try/except — that test is exactly 28&#x27;s safety net: a refactor visible only from the inside.</li></ol>
+<h2 id="exercise-3-extra-header">Exercise 3 — Extra + header</h2>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">class</span> SeatUnavailable(DomainError):
+    code, status, title = <span class="tok-str">&quot;seat-unavailable&quot;</span>, <span class="tok-num">409</span>, <span class="tok-str">&quot;Seat unavailable&quot;</span>
+    <span class="tok-kw">def</span> __init__(<span class="tok-kw">self</span>, seat_refs):
+        super().__init__(<span class="tok-str">&quot;, &quot;</span>.join(seat_refs))
+        <span class="tok-kw">self</span>.extra = {<span class="tok-str">&quot;conflicting_seats&quot;</span>: seat_refs}
+
+<span class="tok-kw">class</span> ReservationExpired(DomainError):
+    code, status, title = <span class="tok-str">&quot;reservation-expired&quot;</span>, <span class="tok-num">410</span>, <span class="tok-str">&quot;The reservation expired&quot;</span>
+    <span class="tok-kw">def</span> __init__(<span class="tok-kw">self</span>, retry_after=<span class="tok-num">30</span>):
+        super().__init__(f<span class="tok-str">&quot;Retry in {retry_after} seconds or create a new reservation.&quot;</span>)
+        <span class="tok-kw">self</span>.extra = {<span class="tok-str">&quot;retry_after&quot;</span>: retry_after}
+        <span class="tok-kw">self</span>.headers = {<span class="tok-str">&quot;Retry-After&quot;</span>: str(retry_after)}</code></pre></figure>
+<p>The handler injects them without knowing them: <code>extra=getattr(exc, &quot;extra&quot;, None)</code> and <code>headers=getattr(exc, &quot;headers&quot;, None)</code> — 24&#x27;s polymorphism: the handler doesn&#x27;t do <code>isinstance</code> per case.</p>
+<h2 id="exercise-4-the-healthy-500">Exercise 4 — The healthy 500</h2>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">def</span> test_500_no_filtra_stack(<span class="tok-kw">self</span>):
+    <span class="tok-kw">with</span> override_settings(DEBUG=<span class="tok-kw">False</span>):
+        res = <span class="tok-kw">self</span>.client.get(<span class="tok-str">&quot;/api/v1/boom&quot;</span>)
+    <span class="tok-kw">self</span>.assertEqual(res.status_code, <span class="tok-num">500</span>)
+    <span class="tok-kw">self</span>.assertNotIn(<span class="tok-str">&quot;ZeroDivisionError&quot;</span>, res.content.decode())
+    <span class="tok-kw">self</span>.assertIn(<span class="tok-str">&quot;trace_id&quot;</span>, res.json())</code></pre></figure>
+<p>The metric in the handler: a single place guarantees ALL 5xx increment it — a middleware skips the flow if an exception happens before it. The 429 with warning (it is an abuse/possible-incident signal, someone reviews it); the 401 without logging (noise: it is the normal &quot;you are not signed in&quot; flow, the client handles it). Rule: what wakes someone at night must deserve it (45/46).</p>
+<h2 id="exercise-5-assert-problem">Exercise 5 — assert_problem</h2>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">def</span> assert_problem(res, min_status=<span class="tok-num">400</span>):
+    <span class="tok-kw">self</span>.assertGreaterEqual(res.status_code, min_status)
+    body = res.json()
+    <span class="tok-kw">self</span>.assertTrue(body[<span class="tok-str">&quot;type&quot;</span>].startswith(<span class="tok-str">&quot;https://&quot;</span>))
+    <span class="tok-kw">self</span>.assertTrue(body[<span class="tok-str">&quot;title&quot;</span>])
+    <span class="tok-kw">self</span>.assertEqual(body[<span class="tok-str">&quot;status&quot;</span>], res.status_code)
+    <span class="tok-kw">if</span> res.status_code &gt;= <span class="tok-num">500</span>:
+        <span class="tok-kw">self</span>.assertIn(<span class="tok-str">&quot;trace_id&quot;</span>, body)</code></pre></figure>
+<p>Three tests, one composed assertion: when you add a required field tomorrow (<code>instance</code>), a single change. It is the same spirit as 15&#x27;s contract: the test IS the error contract&#x27;s documentation.</p>
+<hr class="prose__hr">
+<h2 id="professor-s-summary">Professor&#x27;s summary</h2>
+<ul><li>One format (RFC 7807), one handler, one DomainError taxonomy with status/type per class; the view stops catching.</li><li>Domain 4xx without stack or alert; 5xx with full log + trace_id + metric and a generic body.</li><li><code>assert_problem</code> as an executable contract: the day the format changes, one single test says so.</li></ul>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/25-service-patterns/"><span class="lesson-pager__dir">Previous</span>Lesson 25 — Service patterns</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/27-twelve-factor-config/"><span class="lesson-pager__dir">Next</span>Lesson 27 — Environment configuration (12-factor)</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

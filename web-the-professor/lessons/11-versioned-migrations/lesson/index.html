@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 11 — Migraciones versionadas · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 11: Migraciones versionadas. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="11-versioned-migrations" data-doc="lesson">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/11-versioned-migrations/lesson/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/11-versioned-migrations/lesson/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Bases de datos</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 11</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 2 · Bases de datos</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 11 — Migraciones versionadas</h1>
+      <p class="doc__lede">Cambios de esquema sin caída: cómo evolucionar TicketFlow con datos reales dentro.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab is-active" href="../../../lessons/11-versioned-migrations/lesson/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab" href="../../../lessons/11-versioned-migrations/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab" href="../../../lessons/11-versioned-migrations/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-objetivos" href="#objetivos">Objetivos</a></li><li><a id="toc-1-la-historia-como-contrato" href="#1-la-historia-como-contrato">1. La historia como contrato</a></li><li><a id="toc-2-expand-contract-cambiar-sin-caer" href="#2-expand-contract-cambiar-sin-caer">2. Expand-contract: cambiar sin caer</a></li><li><a id="toc-3-migraciones-de-datos-en-python-no-en-sql-suelto" href="#3-migraciones-de-datos-en-python-no-en-sql-suelto">3. Migraciones de datos: en Python, no en SQL suelto</a></li><li><a id="toc-4-los-tres-peligros-y-su-lint" href="#4-los-tres-peligros-y-su-lint">4. Los tres peligros (y su lint)</a></li><li><a id="toc-5-aplicacion-las-mejoras-de-la-08" href="#5-aplicacion-las-mejoras-de-la-08">5. Aplicación: las mejoras de la 08</a></li><li><a id="toc-autoevaluacion" href="#autoevaluacion">Autoevaluación</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p><strong>Stack:</strong> Django 5 + PostgreSQL · <strong>Proyecto:</strong> TicketFlow <strong>Estado:</strong> Publicada <strong>Prerrequisito:</strong> <a href="../../../lessons/10-transactions/lesson/">Lección 10 — Transacciones</a></p></blockquote>
+<hr class="prose__hr">
+<h2 id="objetivos">Objetivos</h2>
+<ol><li>Tratar las migraciones como historia versionada (nunca editar lo desplegado).</li><li>Aplicar el patrón expand-contract para cambios sin caída.</li><li>Detectar migraciones peligrosas antes de que tumben producción.</li><li>Aplicar las 3 mejoras de la 08 a TicketFlow con migraciones seguras.</li></ol>
+<hr class="prose__hr">
+<h2 id="1-la-historia-como-contrato">1. La historia como contrato</h2>
+<p><code>makemigrations</code> genera ficheros versionados en el repo. Reglas del oficio:</p>
+<ul><li><strong>Lo desplegado no se edita</strong>: si una migración ya corrió en producción, su corrección es una migración NUEVA (nunca retocar el fichero viejo).</li><li><strong>Una migración, una intención</strong>: &quot;añade field X&quot; — no &quot;remaquillado del sábado&quot; (irreversible e inrevisable).</li><li><strong><code>migrations.RunPython.noop</code> en el reverse</strong>: toda migración de datos define su marcha atrás (aunque sea noop); sin reverse, no hay rollback del deploy.</li><li><strong>Squash con criterio</strong>: al acumular cientos, <code>squashmigrations</code> condensa el histórico de una app — solo cuando las viejas ya no corren en ningún entorno vivo.</li></ul>
+<h2 id="2-expand-contract-cambiar-sin-caer">2. Expand-contract: cambiar sin caer</h2>
+<p>El deploy sin downtime exige que la versión vieja y la nueva convivan unos minutos (N pods desplegando en rollo). El patrón:</p>
+<figure class="prose__code"><pre><code>1. EXPAND    añade lo nuevo (columna nullable, tabla, índice) — compatible con el código viejo
+2. DUAL WRITE / migrar datos  el código nuevo escribe viejo+nuevo; un job rellena el histórico
+3. SWITCH    el código lee/escribe solo lo nuevo
+4. CONTRACT  elimina lo viejo (columna/constraint) — cuando ningún pod corre el código viejo</code></pre></figure>
+<p>Ejemplo real: renombrar <code>events_event.name</code> → <code>title</code>. Mal camino: <code>rename_field</code> directo (la versión vieja falla al no ver la columna). Camino expand-contract: añadir <code>title</code>, doble escritura, switch, luego <code>RemoveField(name)</code>.</p>
+<p>El detalle que tumba despliegues: <strong>añadir una columna NOT NULL sin default</strong> o <strong>crear un índice bloqueante</strong>. En PostgreSQL moderno: <code>ADD COLUMN... DEFAULT... NOT NULL</code> es metadato (rápido), pero <code>ALTER COLUMN TYPE</code> o una FK sin índice previo bloquean. Regla: <code>CREATE INDEX CONCURRENTLY</code> (no bloquea escrituras; no puede ir dentro de transacción → <code>atomic = False</code> en la migración).</p>
+<h2 id="3-migraciones-de-datos-en-python-no-en-sql-suelto">3. Migraciones de datos: en Python, no en SQL suelto</h2>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">def</span> set_default_state(apps, schema_editor):
+    Event = apps.get_model(<span class="tok-str">&quot;events&quot;</span>, <span class="tok-str">&quot;Event&quot;</span>)
+    Event.objects.filter(state__isnull=<span class="tok-kw">True</span>).update(state=EventState.DRAFT)
+
+<span class="tok-kw">class</span> Migration(migrations.Migration):
+    dependencies = [(<span class="tok-str">&quot;events&quot;</span>, <span class="tok-str">&quot;0004_previous&quot;</span>)]
+    operations = [
+        migrations.RunPython(set_default_state, migrations.RunPython.noop),
+    ]</code></pre></figure>
+<p><code>apps.get_model</code> (no el import directo): la versión histórica del modelo, no la actual. Lotes con <code>.iterator()</code> + paginación en tablas grandes (no cargar 2M de filas en memoria). Las de datos peligrosas (regex masivas, llamadas externas) → jamás: la migración es determinista y local.</p>
+<h2 id="4-los-tres-peligros-y-su-lint">4. Los tres peligros (y su lint)</h2>
+<div class="prose__table-wrap"><table><thead><tr><th scope="col">Cambio</th><th scope="col">Riesgo</th><th scope="col">Camino seguro</th></tr></thead><tbody><tr><td>ADD COLUMN NOT NULL sin default</td><td>bloqueo o fallo en filas viejas</td><td>nullable → backfill → NOT NULL</td></tr><tr><td>DROP COLUMN</td><td>código viejo en vuelo la usa</td><td>expand-contract completo primero</td></tr><tr><td>ALTER COLUMN TYPE</td><td>rewrite de tabla, bloqueo</td><td>columna nueva + dual write + switch</td></tr><tr><td>CREATE INDEX (grande)</td><td>bloquea escrituras</td><td>CONCURRENTLY</td></tr></tbody></table></div>
+<p>Herramienta: <code>django-migration-linter</code> marca operaciones peligrosas en CI. Tu checklist de despliegue: lint en pipeline → <code>migrate</code> con <code>--noinput</code> tras backup → smoke test del health check (Lección 02) → rollback = revert de código + migraciones por diseño compatibles hacia atrás un paso.</p>
+<h2 id="5-aplicacion-las-mejoras-de-la-08">5. Aplicación: las mejoras de la 08</h2>
+<p>Las tres mejoras que anotaste (NOT NULLs, CHECK de coherencia, slug único) se aplican <strong>expand-contract</strong>: cada una con su migración, backfill de datos, y lint verde. Los ejercicios te guían paso a paso.</p>
+<hr class="prose__hr">
+<h2 id="autoevaluacion">Autoevaluación</h2>
+<ol><li>¿Por qué editar una migración ya desplegada es sabotaje aunque &quot;todavía nadie la corra en local&quot;?</li><li>Explica expand-contract con el renombrado name→title, paso a paso, y di qué rompe cada paso si te lo saltas.</li><li>¿Por qué <code>CREATE INDEX CONCURRENTLY</code> exige <code>atomic = False</code> y qué pierdes al salir de la transacción?</li><li>¿Por qué <code>apps.get_model</code> y no <code>from events.models import Event</code> en una RunPython?</li><li>Tu linter marca <code>RemoveField</code> como peligroso. ¿Qué tiene de peligroso borrar una columna si el código nuevo ya no la usa?</li></ol>
+<p>Continúa con los <a href="../../../lessons/11-versioned-migrations/exercises/">ejercicios</a>. Las <a href="../../../lessons/11-versioned-migrations/solutions/">soluciones</a> solo tras intentarlo.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/10-transactions/"><span class="lesson-pager__dir">Anterior</span>Lección 10 — Transacciones</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/12-nosql/"><span class="lesson-pager__dir">Siguiente</span>Lección 12 — NoSQL</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

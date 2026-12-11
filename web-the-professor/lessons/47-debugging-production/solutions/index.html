@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 47 — Soluciones: depurar en producción · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 47: Depurar en producción. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="47-debugging-production" data-doc="solutions">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/47-debugging-production/solutions/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/47-debugging-production/solutions/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Observabilidad y depuración</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 47</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 10 · Observabilidad y depuración</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 47 — Depurar en producción</h1>
+      <p class="doc__lede">Reproducir fallos y escribir postmortems sin señalar culpables.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab" href="../../../lessons/47-debugging-production/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab" href="../../../lessons/47-debugging-production/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab is-active" href="../../../lessons/47-debugging-production/solutions/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-ejercicio-1-el-protocolo-en-frio" href="#ejercicio-1-el-protocolo-en-frio">Ejercicio 1 — El protocolo en frío</a></li><li><a id="toc-ejercicio-2-el-incidente" href="#ejercicio-2-el-incidente">Ejercicio 2 — El incidente</a></li><li><a id="toc-ejercicio-3-la-reproduccion" href="#ejercicio-3-la-reproduccion">Ejercicio 3 — La reproducción</a></li><li><a id="toc-ejercicio-4-el-postmortem" href="#ejercicio-4-el-postmortem">Ejercicio 4 — El postmortem</a></li><li><a id="toc-ejercicio-5-el-on-call-sostenible" href="#ejercicio-5-el-on-call-sostenible">Ejercicio 5 — El on-call sostenible</a></li><li><a id="toc-resumen-del-profesor" href="#resumen-del-profesor">Resumen del profesor</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<h2 id="ejercicio-1-el-protocolo-en-frio">Ejercicio 1 — El protocolo en frío</h2>
+<ol><li>El checklist (extracto del oncall.md):</li></ol>
+<figure class="prose__code"><pre><code>1. CONFIRMAR (2 min):  dash del 46 → ¿el síntoma? ¿desde cuándo? ¿tras deploy?
+2. ACOTAR (5 min):     trace (46) + log (45) → ¿endpoint/tenant? ¿cuántos afectados?
+3. MITIGAR:            flag (27) → rollback (41) → scale (55)  [en este orden]
+4. LOCALIZAR:          traza → log → py-spy dump (37) → pg_stat_* → git diff
+5. EXPLICAR:           postmortem blameless (§4) con acciones</code></pre></figure>
+<ol><li>El simulacro: el job pesado del 31 sube la CPU a 90% durante 4 min; el paso 1 pregunta &quot;¿el USUARIO lo sufre?&quot; → el p95 de endpoints plano, el error rate plano → NO page (la alerta de CPU no existe: la 46 la puso en ticket por síntoma-vs-causa). El criterio: página el SÍNTOMA del usuario; la causa en ticket con dash. El pánico de &quot;¡CPU 90%!&quot; muere en el paso 1.</li></ol>
+<ol><li>Las 5 respuestas del incidente: (¿quiénes?) los checkouts de todos los tenants desde 14:22 (el log por tenant confirma: no es uno); (¿dónde?) el endpoint del checkout (el dash lo separa); (¿desde cuándo?) 14:22 (la anotación del deploy); (¿qué cambió?) la PR del prefetch (el diff); (¿cuánto impacto?) p95 2.8 s, ~180 checkouts afectados, budget del 46 quemándose a burn 9 — el impacto cuantificado es el que prioriza la mitigación.</li></ol>
+<h2 id="ejercicio-2-el-incidente">Ejercicio 2 — El incidente</h2>
+<ol><li>Las mitigaciones medidas: (a) flag: <code>FEATURE_SEAT_PREFETCH=false</code> + reload del settings cache (30 s) → p95 base en ~4 min; NADA se pierde (el flag solo apaga el prefetch). (b) rollback: 11 s de switch (41) + re-deploy del azul + los otros 2 features del deploy FUERA de prod (el rollback es el martillo: revierte todo). (c) scale-out: 3 réplicas más → el p95 baja a 1.9 s (disfraza: la contención en Redis sigue; la factura sube para siempre). La decisión: flag por quirúrgico y reversible; rollback el plan B si el flag no existe (lección: TODO feature de riesgo nace con su flag, la 27/41).</li></ol>
+<ol><li>El guard del regreso: la revisión del 50 con la checklist &quot;¿la optimización toca un recurso limitado? ¿qué pasa bajo rate limit/contención?&quot; habría preguntado &quot;¿el prefetch respeta el rate limiter?&quot; — y el test del 36 con la mezcla bajo el límite lo mediría. La lección del postmortem: las &quot;optimizaciones&quot; entran por la puerta del review con el mismo rigor que las features (el caché mal puesto del 38 es el antipatrón más común de rendimiento).</li></ol>
+<h2 id="ejercicio-3-la-reproduccion">Ejercicio 3 — La reproducción</h2>
+<ol><li>El dataset anonimizado: 200 tokens de request con UUIDs sintéticos (mismo patrón de llegada: la tasa del 14:22), 1 evento con 20k asientos, el token del rate limiter agotado. Sin email/nombre/IP real (la 23: el patrón es el dato; la identidad, no).</li></ol>
+<ol><li>El test rojo (integración + carga en miniatura):</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-dec">@pytest.mark.django_db</span>(transaction=<span class="tok-kw">True</span>)
+<span class="tok-kw">def</span> test_prefetch_bajo_rate_limit_degrada_checkout(rate_limiter, evento, meseta_local):
+    rate_limiter.agota(<span class="tok-str">&quot;prefetch&quot;</span>)          <span class="tok-com"># el estado del incidente</span>
+    <span class="tok-kw">with</span> <span class="tok-kw">self</span>.assertLess(  <span class="tok-com"># el p95 de 30 checkouts</span>
+        p95(<span class="tok-kw">lambda</span>: checkout(client, evento)), <span class="tok-num">0.8</span>):
+        ...
+<span class="tok-com"># FAILED: p95 = 2.71 s (la firma del incidente)</span></code></pre></figure>
+<ol><li>El fix elegido: el prefetch ASYNC (el 29: la disponibilidad &quot;recién vista&quot; se refresca en background, el request sirve del estado consistente) + el caché del 38 con single-flight para el caso sync. Test verde (p95 0.42 s) + meseta del 36 verde. El test de regresión: <code>test_prefetch_no_bloquea_checkout_bajo_rate_limit</code> — el nombre ES el postmortem en miniatura.</li></ol>
+<h2 id="ejercicio-4-el-postmortem">Ejercicio 4 — El postmortem</h2>
+<ol><li>El documento (extracto):</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">markdown</span><pre><code># Postmortem: degradación del checkout — 2027-09-28 14:22 UTC
+Impacto: 180 checkouts con p95 2.8 s (48 min), budget del 46: -12% del mes. Sin pérdida de dinero.
+Timeline (UTC):
+  14:20  deploy a1b2c3d (PR &quot;optimización disponibilidad&quot;: prefetch síncrono)
+  14:22  p95 checkout cruza 800 ms; alerta page del burn rate
+  14:31  trace+log localizan el span seat_availability_prefetch bajo rate limit
+  14:36  FEATURE_SEAT_PREFETCH=false → p95 base a las 14:40
+Causas: raíz — el prefetch síncrono compite por el rate limit del Redis bajo contención.
+Contribuyentes: (1) la PR entró como &quot;optimización&quot; sin test de carga; (2) el feature
+sin flag en el primer deploy; (3) la revisión sin checklist de recursos limitados.
+Acciones: [las 4 del §4 con issue/dueño/fecha]</code></pre></figure>
+<ol><li>El test blameless: la primera versión decía &quot;el junior desplegó sin flag&quot; → reescrito: &quot;el despliegue no exige flag para features nuevas (el pipeline no lo pregunta)&quot; — el sistema cambia (la política del 41), la persona no se marca. El tono cambia: el documento pasa de juicio a ingeniería.</li></ol>
+<ol><li>Las acciones: P1 el test de regresión (protege HOY), P2 el canary automático del 41 (protege el próximo), P3 el runbook del rate_limited (protege al on-call). La sin-issue es un deseo: las 4 quedaron con issue, dueño y fecha — el postmortem sin acciones cerradas es una confesión sin penitencia.</li></ol>
+<h2 id="ejercicio-5-el-on-call-sostenible">Ejercicio 5 — El on-call sostenible</h2>
+<ol><li>La métrica de madurez: incidente A (el del §2): MTTR 18 min (diagnóstico manual, sin runbook); game day B (Redis): MTTR 11 min (runbook de la 46); hallazgo C (drift del 44): 4 min (el plan lo caza). La tendencia baja EXPLICA la inversión: el módulo 10 compró minutos de MTTR con logs (45), métricas (46) y protocolo (47) — el MTTR es la métrica que justifica la observabilidad a los que facturan el tiempo.</li></ol>
+<ol><li>El oncall.md final (2 páginas): protocolo de 5 pasos con comandos → las 5 alertas page con runbook (burn checkout, sagas, outbox, heartbeat, 5xx) → checklist del postmortem con la regla blameless → reglas del on-call de 1 (MOC, blackout de cambios durante incidente, recuperación agendada). El test del documento: el tú de las 3 a.m. lo sigue sin pensar — y el tú de la semana 30 lo agradece porque el sistema aprendió de cada incidente.</li></ol>
+<hr class="prose__hr">
+<h2 id="resumen-del-profesor">Resumen del profesor</h2>
+<ul><li>Confirmar → acotar → mitigar → localizar → explicar: el usuario primero, la causa después, el ego nunca.</li><li>El incidente se resuelve con la cadena dash→trace→log→diff→flag; la mitigación quirúrgica (flag) vence al martillo (rollback) si la feature nació con flag.</li><li>El postmortem blameless con acciones cerradas es el único mecanismo por el que el sistema aprende; el MTTR descendente es la prueba.</li></ul>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/46-metrics-tracing-alerts/"><span class="lesson-pager__dir">Anterior</span>Lección 46 — Métricas, trazas y alertas</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/48-documentation-adrs/"><span class="lesson-pager__dir">Siguiente</span>Lección 48 — Documentación y ADRs</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

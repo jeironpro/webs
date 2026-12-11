@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 22 — Soluciones: OWASP Top 10 · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 22: OWASP Top 10. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="22-owasp-top-10" data-doc="solutions">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/22-owasp-top-10/solutions/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/22-owasp-top-10/solutions/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Autenticación y seguridad</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 22</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 4 · Autenticación y seguridad</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 22 — OWASP Top 10</h1>
+      <p class="doc__lede">Inyección SQL, XSS, CSRF, SSRF y control de acceso roto — con ejemplos reales.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab" href="../../../lessons/22-owasp-top-10/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab" href="../../../lessons/22-owasp-top-10/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab is-active" href="../../../lessons/22-owasp-top-10/solutions/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-ejercicio-1-sqli" href="#ejercicio-1-sqli">Ejercicio 1 — SQLi</a></li><li><a id="toc-ejercicio-2-xss" href="#ejercicio-2-xss">Ejercicio 2 — XSS</a></li><li><a id="toc-ejercicio-3-ssrf" href="#ejercicio-3-ssrf">Ejercicio 3 — SSRF</a></li><li><a id="toc-ejercicio-4-check-deploy" href="#ejercicio-4-check-deploy">Ejercicio 4 — check --deploy</a></li><li><a id="toc-ejercicio-5-dependencias" href="#ejercicio-5-dependencias">Ejercicio 5 — Dependencias</a></li><li><a id="toc-ejercicio-11-los-tres-del-11" href="#ejercicio-11-los-tres-del-11">Ejercicio 11 — Los tres del §11</a></li><li><a id="toc-ejercicio-12-security-txt-y-runbook" href="#ejercicio-12-security-txt-y-runbook">Ejercicio 12 — security.txt y runbook</a></li><li><a id="toc-resumen-del-profesor" href="#resumen-del-profesor">Resumen del profesor</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<h2 id="ejercicio-1-sqli">Ejercicio 1 — SQLi</h2>
+<ol><li>Con f-string: <code>OR &#x27;1&#x27;=&#x27;1</code> devuelve TODOS los eventos (bypass del filtro); el DROP TABLE (con múltiples statements permitidos) ejecuta y destruye — en Postgres el driver por defecto no permite multi-statement, pero la técnica (stacked queries) existe en otros drivers: la lección es la misma.</li><li>Con <code>%s</code>: el payload es un literal de búsqueda inofensivo (<code>title LIKE &#x27;%x&#x27;&#x27; OR &#x27;&#x27;1&#x27;&#x27;=&#x27;&#x27;1%&#x27;</code>): 0 resultados, tabla intacta. La parametrización separa CÓDIGO de DATOS para siempre.</li><li>El ORM envía el payload como parámetro del WHERE: el &quot;asiento&quot; llamado <code>&#x27;; DROP --</code> simplemente no existe. (Y de paso: los mensajes de error de la BD jamás llegan al cliente — DEBUG=False.)</li></ol>
+<h2 id="ejercicio-2-xss">Ejercicio 2 — XSS</h2>
+<ol><li>Con innerHTML: la alerta salta — tu API entregó datos correctos; la vulnerabilidad está en cómo el cliente los interpreta. La superficie XSS de una API es su cliente.</li><li>textContent (o el escape del framework): el payload se muestra como texto. Regla registrada: innerHTML prohibido con datos de usuario (¡y coincide con tu regla dicresoft de siempre: cero innerHTML!).</li><li>CSP <code>default-src &#x27;self&#x27;</code> bloquea scripts inline/event handlers (<code>onerror=</code>): aunque el XSS entre, no ejecuta — defensa en profundidad (con nonce/hash para tus scripts propios).</li></ol>
+<h2 id="ejercicio-3-ssrf">Ejercicio 3 — SSRF</h2>
+<ol><li><code>localhost:6379</code> devuelve la respuesta (o error) de tu Redis: el atacante usa TU servidor como navegador interno. En nube, 169.254.169.254 entrega credenciales temporales del role de la instancia: game over.</li><li>Guard: <code>urlparse</code> para esquema (solo http/https), <code>getaddrinfo</code> para resolver TODAS las IPs del host, rechazo si alguna cae en rangos privados/loopback/link-local, y fetch a la IP resuelta (con Host header) — no a un nombre que puede re-resolver distinto.</li><li>DNS rebinding: el atacante controla un dominio que en el check resuelve a IP pública y en el fetch a 127.0.0.1. Resolver y CONECTAR a la misma IP (con Host header) cierra la ventana de re-resolución.</li></ol>
+<h2 id="ejercicio-4-check-deploy">Ejercicio 4 — check --deploy</h2>
+<ol><li>Típicos: HSTS no configurado, cookies sin Secure, SSL redirect off, SECURE_CONTENT_TYPE_NOSNIFF off, no hay X_FRAME_OPTIONS explícito.</li><li>Con el bloque de la lección: los warnings desaparecen (en dev, las cookies Secure rompen el login HTTP local: actívalas con env vars por entorno — la 27).</li><li>El browseable API expone formularios de prueba, serializers con opciones y HTML en production: superficie y conveniencia para el atacante. JSON puro en prod (browseable solo si DEBUG).</li></ol>
+<h2 id="ejercicio-5-dependencias">Ejercicio 5 — Dependencias</h2>
+<ol><li>pip-audit casi siempre encuentra algo en requirements sin pinnear (CVEs de versiones viejas de Django/Pillow/requests). Las graves: las con exploit público o que afecten endpoints expuestos.</li><li>Pinning exacto (reproducibilidad: tu build de hace 6 meses se reconstruye igual) + pip-audit en CI (nueva CVE en dependencia = PR de upgrade automático o al menos alerta). Es el A06 con el mínimo sostenible.</li></ol>
+<h2 id="ejercicio-11-los-tres-del-11">Ejercicio 11 — Los tres del §11</h2>
+<ol><li>El exploit demostrado: <code>PATCH /api/profile {&quot;is_staff&quot;: true}</code> con <code>fields = &quot;__all__&quot;</code> → el usuario se auto-escaló (el test rojo lo documenta). El fix: el serializer del perfil lista EXPLÍCITAMENTE display_name/bio/avatar — <code>is_staff</code> jamás entra por JSON (solo por admin del 21, con audit del 56). El test de regresión envía el campo malicioso y asserts que el modelo no cambió.</li><li>El timing medido: la comparación <code>==</code> con strings de 32 chars: los primeros 5-8 caracteres correctos se detectan (~50-200 ns de diferencia acumulada, medible con miles de iteraciones); <code>compare_digest</code> es tiempo constante — el canal lateral cerrado. La lección de las mediciones: el exploit del timing es REAL pero exige estadística; el fix es gratis: no hay excusa.</li><li>El typo: <code>requets</code> instala el paquete del typosquatter (con código que lee tus env vars — demostrable en el venv de laboratorio). Con hashes en el lockfile: la instalación falla (el hash no coincide con el del proxy público). El <code>pip-audit</code> de la 41 reporta las CVEs conocidas de las deps reales.</li></ol>
+<h2 id="ejercicio-12-security-txt-y-runbook">Ejercicio 12 — security.txt y runbook</h2>
+<ol><li>El security.txt:</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">text</span><pre><code>Contact: mailto:security@ticketflow.dev
+Expires: 2027-09-28T00:00:00.000Z
+Encryption: https://ticketflow.dev/security/pgp-key.txt
+Preferred-Languages: es, en
+Policy: https://ticketflow.dev/security/policy</code></pre></figure>
+<ol><li>El runbook del filtrado (extracto): (1) triage: confirmar el filtrado con el test del reporte (&lt;24 h); (2) contención: no hay exposición activa explotable si el listado exige auth del 21 — si no la exige: flag que apague el serializer anidado; (3) fix: retirar el campo del serializer + test de contrato que enumera los campos permitidos (35); (4) divulgación: sin brecha confirmada (nadie lo explotó: el audit log del 56 no muestra lecturas anómalas) → changelog; con evidencia de explotación → runbook 72 h del 56; (5) postmortem: la pieza que lo habría cazado: el test de contrato del 35 si hubiera enumerado campos; la acción: añadir &quot;el contract guard verifica el set exacto de campos&quot; al guard del 28.</li><li>La respuesta a la pregunta raíz es la que cierra el runbook: sin pieza que lo cazara, el gap es del guard de contratos — y la acción P1 lo añade. Ese bucle (hallazgo → pieza que falta → pieza instalada) es el que convierte cada incidente en fortaleza.</li></ol>
+<hr class="prose__hr">
+<h2 id="resumen-del-profesor">Resumen del profesor</h2>
+<ul><li>El #1 (access control) es disciplina por-PR: matriz + tests de regresión.</li><li>Inyección: parametriza siempre; el ORM ya lo hace — el riesgo son tus raw/extra/f-strings.</li><li>XSS vive en el frontend; CSP y textContent/DOMPurify son las capas.</li><li>SSRF: resolver-antes-de-conectar y rangos privados prohibidos.</li><li>check --deploy + pip-audit + browseable apagado: la misconfiguration es la más barata de cerrar hoy mismo.</li></ul>
+<p>Después: <strong>Lección 23 — Secretos, rate limiting y RGPD</strong>.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/21-authorization/"><span class="lesson-pager__dir">Anterior</span>Lección 21 — Autorización</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/23-secrets-gdpr/"><span class="lesson-pager__dir">Siguiente</span>Lección 23 — Secretos, rate limiting y RGPD</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

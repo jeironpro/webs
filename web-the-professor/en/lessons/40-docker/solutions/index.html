@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 40 — Solutions: Docker · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 40: Docker. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="40-docker" data-doc="solutions">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/40-docker/solutions/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/40-docker/solutions/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Deployment and operations</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 40</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 9 · Deployment and operations</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 40 — Docker</h1>
+      <p class="doc__lede">Images, multi-stage Dockerfiles and compose for TicketFlow development.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab" href="../../../../en/lessons/40-docker/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab" href="../../../../en/lessons/40-docker/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab is-active" href="../../../../en/lessons/40-docker/solutions/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-exercise-1-the-dockerfile" href="#exercise-1-the-dockerfile">Exercise 1 — The Dockerfile</a></li><li><a id="toc-exercise-2-the-secret-and-the-cve" href="#exercise-2-the-secret-and-the-cve">Exercise 2 — The secret and the CVE</a></li><li><a id="toc-exercise-3-the-compose" href="#exercise-3-the-compose">Exercise 3 — The compose</a></li><li><a id="toc-exercise-4-migrations" href="#exercise-4-migrations">Exercise 4 — Migrations</a></li><li><a id="toc-exercise-5-the-production-image" href="#exercise-5-the-production-image">Exercise 5 — The production image</a></li><li><a id="toc-professor-s-summary" href="#professor-s-summary">Professor&amp;#x27;s summary</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<h2 id="exercise-1-the-dockerfile">Exercise 1 — The Dockerfile</h2>
+<ol><li>The typical saving: the naïve image (<code>FROM python:3.12</code> + <code>pip install</code> + COPY.) ≈ 1.1 GB → multi-stage slim ≈ 210 MB (−80%). Every deployment pull goes from ~40 s to ~7 s: ×15 deploys/day × 5 min saved — size is deployment speed, not aesthetics.</li></ol>
+<ol><li>The evidence:</li></ol>
+<figure class="prose__code"><pre><code>$ docker run --rm ticketflow whoami
+10001
+$ docker run --rm ticketflow touch /usr/x
+touch: cannot touch &#x27;/usr/x&#x27;: Permission denied</code></pre></figure>
+<p>With 22 in hand: the attacker executing code in your container inherits uid 10001 — with no write permission on the container&#x27;s filesystem (and with <code>read_only: true</code> in prod, the whole root filesystem), persistence (cron, replaced binaries) gets radically harder. It is not the wall (that&#x27;s the host, 43): it is the entry price.</p>
+<ol><li>Reproducibility: two consecutive builds → the SAME image ID (build cache produces identical bytes). Changing a <code>.py</code> comment invalidates ONLY the <code>COPY..</code> layer and the ones after (collectstatic, useradd): requirements layers survive (the builder&#x27;s pip cache intact). The build&#x27;s hash changes (the content changed — correct), but the CHANGE is minimal and traceable: the image is the project&#x27;s reproducible binary.</li></ol>
+<h2 id="exercise-2-the-secret-and-the-cve">Exercise 2 — The secret and the CVE</h2>
+<ol><li>The disaster&#x27;s evidence (COPY without dockerignore with a.env present):</li></ol>
+<figure class="prose__code"><pre><code>$ docker history ticketflow:naif --no-trunc | grep -i secret
+COPY . . → includes .env with PAYMENT_GATEWAY_KEY=sk_live_...</code></pre></figure>
+<p>The history shows the COPY layer with the whole context; <code>docker save</code>/<code>export</code> give the literal bytes: the gateway&#x27;s live secret lives in the Docker registry forever (until the registry&#x27;s <code>docker image prune</code>, which nobody does). The fix: <code>.dockerignore</code> + never <code>COPY..</code> without it + secrets ONLY via <code>--env-file</code>/orchestrator (27). The clean history grep is this lesson&#x27;s regression test.</p>
+<ol><li>The CVE triage (3 model findings): <code>CVE-2024-XXXX libssl 1.3 (DoS)</code> — relevant if TLS terminates IN the container (here it doesn&#x27;t: 43&#x27;s proxy terminates TLS → operational noise, patched with the base anyway); <code>CVE-2024-YYYY pip (malicious installation)</code> — doesn&#x27;t apply at runtime (no pip: it stayed in builder); <code>CVE-2024-ZZZZ glibc (local privilege escalation)</code> — RELEVANT: combined with any app&#x27;s remote-code vector, it escalates to the host. The criterion: exploitable IN my context (is the component exposed? does it demand prerequisites that don&#x27;t exist?) — a high CVSS without context is a shopping list, not a triage.</li></ol>
+<ol><li>Pinning by digest: &quot;slim&quot; is a MOVING tag — any random Tuesday Debian ships a patch and the tag points to new bytes: today&#x27;s build ≠ yesterday&#x27;s build WITHOUT you changing anything (reproducibility breaks silently; the CI scan that passed yesterday fails today with no commit). The digest freezes the bytes: the base upgrade is ONE conscious commit with the new digest — which 41 automates (the bot that PRs the new digest with the scan green).</li></ol>
+<h2 id="exercise-3-the-compose">Exercise 3 — The compose</h2>
+<ol><li>The boot log:</li></ol>
+<figure class="prose__code"><pre><code>db-1      | 2027-09-28 10:00:01 [1] LOG:  database system is ready to accept connections
+redis-1   | Ready to accept connections
+db-1      | [healthcheck] pg_isready OK (retries 1/10)
+web-1     | Waiting for db: service_healthy...
+web-1     | ✔ db healthy → starting gunicorn</code></pre></figure>
+<p>&quot;Started&quot; ≠ &quot;healthy&quot;: PG accepts connections BEFORE finishing recovery; the healthcheck (<code>pg_isready</code>) asks what the app needs to know. Without it, web boots, the first query explodes with OperationalError and the restart policy spins the boot roulette.</p>
+<ol><li>Hot-reload worked (the <code>./ticketflow:/app/ticketflow</code> bind mount and runserver&#x27;s autoreloader); the edited <code>requirements.txt</code> + <code>docker compose build</code>: the <code>RUN pip install</code> step invalidated ONLY if the COPY file&#x27;s hash changed — changing code does NOT touch the deps layer: the 90 s install survives the 2 s code deploy. The COPY order IS the development cache policy.</li></ol>
+<ol><li>The worker shell&#x27;s use: migrate by hand (<code>python manage.py shell</code>) against compose&#x27;s real DB to debug the reservation with locks (10), run 24&#x27;s FakeClock in a realistic environment, and &quot;reproduce the customer&#x27;s bug with their anonymized data (23)&quot; — the shell&#x27;s environment IS the worker&#x27;s environment: the job&#x27;s bug reproduces where it lives.</li></ol>
+<h2 id="exercise-4-migrations">Exercise 4 — Migrations</h2>
+<ol><li>The breaking evidence:</li></ol>
+<figure class="prose__code"><pre><code>web-1 | Applying events.0012_add_status_index...
+web-2 | Applying events.0012_add_status_index... (LOCKED: waiting for web-1)
+web-3 | Applying events.0012_add_status_index... (LOCKED)
+web-1 | OK
+web-2 | OK</code></pre></figure>
+<p>django_migrations&#x27; lock (10) avoids corruption (only one applies), but: the other 2 block boot for 30-120 s (11&#x27;s CONCURRENTLY index is the worst: the CREATE INDEX lock inside migrate serializes all three), and if the migration is NOT idempotent (a badly written data migration), the second runner DUPLICATES data. The annoyance is not theoretical.</p>
+<ol><li>The grown-up pattern: migrate as a JOB (CI/CD runs it against the DB once, 41), then <code>--scale web=3</code> boots three gunicorns that ONLY serve: boot logs with no &quot;Applying migrations&quot; and the first 200 in &lt;2 s. 11&#x27;s mandate is met: migration and deployment are separate, observable phases.</li></ol>
+<ol><li>The clean boot: <code>docker compose restart web</code> → healthcheck + gunicorn bind: first 200 in ~1.5 s. What it does NOT wait for: neither DB nor Redis (the compose&#x27;s healthchecks only apply at compose START; on a restart the container trusts the living infra — and if the infra died, 26&#x27;s 500 says so, not a crash loop).</li></ol>
+<h2 id="exercise-5-the-production-image">Exercise 5 — The production image</h2>
+<ol><li>The weight top: <code>/usr/local/lib/python3.12/site-packages</code> (Django+DRF+Celery+psycopg: 142 MB — the venv IS the app, no trimming it), collectstatic&#x27;s statics (18 MB: not served from the app in prod, the CDN/white noise carries them — they can leave the image if the CDN receives them by pipeline upload, 41), libc + libpq5 (~40 MB, irreducible on slim). Conclusion: distroless (no shell, no apt) would save ~30 MB and LOSES the debug shell (exercise 3&#x27;s <code>compose run --rm web shell</code>): slim with no-root is the sweet spot for a team of 1.</li></ol>
+<ol><li>The E2E from zero: build (cached: 15 s) + up + healthchecks (8 s) + seed (3 s) + pytest -m e2e (160 s) ≈ 3 min per PR: fits in CI (41) with the build cache uploaded as an artifact. The number decides the E2E policy: without the reproducible environment, &quot;run E2E on every PR&quot; is a wish.</li></ol>
+<ol><li>The ADR (excerpt): &quot;Multi-stage image python:3.12-slim@digest, user 10001, /healthz/ healthcheck, config per environment. Reasons: reproducible (digest), secure (no-root + CI scan), fast (210 MB). Discarded: one image with everything (1.1 GB, secrets in history) and distroless (loses the debug shell a team of 1 uses daily). Review: if the base&#x27;s scan accumulates relevant CVEs, migrate the base or go distroless + debug sidecar&quot;.</li></ol>
+<hr class="prose__hr">
+<h2 id="professor-s-summary">Professor&#x27;s summary</h2>
+<ul><li>Multi-stage + lockfile + no-root + pinned digest: a small, secure, reproducible image; the history without secrets is the regression test.</li><li>The dev compose is the deployment&#x27;s prototype: healthchecks as conditions (not wishes), bind mounts for hot-reload, one image with per-service commands.</li><li>Migrations are a deployment JOB, not the container&#x27;s boot: django_migrations&#x27; lock saves the data, not the peace.</li></ul>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/39-connection-pools-pagination/"><span class="lesson-pager__dir">Previous</span>Lesson 39 — Pools, pagination and compression</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/41-ci-cd/"><span class="lesson-pager__dir">Next</span>Lesson 41 — CI/CD</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

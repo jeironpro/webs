@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 02 — Soluciones: Redes básicas · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 02: Redes básicas. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="02-networking-fundamentals" data-doc="solutions">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/02-networking-fundamentals/solutions/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/02-networking-fundamentals/solutions/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Fundamentos que sostienen todo</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 02</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 1 · Fundamentos que sostienen todo</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 02 — Redes básicas</h1>
+      <p class="doc__lede">DNS, TCP, latencia, balanceadores de carga y Nginx delante de tu Django.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab" href="../../../lessons/02-networking-fundamentals/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab" href="../../../lessons/02-networking-fundamentals/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab is-active" href="../../../lessons/02-networking-fundamentals/solutions/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-ejercicio-1-dns-con-dig" href="#ejercicio-1-dns-con-dig">Ejercicio 1 — DNS con</a></li><li><a id="toc-ejercicio-2-el-desglose-de-fases" href="#ejercicio-2-el-desglose-de-fases">Ejercicio 2 — El desglose de fases</a></li><li><a id="toc-ejercicio-3-el-502-simulado" href="#ejercicio-3-el-502-simulado">Ejercicio 3 — El 502 simulado</a></li><li><a id="toc-ejercicio-4-balanceo-entre-workers" href="#ejercicio-4-balanceo-entre-workers">Ejercicio 4 — Balanceo entre workers</a></li><li><a id="toc-ejercicio-5-cabeceras-de-proxy" href="#ejercicio-5-cabeceras-de-proxy">Ejercicio 5 — Cabeceras de proxy</a></li><li><a id="toc-ejercicio-6-health-check-de-diseno" href="#ejercicio-6-health-check-de-diseno">Ejercicio 6 — Health check de diseño</a></li><li><a id="toc-ejercicio-7-latencia-de-la-reserva" href="#ejercicio-7-latencia-de-la-reserva">Ejercicio 7 — Latencia de la reserva</a></li><li><a id="toc-ejercicio-8-trazado-de-ruta" href="#ejercicio-8-trazado-de-ruta">Ejercicio 8 — Trazado de ruta</a></li><li><a id="toc-resumen-del-profesor" href="#resumen-del-profesor">Resumen del profesor</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p>No leas esto sin haber intentado los ejercicios. El diagnóstico es la habilidad; la solución es solo la confirmación.</p></blockquote>
+<hr class="prose__hr">
+<h2 id="ejercicio-1-dns-con-dig">Ejercicio 1 — DNS con <code>dig</code></h2>
+<ol><li>Devuelve registros <strong>A</strong> (IPv4; si la máquina tiene IPv6, también AAAA). <code>+short</code> oculta el tipo; en la salida completa lo ves en la columna 4 (IN → tipo).</li><li>El TTL <strong>baja con cada lectura desde caché</strong>: <code>dig</code> pregunta a tu resolver, y este responde desde su caché con el TTL restante de su copia. Cuando llega a 0, el resolver re-pregunta al autoritativo y el TTL vuelve a su valor original. No es que &quot;el registro cambie&quot;: es la cuenta atrás de la copia en caché.</li><li>Cadena típica: servidores root (<code>.</code>) → TLD (<code>org.</code>) → autoritativo del dominio. Cada nivel delega: nadie conoce todo, cada servidor conoce a quién preguntar después.</li><li>Ambos resolvers responden lo mismo si la zona está estable, <strong>pero</strong> pueden tener copias cacheadas de distinta edad: durante una migración con TTL corto verás la IP nueva en un resolver y la vieja en otro. Implicación práctica: no esperes consistencia global instantánea; baja TTL antes, verifica después desde varios resolvers.</li></ol>
+<h2 id="ejercicio-2-el-desglose-de-fases">Ejercicio 2 — El desglose de fases</h2>
+<ol><li>Contra <code>127.0.0.1</code>: DNS ≈ 0 (no hay resolución real, o la resuelve el SO al instante), TCP ≈ 0.1-0.5 ms (loopback: no hay red física), TLS no aplica (HTTP plano). Todo el tiempo es tu Django procesando.</li><li>Contra sitios exteriores domina <code>time_appconnect</code> (TLS) y <code>time_connect</code> (TCP): ambos valen ~1 RTT cada uno, y ese RTT es la distancia física (Madrid→Virginia ~90 ms). La distancia &quot;se siente&quot; exactamente donde predice la física.</li><li>Sí bajan: la 1ª petición paga DNS (caché del resolver), TCP (handshake completo) y TLS (handshake completo); la 2ª y 3ª reutilizan la caché de DNS del SO/resolver y, con <code>curl</code> moderno, cada invocación abre conexión nueva, pero el resolver ya tiene la respuesta en caché y el TLS puede reanudarse (session resumption) si el servidor lo permite. Para ver el keep-alive real necesitas varias URLs en el mismo <code>curl</code> (o HTTP/2): es el experimento que enlaza con la Lección 01.</li></ol>
+<h2 id="ejercicio-3-el-502-simulado">Ejercicio 3 — El 502 simulado</h2>
+<p>1-2. Gunicorn atiende en <code>127.0.0.1:8000</code> y el curl recibe <code>200 OK</code>.</p>
+<ol><li>Con Gunicorn muerto, el cliente recibe <code>curl: (7) Failed to connect to 127.0.0.1 port 8000: Connection refused</code>. Nota honesta: eso sería exactamente lo que vería <strong>Nginx</strong> al hacer <code>proxy_pass</code> contra un Gunicorn caído; y ante eso, Nginx responde al cliente <strong>502 Bad Gateway</strong>. La cadena mental: proxy vivo + backend muerto = 502. (Si el propio puerto no aceptara conexión y no hubiera proxy, el cliente ve &quot;connection refused&quot;, no un código HTTP.)</li><li>En <code>error.log</code> buscarías: <code>connect() failed (111: Connection refused) while connecting to upstream</code> (puerto equivocado o proceso caído) y <code>upstream prematurely closed connection</code> (el worker murió a mitad de petición, típico OOM). Después: <code>systemctl status gunicorn</code>, y revisar que el socket/puerto del <code>proxy_pass</code> coincide con el del servicio.</li></ol>
+<h2 id="ejercicio-4-balanceo-entre-workers">Ejercicio 4 — Balanceo entre workers</h2>
+<p>2-3. En los logs verás <strong>dos PIDs distintos</strong> atendiendo peticiones. Gunicorn con workers sync usa un patrón <em>accept-based</em>: el socket de escucha es compartido y cada worker acepta la conexión que &quot;gane&quot; (el kernel despierta a uno). No es round robin de balanceador HTTP (que decide <em>antes</em> de enviar la petición); es el kernel repartiendo el <em>accept</em>. Efecto similar, mecanismo distinto: con duraciones muy desiguales, accept-based puede dar mala suerte (un worker acumula las peticiones lentas).</p>
+<ol><li>Con un worker bloqueado 10 s, sus 3 peticiones siguientes <strong>esperan en la cola del socket</strong> mientras el otro worker sigue libre: un balanceador HTTP con <em>least connections</em> las habría mandado al libre. Lección para TicketFlow: los POST de pago (lentos) y los GET (rápidos) conviven mejor con <em>least connections</em> o con tipos de worker asíncronos (gevent, Lección 03).</li></ol>
+<h2 id="ejercicio-5-cabeceras-de-proxy">Ejercicio 5 — Cabeceras de proxy</h2>
+<ol><li>Con <code>SECURE_PROXY_SSL_HEADER</code> configurada y una petición <strong>sin</strong> la cabecera <code>X-Forwarded-Proto: https</code>, Django interpreta el esquema según lo que llegue; con la petición HTTP plana y sin cabecera, <code>request.scheme</code> es <code>http</code> y no pasa nada raro. El veneno real ocurre al revés: si Nginx <em>sí</em> envía la cabecera (o un cliente la falsifica) y tú no filtras cabeceras del cliente, un atacante que envíe <code>X-Forwarded-Proto: https</code> por HTTP plano engaña a Django sobre la seguridad de la conexión. Por eso la config exige que el proxy <strong>siempre</strong> ponga o quite esa cabecera.</li><li>Sin <code>X-Forwarded-For</code>, Django vería como IP del cliente <code>127.0.0.1</code> (la del propio Nginx): todos tus logs de auditoría y rate limits apuntarían a la misma &quot;IP&quot;. Sin <code>X-Forwarded-Proto</code>, <code>request.scheme</code> sería <code>http</code> aunque el cliente hable HTTPS.</li><li>En Nginx: <code>proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;</code> y <code>proxy_set_header X-Forwarded-Proto $scheme;</code> — y en Django confiar solo en esas cabeceras si el tráfico llega de tu proxy (<code>SECURE_PROXY_SSL_HEADER</code> más firewall que impida peticiones directas al puerto de Gunicorn).</li></ol>
+<h2 id="ejercicio-6-health-check-de-diseno">Ejercicio 6 — Health check de diseño</h2>
+<ol><li>Niveles: <strong>liveness</strong> (¿el proceso responde? barato, siempre) y <strong>readiness</strong> (¿puedo atender de verdad? BD/Redis). Comprobar la BD en cada check cada 5 s son 17.280 queries/día por instancia: aceptable en una <code>SELECT 1</code>, carísimo si el check consulta tablas reales. Recomendación: liveness barato siempre; readiness con <code>SELECT 1</code> (no con queries de negocio).</li><li>Si la BD responde lenta pero responde: <strong>200</strong> en liveness; readiness según política. Devolver 503 hace que el balanceador saque la instancia del pool: si la lentitud es puntual, has amplificado la caída (menos capacidad justo cuando va mal). Si es estructural, sacarla es lo correcto. Decisión con criterio: umbrales de latencia y <em>flapping</em> (varios fallos seguidos antes de sacar).</li><li>Versión del despliegue (¿a qué build hablo?), arranque (¿se reinició en bucle?) y PID (¿corresponde al proceso que veo en <code>top</code>?): son las tres pistas que convierten &quot;la API va mal&quot; en &quot;la v1.4.2 desplegada a las 10:03 va mal&quot;. Coste: cero. Valor en incidente: enorme.</li></ol>
+<h2 id="ejercicio-7-latencia-de-la-reserva">Ejercicio 7 — Latencia de la reserva</h2>
+<ol><li>Con la BD a 90 ms de RTT, 5 viajes = ~450 ms añadidos. En una <strong>transacción única</strong> los viajes no desaparecen, pero se planifican mejor: con <code>transaction.atomic()</code> sigues teniendo 5 statements pero puedes reducir idas y venidas (batch de INSERTs, <code>RETURNING id</code>) y, sobre todo, el bloqueo se sostiene 450 ms: más contención. La solución senior es minimize-RTT (BD en la misma región que la app) — la física no se negocia; la Lección 10 se ocupa del resto.</li><li>Es <strong>consistencia eventual entre caché y origen</strong>: el CDN sirvió una copia de hasta 60 s de antigüedad. Opciones de negocio: TTL bajo en disponibilidad (5-10 s) + invalidación al confirmar; o asumir la contradicción y resolverla al reservar (el 409 de la Lección 01) con un mensaje claro. La segunda es más robusta: la caché acelera; la BD decide.</li></ol>
+<h2 id="ejercicio-8-trazado-de-ruta">Ejercicio 8 — Trazado de ruta</h2>
+<ol><li>Los saltos son routers intermedios; los <code><em> </em> *</code> son saltos que no responden ICMP con TTL expirado (o lo descartan). No significa &quot;caído&quot;: significa &quot;no contesta a traceroute&quot;, y la ruta continúa más allá.</li><li>El primero es tu router (siempre responde: es tuyo). El último puede no responder ICMP por política de seguridad (rate-limit o drop de ICMP hacia su IP pública), aunque atienda tu servicio perfectamente en TCP 443.</li></ol>
+<hr class="prose__hr">
+<h2 id="resumen-del-profesor">Resumen del profesor</h2>
+<ul><li>El viaje es DNS → TCP → TLS → HTTP: cada fase se paga y <code>curl -w</code> te lo desglosa. Diagnostica por fases, no por intuición.</li><li>La latencia es física (RTT) y el ancho de banda casi nunca es el problema de una API JSON.</li><li>El balanceador reparte y vigila (health checks); tu app debe ser sin estado para poder réplicas.</li><li>Nginx delante de Gunicorn: estáticos, TLS y cabeceras <code>X-Forwarded-*</code> — sin ellas, Django miente sobre el mundo que ve.</li></ul>
+<p>Cuando entregues, corregimos y pasamos a la <strong>Lección 03 — Concurrencia y asincronía</strong>: el event loop, los hilos y la carrera que la Lección 01 te prometió demostrar.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/01-http-in-depth/"><span class="lesson-pager__dir">Anterior</span>Lección 01 — HTTP a fondo</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/03-concurrency-async/"><span class="lesson-pager__dir">Siguiente</span>Lección 03 — Concurrencia y asincronía</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

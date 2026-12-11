@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 05 — Soluciones: Linux y terminal · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 05: Linux y terminal. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="05-linux-terminal" data-doc="solutions">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/05-linux-terminal/solutions/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/05-linux-terminal/solutions/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Fundamentos que sostienen todo</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 05</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 1 · Fundamentos que sostienen todo</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 05 — Linux y terminal</h1>
+      <p class="doc__lede">Procesos, permisos, logs, variables de entorno, SSH y scripting para operar tu backend.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab" href="../../../lessons/05-linux-terminal/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab" href="../../../lessons/05-linux-terminal/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab is-active" href="../../../lessons/05-linux-terminal/solutions/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-ejercicio-1-anatomia-de-tus-procesos" href="#ejercicio-1-anatomia-de-tus-procesos">Ejercicio 1 — Anatomía de tus procesos</a></li><li><a id="toc-ejercicio-2-puertos-y-carga" href="#ejercicio-2-puertos-y-carga">Ejercicio 2 — Puertos y carga</a></li><li><a id="toc-ejercicio-3-el-pipeline-de-logs" href="#ejercicio-3-el-pipeline-de-logs">Ejercicio 3 — El pipeline de logs</a></li><li><a id="toc-ejercicio-4-permisos-de-verdad" href="#ejercicio-4-permisos-de-verdad">Ejercicio 4 — Permisos de verdad</a></li><li><a id="toc-ejercicio-5-el-env-bien-hecho" href="#ejercicio-5-el-env-bien-hecho">Ejercicio 5 — El.env bien hecho</a></li><li><a id="toc-ejercicio-6-ssh-local" href="#ejercicio-6-ssh-local">Ejercicio 6 — SSH local</a></li><li><a id="toc-ejercicio-7-el-script-de-operacion" href="#ejercicio-7-el-script-de-operacion">Ejercicio 7 — El script de operación</a></li><li><a id="toc-resumen-del-profesor" href="#resumen-del-profesor">Resumen del profesor</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p>La terminal es la herramienta de diagnóstico definitiva: estos ejercicios son músculo, no teoría.</p></blockquote>
+<hr class="prose__hr">
+<h2 id="ejercicio-1-anatomia-de-tus-procesos">Ejercicio 1 — Anatomía de tus procesos</h2>
+<ol><li>El padre (arbiter) muestra el comando base <code>gunicorn config.wsgi --bind 127.0.0.1:8000</code>; los workers muestran <code>[1]</code>/<code>[2]</code> (o similar) tras el comando. El RSS del padre es pequeño; los workers cargan tu app (más memoria).</li><li>Con SIGTERM el worker termina <em>educadamente</em> (acaba la petición en curso) y el arbiter lo reemplaza con un PID nuevo: el servicio no deja de responder ni un instante. Es el mecanismo del <strong>reload sin downtime</strong>.</li><li>Con SIGKILL el worker muere sin limpiar: la petición en curso se corta (el cliente ve conexión cerrada) y el arbiter detecta al muerto y levanta otro. Diferencia clave: SIGTERM respeta lo que estaba haciendo; SIGKILL ni pregunta. Por eso los despliegues usan TERM y los orquestadores (systemd, Docker) esperan un <em>graceful timeout</em> antes de mandar KILL.</li></ol>
+<h2 id="ejercicio-2-puertos-y-carga">Ejercicio 2 — Puertos y carga</h2>
+<ol><li>Gunicorn (o <code>runserver</code>) en 8000; PostgreSQL en 5432; Redis en 6379. Si algo no aparece, ese es tu primer diagnóstico real.</li><li>El consumo se reparte entre los 2 workers (y el <code>runserver</code> si no usaste Gunicorn: nota fina, <code>runserver</code> es de desarrollo y monohilo; los números no trasladan a producción). Los <code>curl</code> compiten entre sí; con 200 lanzados en paralelo verás contención en CPU o en la cola de aceptación del socket.</li><li>Los tres números son carga en 1, 5 y 15 min. En una máquina de n núcleos, carga &gt; n significa trabajo en espera. Tendencia: si 1min &gt; 15min, el sistema va <em>a peor</em> ahora; la lectura en tendencia importa más que el valor puntual.</li></ol>
+<h2 id="ejercicio-3-el-pipeline-de-logs">Ejercicio 3 — El pipeline de logs</h2>
+<ol><li><code>$9</code> es el noveno campo del log de acceso combinado: el <strong>código de estado HTTP</strong>. El pipeline responde &quot;¿cuántas respuestas de cada código tengo?&quot; — en un incidente, la primera pregunta: ¿200s dominan (todo bien) o 500s se disparan (bug nuestro)?</li><li>Si el formato tiene la duración en el último campo (configurable en Nginx/Gunicorn):</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">bash</span><pre><code><span class="tok-kw">awk</span> <span class="tok-str">&#x27;{print $NF, $7}&#x27;</span> access.log | <span class="tok-kw">sort</span> <span class="tok-var">-rn</span> | <span class="tok-kw">head</span> <span class="tok-var">-5</span></code></pre></figure>
+<p>(duración + ruta, ordenado descendente, top 5). Si tu log no tiene duración, añadirla es la mitad del ejercicio: sin dato no hay análisis — la misma idea que reaparece en la Lección 37 (perfilado).</p>
+<h2 id="ejercicio-4-permisos-de-verdad">Ejercicio 4 — Permisos de verdad</h2>
+<ol><li>Sí pudo: 644 da lectura a &quot;otros&quot;, y <code>app_test</code> es &quot;otro&quot;. Cualquier usuario del sistema lee tus secretos.</li><li>Con 640 y grupo de la app: el dueño y ese grupo leen; el resto nada. Con 600: solo el dueño (más estricto: úsalo cuando no haya otra app del mismo grupo). La jerarquía que recordarás: <strong>cada bit que abres es un usuario del servidor que puede leer</strong>.</li><li><code>chmod 600.env</code> y dueño = usuario que corre la app (no root). Y en el <code>service</code> de systemd: <code>User=ticketflow</code>, así solo ese usuario (y root) puede leer el fichero.</li></ol>
+<h2 id="ejercicio-5-el-env-bien-hecho">Ejercicio 5 — El.env bien hecho</h2>
+<ol><li>Un <code>env.example</code> completo: los nombres son contratos; los valores, secretos. Si <code>settings.py</code> pide una variable que no está en el example, el onboarding de un compañero se rompe sin motivo.</li><li><code>git check-ignore -v.env</code> debe imprimir la regla que lo ignora (p. ej. <code>.gitignore:6:.env</code>). Si no imprime nada, tu <code>.env</code> es un accidente esperando commit.</li><li>Si aparecieron secretos en el historial: rotar (cambiar la credencial en el proveedor) — borrar el commit no basta, el historial queda clonado. La rotación es la única reparación real. (Las herramientas para reescribir historia las verás en la Lección 06; la rotación sigue siendo imprescindible.)</li></ol>
+<h2 id="ejercicio-6-ssh-local">Ejercicio 6 — SSH local</h2>
+<ol><li>Sí entró sin contraseña: tu pública quedó en <code>~/.ssh/authorized_keys</code> y la privada demostró identidad. La contraseña dejan de pedirla (y puedes desactivar <code>PasswordAuthentication</code> en el servidor: la puerta de fuerza bruta se cierra).</li><li><code>ssh localtest hostname</code> funciona igual: el config mapea apodos a host/usuario/clave. Con 3 servidores ya no vives sin él.</li><li>En el puerto 5433 escucha <strong>tu cliente ssh</strong> (proceso local), que reenvía lo que reciba por el túnel cifrado hasta el 5432 del servidor. Con una BD real remota: conectas tu psql/DBeaver a <code>localhost:5433</code> y el tráfico viaja cifrado por SSH aunque la BD no esté expuesta a Internet — el patrón de depuración que usarás siempre.</li></ol>
+<h2 id="ejercicio-7-el-script-de-operacion">Ejercicio 7 — El script de operación</h2>
+<ol><li>Con Gunicorn caído, el curl devuelve 000/refused → el script imprime FALLO y sale con exit 1 (que es lo que un monitor interpreta como alerta). Levantado: OK.</li><li>Redis caído avisa pero no falla porque <strong>no tumba la web</strong> (la API sigue sirviendo; pierdes caché/cola, degradación no indisponibilidad). La API caída sí es fallo. Distinguir severidades es la diferencia entre un script y un instrumento de monitorización: el exit code es tu API con los sistemas de alerta.</li><li>En producción: systemd timer (o cron) que ejecuta el script cada minuto y, si falla, un mecanismo de alerta (email, Slack, Prometheus — Lección 46). <code>watch</code> es el juguete; el timer es el juguete con logs, alerta y reinicio tras caída.</li></ol>
+<hr class="prose__hr">
+<h2 id="resumen-del-profesor">Resumen del profesor</h2>
+<ul><li>Los procesos se operan con señales: TERM educado, KILL último recurso; el arbiter de Gunicorn es tu primer ejemplo de resiliencia.</li><li>Mínimo privilegio: usuario de sistema, 600 para secretos, y cada bit abierto es una puerta más.</li><li>El pipeline de logs responde &quot;¿qué está pasando y cuántas veces?&quot; en una línea de shell.</li><li>El entorno vive fuera del código; los secretos jamás en Git ni en logs; SSH con claves y túneles para depurar.</li><li>Si lo hiciste tres veces a mano, ya es un script. Si corre solo, ya es operación.</li></ul>
+<p>Cuando entregues, cerramos la 05 y pasamos a la <strong>Lección 06 — Git profesional</strong>: rebase, conflictos y el flujo de equipo que sostiene todo lo demás.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/04-data-structures-algorithms/"><span class="lesson-pager__dir">Anterior</span>Lección 04 — Estructuras de datos y algoritmos</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/06-professional-git/"><span class="lesson-pager__dir">Siguiente</span>Lección 06 — Git profesional</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

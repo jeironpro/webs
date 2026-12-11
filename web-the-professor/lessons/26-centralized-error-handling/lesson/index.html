@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 26 — Manejo de errores centralizado · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 26: Manejo de errores centralizado. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="26-centralized-error-handling" data-doc="lesson">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/26-centralized-error-handling/lesson/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/26-centralized-error-handling/lesson/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Arquitectura y código mantenible</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 26</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 5 · Arquitectura y código mantenible</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 26 — Manejo de errores centralizado</h1>
+      <p class="doc__lede">Un formato de error consistente para toda la API, no 40 respuestas distintas.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab is-active" href="../../../lessons/26-centralized-error-handling/lesson/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab" href="../../../lessons/26-centralized-error-handling/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab" href="../../../lessons/26-centralized-error-handling/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-objetivos" href="#objetivos">Objetivos</a></li><li><a id="toc-1-el-problema-40-formatos-de-error" href="#1-el-problema-40-formatos-de-error">1. El problema: 40 formatos de error</a></li><li><a id="toc-2-la-piramide-de-excepciones" href="#2-la-piramide-de-excepciones">2. La pirámide de excepciones</a></li><li><a id="toc-3-el-handler-central-en-drf" href="#3-el-handler-central-en-drf">3. El handler central en DRF</a></li><li><a id="toc-4-custom-exceptions-con-payload-extra" href="#4-custom-exceptions-con-payload-extra">4. Custom exceptions con payload extra</a></li><li><a id="toc-5-que-registrar-y-que-no" href="#5-que-registrar-y-que-no">5. Qué registrar y qué no</a></li><li><a id="toc-autoevaluacion" href="#autoevaluacion">Autoevaluación</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p><strong>Stack:</strong> Django/DRF · <strong>Proyecto:</strong> TicketFlow <strong>Estado:</strong> Publicada — el contrato de errores de toda la API <strong>Prerrequisito:</strong> <a href="../../../lessons/25-service-patterns/lesson/">Lección 25 — Patrones de servicio</a></p></blockquote>
+<hr class="prose__hr">
+<h2 id="objetivos">Objetivos</h2>
+<ol><li>Unificar TODOS los errores de la API en un formato único (RFC 7807 <code>application/problem+json</code>), con una sola pieza de código que los traduzca.</li><li>Encadenar excepciones de dominio → infraestructura → HTTP sin que cada vista repita try/except.</li><li>Registrar lo que importa (con IDs de correlación, 45) y no registrar lo que no (payloads con PII, 23).</li></ol>
+<hr class="prose__hr">
+<h2 id="1-el-problema-40-formatos-de-error">1. El problema: 40 formatos de error</h2>
+<p>Sin un handler central, cada vista decide su formato y en el mismo ticket obtienes: <code>{&quot;error&quot;: &quot;not found&quot;}</code> en una ruta, <code>{&quot;detail&quot;: &quot;No existe&quot;}</code> (DRF default) en otra, un HTML de 500 en la tercera, y un 200 con <code>{&quot;ok&quot;: false}</code> en la peor. El cliente no puede programar contra eso. La regla: <strong>un formato para todos los errores, decidido una vez</strong>. La 13 ya eligió RFC 7807; esta lección lo implementa de punta a punta.</p>
+<figure class="prose__code"><span class="prose__code-lang">json</span><pre><code>{
+  <span class="tok-var">&quot;type&quot;</span>: <span class="tok-str">&quot;https://api.ticketflow.dev/problems/seat-unavailable&quot;</span>,
+  <span class="tok-var">&quot;title&quot;</span>: <span class="tok-str">&quot;El asiento ya no está disponible&quot;</span>,
+  <span class="tok-var">&quot;status&quot;</span>: <span class="tok-num">409</span>,
+  <span class="tok-var">&quot;detail&quot;</span>: <span class="tok-str">&quot;El asiento A12 fue reservado por otra persona mientras completabas la compra.&quot;</span>,
+  <span class="tok-var">&quot;instance&quot;</span>: <span class="tok-str">&quot;/api/v1/reservations&quot;</span>,
+  <span class="tok-var">&quot;trace_id&quot;</span>: <span class="tok-str">&quot;7c9e6679-7425-40de-944b-e07fc1f90ae7&quot;</span>
+}</code></pre></figure>
+<p><code>type</code> es un URI estable que el cliente puede documentar; <code>title</code> es genérico (no cambie entre peticiones); <code>detail</code> es específico; <code>instance</code> identifica la petición; <code>trace_id</code> engancha con los logs (45). Content-Type: <code>application/problem+json</code>.</p>
+<h2 id="2-la-piramide-de-excepciones">2. La pirámide de excepciones</h2>
+<p>Tres niveles, cada uno con su vocabulario:</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-com"># Dominio (servicios/modelos): reglas de negocio violadas</span>
+<span class="tok-kw">class</span> DomainError(Exception):
+    code = <span class="tok-str">&quot;domain-error&quot;</span>; status = <span class="tok-num">400</span>; title = <span class="tok-str">&quot;Petición inválida&quot;</span>
+
+<span class="tok-kw">class</span> SeatUnavailable(DomainError):
+    code = <span class="tok-str">&quot;seat-unavailable&quot;</span>; status = <span class="tok-num">409</span>; title = <span class="tok-str">&quot;Asiento no disponible&quot;</span>
+
+<span class="tok-kw">class</span> ReservationExpired(DomainError):
+    code = <span class="tok-str">&quot;reservation-expired&quot;</span>; status = <span class="tok-num">410</span>; title = <span class="tok-str">&quot;La reserva expiró&quot;</span>
+
+<span class="tok-com"># Infraestructura: el mundo exterior falló</span>
+<span class="tok-kw">class</span> GatewayTimeout(Exception): ...
+<span class="tok-kw">class</span> BrokerUnavailable(Exception): ...
+
+<span class="tok-com"># HTTP: solo en la capa de vista (o el handler central)</span></code></pre></figure>
+<p>El servicio lanza <code>SeatUnavailable</code> (dominio). La vista NO lo captura: deja que suba. El handler central lo traduce a problem+json con su status. La vista solo captura lo que decide hacer de forma distinta a la regla general — y eso es raro.</p>
+<h2 id="3-el-handler-central-en-drf">3. El handler central en DRF</h2>
+<p>DRF ya centraliza los errores de serializador/auth con <code>EXCEPTION_HANDLER</code>; extiéndelo cubre el resto:</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-com"># core/exceptions.py</span>
+<span class="tok-kw">from</span> rest_framework.views <span class="tok-kw">import</span> exception_handler <span class="tok-kw">as</span> drf_exception_handler
+
+<span class="tok-kw">def</span> problem_handler(exc, context):
+    response = drf_exception_handler(exc, context)   <span class="tok-com"># cubre Http404, PermissionDenied, APIException, validación</span>
+    <span class="tok-kw">if</span> response <span class="tok-kw">is</span> <span class="tok-kw">not</span> <span class="tok-kw">None</span>:                          <span class="tok-com"># DRF lo knows: formatea como problem</span>
+        response.data = to_problem(exc, response.status_code, response.data)
+        <span class="tok-kw">return</span> response
+    <span class="tok-kw">if</span> isinstance(exc, DomainError):                  <span class="tok-com"># dominio: el traductor nuevo</span>
+        <span class="tok-kw">return</span> problem_response(exc.status, exc.code, exc.title, str(exc))
+    logger.exception(<span class="tok-str">&quot;unhandled&quot;</span>, extra={<span class="tok-str">&quot;trace_id&quot;</span>: get_trace_id()})   <span class="tok-com"># 500: lo raro se registra</span>
+    <span class="tok-kw">return</span> problem_response(<span class="tok-num">500</span>, <span class="tok-str">&quot;internal-error&quot;</span>, <span class="tok-str">&quot;Error interno&quot;</span>, <span class="tok-kw">None</span>)</code></pre></figure>
+<p>Con <code>settings.EXCEPTION_HANDLER = &quot;core.exceptions.problem_handler&quot;</code> y <code>settings.DEBUG</code> fuera, Django también renderiza 500 como JSON vía middleware si la ruta lo requiere. Claves de implementación: las 4xx del dominio NO generan traceback ni alerta (son negocio, no bugs); los 500 SÍ (log con <code>logger.exception</code> + alerta, 46); <code>instance</code> se rellena con <code>request.path</code>; el <code>trace_id</code> lo pone el middleware de correlación (45) — el handler solo lo lee.</p>
+<h2 id="4-custom-exceptions-con-payload-extra">4. Custom exceptions con payload extra</h2>
+<p>A veces el cliente necesita más que title/detail: los asientos en conflicto, el reintento tras X segundos.</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">class</span> SeatUnavailable(DomainError):
+    code, status, title = <span class="tok-str">&quot;seat-unavailable&quot;</span>, <span class="tok-num">409</span>, <span class="tok-str">&quot;Asiento no disponible&quot;</span>
+
+    <span class="tok-kw">def</span> __init__(<span class="tok-kw">self</span>, seat_refs: list[str]):
+        super().__init__(f<span class="tok-str">&quot;Asientos no disponibles: {&#x27;, &#x27;.join(seat_refs)}&quot;</span>)
+        <span class="tok-kw">self</span>.extra = {<span class="tok-str">&quot;conflicting_seats&quot;</span>: seat_refs}
+
+<span class="tok-com"># el handler serializa exc.extra dentro del problem:</span>
+{<span class="tok-str">&quot;type&quot;</span>: <span class="tok-str">&quot;.../seat-unavailable&quot;</span>, <span class="tok-str">&quot;status&quot;</span>: <span class="tok-num">409</span>, <span class="tok-str">&quot;conflicting_seats&quot;</span>: [<span class="tok-str">&quot;A12&quot;</span>, <span class="tok-str">&quot;B3&quot;</span>]}</code></pre></figure>
+<p>Regla del payload extra: datos que el cliente usa para ACTUAR (reintentar con otros asientos), nunca internal state (nombres de tabla, SQL, stack). El detail es para humanos; <code>type</code>+extra, para el código del cliente.</p>
+<h2 id="5-que-registrar-y-que-no">5. Qué registrar y qué no</h2>
+<p>En el handler pasa el filtro de la 23/45: el <code>detail</code> de validación puede contener lo que el usuario escribió (PII) — al log va el <code>type</code>+<code>trace_id</code>+path, no el payload. Los 500 con <code>logger.exception</code> (stack completa al log, nunca al body de la respuesta — el body 500 es genérico y no filtra). Cada 5xx lleva el trace_id y entra en la métrica <code>http_5xx_total</code> (46): el handler es también el punto donde nace la observabilidad del error.</p>
+<p>Señal de éxito: greps que ya no encuentran <code>return Response({&quot;error&quot;:...})</code> en vistas — todo error pasa por el handler y por <code>DomainError</code>.</p>
+<hr class="prose__hr">
+<h2 id="autoevaluacion">Autoevaluación</h2>
+<ol><li>¿Por qué el mismo ticket no puede convivir con 3 formatos de error y qué contrato fija RFC 7807?</li><li>Dibuja la pirámide: ¿quién lanza <code>DomainError</code>, quién lo traduce, y qué capa NO debe capturarlo?</li><li>¿Qué cubre el <code>exception_handler</code> por defecto de DRF y qué añade el tuyo?</li><li>¿Cuándo una excepción lleva <code>extra</code> en el problem y qué NUNCA va ahí?</li><li>¿Qué se registra en un 500 y qué en un 409 de dominio? ¿Dónde acaba el traceback?</li></ol>
+<p>Continúa con los <a href="../../../lessons/26-centralized-error-handling/exercises/">ejercicios</a>. Las <a href="../../../lessons/26-centralized-error-handling/solutions/">solutions.md</a> solo tras intentarlo.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/25-service-patterns/"><span class="lesson-pager__dir">Anterior</span>Lección 25 — Patrones de servicio</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/27-twelve-factor-config/"><span class="lesson-pager__dir">Siguiente</span>Lección 27 — Configuración por entorno (12-factor)</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 02 — Networking basics · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 02: Networking basics. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="02-networking-fundamentals" data-doc="lesson">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/02-networking-fundamentals/lesson/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/02-networking-fundamentals/lesson/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Foundations that hold everything up</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 02</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 1 · Foundations that hold everything up</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 02 — Networking basics</h1>
+      <p class="doc__lede">DNS, TCP, latency, load balancers and Nginx in front of your Django.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab is-active" href="../../../../en/lessons/02-networking-fundamentals/lesson/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab" href="../../../../en/lessons/02-networking-fundamentals/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab" href="../../../../en/lessons/02-networking-fundamentals/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-objectives" href="#objectives">Objectives</a></li><li><a id="toc-1-the-journey-of-a-request-in-6-hops" href="#1-the-journey-of-a-request-in-6-hops">1. The journey of a request (in 6 hops)</a></li><li><a id="toc-2-dns-the-internet-s-address-book" href="#2-dns-the-internet-s-address-book">2. DNS: the Internet&amp;#x27;s address book</a></li><li><a id="toc-3-tcp-reliability-before-speed" href="#3-tcp-reliability-before-speed">3. TCP: reliability before speed</a></li><li><a id="toc-4-latency-what-it-is-made-of-and-how-to-measure-it" href="#4-latency-what-it-is-made-of-and-how-to-measure-it">4. Latency: what it is made of and how to measure it</a></li><li><a id="toc-5-load-balancers-spreading-the-work" href="#5-load-balancers-spreading-the-work">5. Load balancers: spreading the work</a></li><li><a id="toc-6-nginx-as-reverse-proxy-your-concrete-case" href="#6-nginx-as-reverse-proxy-your-concrete-case">6. Nginx as reverse proxy (your concrete case)</a></li><li><a id="toc-7-diagnostics-the-tool-stack" href="#7-diagnostics-the-tool-stack">7. Diagnostics: the tool stack</a></li><li><a id="toc-self-assessment-answer-me-in-the-chat" href="#self-assessment-answer-me-in-the-chat">Self-assessment (answer me in the chat)</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p><strong>Stack:</strong> Django + DRF · <strong>Project:</strong> TicketFlow <strong>Status:</strong> Published — taught when you submit the 00b and 01 exercises <strong>Prerequisite:</strong> <a href="../../../../en/lessons/01-http-in-depth/lesson/">Lesson 01 — HTTP in depth</a></p></blockquote>
+<hr class="prose__hr">
+<h2 id="objectives">Objectives</h2>
+<p>By the end of this lesson you will be able to:</p>
+<ol><li>Explain the full journey of a request: DNS → TCP → TLS → HTTP → response.</li><li>Reason about latency: what it is made of, how it is measured and why bandwidth is almost never the problem.</li><li>Decide where a load balancer goes and which algorithm suits each case.</li><li>Configure Nginx as a reverse proxy in front of Gunicorn, with TLS and the right headers.</li><li>Diagnose network problems with <code>dig</code>, <code>curl</code>, <code>ping</code>, <code>traceroute</code> and <code>ss</code>.</li></ol>
+<hr class="prose__hr">
+<h2 id="1-the-journey-of-a-request-in-6-hops">1. The journey of a request (in 6 hops)</h2>
+<p>When the browser requests <code>https://ticketflow.app/api/events/</code>, this happens:</p>
+<figure class="prose__code"><pre><code>1. DNS        &quot;Who is ticketflow.app?&quot;  → 203.0.113.42
+2. TCP        3-way handshake (SYN, SYN-ACK, ACK)
+3. TLS        handshake (1-RTT in TLS 1.3)
+4. HTTP       request → Nginx (reverse proxy) → Gunicorn → Django
+5. Render     Django queries PostgreSQL, Redis and builds the JSON
+6. Return     response back the other way, with keep-alive the connection stays reusable</code></pre></figure>
+<p>Every hop adds latency. A senior does not memorize the list: they know <strong>how much each hop costs</strong>, and that is why they place things where they place them.</p>
+<blockquote class="prose__note"><p>Key: Lesson 01 studied hop 4 in depth (HTTP). This lesson studies hops 1-3 and the physical &quot;where&quot;: who receives the connection and how it is spread across machines.</p></blockquote>
+<h2 id="2-dns-the-internet-s-address-book">2. DNS: the Internet&#x27;s address book</h2>
+<p>DNS translates names to addresses. The full chain:</p>
+<figure class="prose__code"><pre><code>Browser cache → OS cache → ISP resolver (recursive)
+  → Root (.) → TLD (.app) → Authoritative (ns.ticketflow.app) → A/AAAA</code></pre></figure>
+<p>Record types you will really use:</p>
+<div class="prose__table-wrap"><table><thead><tr><th scope="col">Record</th><th scope="col">What it answers</th><th scope="col">Use in TicketFlow</th></tr></thead><tbody><tr><td>A / AAAA</td><td>IPv4 / IPv6</td><td><code>ticketflow.app → 203.0.113.42</code></td></tr><tr><td>CNAME</td><td>alias to another name</td><td><code>www → ticketflow.app</code></td></tr><tr><td>ALIAS/ANAME</td><td>alias at the apex</td><td><code>ticketflow.app → load balancer</code></td></tr><tr><td>MX</td><td>mail servers</td><td>confirmation emails must not bounce</td></tr><tr><td>TXT</td><td>arbitrary text</td><td>domain verification and SPF</td></tr></tbody></table></div>
+<p>Two properties that matter in production:</p>
+<ul><li><strong>TTL</strong>: how long a response lives in cache. Lower the TTL (say to 60 s) <em>before</em> an IP migration so you can roll back fast; with an 86400 s TTL you are chained to your mistake for a whole day.</li><li><strong>Propagation</strong>: it is not that &quot;the network updates&quot;; it is that each cache keeps its copy until its TTL expires. That is why DNS changes take &quot;from a few minutes to 48 hours&quot;.</li></ul>
+<blockquote class="prose__note"><p>Note: DNS is usually UDP 53 (fast, stateless); TCP 53 for large responses or zone transfers. If &quot;the domain resolves on your machine but not in production&quot;, the first question is <strong>which resolver you asked</strong>.</p></blockquote>
+<h2 id="3-tcp-reliability-before-speed">3. TCP: reliability before speed</h2>
+<p>HTTP runs on top of TCP (or QUIC over UDP in HTTP/3). What TCP gives you:</p>
+<ul><li><strong>3-way handshake</strong> (SYN → SYN-ACK → ACK): one RTT before a single application byte is sent.</li><li><strong>Reliable, ordered delivery</strong>: retransmits what was lost, reorders what arrived out of order.</li><li><strong>Congestion control</strong> (slow start): starts slow and speeds up as long as no packets are lost. A freshly opened connection is slower than an established one: another reason for keep-alive.</li></ul>
+<p>Total cost of opening a new connection to <code>ticketflow.app</code> from Europe to a server in Virginia:</p>
+<div class="prose__table-wrap"><table><thead><tr><th scope="col">Hop</th><th scope="col">Typical cost</th></tr></thead><tbody><tr><td>DNS (cached / not cached)</td><td>~0 ms / 20-150 ms</td></tr><tr><td>TCP handshake</td><td>1 RTT (~90 ms)</td></tr><tr><td>TLS 1.3 handshake</td><td>1 RTT (~90 ms)</td></tr><tr><td>First HTTP response</td><td>1 RTT + server time</td></tr></tbody></table></div>
+<p><strong>Total latency of the first request: ~270 ms + processing.</strong> With keep-alive and reused TLS, later requests stay at ~RTT + server. This is Lesson 01 (keep-alive) seen from the wire.</p>
+<blockquote class="prose__note"><p>Key: bandwidth matters for large responses (files, videos). For small JSON APIs, <strong>it is almost all latency and request count</strong>. Tuning the compression of a 2 KB JSON pays off less than removing one request from the chain.</p></blockquote>
+<h2 id="4-latency-what-it-is-made-of-and-how-to-measure-it">4. Latency: what it is made of and how to measure it</h2>
+<p>Request latency = DNS + connection + TLS + transmission + <strong>server processing</strong> + return. Tools:</p>
+<figure class="prose__code"><span class="prose__code-lang">bash</span><pre><code>ping ticketflow.app            <span class="tok-com"># RTT to the machine (ICMP; sometimes ignored)</span>
+<span class="tok-kw">curl</span> <span class="tok-var">-w</span> <span class="tok-str">&#x27;...&#x27;</span> <span class="tok-var">-o</span> /dev/null URL <span class="tok-com"># breakdown by phases (we will do it in exercises)</span>
+<span class="tok-kw">traceroute</span> ticketflow.app      <span class="tok-com"># network hops to the destination</span></code></pre></figure>
+<p>The <code>curl</code> breakdown you will use all the time:</p>
+<figure class="prose__code"><span class="prose__code-lang">text</span><pre><code>time_namelookup:  DNS
+time_connect:     TCP (cumulative)
+time_appconnect:  TLS (cumulative)
+time_starttransfer: first byte (TTFB, cumulative)
+time_total:       end of the response (cumulative)</code></pre></figure>
+<p>Pocket rules:</p>
+<ul><li><strong>Light in fibre</strong>: ~1 ms per 100 km round trip approximates well across regions. Madrid-Virginia ~90 ms is not &quot;your slow code&quot;: it is physics.</li><li><strong>High TTFB with low DNS/TCP/TLS</strong> = the server is taking long: look at your app (N+1 queries, full queue, GC).</li><li><strong>Slow DNS</strong> = cache or resolver: do not fix it by optimizing Python.</li></ul>
+<h2 id="5-load-balancers-spreading-the-work">5. Load balancers: spreading the work</h2>
+<p>With a single server you have a single point of failure and a capacity ceiling. The load balancer receives traffic and spreads it across several identical instances (your app must be stateless! Lesson 27).</p>
+<p>Algorithms you must be able to name:</p>
+<div class="prose__table-wrap"><table><thead><tr><th scope="col">Algorithm</th><th scope="col">How it spreads</th><th scope="col">When to use it</th></tr></thead><tbody><tr><td>Round robin</td><td>rotating turns</td><td>identical instances, general cases</td></tr><tr><td>Least connections</td><td>to whoever has fewest active connections</td><td>variable-duration requests (your case: long payments)</td></tr><tr><td>IP hash / sticky</td><td>same IP always to the same backend</td><td>in-memory sessions (avoid: external sessions)</td></tr><tr><td>Weighted</td><td>by weight (bigger machine carries more)</td><td>canary deployments or mixed hardware</td></tr></tbody></table></div>
+<p>In the course stack: <strong>Nginx in front of 2+ Gunicorn workers</strong> is already a local balancer; in production, the balancer comes from the cloud (ALB on AWS, Cloud Load Balancing on GCP) or Nginx/HAProxy on your VM.</p>
+<p>Two balancer decisions people forget:</p>
+<ol><li><strong>TLS termination</strong>: the certificate lives on the balancer, which decrypts; towards the app traffic travels plain over the private network (or mTLS if compliance demands it). You saw this in Lesson 01, Exercise 8.</li><li><strong>Health checks</strong>: the balancer asks <code>GET /api/health/</code> on each backend and drops failing ones from the pool. That is why Lesson 00&#x27;s first endpoint was not a whim.</li></ol>
+<h2 id="6-nginx-as-reverse-proxy-your-concrete-case">6. Nginx as reverse proxy (your concrete case)</h2>
+<p>TicketFlow architecture on one VM:</p>
+<figure class="prose__code"><pre><code>Internet → Nginx (:80/:443) ─┬→ /api/  → Gunicorn (:8000) → Django
+                             ├→ /admin/→ Gunicorn
+                             └→ /static/ → files served by Nginx</code></pre></figure>
+<p>Minimal configuration (commented in the exercises):</p>
+<figure class="prose__code"><span class="prose__code-lang">nginx</span><pre><code><span class="tok-kw">server</span> {
+    <span class="tok-kw">listen</span> 443 ssl;
+    <span class="tok-kw">server_name</span> ticketflow.app;
+
+    <span class="tok-kw">ssl_certificate</span>     /etc/letsencrypt/live/ticketflow.app/fullchain.pem;
+    <span class="tok-kw">ssl_certificate_key</span> /etc/letsencrypt/live/ticketflow.app/privkey.pem;
+
+    <span class="tok-com"># Static: Nginx is fast at serving files; Django never sees them.</span>
+    <span class="tok-kw">location</span> /static/ {
+        <span class="tok-kw">alias</span> /srv/ticketflow/static/;
+        <span class="tok-kw">expires</span> 30d;
+    }
+
+    <span class="tok-kw">location</span> / {
+        <span class="tok-kw">proxy_pass</span> <span class="tok-kw">http</span>://127.0.0.1:8000;
+        <span class="tok-kw">proxy_set_header</span> Host <span class="tok-var">$host</span>;
+        <span class="tok-kw">proxy_set_header</span> X-Real-IP <span class="tok-var">$remote_addr</span>;
+        <span class="tok-kw">proxy_set_header</span> X-Forwarded-For <span class="tok-var">$proxy_add_x_forwarded_for</span>;
+        <span class="tok-kw">proxy_set_header</span> X-Forwarded-Proto <span class="tok-var">$scheme</span>;
+        <span class="tok-kw">proxy_read_timeout</span> 60s;
+    }
+}</code></pre></figure>
+<p>Why each <code>X-Forwarded-*</code> header exists: your Django, behind the proxy, would see the client IP as Nginx&#x27;s own and the scheme as <code>http</code> unless you tell it. With <code>USE_X_FORWARDED_HOST</code> and the right middleware, Django reconstructs the truth. Without it: pagination with broken URLs, CSRF screaming and useless audit logs.</p>
+<blockquote class="prose__note"><p>Fine note: the default <code>proxy_read_timeout</code> (60 s) kills long responses. A report export that takes 3 minutes will die with a 504 even while Django keeps working. The right answer is to return 202 and process in a queue (Lesson 06), not to raise the timeout to 10 minutes.</p></blockquote>
+<h2 id="7-diagnostics-the-tool-stack">7. Diagnostics: the tool stack</h2>
+<div class="prose__table-wrap"><table><thead><tr><th scope="col">Symptom</th><th scope="col">Tool</th><th scope="col">What to look at</th></tr></thead><tbody><tr><td>&quot;Doesn&#x27;t resolve&quot;</td><td><code>dig +short domain</code></td><td>record, TTL, resolver used</td></tr><tr><td>&quot;Doesn&#x27;t connect&quot;</td><td><code>curl -v</code></td><td>which phase it stops at (DNS/TCP/TLS/HTTP)</td></tr><tr><td>&quot;It&#x27;s slow&quot;</td><td><code>curl -w</code> by phases</td><td>which phase accumulates the time</td></tr><tr><td>&quot;502 Bad Gateway&quot;</td><td>Nginx <code>error.log</code></td><td>Gunicorn down or wrong port</td></tr><tr><td>&quot;504 Gateway Timeout&quot;</td><td><code>proxy_read_timeout</code></td><td>request slower than the timeout</td></tr><tr><td>&quot;Hanging connections&quot;</td><td><code>ss -tan</code></td><td>anomalous CLOSE_WAIT/ESTAB states</td></tr></tbody></table></div>
+<p>The rule of the craft: <strong>locate the phase before touching anything</strong>. Changing Python code because DNS takes 300 ms fixes nothing.</p>
+<hr class="prose__hr">
+<h2 id="self-assessment-answer-me-in-the-chat">Self-assessment (answer me in the chat)</h2>
+<ol><li>Why is lowering the DNS TTL the first step before an IP migration, and not after?</li><li>A request takes 400 ms; DNS 5 ms, TCP 90 ms, TLS 90 ms, TTFB 210 ms. Where is the problem and what would you look at?</li><li>Why is &quot;least connections&quot; better than &quot;round robin&quot; for TicketFlow, where the payment POST is slower than a GET?</li><li>What breaks in Django if Nginx does not send <code>X-Forwarded-Proto https</code>? Name two symptoms.</li><li>Which endpoint of your API is the balancer&#x27;s health check and why must it be cheap?</li></ol>
+<p>Continue with the <a href="../../../../en/lessons/02-networking-fundamentals/exercises/">exercises</a>. The <a href="../../../../en/lessons/02-networking-fundamentals/solutions/">solutions</a> only after trying it yourself.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/01-http-in-depth/"><span class="lesson-pager__dir">Previous</span>Lesson 01 — HTTP in depth</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/03-concurrency-async/"><span class="lesson-pager__dir">Next</span>Lesson 03 — Concurrency and asynchrony</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

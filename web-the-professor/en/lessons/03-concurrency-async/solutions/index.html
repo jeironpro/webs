@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 03 — Solutions: Concurrency and asynchrony · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 03: Concurrency and asynchrony. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="03-concurrency-async" data-doc="solutions">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/03-concurrency-async/solutions/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/03-concurrency-async/solutions/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Foundations that hold everything up</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 03</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 1 · Foundations that hold everything up</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 03 — Concurrency and asynchrony</h1>
+      <p class="doc__lede">Threads, processes, event loops, race conditions and deadlocks — with the TicketFlow purchase queue.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab" href="../../../../en/lessons/03-concurrency-async/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab" href="../../../../en/lessons/03-concurrency-async/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab is-active" href="../../../../en/lessons/03-concurrency-async/solutions/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-exercise-1-the-counter-race" href="#exercise-1-the-counter-race">Exercise 1 — The counter race</a></li><li><a id="toc-exercise-2-gil-cpu-vs-i-o" href="#exercise-2-gil-cpu-vs-i-o">Exercise 2 — GIL: CPU vs I/O</a></li><li><a id="toc-exercise-3-the-check-then-act-window" href="#exercise-3-the-check-then-act-window">Exercise 3 — The check-then-act window</a></li><li><a id="toc-exercise-4-i1-with-real-requests" href="#exercise-4-i1-with-real-requests">Exercise 4 — I1 with real requests</a></li><li><a id="toc-exercise-5-deadlock-in-miniature" href="#exercise-5-deadlock-in-miniature">Exercise 5 — Deadlock in miniature</a></li><li><a id="toc-exercise-6-async-or-sync" href="#exercise-6-async-or-sync">Exercise 6 — Async or sync</a></li><li><a id="toc-exercise-7-concurrency-map" href="#exercise-7-concurrency-map">Exercise 7 — Concurrency map</a></li><li><a id="toc-professor-s-summary" href="#professor-s-summary">Professor&amp;#x27;s summary</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p>After trying it, here is the full map. Whatever you didn&#x27;t suffer through, read it twice.</p></blockquote>
+<hr class="prose__hr">
+<h2 id="exercise-1-the-counter-race">Exercise 1 — The counter race</h2>
+<ol><li>Typical results: 100.137, 152.403, 178.922, 199.211... never (or almost never) exactly 200,000. They vary because the scheduler interrupts the threads at different points on each run: the race is <strong>non-deterministic</strong>, and that is exactly its wickedness (you cannot reproduce it with a breakpoint).</li><li>With <code>threading.Lock()</code> around <code>counter += 1</code>, the result is always 200,000: the critical section (read-add-write) becomes atomic with respect to other threads.</li><li>With the lock, the loop slows down noticeably (acquisition per iteration + two threads fighting over the lock). Fine note: if you group the lock in batches (1000 increments per acquisition), the cost drops — that is the <em>lock granularity</em> idea that reappears in transactions.</li></ol>
+<h2 id="exercise-2-gil-cpu-vs-i-o">Exercise 2 — GIL: CPU vs I/O</h2>
+<ol><li>CPU: two threads take roughly the same time (or more, from context-switch overhead) as one thread doing double the work. <strong>It did not scale</strong>: the GIL serializes bytecode.</li><li>I/O (sleep): two threads take ~1 s total, not 2. <strong>It did scale</strong>: <code>sleep</code> releases the GIL (just like a socket does while waiting for the DB).</li><li>&quot;The GIL prevents CPU parallelism between threads, not I/O concurrency; for CPU, use processes&quot;.</li></ol>
+<h2 id="exercise-3-the-check-then-act-window">Exercise 3 — The check-then-act window</h2>
+<ol><li>With 20 threads and a 1 ms sleep, several reservations get created (typically 10-20: almost all threads slip in at once). With 0.01 there are more; with 0.0001, fewer but still &gt;1. The moral: the odds of disaster grow with the window&#x27;s duration and the thread count — exactly what happens under real load.</li><li>(a) The in-memory lock fixes the experiment... but only within the process: with 4 Gunicorn workers there are 4 &quot;memories&quot; and the lock cannot see the others. (b) The single atomic operation in a DB is a <strong>unique constraint</strong> (the one you already have on <code>ReservationItem</code>) enforced inside a <strong>locking transaction</strong> (Lesson 10: <code>select_for_update</code>, or the INSERT failing with <code>IntegrityError</code>). Process memory doesn&#x27;t scale; shared state is defended where it lives: the database.</li></ol>
+<h2 id="exercise-4-i1-with-real-requests">Exercise 4 — I1 with real requests</h2>
+<ol><li>Expected: one request <strong>201</strong> and the other <strong>409</strong> (or a 500 if the view doesn&#x27;t catch the exception). The 00b constraint made corruption impossible; the question is whether your API answers with the right semantics. An uncaught <code>IntegrityError</code> becomes a 500 &quot;server bug&quot; when in fact the server worked <em>perfectly</em>: it protected the business.</li><li>The diff should include something like:</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">from</span> django.db <span class="tok-kw">import</span> IntegrityError
+<span class="tok-kw">from</span> rest_framework <span class="tok-kw">import</span> status
+
+<span class="tok-dec">@api_view</span>([<span class="tok-str">&quot;POST&quot;</span>])
+<span class="tok-kw">def</span> reserve(request):
+    ...
+    <span class="tok-kw">try</span>:
+        item = ReservationItem.objects.create(...)
+    <span class="tok-kw">except</span> IntegrityError:
+        <span class="tok-kw">return</span> Response(
+            {<span class="tok-str">&quot;code&quot;</span>: <span class="tok-str">&quot;seat_already_reserved&quot;</span>, <span class="tok-str">&quot;detail&quot;</span>: <span class="tok-str">&quot;The seat was just reserved&quot;</span>},
+            status=status.HTTP_409_CONFLICT,
+        )
+    <span class="tok-kw">return</span> Response(..., status=status.HTTP_201_CREATED)</code></pre></figure>
+<p>Senior detail: the message doesn&#x27;t say &quot;error&quot;: it says what happened in the domain. And Lesson 01&#x27;s 409, Exercise 2, materializes here — theory and model embrace.</p>
+<h2 id="exercise-5-deadlock-in-miniature">Exercise 5 — Deadlock in miniature</h2>
+<ol><li>With <code>op2()</code> in reverse order and the <code>sleep</code> window, the program hangs: <code>op1</code> holds A and waits for B; <code>op2</code> holds B and waits for A. Circular wait: Coffman condition 4 fulfilled. (Without the sleep, you might not see it in 100 runs: deadlocks are intermittent by nature — another gift for production.)</li><li>With the global A → B order in every function, the circular wait disappears and the program always finishes: the only <em>cheaply breakable</em> condition of Coffman&#x27;s four is the circular one. In a real DB: update rows always ordered (for example <code>ORDER BY id</code> or ascending IDs when touching a reservation&#x27;s seats).</li></ol>
+<h2 id="exercise-6-async-or-sync">Exercise 6 — Async or sync</h2>
+<ol><li><strong>Sync.</strong> The query is I/O but short and not parallelizable within the request; async adds nothing here and complicates the stack (drivers, testing).</li><li><strong>Sync.</strong> Verifying the signature is cheap CPU and enqueueing is a fast operation (RPUSH on Redis). The heavy work already went to Celery: the view must be fast, and it is.</li><li><strong>Async.</strong> Three independent external calls with <code>asyncio.gather()</code> drop latency from ~the sum to ~the slowest. This is <em>the</em> async use case: parallelizable external I/O.</li><li><strong>Neither sync nor async: not like this.</strong> A 2 GB CSV in memory kills the worker and blocks (async included: pure CPU). Senior answer: 202 Accepted + Celery job + download when ready (you designed it in Lesson 01, Exercise 7).</li></ol>
+<h2 id="exercise-7-concurrency-map">Exercise 7 — Concurrency map</h2>
+<p>Defensible configuration for 2 vCPU / 4 GB:</p>
+<figure class="prose__code"><pre><code>Gunicorn --workers 2 --threads 4      # 2 processes (CPU parallelism) × 4 threads (I/O concurrency)
+Celery --concurrency 2 (&quot;payments&quot; queue) # serializes gateway/webhooks, isolated from the web
+Redis                                 # cache + broker (one more piece to watch)
+PostgreSQL (same region)              # invariant I1 lives here, not in Python</code></pre></figure>
+<p>Justification: workers should not exceed vCPU for CPU-bound work, and threads cover I/O waits (the real metric is memory per worker and p95 latency under load, not a magic number). The separate queue keeps an email spike from delaying payments. If your proposal differs with arguments (e.g. <code>--workers 4</code> with 2 threads for high I/O), it is also correct: what gets graded is the why.</p>
+<hr class="prose__hr">
+<h2 id="professor-s-summary">Professor&#x27;s summary</h2>
+<ul><li>Concurrency ≠ parallelism; and the GIL is not the monster of the story: it only bites CPU.</li><li>Every check-then-act window is a potential race; the defense lives where the state lives: the DB.</li><li>Global acquisition order kills deadlocks before they are born.</li><li>Async when there is parallelizable external I/O; sync when not; queues when things must be serialized.</li></ul>
+<p>When you submit, we close Lesson 03 and move to <strong>Lesson 04 — Data structures and algorithms</strong>: TicketFlow&#x27;s seat cart as an excuse to talk about complexity you can feel in production.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/02-networking-fundamentals/"><span class="lesson-pager__dir">Previous</span>Lesson 02 — Networking basics</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/04-data-structures-algorithms/"><span class="lesson-pager__dir">Next</span>Lesson 04 — Data structures and algorithms</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

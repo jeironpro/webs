@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 01 — Solutions: HTTP in depth · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 01: HTTP in depth. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="01-http-in-depth" data-doc="solutions">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/01-http-in-depth/solutions/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/01-http-in-depth/solutions/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Foundations that hold everything up</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 01</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 1 · Foundations that hold everything up</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 01 — HTTP in depth</h1>
+      <p class="doc__lede">Methods, status codes with intent, CORS, secure cookies, caching and TLS — verified with curl.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab" href="../../../../en/lessons/01-http-in-depth/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab" href="../../../../en/lessons/01-http-in-depth/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab is-active" href="../../../../en/lessons/01-http-in-depth/solutions/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-exercise-1-anatomy-with-curl-v" href="#exercise-1-anatomy-with-curl-v">Exercise 1 — Anatomy with</a></li><li><a id="toc-exercise-2-contract-design" href="#exercise-2-contract-design">Exercise 2 — Contract design</a></li><li><a id="toc-exercise-3-fix-the-code" href="#exercise-3-fix-the-code">Exercise 3 — Fix the code</a></li><li><a id="toc-exercise-4-cors-in-practice" href="#exercise-4-cors-in-practice">Exercise 4 — CORS in practice</a></li><li><a id="toc-exercise-5-secure-cookies" href="#exercise-5-secure-cookies">Exercise 5 — Secure cookies</a></li><li><a id="toc-exercise-6-etag-and-304" href="#exercise-6-etag-and-304">Exercise 6 — ETag and 304</a></li><li><a id="toc-exercise-7-reason-like-a-designer" href="#exercise-7-reason-like-a-designer">Exercise 7 — Reason like a designer</a></li><li><a id="toc-exercise-8-https-and-tls" href="#exercise-8-https-and-tls">Exercise 8 — HTTPS and TLS</a></li><li><a id="toc-professor-s-summary" href="#professor-s-summary">Professor&amp;#x27;s summary</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p>Don&#x27;t read this before submitting your attempts. The mistakes you don&#x27;t make are the ones you don&#x27;t learn from.</p></blockquote>
+<hr class="prose__hr">
+<h2 id="exercise-1-anatomy-with-curl-v">Exercise 1 — Anatomy with <code>curl -v</code></h2>
+<ol><li>Request line: <code>GET /api/health/ HTTP/1.1</code>; status line: <code>HTTP/1.1 200 OK</code>. Three headers (any of): <code>Date</code>, <code>Server</code>, <code>Content-Type</code>, <code>Content-Length</code>, <code>Vary</code>, <code>Allow</code>... Body: <code>{&quot;status&quot;:&quot;ok&quot;,&quot;service&quot;:&quot;ticketflow&quot;}</code>.</li><li>With <code>Accept: text/html</code>, DRF <strong>negotiates content</strong>: since the endpoint uses <code>api_view</code> and the HTML renderer is enabled by default in DEBUG, it would return DRF&#x27;s browsable HTML (or a 406 if no compatible renderer). The <code>Accept</code> header guides which representation of the same resource you want.</li></ol>
+<h2 id="exercise-2-contract-design">Exercise 2 — Contract design</h2>
+<p><strong>Request (happy path):</strong></p>
+<figure class="prose__code"><span class="prose__code-lang">http</span><pre><code><span class="tok-kw">POST</span> /api/events/<span class="tok-num">42</span>/reserve <span class="tok-kw">HTTP/1.1</span>
+<span class="tok-var">Host:</span> ticketflow.example.com
+<span class="tok-var">Content-Type:</span> application/json
+<span class="tok-var">Authorization:</span> Bearer &lt;token&gt;
+<span class="tok-var">Idempotency-Key:</span> 7f3c9a2e          ← anti-duplicate key in case the client retries
+
+{<span class="tok-str">&quot;seats&quot;</span>: [<span class="tok-num">1051</span>, <span class="tok-num">1052</span>]}</code></pre></figure>
+<p><strong>Happy response:</strong></p>
+<figure class="prose__code"><span class="prose__code-lang">http</span><pre><code><span class="tok-kw">HTTP/1.1</span> <span class="tok-num">201</span> Created
+<span class="tok-var">Location:</span> /api/reservations/<span class="tok-num">9172</span>/
+<span class="tok-var">Content-Type:</span> application/json
+
+{<span class="tok-str">&quot;id&quot;</span>: <span class="tok-num">9172</span>, <span class="tok-str">&quot;status&quot;</span>: <span class="tok-str">&quot;pending_payment&quot;</span>, <span class="tok-str">&quot;seats&quot;</span>: [<span class="tok-num">1051</span>, <span class="tok-num">1052</span>], <span class="tok-str">&quot;expires_at&quot;</span>: <span class="tok-str">&quot;...&quot;</span>}</code></pre></figure>
+<p><strong>Conflict response:</strong></p>
+<figure class="prose__code"><span class="prose__code-lang">http</span><pre><code><span class="tok-kw">HTTP/1.1</span> <span class="tok-num">409</span> Conflict
+
+{<span class="tok-str">&quot;code&quot;</span>: <span class="tok-str">&quot;seat_already_reserved&quot;</span>, <span class="tok-str">&quot;detail&quot;</span>: <span class="tok-str">&quot;Seat 1051 is already reserved&quot;</span>}</code></pre></figure>
+<p><strong>Comment:</strong> 409 Conflict is <em>the</em> code for state clashes (seat taken). 422 is also defensible, but 409 communicates better &quot;your request is valid, but the world changed&quot;. We&#x27;ll dig into this in Lesson 10 (transactions: the seat is decided inside a transaction with a lock, not by &quot;check and reserve&quot;).</p>
+<h2 id="exercise-3-fix-the-code">Exercise 3 — Fix the code</h2>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">from</span> rest_framework <span class="tok-kw">import</span> status
+<span class="tok-kw">from</span> rest_framework.decorators <span class="tok-kw">import</span> api_view
+<span class="tok-kw">from</span> rest_framework.response <span class="tok-kw">import</span> Response
+<span class="tok-kw">from</span> rest_framework.exceptions <span class="tok-kw">import</span> NotFound
+
+<span class="tok-dec">@api_view</span>([<span class="tok-str">&quot;POST&quot;</span>, <span class="tok-str">&quot;DELETE&quot;</span>])   <span class="tok-com"># if used as DELETE-style cancellation, DELETE is idempotent</span>
+<span class="tok-kw">def</span> cancel_reservation(request, pk):
+    <span class="tok-kw">try</span>:
+        reservation = Reservation.objects.get(pk=pk)
+    <span class="tok-kw">except</span> Reservation.DoesNotExist:
+        <span class="tok-kw">return</span> Response({<span class="tok-str">&quot;detail&quot;</span>: <span class="tok-str">&quot;Not found&quot;</span>}, status=status.HTTP_404_NOT_FOUND)
+    reservation.status = <span class="tok-str">&quot;cancelled&quot;</span>
+    reservation.save()
+    <span class="tok-kw">return</span> Response({<span class="tok-str">&quot;status&quot;</span>: <span class="tok-str">&quot;cancelled&quot;</span>}, status=status.HTTP_200_OK)</code></pre></figure>
+<p>Original mistakes:</p>
+<ol><li><strong>Implicit 200</strong>: without <code>status=</code>, DRF answers 200. If the endpoint <em>updates</em> state, 200 is acceptable; but if the design were &quot;DELETE the reservation&quot;, the right answer is <strong>204 No Content</strong>. The real mistake is ambiguity: never leave the status code to chance.</li><li><strong>500 when it doesn&#x27;t exist</strong>: <code>objects.get</code> raises <code>DoesNotExist</code> → Django turns it into a 500 in an API view unless you catch it or use <code>get_object_or_404</code>. A missing resource is <strong>404</strong>, not 500.</li></ol>
+<p><strong>Senior bonus:</strong> cancelling should be idempotent: cancelling the same reservation twice shouldn&#x27;t fail (return 200 with <code>cancelled</code> state or 204). We&#x27;ll return to this in Lesson 14.</p>
+<h2 id="exercise-4-cors-in-practice">Exercise 4 — CORS in practice</h2>
+<ol><li>With <code>Origin: http://localhost:5173</code>: a <strong>200 OK</strong> (preflight) response with headers like <code>Access-Control-Allow-Origin: http://localhost:5173</code>, <code>Access-Control-Allow-Methods:...POST...</code>, <code>Access-Control-Allow-Headers: authorization, content-type</code>. The browser considers the request authorized.</li><li>With <code>Origin: http://evil.example</code>: django-cors-headers <strong>doesn&#x27;t</strong> emit the <code>Access-Control-*</code> headers (the request may still answer 200 but without CORS authorization). The browser will block it. Fine note: the block is done by the <strong>browser</strong>, not the server; <code>curl</code> never blocks.</li><li>After adding <code>Idempotency-Key</code> to <code>CORS_ALLOW_HEADERS</code>, the preflight response includes it in <code>Access-Control-Allow-Headers</code>. Without that, the browser would reject any real request that sends it.</li></ol>
+<p><strong>What you just tested:</strong> the exact mechanism a frontend on <code>localhost:5173</code> uses to consume your API on <code>localhost:8000</code>.</p>
+<h2 id="exercise-5-secure-cookies">Exercise 5 — Secure cookies</h2>
+<ol><li><code>Set-Cookie: sessionid=...; Path=/; SameSite=Lax</code> (plus <code>HttpOnly</code> for Django&#x27;s session cookie; via the admin you&#x27;ll also see <code>csrftoken</code>).</li><li>With <code>SESSION_COOKIE_SECURE = True</code>, the cookie <strong>does not travel over plain HTTP</strong>: <code>curl http://...</code> won&#x27;t see it in the response (and a browser would discard it). It&#x27;s only sent over HTTPS.</li><li>- <code>HttpOnly</code>: JS can&#x27;t read it → XSS can&#x27;t steal the session.</li><li><code>Secure</code>: never sent in the clear → MitM can&#x27;t capture it.</li><li><code>SameSite=Lax/Strict</code>: the browser won&#x27;t attach it on cross-site requests → mitigates CSRF.</li></ol>
+<h2 id="exercise-6-etag-and-304">Exercise 6 — ETag and 304</h2>
+<ol><li>First response: 200 with <code>ETag: &quot;&lt;hash&gt;&quot;</code> and <code>Cache-Control: max-age=60,...</code> (plus <code>Expires</code>, <code>Last-Modified</code> depending on the helper).</li><li>With <code>If-None-Match: &quot;&lt;your-etag&gt;&quot;</code>: a <strong>304 Not Modified</strong> response and an <strong>empty body</strong>.</li><li>Savings: the server neither serializes nor transfers the body (and the client doesn&#x27;t download it); only headers are exchanged. On large listings that&#x27;s a huge win. Trade-off: validation implies comparing ETags (trivial here; with dynamic content you must compute them well, or you&#x27;ll regenerate everything anyway).</li></ol>
+<h2 id="exercise-7-reason-like-a-designer">Exercise 7 — Reason like a designer</h2>
+<ol><li><strong>PATCH</strong> <code>/reservations/1051</code> with <code>{&quot;expires_at&quot;: &quot;+10min&quot;}</code> (or a subresource <code>/reservations/1051/extension</code>) → <strong>200</strong>. It&#x27;s a partial modification of the resource, not a creation.</li><li><strong>PATCH</strong> <code>/events/42</code> with <code>{&quot;status&quot;: &quot;cancelled&quot;}</code> → <strong>200</strong> (or <strong>PUT</strong> if you replace the whole representation; PUT would be idempotent). Marking as cancelled deletes nothing: it is <strong>not</strong> DELETE.</li><li><strong>GET</strong> <code>/events/42/availability</code> → <strong>200</strong> (cacheable with a short <code>Cache-Control</code> or an ETag; availability changes, so use a low TTL).</li><li><strong>POST</strong> <code>/checkout</code> → <strong>202 Accepted</strong> with a body like <code>{&quot;job_id&quot;: &quot;...&quot;, &quot;status&quot;: &quot;queued&quot;}</code>. The process is queued (Lesson 06) and confirmation arrives via polling or webhook. 202 communicates exactly &quot;accepted, not ready yet&quot;.</li></ol>
+<h2 id="exercise-8-https-and-tls">Exercise 8 — HTTPS and TLS</h2>
+<ol><li><strong>Confidentiality</strong> (defeats a network eavesdropper: open Wi-Fi, ISP), <strong>integrity</strong> (defeats whoever alters packets / a malicious proxy) and server <strong>authenticity</strong> (defeats phishing/MITM with a fake certificate: the CA is who tells you the server is who it claims to be).</li><li>TLS 1.3 reduces the handshake to <strong>1 round-trip</strong> (and 0 with <em>session resumption</em>/TLS 1.3 over an established connection or QUIC): fewer RTTs before the first request = lower TTFB on every new connection. It also removes legacy ciphers.</li><li>TLS <strong>terminates at Nginx</strong>: the client encrypts up to Nginx; from Nginx to Gunicorn/Django traffic usually travels in the clear inside the private network. That&#x27;s &quot;TLS termination&quot;. Implication: internal traffic must be protected by other means (private network, mTLS or internal TLS) — an architecture detail we&#x27;ll revisit in Lesson 02 and Module 9.</li></ol>
+<hr class="prose__hr">
+<h2 id="professor-s-summary">Professor&#x27;s summary</h2>
+<ul><li>HTTP is simple: <strong>method + path + headers + body</strong>; the hard part is semantic discipline (correct codes, idempotency, header security).</li><li>A good backend doesn&#x27;t just answer JSON: it answers with the <strong>right status code</strong>, the <strong>right headers</strong> and <strong>consistent bodies</strong>.</li><li>Everything from today is verified with <code>curl -i</code>/<code>-v</code>. Always do it: headers lie less than documentation.</li></ul>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/00b-ticketflow-initial-modeling/"><span class="lesson-pager__dir">Previous</span>Lesson 00b — TicketFlow initial modeling</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/02-networking-fundamentals/"><span class="lesson-pager__dir">Next</span>Lesson 02 — Networking basics</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

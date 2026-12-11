@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 43 — Soluciones: Kubernetes y servicios gestionados · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 43: Kubernetes y servicios gestionados. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="43-kubernetes-managed-services" data-doc="solutions">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/43-kubernetes-managed-services/solutions/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/43-kubernetes-managed-services/solutions/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Despliegue y operaciones</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 43</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 9 · Despliegue y operaciones</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 43 — Kubernetes y servicios gestionados</h1>
+      <p class="doc__lede">K8s básico, Cloud Run o ECS: elegir el nivel de complejidad que tu producto necesita.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab" href="../../../lessons/43-kubernetes-managed-services/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab" href="../../../lessons/43-kubernetes-managed-services/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab is-active" href="../../../lessons/43-kubernetes-managed-services/solutions/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-ejercicio-1-la-decision-documentada" href="#ejercicio-1-la-decision-documentada">Ejercicio 1 — La decisión documentada</a></li><li><a id="toc-ejercicio-2-el-cluster-local" href="#ejercicio-2-el-cluster-local">Ejercicio 2 — El cluster local</a></li><li><a id="toc-ejercicio-3-el-hpa-y-el-cronjob" href="#ejercicio-3-el-hpa-y-el-cronjob">Ejercicio 3 — El HPA y el CronJob</a></li><li><a id="toc-ejercicio-4-la-bd-fuera" href="#ejercicio-4-la-bd-fuera">Ejercicio 4 — La BD fuera</a></li><li><a id="toc-ejercicio-5-el-despliegue-completo" href="#ejercicio-5-el-despliegue-completo">Ejercicio 5 — El despliegue completo</a></li><li><a id="toc-resumen-del-profesor" href="#resumen-del-profesor">Resumen del profesor</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<h2 id="ejercicio-1-la-decision-documentada">Ejercicio 1 — La decisión documentada</h2>
+<ol><li>El ADR (extracto): &quot;Plataforma de TicketFlow: PaaS de contenedores (Cloud Run). Contexto: equipo de 1, 1 app monolito modular (53), ~50k reservas/mes. Razones: 0 nodos que parchear, autoscaling por uso (~45 €/mes vs ~90 € de un K8s mínimo), el pipeline del 41 despliega digests sin conocer la plataforma. Descartado K8s: el costo operativo (updates, RBAC, networking) no lo paga el producto hoy. Trigger de revisión: segundo servicio con redes complejas, o exigencia on-prem del 56&quot;.</li></ol>
+<ol><li>Los triggers reales (no moda): (1) un segundo sistema que debe hablar con el primero por red privada con políticas por servicio (el multi-servicio del 53): el PaaS simple se queda corto de networking; (2) multi-tenancy estricto con aislamiento de red por cliente (el 56): los Network Policies de K8s lo dan, el PaaS no; (3) el requerimiento on-prem/edge del cliente institucional (56): K8s portable es el estándar del despliegue. El más probable del roadmap: (1) — y llegaría con la saga de pagos del 32 separándose del monolito, no antes.</li></ol>
+<ol><li>Los 6 objetos y su traducción: Deployment (las réplicas del compose <code>--scale</code> con probes), Service (el <code>ports:</code> del compose como balanceo interno), ConfigMap/Secret (el <code>.env</code> del 27 desdoblado en no-secreto/secreto), HPA (el autoscaling que el PaaS da gratis), CronJob (el beat/31 por tarea), Ingress (el proxy del 39 como objeto declarado).</li></ol>
+<h2 id="ejercicio-2-el-cluster-local">Ejercicio 2 — El cluster local</h2>
+<ol><li>El ciclo normal: <code>kind load docker-image</code> + <code>kubectl apply -f deploy/k8s/</code> → <code>kubectl get pods</code>:</li></ol>
+<figure class="prose__code"><pre><code>NAME                              READY   STATUS    RESTARTS   AGE
+ticketflow-web-7d4f9c-x2k8l       1/1     Running   0          12s
+ticketflow-web-7d4f9c-b9m3p       1/1     Running   0          12s
+ticketflow-web-7d4f9c-t4w7q       1/1     Running   0          12s</code></pre></figure>
+<p>El matiz del local: la imagen vive en tu docker local — el kind load la mete al containerd del cluster (el pull del registry es la vía real del 41).</p>
+<ol><li>La resurrección: kill del proceso gunicorn dentro del pod → el liveness falla en ≤10 s → kubelet reinicia el contenedor (el mismo pod, <code>RESTARTS 1</code>) → Ready en ~15-20 s totales. El MTTR del pod (42) ahora lo ejecuta kubelet sin humano.</li></ol>
+<ol><li>El contraste clave: BD congelada → el readiness falla (el /ready toca la BD) → el pod sale de los Endpoints del Service (sin tráfico) PERO NO se reinicia (el liveness local sigue OK). Cuando la BD vuelve: el readiness pasa y el pod re-entra al balanceo solo. Sin la separación: el liveness tocando la BD reiniciaría TODOS los pods (cascada) justo cuando la BD vuelve — el thundering herd del §2 documentado por experimento.</li></ol>
+<h2 id="ejercicio-3-el-hpa-y-el-cronjob">Ejercicio 3 — El HPA y el CronJob</h2>
+<ol><li>El finding del HPA: pico de 400 VUs → el HPA escala de 2 a 7 pods en ~25-40 s (metrics-server + decisión + pull + readiness): el usuario del pico VE la latencia del scale-out (los 2 pods iniciales absorben 400 VUs durante medio minuto: el p95 del pico sube antes de bajar). La cura del 55: minReplicas que cubra el pico previsible (la preventa anunciada se escala ANTES — el HPA reacciona, el operador anticipa).</li></ol>
+<ol><li>La aritmética con HPA: 10 pods × pool 10 = 100 + worker 8 + beat 2 = 110 &gt; 100 del gestionado. El ajuste razonable: pool max_size 6 (total 70) + maxReplicas 8 (56+10=66: margen 34%) — o PgBouncer del 42 si el negocio exige maxReplicas alto. La regla: <strong>el HPA maxReplicas es parte del presupuesto de conexiones</strong> — sin esa línea en la tabla del 39, el scale-out es un DoS propio.</li></ol>
+<ol><li>El CronJob con el lock: dos <code>kubectl create job --from=cronjob/expirar-reservas</code> solapados → el log del segundo: <code>run-lock expirar ocupado: skip</code> (la 31) y termina 0 en 2 s. La lógica estable (28) hace seguro el transporte nuevo — el K8s no necesita &quot;asegurarse&quot; de nada: el lock vive en el servicio.</li></ol>
+<h2 id="ejercicio-4-la-bd-fuera">Ejercicio 4 — La BD fuera</h2>
+<ol><li>La advertencia documentada: Postgres en Deployment + emptyDir → <code>kubectl delete pod</code> → los datos se van con el pod (emptyDir vive y muere con él): la BD arranca VACÍA. El hallazgo como advertencia del runbook: &quot;un Deployment de BD sin PV no es una BD, es una caché de arranque con 500 usuarios dentro&quot;.</li></ol>
+<ol><li>La versión con PV: los datos sobreviven al restart del pod (el PV persiste). Aun así, las 3 razones del NO en prod: (1) el failover es artesanal (la replicación de PG a mano vs el failover automático del gestionado con PITR); (2) los backups: nadie prueba el restore del PV (42: el drill es del proveedor); (3) el drain/mantenimiento del nodo puede patear el StatefulSet en el peor momento (el evacuado del nodo con la BD = el incidente del 47 con pasos de más).</li></ol>
+<ol><li>La tabla final de conexiones:</li></ol>
+<div class="prose__table-wrap"><table><thead><tr><th scope="col">Fuente</th><th scope="col">Conexiones</th></tr></thead><tbody><tr><td>web (HPA máx 8 × pool 6)</td><td>48</td></tr><tr><td>worker Celery</td><td>8</td></tr><tr><td>beat</td><td>2</td></tr><tr><td>margen operativo (20%)</td><td>~15</td></tr><tr><td><strong>Total vs gestionado (100)</strong></td><td><strong>73 </strong></td></tr></tbody></table></div>
+<h2 id="ejercicio-5-el-despliegue-completo">Ejercicio 5 — El despliegue completo</h2>
+<ol><li>El rolling: <code>maxSurge 1, maxUnavailable 0</code> → un pod nuevo sube, pasa readiness, entra al Service; uno viejo se drena y muere; ×3. Tiempo total: ~45 s. Los viejos conviven con los nuevos durante el rollout (el convivio que el expand-contract del 11 permite).</li></ol>
+<ol><li>El rollback medido: versión rota (healthcheck 500) → los pods nuevos NUNCA pasan readiness → el rollout se atasca (el Service jamás les manda tráfico: cero 5xx en el mal rollout — el readiness ES el guard) → <code>kubectl rollout undo</code> → 20 s a la versión buena. El contraste con el blue-green del 41: K8s protege MEJOR al usuario durante el despliegue roto (el tráfico jamás cambia), pero el rollback del blue-green es más atómico post-switch. La respuesta del equipo: rolling para el día a día, y el blue-green del 41 cuando el release lo exija.</li></ol>
+<ol><li>Los YAML en el repo (<code>deploy/k8s/</code>): el README del directorio con el <code>kubectl apply -f deploy/k8s/</code> y el principio del 44: los manifiestos se PR-ean como el código — el <code>kubectl edit</code> de las 3 a.m. es la deriva que el IaC de la 44 declara ilegal (el <code>terraform plan</code>/<code>kubectl diff</code> la caza al día siguiente).</li></ol>
+<hr class="prose__hr">
+<h2 id="resumen-del-profesor">Resumen del profesor</h2>
+<ul><li>La plataforma se elige por el costo que el producto paga: PaaS hoy, K8s cuando el networking/aislamiento lo exija — con el trigger escrito en el ADR.</li><li>readiness (¿recibo tráfico?) ≠ liveness (¿estoy vivo?): la BD congelada debe sacar el pod del balanceo, no reiniciarlo en cascada.</li><li>El HPA maxReplicas entra en la aritmética de conexiones del 39; la BD vive gestionada fuera del cluster; los YAML se revisan en PR.</li></ul>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/42-cloud/"><span class="lesson-pager__dir">Anterior</span>Lección 42 — Nube</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/44-infrastructure-as-code/"><span class="lesson-pager__dir">Siguiente</span>Lección 44 — Infraestructura como código (Terraform)</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

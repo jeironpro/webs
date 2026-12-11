@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 20 — Ejercicios: Hash de contraseñas y MFA · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 20: Hash de contraseñas y MFA. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="20-hashing-mfa" data-doc="exercises">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/20-hashing-mfa/exercises/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/20-hashing-mfa/exercises/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Autenticación y seguridad</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 20</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 4 · Autenticación y seguridad</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 20 — Hash de contraseñas y MFA</h1>
+      <p class="doc__lede">bcrypt/argon2, MFA y recuperación de cuenta sin abrir la puerta al atacante.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab" href="../../../lessons/20-hashing-mfa/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab is-active" href="../../../lessons/20-hashing-mfa/exercises/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab" href="../../../lessons/20-hashing-mfa/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-ejercicio-1-el-hash-en-la-mano" href="#ejercicio-1-el-hash-en-la-mano">Ejercicio 1 — El hash en la mano</a></li><li><a id="toc-ejercicio-2-enumeracion-y-mensajes" href="#ejercicio-2-enumeracion-y-mensajes">Ejercicio 2 — Enumeración y mensajes</a></li><li><a id="toc-ejercicio-3-totp-completo" href="#ejercicio-3-totp-completo">Ejercicio 3 — TOTP completo</a></li><li><a id="toc-ejercicio-4-codigos-de-recuperacion" href="#ejercicio-4-codigos-de-recuperacion">Ejercicio 4 — Códigos de recuperación</a></li><li><a id="toc-ejercicio-5-reset-seguro" href="#ejercicio-5-reset-seguro">Ejercicio 5 — Reset seguro</a></li><li><a id="toc-ejercicio-6-el-mapa-de-factores" href="#ejercicio-6-el-mapa-de-factores">Ejercicio 6 — El mapa de factores</a></li><li><a id="toc-ejercicio-7-el-pentest-de-las-puertas-laterales" href="#ejercicio-7-el-pentest-de-las-puertas-laterales">Ejercicio 7 — El pentest de las puertas laterales</a></li><li><a id="toc-entrega" href="#entrega">Entrega</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p><code>pip install django[argon2] pyotp qrcode</code>. No mires <a href="../../../lessons/20-hashing-mfa/solutions/">solutions.md</a> hasta entregar.</p></blockquote>
+<h2 id="ejercicio-1-el-hash-en-la-mano">Ejercicio 1 — El hash en la mano</h2>
+<ol><li>Cambia <code>PASSWORD_HASHERS</code> para que Argon2id sea el primero. Crea un usuario nuevo y mira su hash en shell (<code>user.password</code>): identifica algoritmo, m (memoria), t (iteraciones), p (paralelismo) y el salt.</li><li>Mide con <code>time.perf_counter()</code>: <code>check_password(&quot;xxx&quot;, hash)</code> 5 veces. ¿Cuánto tarda una verificación? ¿Cuántos intentos/segundo haría un atacante con 1 thread? ¿Y 10.000 GPUs? (razona el orden de magnitud).</li><li>Sube <code>iterations</code> en bcrypt o memory_cost en argon2 al doble: re-mide. ¿Qué pagas (login) y qué ganas (brute force)?</li><li>Añade <code>django-pwned-passwords</code> como validador: intenta registrarte con &quot;password123&quot; y captura la respuesta.</li></ol>
+<h2 id="ejercicio-2-enumeracion-y-mensajes">Ejercicio 2 — Enumeración y mensajes</h2>
+<ol><li>En tu login: login con email inexistente y login con contraseña errónea. ¿Los tiempos difieren? ¿Los mensajes? Iguala ambos (&quot;Credenciales inválidas&quot;) y justifica.</li><li>Intenta <code>?user=admin</code> en tu forgot-password: ¿la respuesta filtra si existe? Corrige a respuesta única.</li></ol>
+<h2 id="ejercicio-3-totp-completo">Ejercicio 3 — TOTP completo</h2>
+<ol><li>Modelo <code>MFA(user OneToOne, secret_encrypted, confirmed bool)</code> + vista de enrolamiento: genera secreto, renderiza QR (qrcode → SVG inline), confirma con un código válido.</li><li>Login con MFA: si <code>mfa.confirmed</code>, el login devuelve <code>{&quot;mfa_required&quot;: true}</code> en vez de tokens; segundo endpoint verifica el código TOTP y EMITE tokens (18). Demuéstralo con el flujo completo.</li><li>Relojes: usa <code>valid_window=1</code> y explica qué ventana de tiempo aceptas con eso.</li></ol>
+<h2 id="ejercicio-4-codigos-de-recuperacion">Ejercicio 4 — Códigos de recuperación</h2>
+<ol><li>Al confirmar MFA: genera 10 códigos (<code>secrets.token_hex(4)</code> formateados), muéstralos UNA vez, guarda <code>hash</code> de cada uno (check_password) y <code>used_at</code> NULL.</li><li>Permite login con código de recuperación cuando no hay TOTP a mano: verificación con constant-time + marca used_at en la misma transacción (¿qué evita usar dos veces el mismo código a la vez? conéctalo con la 10).</li><li>Contador de códigos restantes en el perfil + aviso a los 3.</li></ol>
+<h2 id="ejercicio-5-reset-seguro">Ejercicio 5 — Reset seguro</h2>
+<ol><li>Implementa el flujo completo: <code>POST /api/auth/forgot/</code> (respuesta única siempre) + email simulado (imprime el link) + <code>POST /api/auth/reset/</code> con token+password nueva.</li><li>Verifica: token usado dos veces → el segundo rechaza; token de hace 2h → rechaza; tras reset exitoso, todos los refresh tokens del usuario quedan invalidados (18).</li><li>Para una cuenta con MFA: ¿qué exige tu reset? Implementa al menos la exigencia de un código de recuperación/TOTP al usar el link.</li></ol>
+<h2 id="ejercicio-6-el-mapa-de-factores">Ejercicio 6 — El mapa de factores</h2>
+<ol><li>Clasifica los factores que tu TicketFlow soporta HOY en la tabla del §5 y decide cuál añadirías: ¿passkeys con django-webauthn, o reforzar la recovery? Escribe la decisión con su razón (49: el trade-off). Nota: si eliges passkeys, el mínimo viable es registrar un credential (clave pública) y verificar el desafío en el login.</li><li>La rotación de sesión: implementa que el reset de contraseña (y el cambio de MFA) invalida TODAS las sesiones activas del usuario (18: la blacklist de refresh + el jti). Test: login en 2 dispositivos → reset desde el 1 → el refresh del 2 falla.</li></ol>
+<h2 id="ejercicio-7-el-pentest-de-las-puertas-laterales">Ejercicio 7 — El pentest de las puertas laterales</h2>
+<ol><li>Enumera TODAS las vías de volver a entrar en una cuenta de TicketFlow (contraseña, reset por email, códigos de recuperación, soporte humano, cambio de email del perfil). Para cada una: ¿qué exige? ¿Alguna es más débil que el resto?</li><li>El protocolo del soporte: escribe (48: el runbook) los 5 pasos que sigue el soporte humano ante &quot;he perdido todo&quot;: qué verifica, qué NO hace jamás (¿reset por llamada?), y qué registra en el audit log (56).</li><li>El test de enumeración del reset: automatiza 20 peticiones de reset (10 con emails existentes, 10 inventados): ¿la respuesta y el timing son idénticos en ambos grupos? Mide el tiempo de respuesta de ambos grupos: ¿la diferencia es detectable? (si sí: el flujo hace trabajo desigual según la existencia del email — el hallazgo del timing attack).</li></ol>
+<hr class="prose__hr">
+<h2 id="entrega">Entrega</h2>
+<p>Pega hashes (recortados), tiempos y el flujo del QR. Después: <strong>Lección 21 — Autorización</strong>.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/19-oauth2-oidc/"><span class="lesson-pager__dir">Anterior</span>Lección 19 — OAuth2 y OpenID Connect</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/21-authorization/"><span class="lesson-pager__dir">Siguiente</span>Lección 21 — Autorización</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 13 — Soluciones: REST bien hecho · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 13: REST bien hecho. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="13-rest-done-right" data-doc="solutions">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/13-rest-done-right/solutions/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/13-rest-done-right/solutions/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Diseño de APIs</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 13</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 3 · Diseño de APIs</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 13 — REST bien hecho</h1>
+      <p class="doc__lede">Recursos, verbos, errores consistentes, paginación, filtros y ordenación.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab" href="../../../lessons/13-rest-done-right/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab" href="../../../lessons/13-rest-done-right/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab is-active" href="../../../lessons/13-rest-done-right/solutions/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-ejercicio-1-superficie" href="#ejercicio-1-superficie">Ejercicio 1 — Superficie</a></li><li><a id="toc-ejercicio-2-handler" href="#ejercicio-2-handler">Ejercicio 2 — Handler</a></li><li><a id="toc-ejercicio-3-paginacion" href="#ejercicio-3-paginacion">Ejercicio 3 — Paginación</a></li><li><a id="toc-ejercicio-4-uuid" href="#ejercicio-4-uuid">Ejercicio 4 — UUID</a></li><li><a id="toc-resumen-del-profesor" href="#resumen-del-profesor">Resumen del profesor</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<h2 id="ejercicio-1-superficie">Ejercicio 1 — Superficie</h2>
+<figure class="prose__code"><pre><code>POST /api/auth/register/            público        201
+POST /api/auth/login/               público        200
+GET  /api/events/                   público        200
+POST /api/events/                   organizador    201
+GET  /api/events/{uuid}/            público        200
+PATCH /api/events/{uuid}/           organizador    200
+GET  /api/events/{uuid}/seats/      público        200
+GET  /api/events/{uuid}/availability/ público      200 (cacheada)
+POST /api/reservations/             autenticado    201 / 409
+GET  /api/reservations/{uuid}/      dueño          200
+DELETE /api/reservations/{uuid}/    dueño          204 (idempotente)
+POST /api/reservations/{uuid}/payments/ dueño     202 (cola) / 201
+POST /api/payments/webhook/         sistema (firma) 200
+POST /api/gift-cards/{code}/redeem/ autenticado    200 / 409</code></pre></figure>
+<p>Crítica típica: <code>POST /api/events/{id}/reserve/</code> (verbo en ruta) se convierte en <code>POST /api/reservations/</code> con <code>{event, seats}</code> en el cuerpo — el recurso creado es la reserva. Sub-recurso de acción sí para <code>payments/</code> (crea un pago DENTRO de la reserva: es creación de sub-recurso real, no verbo disfrazado).</p>
+<h2 id="ejercicio-2-handler">Ejercicio 2 — Handler</h2>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">from</span> rest_framework.views <span class="tok-kw">import</span> exception_handler
+
+<span class="tok-kw">def</span> problem_handler(exc, context):
+    response = exception_handler(exc, context)
+    <span class="tok-kw">if</span> response <span class="tok-kw">is</span> <span class="tok-kw">None</span>:
+        <span class="tok-kw">if</span> isinstance(exc, DomainError):
+            <span class="tok-kw">return</span> Response(
+                {<span class="tok-str">&quot;type&quot;</span>: f<span class="tok-str">&quot;https://docs.ticketflow.app/errors/{exc.code}&quot;</span>,
+                 <span class="tok-str">&quot;title&quot;</span>: exc.title, <span class="tok-str">&quot;status&quot;</span>: exc.status, <span class="tok-str">&quot;detail&quot;</span>: exc.detail},
+                status=exc.status)
+        <span class="tok-kw">return</span> <span class="tok-kw">None</span>  <span class="tok-com"># 500 lo lleva el logger (26)</span>
+    response.data = {<span class="tok-str">&quot;type&quot;</span>: f<span class="tok-str">&quot;https://docs.ticketflow.app/errors/{response.status_code}&quot;</span>,
+                     <span class="tok-str">&quot;title&quot;</span>: TITLES.get(response.status_code, <span class="tok-str">&quot;Error&quot;</span>),
+                     <span class="tok-str">&quot;status&quot;</span>: response.status_code,
+                     <span class="tok-str">&quot;detail&quot;</span>: response.data.get(<span class="tok-str">&quot;detail&quot;</span>, <span class="tok-str">&quot;&quot;</span>),
+                     <span class="tok-str">&quot;errors&quot;</span>: response.data.get(<span class="tok-str">&quot;errors&quot;</span>, [])}
+    <span class="tok-kw">return</span> response</code></pre></figure>
+<p><code>DomainError</code> desde <code>reservar()</code> produce exactamente el cuerpo diseñado — el 409 de la 10 ahora habla contrato. 3. Mínimo obligatorio: <code>type</code>, <code>title</code>, <code>status</code> (detail opcional: hay errores que solo dicen &quot;no&quot; — el frontend mapea por <code>type</code>).</p>
+<h2 id="ejercicio-3-paginacion">Ejercicio 3 — Paginación</h2>
+<ol><li><code>DEFAULT_PAGINATION_CLASS</code> por vista con <code>pagination_class</code> override: CursorPagination en el listado público (orden estable por <code>starts_at</code>), PageNumberPagination en admin.</li><li><code>page=999</code> en offset escanea y descarta 24.975 filas (OFFSET es O(n)); el cursor sigue siendo seek por índice: O(log n) + 25. Con 500 eventos no se nota; con 500k es la diferencia entre 300ms y 3ms.</li><li>django-filter: <code>filterset_fields</code> o FilterSet explícito; <code>OrderingFilter</code> con <code>ordering_fields = [&quot;starts_at&quot;, &quot;title&quot;]</code> — lo que no está en la lista, no ordena.</li></ol>
+<h2 id="ejercicio-4-uuid">Ejercicio 4 — UUID</h2>
+<ol><li>Migración: AddField UUID default uuid4 nullable → backfill (11: por lotes) → unique. O default uuid4 unique de golpe (dataloader de Django llena las filas nuevas; en filas existentes el default aplica en Postgres moderno).</li><li><code>lookup_field = &quot;uuid&quot;</code> en viewsets; serializers exponen <code>uuid = UUIDField(read_only=True)</code>. El entero deja de ser direccionable.</li><li>Sí sería enumerable a priori (UUID no protege por sí): la capa que lo impide es la autorización (dueño o staff — Lección 21) + scopes del token. UUID = higiene anti-enumeración, no control de acceso.</li></ol>
+<hr class="prose__hr">
+<h2 id="resumen-del-profesor">Resumen del profesor</h2>
+<ul><li>Recursos en plural, jerarquía corta, acciones como sub-recursos de creación.</li><li>Un formato de error (RFC 7807) con <code>type</code> mapeable: el frontend deja de adivinar.</li><li>Cursor para lo público que crece; offset para el panel; whitelist en ordering.</li><li>UUID público como higiene; la barrera real es la autorización.</li></ul>
+<p>Después: <strong>Lección 14 — Idempotencia y versionado</strong>.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/12-nosql/"><span class="lesson-pager__dir">Anterior</span>Lección 12 — NoSQL</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/14-idempotency-versioning/"><span class="lesson-pager__dir">Siguiente</span>Lección 14 — Idempotencia y versionado</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

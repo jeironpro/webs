@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 08 — Data modeling · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 08: Data modeling. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="08-data-modeling" data-doc="lesson">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/08-data-modeling/lesson/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/08-data-modeling/lesson/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Databases</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 08</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 2 · Databases</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 08 — Data modeling</h1>
+      <p class="doc__lede">Normalization, relationships and when to denormalize: design as a consequence of the invariants.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab is-active" href="../../../../en/lessons/08-data-modeling/lesson/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab" href="../../../../en/lessons/08-data-modeling/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab" href="../../../../en/lessons/08-data-modeling/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-objectives" href="#objectives">Objectives</a></li><li><a id="toc-1-the-process-a-formal-recap-of-00b" href="#1-the-process-a-formal-recap-of-00b">1. The process (a formal recap of 00b)</a></li><li><a id="toc-2-normalization-with-judgement" href="#2-normalization-with-judgement">2. Normalization with judgement</a></li><li><a id="toc-3-keys-and-types-with-a-real-domain" href="#3-keys-and-types-with-a-real-domain">3. Keys and types with a real domain</a></li><li><a id="toc-4-hierarchies-polymorphism-and-anti-patterns" href="#4-hierarchies-polymorphism-and-anti-patterns">4. Hierarchies, polymorphism and anti-patterns</a></li><li><a id="toc-5-from-invariant-to-schema-closing-i1-i4" href="#5-from-invariant-to-schema-closing-i1-i4">5. From invariant to schema (closing I1-I4)</a></li><li><a id="toc-self-assessment" href="#self-assessment">Self-assessment</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p><strong>Stack:</strong> PostgreSQL · <strong>Project:</strong> TicketFlow <strong>Status:</strong> Published <strong>Prerequisite:</strong> <a href="../../../../en/lessons/07-advanced-sql/lesson/">Lesson 07 — Advanced SQL</a></p></blockquote>
+<hr class="prose__hr">
+<h2 id="objectives">Objectives</h2>
+<ol><li>Formalize the modeling process (00b was the practice; this is the theory).</li><li>Apply normalization with judgement: 1NF-3NF and when to break it on purpose.</li><li>Choose keys, types and relationships consciously (not &quot;because Django puts them there&quot;).</li><li>Model hierarchies and states without tricks that bite later (polymorphic, EAV, type flags).</li></ol>
+<hr class="prose__hr">
+<h2 id="1-the-process-a-formal-recap-of-00b">1. The process (a formal recap of 00b)</h2>
+<ol><li><strong>Use cases</strong> → which queries and transactions the schema must serve.</li><li><strong>Invariants</strong> → what can never happen (I1-I4): the schema must <em>prevent</em> it.</li><li><strong>Entities and relationships</strong> → explicit cardinalities (1:1, 1:N, N:M with attributes of their own).</li><li><strong>Keys and types</strong> → identity, uniqueness, types with a real domain.</li><li><strong>Normalization</strong> → remove redundancy where it hurts; break it where it pays (snapshots).</li></ol>
+<p>The sequence matters: the schema is the consequence of use cases and invariants, not a pretty diagram.</p>
+<h2 id="2-normalization-with-judgement">2. Normalization with judgement</h2>
+<div class="prose__table-wrap"><table><thead><tr><th scope="col">Form</th><th scope="col">Rule</th><th scope="col">In TicketFlow</th></tr></thead><tbody><tr><td>1NF</td><td>atomic values, no repeating groups</td><td>never store &quot;seats: 12,13,14&quot; in one column</td></tr><tr><td>2NF</td><td>no partial dependencies on a composite key</td><td>the item depends on its id, not half of (reservation, seat)</td></tr><tr><td>3NF</td><td>no transitive dependencies</td><td>the organizer&#x27;s name does NOT live in <code>event</code></td></tr></tbody></table></div>
+<p>The point of normalizing: <strong>one truth, one place</strong>. If the organizer&#x27;s name lives in every event, changing it touches N rows (and someone will forget one).</p>
+<p>When to break it on purpose (defensible denormalization):</p>
+<ul><li><strong>Historical snapshot</strong>: <code>price_at_purchase</code> on the item (the &quot;current&quot; price changes; what was billed doesn&#x27;t). It is not redundancy: it is another truth (the past&#x27;s).</li><li><strong>Expensive derived values materialized</strong> with cheap regeneration: <code>event.total_sales</code> updated by a trigger/job — acceptable when it is read a thousand times more than written.</li><li><strong>Analytical reports</strong>: separate aggregated tables (OLTP stays normalized; OLAP is denormalized).</li></ul>
+<h2 id="3-keys-and-types-with-a-real-domain">3. Keys and types with a real domain</h2>
+<ul><li><strong>PK</strong>: surrogate (<code>id</code>, integer or UUID) everywhere; business identity goes in separate <code>UNIQUE</code> constraints (seat: <code>(event, sector, row, number)</code>).</li><li><strong>UUID vs integer</strong>: integer = more compact and faster; UUID v4 = non-sequential (doesn&#x27;t leak URL counts nor hot-spot one index) — pro pattern: internal integer PK + public UUID on the API (you will see it in 13).</li><li><strong>Types</strong>: <code>DECIMAL</code> for money (never float!), <code>TIMESTAMPTZ</code> for every instant (UTC inside), <code>TEXT</code> with CHECK or Django enums for bounded states, <code>BOOLEAN</code> without hidden ternaries (NULL ≠ false).</li><li><strong>Nulls</strong>: every NULL column must justify itself (&quot;not yet known&quot; vs &quot;not applicable&quot;). <code>gateway_reference</code> NULL until the gateway answers: correct.</li></ul>
+<h2 id="4-hierarchies-polymorphism-and-anti-patterns">4. Hierarchies, polymorphism and anti-patterns</h2>
+<ul><li><strong>N:M with attributes of its own</strong>: <code>reservation_item</code> (reservation × seat + price). The bridge table is not a necessary evil: it is where the relationship&#x27;s truth lives.</li><li><strong>Self-reference</strong>: <code>user.referred_by → user.id</code> (TicketFlow referrals): a FK to the same table and done.</li><li><strong>Polymorphic (avoid it)</strong>: a <code>related_type</code> + <code>related_id</code> column pair pointing at any table — no real FK, no integrity. Alternatives: one table per type, or a shared base table.</li><li><strong>EAV (avoid it)</strong>: key-value rows for flexible attributes. Flexible and unplayable: no types, no constraints, no decent plans. If the domain is &quot;every event has different fields&quot;, prefer JSONB with GIN + app-side validation, not EAV.</li><li><strong>Type flags</strong>: <code>is_vip</code>, <code>is_cancelled</code>, <code>type_v2</code> piling up as columns — smells like a hidden hierarchy. If there are N types with different behavior: child table, or enum + justified nullable fields.</li></ul>
+<h2 id="5-from-invariant-to-schema-closing-i1-i4">5. From invariant to schema (closing I1-I4)</h2>
+<div class="prose__table-wrap"><table><thead><tr><th scope="col">Invariant</th><th scope="col">Where it lives in the schema</th></tr></thead><tbody><tr><td>I1: a seat cannot be sold twice</td><td>conditional UNIQUE on <code>reservation_item</code> (00b)</td></tr><tr><td>I2: reservations expire</td><td><code>expires_at</code> NOT NULL + index (status, expires_at)</td></tr><tr><td>I3: one payment per intent</td><td><code>payment.idempotency_key</code> UNIQUE</td></tr><tr><td>I4: no reserving past/cancelled events</td><td>CHECK + service rule (the DB covers the structural part)</td></tr></tbody></table></div>
+<hr class="prose__hr">
+<h2 id="self-assessment">Self-assessment</h2>
+<ol><li>Why is a &quot;snapshot&quot; (<code>price_at_purchase</code>) not a harmful 3NF violation? What separates it from an accidental redundancy?</li><li>Give two reasons to separate the surrogate PK from business identity.</li><li>Why <code>DECIMAL</code> and not <code>FLOAT</code> for money? Which concrete bug does float produce?</li><li>A teammate proposes <code>comment(related_type, related_id)</code> for comments on events or reservations. What do you propose instead and why?</li><li>When would you use JSONB instead of columns, and what do you lose by doing it?</li></ol>
+<p>Continue with the <a href="../../../../en/lessons/08-data-modeling/exercises/">exercises</a>. The <a href="../../../../en/lessons/08-data-modeling/solutions/">solutions</a> only after trying it yourself.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/07-advanced-sql/"><span class="lesson-pager__dir">Previous</span>Lesson 07 — Advanced SQL</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/09-indexes-explain-plans/"><span class="lesson-pager__dir">Next</span>Lesson 09 — Indexes and query plans</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

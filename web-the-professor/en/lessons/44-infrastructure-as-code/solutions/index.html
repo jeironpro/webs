@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 44 — Solutions: infrastructure as code · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 44: Infrastructure as code (Terraform). Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="44-infrastructure-as-code" data-doc="solutions">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/44-infrastructure-as-code/solutions/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/44-infrastructure-as-code/solutions/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Deployment and operations</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 44</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 9 · Deployment and operations</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 44 — Infrastructure as code (Terraform)</h1>
+      <p class="doc__lede">Infrastructure is versioned, reviewed and destroyed without tears.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab" href="../../../../en/lessons/44-infrastructure-as-code/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab" href="../../../../en/lessons/44-infrastructure-as-code/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab is-active" href="../../../../en/lessons/44-infrastructure-as-code/solutions/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-exercise-1-the-inventory" href="#exercise-1-the-inventory">Exercise 1 — The inventory</a></li><li><a id="toc-exercise-2-the-module" href="#exercise-2-the-module">Exercise 2 — The module</a></li><li><a id="toc-exercise-3-the-state" href="#exercise-3-the-state">Exercise 3 — The state</a></li><li><a id="toc-exercise-4-secrets-and-destruction" href="#exercise-4-secrets-and-destruction">Exercise 4 — Secrets and destruction</a></li><li><a id="toc-exercise-5-the-adr-and-the-drill" href="#exercise-5-the-adr-and-the-drill">Exercise 5 — The ADR and the drill</a></li><li><a id="toc-professor-s-summary" href="#professor-s-summary">Professor&amp;#x27;s summary</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<h2 id="exercise-1-the-inventory">Exercise 1 — The inventory</h2>
+<ol><li>The project&#x27;s honest inventory arriving here: the compose DB (in code: docker-compose.yml), Redis (), the simulated export bucket (: &quot;I created it in the lab console on March 14&quot;), the gateway secrets (in the local.env:  per 27,  otherwise), the test domain/DNS (: &quot;I don&#x27;t remember the record&quot;). The s are the pending clickops: each with its rebuild or its import.</li><li>The drill: 12 min of rebuild (compose up + migrate + seed) BUT with 3 &quot;hand-recalls&quot;: 42&#x27;s NAT variable, staging&#x27;s DB user, and the sandbox gateway token. Each recall = a pending.tf or a secret going to the manager.</li><li>The rule (excerpt): &quot;Every cloud resource lives in <code>infra/</code>. A resource found outside: imported into code within the week or a justified destroy in a PR. The Terraform plan is the only path for infra changes&quot;.</li></ol>
+<h2 id="exercise-2-the-module">Exercise 2 — The module</h2>
+<ol><li>The staging vs prod diff (the same code&#x27;s changes):</li></ol>
+<figure class="prose__code"><pre><code>~ google_sql_database_instance.pg.settings.tier          &quot;db-f1-micro&quot; → &quot;db-custom-2-7680&quot;
+~ google_sql_database_instance.pg.settings.availability  &quot;ZONAL&quot; → &quot;REGIONAL&quot;     (46&#x27;s SLO)
+~ google_cloud_run_service.web.metadata.maxScale         &quot;3&quot; → &quot;8&quot;                 (43/39)
++ google_sql_database_instance.pg.settings.backup_configuration (prod: 7-day PITR)</code></pre></figure>
+<ol><li>The replacement: the plan says <code>-/+ google_redis_instance.cache (forces replacement)</code> — it destroys the Redis (cache data dies: acceptable) but the LESSON is the method: changing prod&#x27;s DB name WOULD be a replacement with data: the correct path is 11&#x27;s applied to infra: new resource with the new name → migrate data (dump/replica) → switch the app → destroy the old one. The plan is ALWAYS read hunting <code>-/+</code> over data-bearing resources.</li></ol>
+<h2 id="exercise-3-the-state">Exercise 3 — The state</h2>
+<ol><li>The lock&#x27;s evidence:</li></ol>
+<figure class="prose__code"><pre><code>Terminal A: terraform apply  → Acquiring state lock. This may take a few moments... OK
+Terminal B: terraform apply  → Error: Error acquiring the state lock
+             → State lock info: ID=..., Who=buffy@laptop, Created=2027-09-28T18:22:01Z</code></pre></figure>
+<p>The second apply FAILS (with the lock&#x27;s owner and time): without the lock, both applies write the state at once and half the resources end up &quot;created but not in the state&quot; — IaC&#x27;s silent disaster.</p>
+<ol><li>The drift runbook (4 steps): (1) 42&#x27;s monthly <code>terraform plan</code> → the unexpected diff reveals the clickops (&quot;+ a firewall_rule nobody PR&#x27;d&quot;); (2) classify: is it legitimate? (47&#x27;s emergency change: IMPORT it into the code with a PR — the hotfix existed, now it&#x27;s code); is it a mistake? (3) revert the clickops (the console returns it to the code&#x27;s state) or accept it and PR; (4) note the finding in the process postmortem: repeated clickops is a missing permission (can someone not wait for the pipeline?).</li></ol>
+<ol><li>The state in clear: <code>state pull</code> shows the sensitive attributes (PG&#x27;s connection string, secret defaults). The protection: bucket with project-only IAM + bucket versioning (a corrupted state gets restored) + encryption at rest (the provider gives it). The document: &quot;the state is a top-class secret: whoever reads the state holds the keys to the kingdom; the state bucket is shared with nobody&quot;.</li></ol>
+<h2 id="exercise-4-secrets-and-destruction">Exercise 4 — Secrets and destruction</h2>
+<ol><li>The empty grep: the.tf declares the secret&#x27;s EXISTENCE; the value gets uploaded by the pipeline (41) with the deployer&#x27;s identity. At runtime, the app reads it from the manager via its service identity (42) — the chain with no secrets in files or the state.</li></ol>
+<ol><li>The ceremony:</li></ol>
+<figure class="prose__code"><pre><code>$ terraform destroy -var=&quot;env=prod&quot;
+Error: Instance cannot be destroyed: resource google_sql_database_instance.pg
+has lifecycle.prevent_destroy set. Remove it explicitly to allow destruction.</code></pre></figure>
+<p>The ephemeral&#x27;s legitimate destroy: the <code>ephemeral</code> variable distinguishes the data environment (dev/staging: no prevent_destroy on NON-data resources; staging&#x27;s DB with test data: prevent_destroy stays on anything that could be confused with prod). The principle: the guard belongs in the disaster&#x27;s path, not the work&#x27;s path.</p>
+<ol><li>The nightly staging: saving ~€25/month (60% of staging&#x27;s cost × 11 h/day off). What it breaks: staging&#x27;s data die every night (acceptable if staging seeds from 40&#x27;s seed, never from prod data — 23 forbids that anyway) and 42&#x27;s restore drill runs against the evening staging (adjustment: the drill before 21:00 or the drill against the lab). The pattern is worth it if staging is truly stateless.</li></ol>
+<h2 id="exercise-5-the-adr-and-the-drill">Exercise 5 — The ADR and the drill</h2>
+<ol><li>The timed drill:</li></ol>
+<figure class="prose__code"><pre><code>terraform apply (from scratch): 8m40s   (SQL provisioning: 6m — the slow step, unavoidable)
+migrate + seed:                 1m10s
+35&#x27;s smoke:                     2m30s
+TOTAL: 12m20s  ✓ (&lt;30 min target)</code></pre></figure>
+<p>The slow SQL&#x27;s mitigation: there is none (provisioning is the provider&#x27;s) — real DR aims at: infra rebuilds in ~12 min, DATA comes from managed&#x27;s PITR (42, ~10 min) → TicketFlow&#x27;s full RTO ≈ 25 min. The ADR&#x27;s number: &quot;Full-environment RTO: ~25 min (measured 2027-09-28)&quot;.</p>
+<ol><li>The ADR (excerpt): &quot;The infra is code. GCS backend with lock, state per environment, plan in the PR and apply of the saved plan, secrets in Secret Manager (the.tf declares, the pipeline loads), <code>image_digest</code> as the only deployment input, prevent_destroy on data, measured RTO: 25 min. Review: when the resource count outgrows the triangle (network+data+app) or 53&#x27;s second service arrives&quot;.</li></ol>
+<ol><li>The README&#x27;s diagram:</li></ol>
+<figure class="prose__code"><pre><code>git commit → CI (41) → digest:sha256
+                          │
+                          ▼
+             terraform plan (PR comment)  ← lock: nobody applies without a plan
+                          │ merge
+                          ▼
+             terraform apply tfplan       ← locks: state lock · prevent_destroy
+                          │
+                          ▼
+             smoke (35) → [env dev|staging|prod]
+                          │
+                          ▼
+             remote state (GCS, per env)  ← lock: versioning + IAM</code></pre></figure>
+<hr class="prose__hr">
+<h2 id="professor-s-summary">Professor&#x27;s summary</h2>
+<ul><li>IaC turns infra into reviewed code: the plan in the PR, the apply of the saved plan, and the <code>-/+</code> read as the bomb it is.</li><li>The remote state with per-environment lock is the memory and its lock; clickops drift gets reconciled or destroyed, never ignored.</li><li>Secrets declared but never written into files; prevent_destroy on data; the measured drill turns DR into an ADR number.</li></ul>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/43-kubernetes-managed-services/"><span class="lesson-pager__dir">Previous</span>Lesson 43 — Kubernetes and managed services</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/45-structured-logging/"><span class="lesson-pager__dir">Next</span>Lesson 45 — Structured logging</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 55 — Ejercicios: escalado · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 55: Escalado. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="55-scaling" data-doc="exercises">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/55-scaling/exercises/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/55-scaling/exercises/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Nivel empresarial (integración)</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 55</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 12 · Nivel empresarial (integración)</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 55 — Escalado</h1>
+      <p class="doc__lede">Réplicas de lectura, particionado y servicios sin estado.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab" href="../../../lessons/55-scaling/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab is-active" href="../../../lessons/55-scaling/exercises/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab" href="../../../lessons/55-scaling/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-ejercicio-1-la-ley-cero" href="#ejercicio-1-la-ley-cero">Ejercicio 1 — La ley cero</a></li><li><a id="toc-ejercicio-2-las-replicas" href="#ejercicio-2-las-replicas">Ejercicio 2 — Las réplicas</a></li><li><a id="toc-ejercicio-3-el-cuello-de-escritura" href="#ejercicio-3-el-cuello-de-escritura">Ejercicio 3 — El cuello de escritura</a></li><li><a id="toc-ejercicio-4-la-particion" href="#ejercicio-4-la-particion">Ejercicio 4 — La partición</a></li><li><a id="toc-ejercicio-5-la-escalera-completa" href="#ejercicio-5-la-escalera-completa">Ejercicio 5 — La escalera completa</a></li><li><a id="toc-entrega" href="#entrega">Entrega</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p>Los peldaños, medidos. Sin <a href="../../../lessons/55-scaling/solutions/">solutions.md</a> hasta entregar.</p></blockquote>
+<h2 id="ejercicio-1-la-ley-cero">Ejercicio 1 — La ley cero</h2>
+<ol><li>La auditoría del estado: lista TODO el estado de tu app (memoria, ficheros, caché local, globals): ¿qué viola la ley cero? ¿Qué es tolerable (¿el breaker por réplica?) y qué no (¿el caché local en prod?).</li><li>La prueba: con 2 réplicas (compose scale o 2 procesos), mata la réplica A a mitad de un checkout continuo (k6 o loop): ¿el usuario nota? ¿la sesión del token (18) sigue? Documenta la cronología.</li><li>El estado escondido cazado: busca <code>lru_cache</code>, <code>@cache</code>, globals mutables y <code>/tmp</code> en tu código: cada hallazgo con su veredicto (¿tolerable con TTL? ¿bug en réplicas?).</li></ol>
+<h2 id="ejercicio-2-las-replicas">Ejercicio 2 — Las réplicas</h2>
+<ol><li>Monta la réplica de lectura (el gestionado del 42 o el compose: <code>pg_basebackup</code> en dev) y el <code>DATABASE_ROUTERS</code> del §2. Verifica: el browse va a la réplica (pg_stat_activity por DB), el POST al primario.</li><li>El lag: escribe el test del read-your-writes: crea la reserva → consulta &quot;mis reservas&quot; INMEDIATAMENTE → ¿la ve? Sin la cura: ¿el lag simulado (con pg_sleep en la réplica o el delay del router fake) la esconde? Con la cura (el hint del request): ¿aparece?</li><li>La medición: k6 (36) con el browse 70% sobre: primario solo vs primario+réplica: pega los dos p95 y el uso del primario. ¿Cuánto respira el primario?</li></ol>
+<h2 id="ejercicio-3-el-cuello-de-escritura">Ejercicio 3 — El cuello de escritura</h2>
+<ol><li>Las 4 reducciones del §3 sobre TU checkout: verifica cada una (¿el bulk UPDATE? ¿la pasarela fuera de la TX? ¿los índices mínimos? ¿el skip_locked?) y mide con <code>pg_stat_statements</code> (36): ¿cuánto del total_time de escritura queda?</li><li>El lock-wait como métrica: instrumenta <code>pg_locks</code>/<code>pg_stat_activity</code> (el wait_event del lock) durante la meseta: ¿cuántos esperan y por cuánto? La métrica <code>lock_wait_ms</code> en el dash del 46: la que decide el particionado.</li><li>El plan escrito: con los números del ejercicio 2-3: ¿a qué volumen (¿cuántas reservas/min?) activarías cada peldaño siguiente (¿partición? ¿shard?)? El documento de la escalera con SUS triggers medibles.</li></ol>
+<h2 id="ejercicio-4-la-particion">Ejercicio 4 — La partición</h2>
+<ol><li>El caso del curso: reproduce la contención por recurso: 2 eventos grandes (20k asientos cada uno) con 100 compradores simultáneos SOBRE EL MISMO evento y 100 repartidos: ¿la latencia del repartido peca por el mismo-evento (¿el lock-wait compartido?)? Pega los números.</li><li>Implementa la partición por evento (el LIST del §4) y repite la prueba: ¿el repartido se libera? ¿El mismo-evento sigue igual (la contención es POR evento: la partición no la toca — la cura del mismo-evento es el turnstile del 36)?</li><li>El contrato de la partición: el test que exige el <code>WHERE event_id</code> en las queries de reservas (¿el plan del 09 con el prune?) y el job del 31 que crea la partición del próximo evento (con la prueba: el evento sin partición: ¿el insert falla o va al default? decide y documenta).</li></ol>
+<h2 id="ejercicio-5-la-escalera-completa">Ejercicio 5 — La escalera completa</h2>
+<ol><li>El documento <code>docs/scaling.md</code>: la escalera del §5 con TUS números (los triggers medibles de cada peldaño según los ejercicios 2-4). El documento que el CTO del 53 pide.</li><li>El anti-patrón cazado: el CTO imaginario pide &quot;sharding por si acaso&quot;: la respuesta del 51/53 con TU número real (¿cuánto aguanta el primario HOY? ¿el trigger está a ×10 de eso?). Máx 8 líneas.</li><li>El cierre del módulo: el mapa final de TicketFlow escalado (ASCII): réplicas, caché, colas, partición, el edge del 42 y el breaker del 54 — dónde vive cada pieza del curso en el sistema escalado. Este mapa es la foto de TODO el curso.</li></ol>
+<hr class="prose__hr">
+<h2 id="entrega">Entrega</h2>
+<p>Pega la auditoría del estado, los p95 de réplicas, el test del lock-wait con la métrica y el mapa final escalado. Después: <strong>Lección 56 — Cumplimiento</strong>.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/54-resilience/"><span class="lesson-pager__dir">Anterior</span>Lección 54 — Resiliencia</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/56-compliance/"><span class="lesson-pager__dir">Siguiente</span>Lección 56 — Cumplimiento</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 24 — SOLID e inyección de dependencias · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 24: SOLID e inyección de dependencias. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="24-solid-dependency-injection" data-doc="lesson">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/24-solid-dependency-injection/lesson/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/24-solid-dependency-injection/lesson/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Arquitectura y código mantenible</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 24</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 5 · Arquitectura y código mantenible</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 24 — SOLID e inyección de dependencias</h1>
+      <p class="doc__lede">Separación por capas y dependencias que apuntan en la dirección correcta.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab is-active" href="../../../lessons/24-solid-dependency-injection/lesson/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab" href="../../../lessons/24-solid-dependency-injection/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab" href="../../../lessons/24-solid-dependency-injection/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-objetivos" href="#objetivos">Objetivos</a></li><li><a id="toc-1-solid-en-ticketflow-cada-letra-un-ejemplo-tuyo" href="#1-solid-en-ticketflow-cada-letra-un-ejemplo-tuyo">1. SOLID en TicketFlow (cada letra, un ejemplo tuyo)</a></li><li><a id="toc-2-las-capas-de-ticketflow" href="#2-las-capas-de-ticketflow">2. Las capas de TicketFlow</a></li><li><a id="toc-3-inyeccion-en-python-sin-contenedores-de-gore" href="#3-inyeccion-en-python-sin-contenedores-de-gore">3. Inyección en Python (sin contenedores de gore)</a></li><li><a id="toc-4-senales-de-deuda-de-arquitectura-las-cuelas-que-lees-en-re" href="#4-senales-de-deuda-de-arquitectura-las-cuelas-que-lees-en-re">4. Señales de deuda de arquitectura (las cuelas que lees en review)</a></li><li><a id="toc-autoevaluacion" href="#autoevaluacion">Autoevaluación</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p><strong>Stack:</strong> Django/DRF · <strong>Proyecto:</strong> TicketFlow <strong>Estado:</strong> Publicada — apertura del módulo de arquitectura <strong>Prerrequisito:</strong> <a href="../../../lessons/23-secrets-gdpr/lesson/">Lección 23 — Secretos y RGPD</a></p></blockquote>
+<hr class="prose__hr">
+<h2 id="objetivos">Objetivos</h2>
+<ol><li>Explicar cada principio SOLID con un ejemplo de TU proyecto (no con Shape/Circle de tutorial).</li><li>Separar capas: vista (HTTP) → servicio (dominio) → modelos (persistencia), y saber qué va en cada una.</li><li>Aplicar inyección de dependencias en Python sin ceremonia (duck typing + protocolos).</li></ol>
+<hr class="prose__hr">
+<h2 id="1-solid-en-ticketflow-cada-letra-un-ejemplo-tuyo">1. SOLID en TicketFlow (cada letra, un ejemplo tuyo)</h2>
+<p><strong>S — Single Responsibility</strong>: <code>reservar()</code> (10) reserva; no envía emails ni calcula impuestos. La vista traduce HTTP; el servicio ejecuta dominio; el modelo persiste y mantiene invariantes. Cuando una función necesita &quot;y además&quot;, es la señal.</p>
+<p><strong>O — Open/Closed</strong>: añadir un nuevo método de pago (tarjeta regalo de la 08, pasarela B) sin tocar el código existente: un <code>PaymentMethod</code> con interfaz común (<code>charge(amount, intent)</code>) y registro de implementaciones, en vez de un <code>if method == &quot;card&quot; elif...</code> que crece para siempre. Extender = añadir clase; modificar = no.</p>
+<p><strong>L — Liskov</strong>: toda implementación de <code>PaymentGateway</code> respeta el contrato: <code>charge</code> devuelve o lanza, nunca devuelve None silencioso &quot;a veces&quot;. Si una pasarela simulada devuelve <code>{&quot;ok&quot;: True}</code> y la real <code>{&quot;status&quot;: &quot;ok&quot;}</code>, el código que las usa se rompe — la sustituibilidad es el contrato exacto, incluidas las excepciones.</p>
+<p><strong>I — Interface Segregation</strong>: la vista de disponibilidad no necesita un &quot;repository que también envía emails&quot;. Interfaces pequeñas por consumidor: <code>AvailabilityReader</code> (lee), <code>ReservationWriter</code> (escribe) — los clientes no dependen de métodos que no usan.</p>
+<p><strong>D — Dependency Inversion</strong>: el servicio de reserva no importa psycopg ni Redis directamente: recibe <code>clock</code>, <code>payment_gateway</code>, <code>cache</code> por parámetro/constructor. El dominio define qué necesita; la infraestructura lo cumple.</p>
+<h2 id="2-las-capas-de-ticketflow">2. Las capas de TicketFlow</h2>
+<figure class="prose__code"><pre><code>views/serializers  →  HTTP: parse, auth, status codes (13/26)
+services/          →  DOMINIO: reglas, transacciones (10), invariantes
+models/            →  PERSISTENCIA: tablas, constraints, máquinas de estado (00b)</code></pre></figure>
+<p>Reglas de frontera: la vista NO consulta el ORM en loops (eso es lógica de dominio); el servicio NO construye <code>Response</code> ni lee <code>request</code> (eso es HTTP); el modelo NO importa Redis ni llama APIs (eso es infraestructura). La prueba del algodón: ¿puedes llamar <code>reservar(user, seats)</code> desde un comando de management, un worker y un test sin Django request? Si sí, las capas están bien.</p>
+<h2 id="3-inyeccion-en-python-sin-contenedores-de-gore">3. Inyección en Python (sin contenedores de gore)</h2>
+<p>Python no necesita Spring: las dependencias entran por parámetro con defaults, y el duck typing + <code>typing.Protocol</code> documentan el contrato:</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">class</span> Clock(Protocol):
+    <span class="tok-kw">def</span> now(<span class="tok-kw">self</span>) -&gt; datetime: ...
+
+<span class="tok-kw">class</span> SystemClock:
+    <span class="tok-kw">def</span> now(<span class="tok-kw">self</span>) -&gt; datetime:
+        <span class="tok-kw">return</span> timezone.now()
+
+<span class="tok-kw">def</span> reservar(user, seats, *, clock: Clock = SystemClock(), expires_in: timedelta = timedelta(minutes=<span class="tok-num">10</span>)):
+    expires_at = clock.now() + expires_in     <span class="tok-com"># el test inyecta FakeClock y controla el tiempo</span></code></pre></figure>
+<p>El test de la 10 con <code>expires_at</code> fijo deja de depender de <code>timezone.now()</code>; el test de expiración del job (29) avanza el reloj virtual. La DI aquí es: <strong>constructor + default de producción + fake en test</strong>. Un contenedor solo cuando el grafo crece de verdad (no es este proyecto).</p>
+<h2 id="4-senales-de-deuda-de-arquitectura-las-cuelas-que-lees-en-re">4. Señales de deuda de arquitectura (las cuelas que lees en review)</h2>
+<ul><li>Un <code>utils.py</code> de 900 líneas (el cajón de sastre): dividir por dominio.</li><li>Import de <code>requests</code>/<code>redis</code> dentro de <code>services/reservations.py</code>: dependencia de infraestructura dura → inyectar.</li><li><code>if user.role == &quot;STAFF&quot;</code> repetido en 12 lugares: la regla viva en un lugar (<code>permissions.py</code>/servicios).</li><li>Vista de 150 líneas: mezcla HTTP+dominio: extraer servicio.</li><li>Modelos sin comportamiento (anémicos) con toda la lógica en servicios: válido, pero las invariantes de esquema (00b) deben seguir en el modelo — el equilibrio del proyecto: máquinas de estado en el modelo, flujos en servicios.</li></ul>
+<hr class="prose__hr">
+<h2 id="autoevaluacion">Autoevaluación</h2>
+<ol><li>Tu vista de reserva tiene 150 líneas con ORM en loops: ¿qué extraes y a qué capa lleva cada pieza?</li><li>¿Qué problema concreto resuelve la L en <code>PaymentGateway</code> y cómo se manifiesta su violación en tests?</li><li>¿Por qué <code>Clock</code> es la primera dependencia que conviene inyectar en un sistema de reservas?</li><li>¿Cuándo un modelo &quot;anémico&quot; es señal de problema y cuándo es elección legítima en Django?</li><li>¿Qué prueba del algodón aplicas para saber si tus capas están bien separadas?</li></ol>
+<p>Continúa con los <a href="../../../lessons/24-solid-dependency-injection/exercises/">ejercicios</a>. Las <a href="../../../lessons/24-solid-dependency-injection/solutions/">solutions.md</a> solo tras intentarlo.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/23-secrets-gdpr/"><span class="lesson-pager__dir">Anterior</span>Lección 23 — Secretos, rate limiting y RGPD</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/25-service-patterns/"><span class="lesson-pager__dir">Siguiente</span>Lección 25 — Patrones de servicio</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

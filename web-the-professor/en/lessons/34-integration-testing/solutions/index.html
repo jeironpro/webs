@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 34 — Solutions: integration testing · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 34: Integration testing. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="34-integration-testing" data-doc="solutions">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/34-integration-testing/solutions/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/34-integration-testing/solutions/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Testing</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 34</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 7 · Testing</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 34 — Integration testing</h1>
+      <p class="doc__lede">Real databases in containers: no SQLite pretending to be Postgres.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab" href="../../../../en/lessons/34-integration-testing/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab" href="../../../../en/lessons/34-integration-testing/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab is-active" href="../../../../en/lessons/34-integration-testing/solutions/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-exercise-1-the-environment" href="#exercise-1-the-environment">Exercise 1 — The environment</a></li><li><a id="toc-exercise-2-one-seat-one-winner" href="#exercise-2-one-seat-one-winner">Exercise 2 — One seat, one winner</a></li><li><a id="toc-exercise-3-the-seams" href="#exercise-3-the-seams">Exercise 3 — The seams</a></li><li><a id="toc-exercise-4-isolation" href="#exercise-4-isolation">Exercise 4 — Isolation</a></li><li><a id="toc-exercise-5-the-table" href="#exercise-5-the-table">Exercise 5 — The table</a></li><li><a id="toc-professor-s-summary" href="#professor-s-summary">Professor&amp;#x27;s summary</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<h2 id="exercise-1-the-environment">Exercise 1 — The environment</h2>
+<ol><li>The complete command:</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">bash</span><pre><code>docker compose <span class="tok-var">-f</span> docker-compose.test.yml up <span class="tok-var">-d</span>
+DATABASE_URL=postgres://tf:tf@localhost:<span class="tok-num">5433</span>/tf_test \
+REDIS_URL=redis://localhost:<span class="tok-num">6380</span>/<span class="tok-num">15</span> \
+pytest tests/integration <span class="tok-var">-v</span></code></pre></figure>
+<p>27 applied to tests: the environment (DB/Redis) enters by variables, zero values nailed into test code.</p>
+<ol><li>SQLite&#x27;s lie in the partial-index test: the test PASSES (the outbox insert works, the query finds the event) but the guarantee doesn&#x27;t exist: SQLite ignores <code>condition=Q(publicado_at__isnull=True)</code> on the index — in production with 1M published events, the poller&#x27;s query does a seq scan. The worst kind of green: the lying one. Hence the version check.</li></ol>
+<ol><li>The conftest guard:</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">def</span> pytest_configure(config):
+    url = os.environ.get(<span class="tok-str">&quot;DATABASE_URL&quot;</span>, <span class="tok-str">&quot;&quot;</span>)
+    <span class="tok-kw">if</span> <span class="tok-str">&quot;/tf_test&quot;</span> <span class="tok-kw">not</span> <span class="tok-kw">in</span> url <span class="tok-kw">or</span> <span class="tok-str">&quot;5433&quot;</span> <span class="tok-kw">not</span> <span class="tok-kw">in</span> url:
+        pytest.exit(<span class="tok-str">&quot;Integration requires the test DB (tf_test on 5433). Is the compose up?&quot;</span>, returncode=<span class="tok-num">1</span>)</code></pre></figure>
+<p>Fail-fast with the remedy in the message: nobody spends 20 minutes figuring out they were against the dev DB.</p>
+<h2 id="exercise-2-one-seat-one-winner">Exercise 2 — One seat, one winner</h2>
+<ol><li>The N=10 test:</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-dec">@pytest.mark.django_db</span>(transaction=<span class="tok-kw">True</span>)
+<span class="tok-kw">def</span> test_diez_threads_un_ganador(evento, asiento_a1, compradores):
+    <span class="tok-kw">with</span> ThreadPoolExecutor(max_workers=<span class="tok-num">10</span>) <span class="tok-kw">as</span> pool:
+        futures = [pool.submit(reservar, u, evento, [<span class="tok-str">&quot;A1&quot;</span>], clock=clock_fijo) <span class="tok-kw">for</span> u <span class="tok-kw">in</span> compradores]
+    resultados = [f.result() <span class="tok-kw">for</span> f <span class="tok-kw">in</span> futures]
+    ganadores = [r <span class="tok-kw">for</span> r <span class="tok-kw">in</span> resultados <span class="tok-kw">if</span> isinstance(r, Reservation)]
+    perdedores = [r <span class="tok-kw">for</span> r <span class="tok-kw">in</span> resultados <span class="tok-kw">if</span> isinstance(r, SeatUnavailable)]
+    <span class="tok-kw">assert</span> len(ganadores) == <span class="tok-num">1</span> <span class="tok-kw">and</span> len(perdedores) == <span class="tok-num">9</span></code></pre></figure>
+<p>Fine detail: threads share the connection if you use Django&#x27;s default — each worker needs ITS connection (<code>connections[&quot;default&quot;].close()</code> at worker start or a per-thread pool). The sum assert (1+9=10) verifies NOBODY ended up in limbo.</p>
+<ol><li>Expected baseline: ~400-900 ms with N=10 (locks waiting + PG on tmpfs). 36 will compare it: under real load with 500 concurrent, reservar()&#x27;s p99 must not exceed 300 ms — if it does, the seat lock is the bottleneck and partitioning by event (55) is the conversation.</li></ol>
+<ol><li><code>nowait</code> vs wait: with wait (default), checkout #2 waits until #1 commits (a few ms) and then sees the seat taken → clean 409. With <code>nowait</code>, #2 fails instantly with LockNotAvailable → you must translate it to a 409/manual retry. For a human checkout: wait (the user perceives &quot;processing&quot; for 50 ms, not an error); for high-contention APIs (presale passes): nowait + client retry. Both defensible; the decision documented in the service.</li></ol>
+<h2 id="exercise-3-the-seams">Exercise 3 — The seams</h2>
+<ol><li>The forced failure inside the TX:</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-dec">@pytest.mark.django_db</span>(transaction=<span class="tok-kw">True</span>)
+<span class="tok-kw">def</span> test_outbox_atomico_con_la_reserva(evento, asiento_a1):
+    <span class="tok-kw">with</span> pytest.raises(IntegrityError):
+        <span class="tok-kw">with</span> transaction.atomic():
+            r = reservar(user, evento, [<span class="tok-str">&quot;A1&quot;</span>], clock=clock_fijo)
+            OutboxEvent.objects.create(aggregate_id=r.public_ref, aggregate_id_duplicado=<span class="tok-kw">None</span>)  <span class="tok-com"># broken trigger</span>
+    <span class="tok-kw">assert</span> <span class="tok-kw">not</span> OutboxEvent.objects.filter(aggregate_id=r.public_ref).exists()</code></pre></figure>
+<p>The DB decides (the rollback belongs to the engine); no transaction mocks: if anyone moves the outbox outside the atomic block (28), this test catches it.</p>
+<ol><li>The ledger&#x27;s constraint: the duplicate insert raises <code>IntegrityError</code> (the engine guarantees it) and <code>get_or_create</code> turns it into a no-op with the existing row — the test verifies the PAIR (engine + service): the constraint protects, the service doesn&#x27;t crash.</li></ol>
+<ol><li>The resumed saga: the fake gateway records calls; after resuming, <code>len(gw.calls) == 2</code> (first timeout, then GET) but <code>gw.charges</code> has ONE charge — the idempotency-key does the work. It is the policy for the guarantee the business buys: money neither moves twice nor gets lost.</li></ol>
+<h2 id="exercise-4-isolation">Exercise 4 — Isolation</h2>
+<ol><li>The smelly test: writes <code>cache.set(&quot;last_reservation&quot;, ref)</code> to DB 0; the other reads it. Alone: red (key missing); in the suite: green BY ORDER — the worst kind of green, the one that vanishes with <code>-p no:cacheprovider</code> or in parallel. The fix: DB 15 + <code>test:</code> prefix + every test builds its own key.</li></ol>
+<ol><li>With <code>pytest-randomly</code> the dependents surface: random order turns &quot;green by luck&quot; into &quot;red by design&quot; — run the suite with randomization in CI (41) so order-dependence doesn&#x27;t survive the merge.</li></ol>
+<ol><li>The guard:</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-dec">@pytest.fixture</span>(autouse=<span class="tok-kw">True</span>)
+<span class="tok-kw">def</span> _solo_bd_de_test(request):
+    <span class="tok-kw">from</span> django.db <span class="tok-kw">import</span> connection
+    db_name = connection.settings_dict[<span class="tok-str">&quot;NAME&quot;</span>]
+    <span class="tok-kw">if</span> <span class="tok-str">&quot;tf_test&quot;</span> <span class="tok-kw">not</span> <span class="tok-kw">in</span> str(db_name):
+        pytest.fail(f<span class="tok-str">&quot;Test running against {db_name}: only tf_test. Check DATABASE_URL.&quot;</span>)</code></pre></figure>
+<p>The autouse runs on every test: the bomb is defused before the first query. Infrastructure paranoia is cheap compared to &quot;why is my dev DB empty?&quot;.</p>
+<h2 id="exercise-5-the-table">Exercise 5 — The table</h2>
+<ol><li>The honest table usually reveals 2-3 guarantees without a policy: the advisory lock (nobody tested two processes) and the resumable saga (32&#x27;s test stayed a mocked unit). The most critical&#x27;s policy:</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-dec">@pytest.mark.django_db</span>(transaction=<span class="tok-kw">True</span>)
+<span class="tok-kw">def</span> test_saga_reanudable_un_cargo(pasarela_fake, saga_pendiente):
+    pasarela_fake.timeout_luego_responde(saga_pendiente.intent_id)
+    paso_cobrar(saga_pendiente.saga_id)      <span class="tok-com"># 1st attempt: timeout</span>
+    paso_cobrar(saga_pendiente.saga_id)      <span class="tok-com"># resume</span>
+    <span class="tok-kw">assert</span> len(pasarela_fake.charges) == <span class="tok-num">1</span>    <span class="tok-com"># ONE charge, not two</span></code></pre></figure>
+<ol><li>The final budget: units 8 s (fakes), integration 95 s (34 tests with real PG), e2e 6 min (35, local subnet). The test breaking the budget is almost always a rules test that boots a DB &quot;just because&quot; — migrate it to unit with fakes (33) or accept its cost with <code>@pytest.mark.slow</code> and run it only in CI (41).</li></ol>
+<hr class="prose__hr">
+<h2 id="professor-s-summary">Professor&#x27;s summary</h2>
+<ul><li>Integration = the engine granting the guarantee: Postgres 16, same major version, tmpfs for speed; SQLite lies about locks, partial indexes and JSONB.</li><li>Every test its own world (fixtures + rollback/truncation + Redis DB 15): order doesn&#x27;t exist and CI&#x27;s randomization verifies it.</li><li>The guarantees table is the contract between the infrastructure lessons and this layer: every sold guarantee has its seam test.</li></ul>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/33-unit-testing/"><span class="lesson-pager__dir">Previous</span>Lesson 33 — Unit testing done well</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/35-e2e-contract-testing/"><span class="lesson-pager__dir">Next</span>Lesson 35 — E2E and contract testing</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

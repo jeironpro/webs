@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 44 — Infraestructura como código (Terraform) · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 44: Infraestructura como código (Terraform). Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="44-infrastructure-as-code" data-doc="lesson">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/44-infrastructure-as-code/lesson/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/44-infrastructure-as-code/lesson/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Despliegue y operaciones</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 44</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 9 · Despliegue y operaciones</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 44 — Infraestructura como código (Terraform)</h1>
+      <p class="doc__lede">La infraestructura se versiona, se revisa y se destruye sin llorar.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab is-active" href="../../../lessons/44-infrastructure-as-code/lesson/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab" href="../../../lessons/44-infrastructure-as-code/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab" href="../../../lessons/44-infrastructure-as-code/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-objetivos" href="#objetivos">Objetivos</a></li><li><a id="toc-1-el-clickops-y-sus-graves-consecuencias" href="#1-el-clickops-y-sus-graves-consecuencias">1. El clickops y sus graves consecuencias</a></li><li><a id="toc-2-el-terraform-de-ticketflow-la-infra-minima-real" href="#2-el-terraform-de-ticketflow-la-infra-minima-real">2. El Terraform de TicketFlow: la infra mínima real</a></li><li><a id="toc-3-el-flujo-write-plan-apply" href="#3-el-flujo-write-plan-apply">3. El flujo: write → plan → apply</a></li><li><a id="toc-4-el-state-la-memoria-y-su-candado" href="#4-el-state-la-memoria-y-su-candado">4. El state: la memoria y su candado</a></li><li><a id="toc-5-secretos-destruccion-y-el-adr-final" href="#5-secretos-destruccion-y-el-adr-final">5. Secretos, destrucción y el ADR final</a></li><li><a id="toc-autoevaluacion" href="#autoevaluacion">Autoevaluación</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p><strong>Stack:</strong> Terraform · <strong>Proyecto:</strong> TicketFlow <strong>Estado:</strong> Publicada — cierre del módulo de despliegue <strong>Prerrequisito:</strong> <a href="../../../lessons/43-kubernetes-managed-services/lesson/">Lección 43 — Kubernetes y servicios gestionados</a></p></blockquote>
+<hr class="prose__hr">
+<h2 id="objetivos">Objetivos</h2>
+<ol><li>Declarar la infraestructura de TicketFlow en Terraform: la VPC, el Postgres gestionado, el Redis, el service del app y sus IAM.</li><li>Internalizar el flujo write→plan→apply con el state y los riesgos del apply a mano (el <code>terraform plan</code> es la revisión de código de la infra).</li><li>Aplicar las reglas del proyecto: el state remoto con lock, los secretos fuera del código (27) y la destrucción sin drama.</li></ol>
+<hr class="prose__hr">
+<h2 id="1-el-clickops-y-sus-graves-consecuencias">1. El clickops y sus graves consecuencias</h2>
+<p>Sin IaC, la infra vive en la consola del proveedor: nadie sabe QUÉ existe ni POR QUÉ (¿ese NAT del 42 fue deliberado o quedó de un experimento?), el staging diverge del prod (la 27 rota a nivel de infraestructura), y el disaster recovery (47) es &quot;intentar recordar cómo se montó todo&quot;. El IaC declara el estado deseado en ficheros versionados: <code>git</code> ES la fuente de verdad, el PR ES la revisión, el plan ES la prueba. La regla del proyecto: <strong>si el clickops lo creó, no existe de verdad</strong> — todo recurso lleva su fichero.tf o se declara huérfano (el hunting del 42 formalizado).</p>
+<h2 id="2-el-terraform-de-ticketflow-la-infra-minima-real">2. El Terraform de TicketFlow: la infra mínima real</h2>
+<figure class="prose__code"><span class="prose__code-lang">hcl</span><pre><code># infra/main.tf (extracto; providers y backends en sus ficheros)
+variable &quot;env&quot; { type = string }                 # dev | staging | prod (27)
+
+module &quot;network&quot; {
+  source      = &quot;./modules/network&quot;
+  env         = var.env
+  cidr        = &quot;10.0.0.0/16&quot;
+}
+
+resource &quot;google_sql_database_instance&quot; &quot;pg&quot; {
+  name             = &quot;ticketflow-${var.env}&quot;
+  database_version = &quot;POSTGRES_16&quot;
+  settings {
+    tier              = var.env == &quot;prod&quot; ? &quot;db-custom-2-7680&quot; : &quot;db-f1-micro&quot;
+    availability_type = var.env == &quot;prod&quot; ? &quot;REGIONAL&quot; : &quot;ZONAL&quot;     # el SLO del 46 decide el costo
+    ip_configuration {
+      ipv4_enabled    = false
+      private_network = module.network.id          # el 42: solo VPC privada
+    }
+  }
+  deletion_protection = var.env == &quot;prod&quot;          # el `destroy` del prod pide doble ceremonia
+}
+
+resource &quot;google_redis_instance&quot; &quot;cache&quot; {
+  name           = &quot;ticketflow-${var.env}&quot;
+  memory_size_gb = 1
+  connect_mode   = &quot;PRIVATE_SERVICE_ACCESS&quot;
+}
+
+resource &quot;google_cloud_run_service&quot; &quot;web&quot; {
+  name     = &quot;ticketflow-web-${var.env}&quot;
+  location = &quot;europe-west1&quot;
+  template {
+    spec {
+      containers {
+        image = var.image_digest            # el artefacto del 41, JAMÁS :latest
+        env {
+          name  = &quot;DATABASE_URL&quot;
+          value = &quot;postgres://...${google_sql_database_instance.pg.private_ip_address}...&quot;
+        }
+      }
+    }
+  }
+  metadata { annotations = { &quot;autoscaling.knative.dev/maxScale&quot; = &quot;8&quot; } }   # el HPA del 43 en el presupuesto del 39
+}</code></pre></figure>
+<p>La pieza crítica: <code>var.image_digest</code> llega del pipeline (41) — el IaC despliega EL artefacto testeado, no reconstruye nada. Y las variables por entorno (<code>var.env</code>): el MISMO código despliega los tres entornos con distinto tier/HA (la 27 llevada a la infraestructura: la imagen del 40 era &quot;una imagen, tres entornos&quot;; esto es &quot;un módulo, tres entornos&quot;).</p>
+<h2 id="3-el-flujo-write-plan-apply">3. El flujo: write → plan → apply</h2>
+<p>El ciclo obligatorio: (1) <code>terraform plan</code> (el diff de la infra: &quot;+1 instancia, ~30 €/mes&quot; — se lee como el diff de un PR); (2) el plan se guarda como artefacto y el apply aplica EXACTAMENTE ese plan (no un plan re-calculado a medianoche); (3) <code>terraform apply</code> con aprobación (en CI: el PR muestra el plan como comment; el merge dispara el apply). La lectura del plan es una habilidad: los <code>forces replacement</code> (el recurso que se DESTRUYE y recrea: una BD con <code>name</code> cambiado = datos fuera) y los cambios in-place seguros — el plan de la BD borrada accidental empieza con <code>-/+ resource &quot;google_sql_database_instance&quot;</code> y 3 segundos de lectura lo evitan.</p>
+<figure class="prose__code"><span class="prose__code-lang">bash</span><pre><code>terraform plan <span class="tok-var">-out</span>=tfplan <span class="tok-var">-var</span>=<span class="tok-str">&quot;env=prod&quot;</span> <span class="tok-var">-var</span>=<span class="tok-str">&quot;image_digest=sha256:9f2c...&quot;</span>
+terraform apply tfplan        <span class="tok-com"># aplica EXACTAMENTE lo revisado</span></code></pre></figure>
+<h2 id="4-el-state-la-memoria-y-su-candado">4. El state: la memoria y su candado</h2>
+<p>El state de Terraform es el mapa recurso→ID real: sin él, Terraform no sabe qué existe (y el apply de un state perdido puede CREAR duplicados). Las reglas del proyecto: (1) <strong>backend remoto</strong> (GCS/S3 con lock nativo): el state NUNCA local ni commiteado (contiene los secretos de los recursos en claro — el bucket del state con acceso de proyecto solamente); (2) <strong>el lock del state</strong> (el backend lo ofrece): dos applies simultáneos (el colega y tú, o dos pipelines) corrompen — el lock serializa; (3) <strong>el state por entorno</strong> (dev/staging/prod en paths distintos) con la menor blast radius posible: el error del prod-state no toca el staging. El drift (alguien hizo clickops): <code>terraform plan</code> lo revela como diff inesperado — la revisión mensual del 42 lo corre y reconcilia (import del recurso huérfano o destrucción).</p>
+<h2 id="5-secretos-destruccion-y-el-adr-final">5. Secretos, destrucción y el ADR final</h2>
+<p>Los secretos NO viven en el.tf (el plan y el state los expondrían): el.tf referencia el gestor (Secret Manager) y el runtime los lee (27/42):</p>
+<figure class="prose__code"><span class="prose__code-lang">hcl</span><pre><code>resource &quot;google_secret_manager_secret&quot; &quot;django_key&quot; { secret_id = &quot;django-secret-key&quot; }
+# el valor lo carga el despliegue del 41 desde el gestor; el .tf solo declara que EXISTE</code></pre></figure>
+<p>La destrucción (<code>terraform destroy</code>): legítima en entornos efímeros (el staging nocturno que se apaga: la factura del 42 lo agradece), con candados en prod (<code>deletion_protection</code>, el prevent_destroy en los módulos de datos, y la ceremonia del doble apply). El ADR de cierre del módulo: &quot;La infra de TicketFlow es código (44): el state en GCS con lock por entorno, el plan en el PR, los secretos en el gestor, el digest del 41 como único input de despliegue. La reconstrucción completa del entorno desde cero debe tardar &lt;30 min — el disaster recovery (47) es un <code>terraform apply</code>, no una semana de memoria&quot;.</p>
+<hr class="prose__hr">
+<h2 id="autoevaluacion">Autoevaluación</h2>
+<ol><li>¿Qué tres problemas del clickops resuelve el IaC y qué significa &quot;si el clickops lo creó, no existe de verdad&quot;?</li><li>En el.tf del §2: ¿de dónde sale <code>var.image_digest</code> y por qué JAMÁS <code>:latest</code>? ¿Qué decide <code>availability_type</code> por entorno?</li><li>El plan: ¿qué es un <code>forces replacement</code> y qué diferencia hay entre <code>apply</code> directo y <code>apply tfplan</code> guardado?</li><li>¿Qué es el state, por qué va remoto con lock y cómo se detecta el drift del clickops?</li><li>¿Por qué los secretos no viven en el.tf ni en el state local, y qué ceremonia protege al prod del destroy?</li></ol>
+<p>Continúa con los <a href="../../../lessons/44-infrastructure-as-code/exercises/">ejercicios</a>. Las <a href="../../../lessons/44-infrastructure-as-code/solutions/">solutions.md</a> solo tras intentarlo.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/43-kubernetes-managed-services/"><span class="lesson-pager__dir">Anterior</span>Lección 43 — Kubernetes y servicios gestionados</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/45-structured-logging/"><span class="lesson-pager__dir">Siguiente</span>Lección 45 — Logs estructurados</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

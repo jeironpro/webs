@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 14 — Soluciones: Idempotencia y versionado · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 14: Idempotencia y versionado. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="14-idempotency-versioning" data-doc="solutions">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/14-idempotency-versioning/solutions/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/14-idempotency-versioning/solutions/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Diseño de APIs</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 14</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 3 · Diseño de APIs</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 14 — Idempotencia y versionado</h1>
+      <p class="doc__lede">Compatibilidad hacia atrás y la Idempotency-Key que evita cobrar dos veces.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab" href="../../../lessons/14-idempotency-versioning/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab" href="../../../lessons/14-idempotency-versioning/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab is-active" href="../../../lessons/14-idempotency-versioning/solutions/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-ejercicio-1-el-cobro-doble" href="#ejercicio-1-el-cobro-doble">Ejercicio 1 — El cobro doble</a></li><li><a id="toc-ejercicio-2-la-clave-real" href="#ejercicio-2-la-clave-real">Ejercicio 2 — La clave real</a></li><li><a id="toc-ejercicio-3-idempotentes-por-diseno" href="#ejercicio-3-idempotentes-por-diseno">Ejercicio 3 — Idempotentes por diseño</a></li><li><a id="toc-ejercicio-4-webhook" href="#ejercicio-4-webhook">Ejercicio 4 — Webhook</a></li><li><a id="toc-ejercicio-5-versionado" href="#ejercicio-5-versionado">Ejercicio 5 — Versionado</a></li><li><a id="toc-resumen-del-profesor" href="#resumen-del-profesor">Resumen del profesor</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<h2 id="ejercicio-1-el-cobro-doble">Ejercicio 1 — El cobro doble</h2>
+<ol><li>Si generas <code>idempotency_key</code> con <code>uuid4()</code> en cada POST, cada intento es &quot;una intención distinta&quot;: la UNIQUE no te salva (claves distintas) y tienes dos pagos. El bug es semántico: la clave debe venir del CLIENTE (la intención es del cliente, no del servidor).</li><li>Hoy tu API respondería 500 (IntegrityError sin capturar) o 201 dos veces según el caso: ambos mal. Correcto: 200 con la respuesta original (idempotente) — el reintento es normal, no un error.</li></ol>
+<h2 id="ejercicio-2-la-clave-real">Ejercicio 2 — La clave real</h2>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">def</span> with_idempotency(view):
+    <span class="tok-kw">def</span> wrapped(request, *args, **kwargs):
+        key = request.headers.get(<span class="tok-str">&quot;Idempotency-Key&quot;</span>)
+        <span class="tok-kw">if</span> <span class="tok-kw">not</span> key:
+            <span class="tok-kw">return</span> problem_response(status=<span class="tok-num">400</span>, title=<span class="tok-str">&quot;Idempotency-Key requerida&quot;</span>)
+        body_hash = hashlib.sha256(request.body).hexdigest()
+        <span class="tok-kw">with</span> transaction.atomic():
+            <span class="tok-kw">try</span>:
+                saved = IdempotencyKey.objects.get(pk=key)
+                <span class="tok-kw">if</span> saved.request_hash != body_hash:
+                    <span class="tok-kw">return</span> problem_response(status=<span class="tok-num">422</span>, title=<span class="tok-str">&quot;La clave es de otra intención&quot;</span>)
+                <span class="tok-kw">return</span> Response(saved.body, status=saved.status)
+            <span class="tok-kw">except</span> IdempotencyKey.DoesNotExist:
+                response = view(request, *args, **kwargs)   <span class="tok-com"># procesa UNA vez</span>
+                IdempotencyKey.objects.create(
+                    pk=key, request_hash=body_hash,
+                    status=response.status_code, body=response.data)
+                <span class="tok-kw">return</span> response
+    <span class="tok-kw">return</span> wrapped</code></pre></figure>
+<p>Punto fino: entre el GET-que-no-existe y el INSERT hay ventana — la PK de la clave (UNIQUE) hace que el segundo commit del mismo key falle y deba releer y devolver la guardada (patrón upsert con <code>on_conflict</code>). 3. Mismo POST ×2 con misma key: respuesta idéntica, 1 Payment.</p>
+<h2 id="ejercicio-3-idempotentes-por-diseno">Ejercicio 3 — Idempotentes por diseño</h2>
+<ol><li>Cancelar dos veces: la primera 204; la segunda <code>cancel()</code> devuelve False → también 204 (el estado ya es el pedido). Idempotente y honesto.</li><li>PUT absoluto ×2 = mismo estado. PATCH <code>{&quot;price&quot;: &quot;+2&quot;}</code> ×2 = +4: relativo = no idempotente. Regla: operaciones absolutas en PUT/PATCH si quieres reintentos seguros.</li></ol>
+<h2 id="ejercicio-4-webhook">Ejercicio 4 — Webhook</h2>
+<ol><li><code>Payment.objects.filter(gateway_event_id=payload[&quot;id&quot;]).exists()</code> → respond 200 sin crear. El 4º intento igual. 2. Siempre 200 (o 2xx): si respondes 4xx/5xx a un duplicado, la pasarela reintenta de nuevo (su política) y te inunda; un duplicado procesado-con-éxito es 200 y punto. El 5xx solo para fallos reales (tu DB caída), que son los que DEBEN reintentarse.</li></ol>
+<h2 id="ejercicio-5-versionado">Ejercicio 5 — Versionado</h2>
+<ol><li><code>path(&quot;api/v1/&quot;, include(...))</code> y <code>api/v2/</code> con el serializer v2 (<code>starts_at</code> con tz). Conviven: clientes viejos intactos.</li><li><code>Deprecation: true</code> + <code>Sunset: &lt;fecha HTTP-date&gt;</code> en respuestas v1. Métrica: contador por (versión, endpoint) etiquetado por client_id — cuando v1 &lt; 1% del tráfico por 30 días y no hay clientes de pago sin migrar, se apaga.</li></ol>
+<hr class="prose__hr">
+<h2 id="resumen-del-profesor">Resumen del profesor</h2>
+<ul><li>La intención la nombra el cliente: Idempotency-Key + hash del cuerpo + respuesta guardada, todo en la transacción del efecto.</li><li>Los verbos seguros (PUT/DELETE/GET) son idempotentes por diseño si no guardas secretos semánticos (+2).</li><li>Webhooks at-least-once: duplicado = 200 y silencio; 5xx solo para fallos reales.</li><li>Compatibilidad hacia atrás: añadir es seguro, quitar/cambiar es versión. La deprecación se anuncia y se mide, no se improvisa.</li></ul>
+<p>Después: <strong>Lección 15 — Validación y contratos con OpenAPI</strong>.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/13-rest-done-right/"><span class="lesson-pager__dir">Anterior</span>Lección 13 — REST bien hecho</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/15-validation-openapi/"><span class="lesson-pager__dir">Siguiente</span>Lección 15 — Validación y contratos con OpenAPI</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

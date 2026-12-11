@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 31 — Exercises: scheduled tasks and batches · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 31: Scheduled tasks and batches. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="31-scheduled-jobs-batches" data-doc="exercises">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/31-scheduled-jobs-batches/exercises/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/31-scheduled-jobs-batches/exercises/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Async processing and messaging</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 31</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 6 · Async processing and messaging</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 31 — Scheduled tasks and batches</h1>
+      <p class="doc__lede">Modern cron and batch processing without shooting yourself in the foot.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab" href="../../../../en/lessons/31-scheduled-jobs-batches/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab is-active" href="../../../../en/lessons/31-scheduled-jobs-batches/exercises/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab" href="../../../../en/lessons/31-scheduled-jobs-batches/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-exercise-1-the-catalog-and-its-owner" href="#exercise-1-the-catalog-and-its-owner">Exercise 1 — The catalog and its owner</a></li><li><a id="toc-exercise-2-the-batch" href="#exercise-2-the-batch">Exercise 2 — The batch</a></li><li><a id="toc-exercise-3-window-idempotency" href="#exercise-3-window-idempotency">Exercise 3 — Window idempotency</a></li><li><a id="toc-exercise-4-run-locks" href="#exercise-4-run-locks">Exercise 4 — Run locks</a></li><li><a id="toc-exercise-5-the-event-closing" href="#exercise-5-the-event-closing">Exercise 5 — The event closing</a></li><li><a id="toc-submit" href="#submit">Submit</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p>Batches, locks and idempotency windows. No <a href="../../../../en/lessons/31-scheduled-jobs-batches/solutions/">solutions.md</a> before submitting.</p></blockquote>
+<h2 id="exercise-1-the-catalog-and-its-owner">Exercise 1 — The catalog and its owner</h2>
+<ol><li>Write TicketFlow&#x27;s complete <code>beat_schedule</code> (the lesson&#x27;s table) in the repo. Comment each entry with its business window and its idempotency mechanism.</li><li>Hunt orphan crontabs: <code>crontab -l</code> on your dev/server and in the containers (a Dockerfile with <code>CRON</code> is a common sin). Document what you find and migrate what is yours into the repo.</li><li>Decide the TZ: which two tasks of your catalog depend on the TZ, and how do you make them TZ-immune (scan window)?</li></ol>
+<h2 id="exercise-2-the-batch">Exercise 2 — The batch</h2>
+<ol><li>Implement <code>liquidar_mes(mes)</code> with the full pattern: iterator + 500 batch + commit per batch + sleep. Test with 1200 fake orgs: verify 3 commits (a transaction.atomic mock or the fake&#x27;s counter) and that the process doesn&#x27;t load 1200 orgs into memory (measure <code>len(qs)</code> vs the cursor: explain the difference).</li><li>Add the checkpoint: if the run dies at org #843, the resume continues from there (<code>id &gt; ultimo</code>). Test: run it &quot;halfway&quot; (an exception on the 3rd), relaunch, and verify entries are NOT duplicated.</li><li>Measure the time with 10k fake rows and count the queries (<code>CaptureQueriesContext</code>): how many queries PER batch? How many would there be without <code>values_list</code>+<code>iterator</code>?</li></ol>
+<h2 id="exercise-3-window-idempotency">Exercise 3 — Window idempotency</h2>
+<ol><li>Add the <code>UniqueConstraint (org, mes)</code> to the ledger with its migration (11: expand-contract if you already have data). Test: <code>liquidar_mes(&quot;2027-03&quot;)</code> twice → same number of rows, zero duplicates.</li><li>The 24h reminder: implement with the key <code>(reserva, kind, fecha_local_evento)</code> and Redis dedup. Test with FakeClock: run the task 4 times on the same day → ONE email per reservation.</li></ol>
+<h2 id="exercise-4-run-locks">Exercise 4 — Run locks</h2>
+<ol><li>Implement <code>with_run_lock</code> (Redis) and apply it to <code>liquidar_mes</code> and the daily closing. Test: with the lock taken (cache.add fails), the task returns None with a &quot;skip&quot; log and does NOT raise.</li><li>Repeat with a Postgres advisory lock (<code>pg_try_advisory_lock</code>) in a management command. Which do you prefer in your deployment (43) and why? Write it in the 5-line ADR (48).</li><li>Scenario: the lock&#x27;s TTL is 4 h and the run takes 5 h. What exactly happens (who gets in, what gets corrupted)? Propose the fix (a heartbeat renewing the lock).</li></ol>
+<h2 id="exercise-5-the-event-closing">Exercise 5 — The event closing</h2>
+<ol><li>Implement <code>cerrar_eventos_pasados()</code>: events with <code>ends_at &lt; now</code> → state CLOSED + <code>EventClosed</code> to the outbox (25) + releasing orphan seats (ACTIVE reservations of closed events → EXPIRED). All in batches.</li><li>Integral test with FakeClock: yesterday&#x27;s event with 2 reservations (1 ACTIVE, 1 CONFIRMED) → ACTIVE→EXPIRED, CONFIRMED untouched, outbox with 1 <code>EventClosed</code> + 1 <code>ReservationExpired</code>, and a second run changes NOTHING (idempotent).</li></ol>
+<hr class="prose__hr">
+<h2 id="submit">Submit</h2>
+<p>Paste the beat_schedule, the batch test with checkpoint, the two locks compared and the closing&#x27;s integral test. Next: <strong>Lesson 32 — Eventual consistency and sagas</strong>.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/30-message-brokers/"><span class="lesson-pager__dir">Previous</span>Lesson 30 — Message brokers</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/32-eventual-consistency-saga/"><span class="lesson-pager__dir">Next</span>Lesson 32 — Eventual consistency and sagas</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

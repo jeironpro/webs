@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 21 — Ejercicios: Autorización · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 21: Autorización. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="21-authorization" data-doc="exercises">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/21-authorization/exercises/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/21-authorization/exercises/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Autenticación y seguridad</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 21</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 4 · Autenticación y seguridad</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 21 — Autorización</h1>
+      <p class="doc__lede">Roles, permisos y control de acceso por recurso: quién puede tocar qué.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab" href="../../../lessons/21-authorization/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab is-active" href="../../../lessons/21-authorization/exercises/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab" href="../../../lessons/21-authorization/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-ejercicio-1-la-matriz-antes-que-el-codigo" href="#ejercicio-1-la-matriz-antes-que-el-codigo">Ejercicio 1 — La matriz antes que el código</a></li><li><a id="toc-ejercicio-2-idor-provocalo-y-cierralo" href="#ejercicio-2-idor-provocalo-y-cierralo">Ejercicio 2 — IDOR: provócalo y ciérralo</a></li><li><a id="toc-ejercicio-3-isorganizer-y-objeto" href="#ejercicio-3-isorganizer-y-objeto">Ejercicio 3 — IsOrganizer y objeto</a></li><li><a id="toc-ejercicio-4-la-regla-abac" href="#ejercicio-4-la-regla-abac">Ejercicio 4 — La regla ABAC</a></li><li><a id="toc-ejercicio-5-escalada-de-rol" href="#ejercicio-5-escalada-de-rol">Ejercicio 5 — Escalada de rol</a></li><li><a id="toc-entrega" href="#entrega">Entrega</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p>DRF. No mires <a href="../../../lessons/21-authorization/solutions/">solutions.md</a> hasta entregar.</p></blockquote>
+<h2 id="ejercicio-1-la-matriz-antes-que-el-codigo">Ejercicio 1 — La matriz antes que el código</h2>
+<ol><li>Construye la matriz completa (acciones × roles): listar/detalle evento, crear/editar evento, ver disponibilidad, crear reserva, ver/cancelar reserva ajena, iniciar pago, ver ventas, reembolsar, cambiar rol de usuario.</li><li>Marca las celdas con condición (no solo sí/no): p. ej. &quot;editar evento: ORGANIZER <strong>de ese evento</strong> y state=DRAFT&quot;.</li><li>Resalta 2 celdas que hoy tu implementación NO cumple. Esas son tus tareas de los ejercicios 3-4.</li></ol>
+<h2 id="ejercicio-2-idor-provocalo-y-cierralo">Ejercicio 2 — IDOR: provócalo y ciérralo</h2>
+<ol><li>Crea 2 usuarios con 1 reserva cada uno. Con el token de A, llama <code>GET /api/reservations/{uuid_de_B}/</code>. ¿Qué responde tu API hoy? (si es 200: tienes el agujero en vivo).</li><li>Ciérralo con <code>get_queryset()</code> filtrado por usuario (404 para ajenos) y verifica. ¿Qué gana 404 sobre 403 aquí?</li><li>Segunda capa: <code>has_object_permission</code> de propiedad. ¿En qué orden se evalúan y por qué ambas?</li></ol>
+<h2 id="ejercicio-3-isorganizer-y-objeto">Ejercicio 3 — IsOrganizer y objeto</h2>
+<ol><li>Crea <code>IsOrganizer</code> (endpoint: solo rol ORGANIZER crea eventos) y <code>IsOrganizerOfEvent</code> (objeto: el dueño del evento o staff edita).</li><li>Demuestra: B (organizador) intenta editar el evento de A → 403/404; B edita el suyo → 200.</li><li>Bug a cazar: ¿tu serializer de Event acepta <code>organizer</code> desde el request? (escalada: asignarse eventos ajenos). Corrígelo (read_only o force del request.user).</li></ol>
+<h2 id="ejercicio-4-la-regla-abac">Ejercicio 4 — La regla ABAC</h2>
+<ol><li>Implementa: &quot;un evento solo se edita si <code>state=DRAFT</code> o (<code>state=PUBLISHED</code> y faltan &gt;24h para starts_at)&quot;. ¿Dónde vive? (servicio, con la excepción de dominio apropiada).</li><li>Demuestra los 3 casos: draft editable, publicado a 48h editable, publicado a 2h → 422 con type <code>event-locked</code>.</li><li>¿Quién puede cancelar un evento ya publicado y qué pasa con las reservas activas? (diseño: política + efecto en estados; no lo implementes todo: el ADR basta).</li></ol>
+<h2 id="ejercicio-5-escalada-de-rol">Ejercicio 5 — Escalada de rol</h2>
+<ol><li>Intenta (como BUYER) <code>PATCH /api/users/me/ {&quot;role&quot;: &quot;STAFF&quot;}</code>. Si tu serializer lo acepta: celebras haberlo cazado. Ciérralo (role jamás del input; cambio de rol solo con endpoint de staff + audit log de quién cambió a quién).</li><li>Escribe el test que lo garantiza para siempre (regression test de la escalada).</li></ol>
+<hr class="prose__hr">
+<h2 id="entrega">Entrega</h2>
+<p>Pega la matriz, los tests y los endpoints corregidos. Después: <strong>Lección 22 — OWASP Top 10</strong>.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/20-hashing-mfa/"><span class="lesson-pager__dir">Anterior</span>Lección 20 — Hash de contraseñas y MFA</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/22-owasp-top-10/"><span class="lesson-pager__dir">Siguiente</span>Lección 22 — OWASP Top 10</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

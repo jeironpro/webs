@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 56 — Cumplimiento · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 56: Cumplimiento. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="56-compliance" data-doc="lesson">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/56-compliance/lesson/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/56-compliance/lesson/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Nivel empresarial (integración)</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 56</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 12 · Nivel empresarial (integración)</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 56 — Cumplimiento</h1>
+      <p class="doc__lede">RGPD, logs de auditoría y SOC 2 / ISO 27001 en visión general.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab is-active" href="../../../lessons/56-compliance/lesson/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab" href="../../../lessons/56-compliance/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab" href="../../../lessons/56-compliance/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-objetivos" href="#objetivos">Objetivos</a></li><li><a id="toc-1-el-rgpd-en-el-ciclo-de-vida-del-dato" href="#1-el-rgpd-en-el-ciclo-de-vida-del-dato">1. El RGPD en el ciclo de vida del dato</a></li><li><a id="toc-2-el-mapa-de-datos-el-documento-que-el-dpo-pide" href="#2-el-mapa-de-datos-el-documento-que-el-dpo-pide">2. El mapa de datos (el documento que el DPO pide)</a></li><li><a id="toc-3-soc-2-iso-27001-los-controles-que-el-backend-produce" href="#3-soc-2-iso-27001-los-controles-que-el-backend-produce">3. SOC 2 / ISO 27001: los controles que el backend produce</a></li><li><a id="toc-4-el-audit-log-y-la-retencion-el-sistema-que-responde-al-aud" href="#4-el-audit-log-y-la-retencion-el-sistema-que-responde-al-aud">4. El audit log y la retención: el sistema que responde al auditor</a></li><li><a id="toc-5-el-dpo-interno-del-sistema-la-automatizacion-del-cumplimie" href="#5-el-dpo-interno-del-sistema-la-automatizacion-del-cumplimie">5. El DPO interno del sistema: la automatización del cumplimiento</a></li><li><a id="toc-autoevaluacion" href="#autoevaluacion">Autoevaluación</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p><strong>Stack:</strong> RGPD / SOC 2 / ISO 27001 · <strong>Proyecto:</strong> TicketFlow <strong>Estado:</strong> Publicada — el marco regulatorio en visión de backend <strong>Prerrequisito:</strong> <a href="../../../lessons/55-scaling/lesson/">Lección 55 — Escalado</a></p></blockquote>
+<hr class="prose__hr">
+<h2 id="objetivos">Objetivos</h2>
+<ol><li>Situar el RGPD en el ciclo de vida del dato de TicketFlow: licitud, minimización, derechos y las pruebas que el backend debe poder mostrar.</li><li>Entender SOC 2 / ISO 27001 como sistemas de control (no de papeles): qué auditan y qué evidencias produce el backend.</li><li>Diseñar la auditoría de cumplimiento: el audit log append-only (23), la retención, y el DPO interno del sistema.</li></ol>
+<hr class="prose__hr">
+<h2 id="1-el-rgpd-en-el-ciclo-de-vida-del-dato">1. El RGPD en el ciclo de vida del dato</h2>
+<p>El RGPD (el 23 ya construyó el cómo; aquí el marco): los PRINCIPIOS operativos: (1) <strong>licitud</strong>: la base legal de cada dato — el comprador: ejecución del contrato (la venta); el marketing: consentimiento revocable (el checkbox del 15); (2) <strong>minimización</strong>: solo el dato necesario — el checkout pide email, NO el DNI (el 23: el dato que no pides no lo proteges); (3) <strong>limitación del fin</strong>: el email de la compra no alimenta el perfil publicitario sin base nueva; (4) <strong>exactitud y limitación del plazo</strong>: la retención (§3); (5) <strong>integridad y confidencialidad</strong>: el cifrado/seguridad del 22-23; (6) <strong>responsabilidad proactiva</strong>: PODER DEMOSTRARLO (el registro de tratamiento del §4).</p>
+<p>Los DERECHOS y su implementación backend (la 23 los construyó; aquí el mapa completo): acceso (el export del 23), rectificación (el perfil editable), supresión (el borrado con las excepciones: la FACTURACIÓN se retiene por ley — el dato del dinero no se borra, se anonimiza), portabilidad (el export en formato machine-readable: el JSON del 23), oposición/limitación (el flag del perfil), y la notificación de brecha (el incidente del 47 con datos: 72 h al regulador — el runbook de brecha del §4).</p>
+<h2 id="2-el-mapa-de-datos-el-documento-que-el-dpo-pide">2. El mapa de datos (el documento que el DPO pide)</h2>
+<p>El registro de actividades de tratamiento (el Art. 30): el mapa de QUÉ dato, para QUÉ, BASE legal, DÓNDE vive, CUÁNTO se retiene y QUIÉN lo toca:</p>
+<div class="prose__table-wrap"><table><thead><tr><th scope="col">Dato</th><th scope="col">Fin</th><th scope="col">Base</th><th scope="col">Dónde</th><th scope="col">Retención</th><th scope="col">Acceso</th></tr></thead><tbody><tr><td>email comprador</td><td>la venta y el ticket</td><td>contrato</td><td>users, tickets, emails (29)</td><td>5 años (fiscal)</td><td>backend, soporte</td></tr><tr><td>datos tarjeta</td><td>el cobro</td><td>contrato</td><td>PASARELA (jamás en el 23)</td><td>—</td><td>pasarela</td></tr><tr><td>historial compras</td><td>facturación del org</td><td>contrato</td><td>ledger (08), audit</td><td>6 años</td><td>backend, finance</td></tr><tr><td>IP del login</td><td>seguridad</td><td>interés legítimo</td><td>audit log (23)</td><td>12 meses</td><td>on-call</td></tr><tr><td>preferencias marketing</td><td>campañas</td><td>consentimiento</td><td>profiles</td><td>hasta revocación</td><td>marketing</td></tr></tbody></table></div>
+<p>Las tres claves del mapa: el dato de tarjeta VIVE en la pasarela (la 23: jamás en tu BD — el PCI del §3); el mapa ES el documento que la supresión/portabilidad consultan (¿qué borrar? el mapa lo dice); y el mapa vive en <code>docs/compliance/</code> (48: docs-as-code) con revisión trimestral.</p>
+<h2 id="3-soc-2-iso-27001-los-controles-que-el-backend-produce">3. SOC 2 / ISO 27001: los controles que el backend produce</h2>
+<p>El SOC 2 (y su primo ISO 27001) auditan CONTROLES operando: no &quot;hay política&quot;, sino &quot;la política se ejecuta y hay evidencia&quot;. Los controles que el backend de TicketFlow YA produce con el curso:</p>
+<div class="prose__table-wrap"><table><thead><tr><th scope="col">Control</th><th scope="col">La evidencia del curso</th></tr></thead><tbody><tr><td>Gestión de accesos</td><td>roles del 21 + el audit log del 23 (quién escaló a staff)</td></tr><tr><td>Gestión de secretos</td><td>rotación dual (27) + el gestor del 42 + el scan del 06</td></tr><tr><td>Cambios controlados</td><td>el PR del 50 + el pipeline del 41 (nada llega sin test)</td></tr><tr><td>Respuesta a incidentes</td><td>el postmortem del 47 + las alertas del 46</td></tr><tr><td>Backups y DR</td><td>el restore drill del 42 (RTO 25 min medido)</td></tr><tr><td>Mínimo privilegio</td><td>los IAM del 42 con radio de daño</td></tr><tr><td>Auditoría de acceso a datos</td><td>el audit log append-only (23)</td></tr></tbody></table></div>
+<p>La lección del backend senior: el cumplimiento se CONSTRUYE con la misma ingeniería del curso (el 23/45/47) — el audit del certificador pide las evidencias y las herramientas del curso las generan solas. El costo real de SOC 2: el 80% es ordenar lo que la buena ingeniería ya hace; el 20% restante es el papel del registro y el DPO.</p>
+<h2 id="4-el-audit-log-y-la-retencion-el-sistema-que-responde-al-aud">4. El audit log y la retención: el sistema que responde al auditor</h2>
+<p>El audit log (23) completado a sistema: append-only (sin UPDATE/DELETE: el permiso de BD del 21), con quién/qué/cuándo/resultado/origen, y las consultas del auditor: &quot;¿quién vio el dato del usuario X?&quot;, &quot;¿quién descargó el export?&quot;, &quot;¿quién cambió el precio del evento Y?&quot; — cada una es UNA query (45: la consulta del auditor). La retención por tipo (el mapa del §2): el audit log 12 meses caliente + 2 frío (el 45: la retención del log del diagnóstico ES distinta: 30 días); el dato del comprador 5-6 años (fiscal); el consentimiento de marketing: la evidencia del opt-in guarda la fecha y el texto de la versión del consentimiento (el &quot;dijo que sí a ESTA versión&quot; es la prueba del auditor).</p>
+<p>El runbook de brecha (el 72 h): detectar (la alerta del 46), acotar (47: el protocolo), contener (el flag/rollback del 41), notificar (el regulador + los afectados si alto riesgo: la plantilla del doc del 48), y el postmortem con la acción regulatoria cerrada. El runbook SE ESCRIBE HOY (48: el doc con caducidad): el día de la brecha no se improvisa con el reloj corriendo.</p>
+<h2 id="5-el-dpo-interno-del-sistema-la-automatizacion-del-cumplimie">5. El DPO interno del sistema: la automatización del cumplimiento</h2>
+<p>Lo que el backend automatiza del cumplimiento (el &quot;DPO interno&quot;): (1) el export/supresión como API con SLA (el 23: 30 días legales, tu sistema lo hace en minutos) y el audit de cada ejecución; (2) el mapa de datos generado (los esquemas del 00b anotados con base/retención: la referencia del 48 que el registro del Art. 30 consume); (3) la retención como job (31: los datos que caducan se purgan SOLos con el audit del purgado); (4) el escaneo de PII (el test que falla si un nuevo campo de texto libre entra a una tabla sin anotación de base legal — el linter del cumplimiento); (5) las evidencias SOC 2 como reportes del sistema (el login report, el acceso report: los queries del §4 en cron del 31). El principio de cierre: <strong>el cumplimiento no es un proyecto aparte: es la consecuencia observable de la ingeniería del curso</strong> — cada control ya está; queda documentarlo y probarlo.</p>
+<hr class="prose__hr">
+<h2 id="autoevaluacion">Autoevaluación</h2>
+<ol><li>Los 6 principios RGPD: ¿qué base legal tiene el email del comprador y qué la del marketing? ¿Qué excepción impide borrar el dato del dinero?</li><li>El mapa del Art. 30: ¿por qué el dato de tarjeta jamás vive en tu BD y qué documento consume el DPO?</li><li>¿Qué audita el SOC 2 y qué evidencia produce cada control del curso (la tabla del §3)? ¿Cuál es el 80/20 del certificado?</li><li>El audit log: ¿qué 3 consultas del auditor responde y qué retención tiene cada tipo de dato?</li><li>¿Qué automatiza el &quot;DPO interno&quot; y por qué el cumplimiento es consecuencia de la ingeniería del curso?</li></ol>
+<p>Continúa con los <a href="../../../lessons/56-compliance/exercises/">ejercicios</a>. Las <a href="../../../lessons/56-compliance/solutions/">solutions.md</a> solo tras intentarlo.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/55-scaling/"><span class="lesson-pager__dir">Anterior</span>Lección 55 — Escalado</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/57-capstone-project/"><span class="lesson-pager__dir">Siguiente</span>Lección 57 — Proyecto final</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

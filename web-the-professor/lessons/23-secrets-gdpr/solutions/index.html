@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 23 — Soluciones: Secretos, rate limiting y RGPD · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 23: Secretos, rate limiting y RGPD. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="23-secrets-gdpr" data-doc="solutions">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/23-secrets-gdpr/solutions/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/23-secrets-gdpr/solutions/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Autenticación y seguridad</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 23</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 4 · Autenticación y seguridad</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 23 — Secretos, rate limiting y RGPD</h1>
+      <p class="doc__lede">Gestión de secretos, límites de peticiones y protección de datos personales.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab" href="../../../lessons/23-secrets-gdpr/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab" href="../../../lessons/23-secrets-gdpr/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab is-active" href="../../../lessons/23-secrets-gdpr/solutions/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-ejercicio-1-token-bucket" href="#ejercicio-1-token-bucket">Ejercicio 1 — Token bucket</a></li><li><a id="toc-ejercicio-2-secretos" href="#ejercicio-2-secretos">Ejercicio 2 — Secretos</a></li><li><a id="toc-ejercicio-3-rgpd" href="#ejercicio-3-rgpd">Ejercicio 3 — RGPD</a></li><li><a id="toc-ejercicio-4-audit-log" href="#ejercicio-4-audit-log">Ejercicio 4 — Audit log</a></li><li><a id="toc-ejercicio-5-minimizacion" href="#ejercicio-5-minimizacion">Ejercicio 5 — Minimización</a></li><li><a id="toc-resumen-del-profesor" href="#resumen-del-profesor">Resumen del profesor</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<h2 id="ejercicio-1-token-bucket">Ejercicio 1 — Token bucket</h2>
+<ol><li>Con HGETALL/HSET separados, bajo concurrencia pasan MÁS de 5 (los threads leen el mismo &quot;tokens&quot; viejo y cada uno decide permitir): la raza clásica check-then-act (03/10/12: la misma lección en otro almacén).</li><li>Con Lua (o django-ratelimit, que la usa), el script es atómico en Redis: exactamente 5 pasan y 15 reciben 429. El patrón: sube el chequeo+decremento al servidor de datos como operación única.</li><li>429 con <code>Retry-After</code> (segundos o fecha) y body RFC 7807 (<code>type: rate-limited</code>). Los límites propuestos: login duro (fuerza bruta), checkout moderado (bots), API pública generoso pero presente.</li></ol>
+<h2 id="ejercicio-2-secretos">Ejercicio 2 — Secretos</h2>
+<ol><li>Trufflehog/gitleaks sobre el historial: con la limpieza de la 05 debería salir limpio; si sale algo, la reparación es rotar (siguiente punto) — borrar el commit no arregla nada.</li><li>Runbook de rotación dual: (1) generar nueva clave en el proveedor; (2) configurar <code>GATEWAY_SECRETS=[nueva, vieja]</code> (verificación acepta cualquiera de las dos); (3) desplegar; (4) cambiar el uso de firma/canje a la nueva; (5) confirmar en métricas que nadie usa la vieja; (6) quitar la vieja del setting y revocar en el proveedor. El código que lo permite: la verificación itera sobre la lista de secretos válidos (un secreto = un lock-in de despliegue coordinado).</li><li>En el orquestador/KMS (Secrets Manager/Vault): la imagen Docker es un artefacto que se exporta/comparte/filtra (registros públicos, <code>docker save</code>); el secreto baked en imagen vive en capas para siempre. El entorno del runtime (o fetch de KMS al arrancar) mantiene el secreto fuera del artefacto.</li></ol>
+<h2 id="ejercicio-3-rgpd">Ejercicio 3 — RGPD</h2>
+<ol><li>Con volumen bajo (&lt;100 reservas por usuario): JSON directo en la respuesta es correcto (la 14: idempotente). Si el histórico fuese enorme: 202 + job + download firmado (la 01: 202 Accepted). Decisión por volumen esperado, documentada.</li><li>Anonimización en <code>transaction.atomic()</code>: email → <code>f&quot;deleted-{uuid}@invalid&quot;</code>, name → &quot;Usuario eliminado&quot;, state → DELETED, refresh tokens blacklisted, MFA borrada. Reservas/pagos intactos (obligación fiscal + auditoría).</li><li>MFA: borrada (no la necesita una cuenta muerta). Tokens: revocados (blacklist). Organizador: si tiene eventos vivos → bloquear el borrado automático y forzar transferencia de eventos a otro organizador (o cancelación): el flujo manual con soporte es honesto; la FK PROTECT de la 00b ya lo señala.</li></ol>
+<h2 id="ejercicio-4-audit-log">Ejercicio 4 — Audit log</h2>
+<ol><li>Append-only en la app: el modelo no expone update/delete y (más fuerte) en BD: <code>REVOKE UPDATE, DELETE ON audit_log FROM app_user;</code> — la BD lo garantiza aunque haya bug en el código.</li><li><code>SELECT * FROM audit_log WHERE action = &#x27;role.change&#x27; AND created_at &gt;= &#x27;2026-03-01&#x27; AND created_at &lt; &#x27;2026-04-01&#x27; ORDER BY created_at;</code> — con actor y before/after en JSONB: la respuesta al incidente en una query (la 45 añade req_id).</li></ol>
+<h2 id="ejercicio-5-minimizacion">Ejercicio 5 — Minimización</h2>
+<ol><li>Típicos en el proyecto de clase: <code>fecha_nacimiento</code> &quot;por si acaso&quot; (fuera: no es necesario para vender), <code>avatar_url</code> sin uso (fuera o justificado), dirección completa para entradas electrónicas (solo si envías físicamente). El Art. 5: adecuación, minimización — cada campo con su finalidad escrita.</li><li>Retención propuesta: PENDING expiradas → anonimizar a los 30 días (el asiento vuelve al pool hace tiempo); tokens de reset → 1h ya en el TTL; logs de acceso → 90 días (seguridad) con muestreo a largo plazo anonimizado. El job de purga (31) consulta por fecha y anonimiza en lotes transaccionales.</li></ol>
+<hr class="prose__hr">
+<h2 id="resumen-del-profesor">Resumen del profesor</h2>
+<ul><li>Secretos: fuera del artefacto, rotación dual sin downtime, escáner en CI.</li><li>Rate limit atómico en Redis: la concurrencia se resuelve donde viven los datos, otra vez.</li><li>RGPD del desarrollador: minimiza, retén con política, export y olvido implementados (anonimizar ≠ borrar el dinero).</li><li>Audit log append-only: la diferencia entre &quot;creo que nadie tocó nada&quot; y &quot;aquí está el registro&quot;.</li></ul>
+<p>Cierre del módulo de seguridad. Después: <strong>Lección 24 — SOLID e inyección de dependencias</strong> (Módulo de arquitectura).</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/22-owasp-top-10/"><span class="lesson-pager__dir">Anterior</span>Lección 22 — OWASP Top 10</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/24-solid-dependency-injection/"><span class="lesson-pager__dir">Siguiente</span>Lección 24 — SOLID e inyección de dependencias</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

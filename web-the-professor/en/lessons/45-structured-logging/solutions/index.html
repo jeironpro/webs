@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 45 — Solutions: structured logging · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 45: Structured logging. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="45-structured-logging" data-doc="solutions">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/45-structured-logging/solutions/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/45-structured-logging/solutions/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Observability and debugging</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 45</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 10 · Observability and debugging</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 45 — Structured logging</h1>
+      <p class="doc__lede">Correlation identifiers to follow a request across the whole system.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab" href="../../../../en/lessons/45-structured-logging/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab" href="../../../../en/lessons/45-structured-logging/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab is-active" href="../../../../en/lessons/45-structured-logging/solutions/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-exercise-1-the-json-formatter" href="#exercise-1-the-json-formatter">Exercise 1 — The JSON formatter</a></li><li><a id="toc-exercise-2-the-trace-id" href="#exercise-2-the-trace-id">Exercise 2 — The trace_id</a></li><li><a id="toc-exercise-3-the-catalog" href="#exercise-3-the-catalog">Exercise 3 — The catalog</a></li><li><a id="toc-exercise-4-the-diagnostic-query" href="#exercise-4-the-diagnostic-query">Exercise 4 — The diagnostic query</a></li><li><a id="toc-exercise-5-audit-vs-log" href="#exercise-5-audit-vs-log">Exercise 5 — Audit vs log</a></li><li><a id="toc-professor-s-summary" href="#professor-s-summary">Professor&amp;#x27;s summary</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<h2 id="exercise-1-the-json-formatter">Exercise 1 — The JSON formatter</h2>
+<ol><li>The verification line:</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">json</span><pre><code>{<span class="tok-var">&quot;asctime&quot;</span>: <span class="tok-str">&quot;2027-09-28T14:22:03Z&quot;</span>, <span class="tok-var">&quot;levelname&quot;</span>: <span class="tok-str">&quot;info&quot;</span>, <span class="tok-var">&quot;name&quot;</span>: <span class="tok-str">&quot;reservations.service&quot;</span>,
+ <span class="tok-var">&quot;message&quot;</span>: <span class="tok-str">&quot;reservation_confirmed&quot;</span>, <span class="tok-var">&quot;trace_id&quot;</span>: <span class="tok-str">&quot;7c9e6679-7425-40de-944b-e07fc1f90ae7&quot;</span>,
+ <span class="tok-var">&quot;version&quot;</span>: <span class="tok-str">&quot;a1b2c3d&quot;</span>, <span class="tok-var">&quot;ref&quot;</span>: <span class="tok-str">&quot;RF-8A21&quot;</span>, <span class="tok-var">&quot;user_id&quot;</span>: <span class="tok-str">&quot;u-841&quot;</span>, <span class="tok-var">&quot;duration_ms&quot;</span>: <span class="tok-num">183</span>}</code></pre></figure>
+<p><code>jq. /tmp/app.log</code> parses it without error: the format&#x27;s test.</p>
+<ol><li>The habit change: <code>logger.info(f&quot;reserva {ref} confirmada&quot;)</code> → <code>logger.info(&quot;reservation_confirmed&quot;, extra={&quot;ref&quot;: ref})</code>. The empty grep is the rule: data goes in <code>extra</code> (filterable) and <code>message</code> is the event&#x27;s verb (groupable). The fine reason: the f-string destroys cardinality — 500 reservations produce 500 &quot;distinct messages&quot; the index can&#x27;t group; the event with extra produces ONE message × 500 lines with a different <code>ref</code>: groupable and filterable.</li></ol>
+<ol><li>The TZ: the log records UTC ALWAYS (the formatter&#x27;s <code>ts</code> in UTC — the collector and the other services&#x27; correlator expect it); business time (the event starts at 20:00 the buyer&#x27;s local time) is a domain field (31: the event&#x27;s TZ), not the log&#x27;s. Mixed TZs in the log are the classic: two systems 2 h apart correlating the incident wrongly.</li></ol>
+<h2 id="exercise-2-the-trace-id">Exercise 2 — The trace_id</h2>
+<ol><li>The no-mixing evidence: two concurrent threads, each request with its tid:</li></ol>
+<figure class="prose__code"><pre><code>{&quot;trace_id&quot;: &quot;aaa-...&quot;, &quot;event&quot;: &quot;reservation_created&quot;, ...}
+{&quot;trace_id&quot;: &quot;bbb-...&quot;, &quot;event&quot;: &quot;reservation_created&quot;, ...}</code></pre></figure>
+<p>With <code>threading.local</code> + async (16): the event loop&#x27;s context shares the thread&#x27;s local → the tids mix (the ghost incident: request A&#x27;s log contains B&#x27;s data). <code>contextvars</code> is the correct primitive for async and threads.</p>
+<ol><li>The queue: the task&#x27;s kwargs carry the tid; the task re-sets it FIRST:</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-dec">@shared_task</span>
+<span class="tok-kw">def</span> enviar_email_confirmacion(ref, trace_id=<span class="tok-kw">None</span>):
+    trace_id_var.set(trace_id <span class="tok-kw">or</span> <span class="tok-str">&quot;-&quot;</span>)
+    ...</code></pre></figure>
+<p>The eager test: the task&#x27;s log carries the tid of the request that enqueued it. In prod (separate worker), the tid travels in the Celery message: the thread doesn&#x27;t break at the queue.</p>
+<ol><li>The complete E2E thread: <code>X-Request-ID</code> in the response → the same tid in the endpoint&#x27;s log → in the outbox&#x27;s payload → in the consumer&#x27;s log sending the fake email. 47&#x27;s query (&quot;what happened to THIS reservation?&quot;) is a grep by tid returning the full life — 4 systems, one thread.</li></ol>
+<h2 id="exercise-3-the-catalog">Exercise 3 — The catalog</h2>
+<ol><li>The table (~12 excerpt):</li></ol>
+<div class="prose__table-wrap"><table><thead><tr><th scope="col">Event</th><th scope="col">Level</th><th scope="col">Logger</th><th scope="col">Extra</th><th scope="col">Emitter</th></tr></thead><tbody><tr><td>reservation_created / confirmed / expired</td><td>INFO</td><td>reservations.service</td><td>ref, user_id, duration_ms</td><td>service (25)</td></tr><tr><td>payment_succeeded / failed</td><td>INFO/WARN</td><td>payments.service</td><td>intent_id, reason</td><td>saga (32)</td></tr><tr><td>saga_unknown_expired</td><td>ERROR</td><td>saga</td><td>saga_id, attempts</td><td>orchestrator</td></tr><tr><td>gateway_retry</td><td>WARNING</td><td>payments.gateway</td><td>attempt, delay_ms</td><td>29</td></tr><tr><td>task_dedup_hit</td><td>WARNING</td><td>tasks.email</td><td>ref</td><td>29</td></tr><tr><td>outbox_published</td><td>INFO</td><td>outbox.poller</td><td>event_id, type</td><td>25</td></tr><tr><td>dlq_push</td><td>ERROR</td><td>dlq</td><td>task, cause, trace</td><td>30</td></tr><tr><td>run_lock_skip</td><td>INFO</td><td>jobs</td><td>lock_name</td><td>31</td></tr><tr><td>rate_limited</td><td>WARNING</td><td>security</td><td>ip_prefix, route</td><td>23</td></tr><tr><td>login_failed</td><td>WARNING</td><td>security</td><td>user_hash (not the email)</td><td>20</td></tr><tr><td>login_success</td><td>INFO</td><td>audit</td><td>user_id, ip_prefix</td><td>18</td></tr><tr><td>export_downloaded</td><td>INFO</td><td>audit</td><td>export_id</td><td>23</td></tr></tbody></table></div>
+<ol><li>The reclassified: the request&#x27;s 404/401 is NOT an ERROR (the Internet scanner generates thousands: 26 already decided; <code>django.request</code> to WARNING); gateway_retry is WARNING (recoverable, 46&#x27;s metric counts it); login_failed WARNING (a brute-force signal) but login_success INFO in audit. The suite&#x27;s healthy ratio: &lt;5% of lines at WARNING+ERROR — if noise eats the signal, the level is wrong and NOBODY will read the real ERROR.</li></ol>
+<ol><li>The PII findings: <code>logger.info(&quot;reserva recibida&quot;, extra={&quot;body&quot;: request.data})</code> (the body carries the buyer&#x27;s email/phone: NEVER; it gets <code>user_id</code> and <code>ref</code>) and <code>django.db.backends</code> at DEBUG (SQL with parameters: the user&#x27;s payload into the index; at WARNING). The fix with the principle: the log carries IDENTIFIERS (the data lives in the DB with its controlled access), never CONTENT.</li></ol>
+<h2 id="exercise-4-the-diagnostic-query">Exercise 4 — The diagnostic query</h2>
+<ol><li>RF-8A21&#x27;s story:</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">bash</span><pre><code>jq <span class="tok-str">&#x27;select(.ref==&quot;RF-8A21&quot; or .trace_id==(jq &#x27;</span>select(.ref==<span class="tok-str">&quot;RF-8A21&quot;</span>)<span class="tok-str">&#x27; app.log | jq -r &#x27;</span>.[<span class="tok-num">0</span>].trace_id<span class="tok-str">&#x27;))&#x27;</span> app.log
+<span class="tok-com"># → reservation_created (tid 7c9e...) → payment_pending → gateway_retry (WARNING ×2)</span>
+<span class="tok-com">#   → payment_succeeded → saga CONFIRMED → email_sent: the full story in 1 command</span></code></pre></figure>
+<ol><li>The log access policy: the per-user query IS a personal-data query: the policy (23/56) — only the on-call with an incident ticket (the log stores the queries if the stack allows), anonymized results in the postmortem, and administrative access to the index with its own audit. A log anyone can query for any user is a PII dump with a search interface.</li></ol>
+<ol><li>The retention with numbers: ~500 logs/reservation (the course) × 50k reservations/month × ~400 B = ~10 GB/month hot (30 days: 10 GB) + compressed cold (~2 GB/month): the cost is ~€2-5/month: cheap; the decision belongs to 56 (does the regulator demand 1 year?) and 23 (PII alive in the log for a year? — identifiers yes, content never enters).</li></ol>
+<h2 id="exercise-5-audit-vs-log">Exercise 5 — Audit vs log</h2>
+<ol><li>The decided double life: YES to both with distinct purposes — the audit log (table) answers &quot;who did what&quot; with integrity (append-only, no UPDATE/DELETE, 23) for the auditor/regulator; the log answers &quot;what happened in the system&quot; with technical context (tid, duration). login_success: an audit row (the auditor demands it) + an INFO log (diagnosis uses it). What lives only in audit: the export download (access to personal data: the GDPR demands it be provable).</li></ol>
+<ol><li>The queries: the auditor: <code>SELECT * FROM audit_log WHERE action=&#x27;role_changed&#x27; AND ts BETWEEN...</code> (56&#x27;s query: who escalated to staff and when); the diagnosis: <code>jq &#x27;select(.event==&quot;role_changed&quot;)&#x27;</code> with tid and context. Each serves its client: the regulator doesn&#x27;t read log JSON, the on-call doesn&#x27;t want the audit&#x27;s SQL.</li></ol>
+<ol><li>The error top 46 will alert on:</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">bash</span><pre><code>jq <span class="tok-var">-r</span> <span class="tok-str">&#x27;select(.levelname==&quot;error&quot;) | .message&#x27;</span> app.log | <span class="tok-kw">sort</span> | <span class="tok-kw">uniq</span> <span class="tok-var">-c</span> | <span class="tok-kw">sort</span> <span class="tok-var">-rn</span> | <span class="tok-kw">head</span> <span class="tok-num">5</span>
+<span class="tok-com">#   412 saga_unknown_expirada      ← the alert candidate</span>
+<span class="tok-com">#    87 dlq_push</span>
+<span class="tok-com">#    12 gateway_hard_fail</span></code></pre></figure>
+<p>This lesson&#x27;s query is the next lesson&#x27;s alert seed: the ERROR grouped by event with a threshold — the natural step from log to metric.</p>
+<hr class="prose__hr">
+<h2 id="professor-s-summary">Professor&#x27;s summary</h2>
+<ul><li>JSON per line with a fixed contract (ts UTC, level, event, trace_id, version); data in <code>extra</code> (groupable), never f-strings (cardinality destroyed).</li><li>The trace_id is born at the edge and travels through queue and outbox with <code>contextvars</code>; the tid query is 47&#x27;s thread.</li><li>INFO = business facts, WARNING = anomalous-recoverable, ERROR = action required; identifiers yes, content/PII never; the audit log is another thing (append-only, for the regulator).</li></ul>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/44-infrastructure-as-code/"><span class="lesson-pager__dir">Previous</span>Lesson 44 — Infrastructure as code (Terraform)</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/46-metrics-tracing-alerts/"><span class="lesson-pager__dir">Next</span>Lesson 46 — Metrics, traces and alerts</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 42 — Cloud · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 42: Cloud. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="42-cloud" data-doc="lesson">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/42-cloud/lesson/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/42-cloud/lesson/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Deployment and operations</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 42</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 9 · Deployment and operations</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 42 — Cloud</h1>
+      <p class="doc__lede">Compute, storage, networking and IAM on AWS/GCP/Azure.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab is-active" href="../../../../en/lessons/42-cloud/lesson/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab" href="../../../../en/lessons/42-cloud/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab" href="../../../../en/lessons/42-cloud/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-objectives" href="#objectives">Objectives</a></li><li><a id="toc-1-the-map-ticketflow-in-three-languages" href="#1-the-map-ticketflow-in-three-languages">1. The map: TicketFlow in three languages</a></li><li><a id="toc-2-compute-where-the-container-runs" href="#2-compute-where-the-container-runs">2. Compute: where the container runs</a></li><li><a id="toc-3-the-data-managed-vs-homemade" href="#3-the-data-managed-vs-homemade">3. The data: managed vs. homemade</a></li><li><a id="toc-4-networking-the-vpc-that-separates-and-the-nat-that-bills" href="#4-networking-the-vpc-that-separates-and-the-nat-that-bills">4. Networking: the VPC that separates and the NAT that bills</a></li><li><a id="toc-5-iam-the-real-wall" href="#5-iam-the-real-wall">5. IAM: the real wall</a></li><li><a id="toc-6-the-bill-ticketflow-s-five-items" href="#6-the-bill-ticketflow-s-five-items">6. The bill: TicketFlow&amp;#x27;s five items</a></li><li><a id="toc-self-assessment" href="#self-assessment">Self-assessment</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p><strong>Stack:</strong> AWS/GCP/Azure (overview) · <strong>Project:</strong> TicketFlow <strong>Status:</strong> Published — compute, storage, networking and IAM without the syllabus&#x27;s vendor lock <strong>Prerequisite:</strong> <a href="../../../../en/lessons/41-ci-cd/lesson/">Lesson 41 — CI/CD</a></p></blockquote>
+<hr class="prose__hr">
+<h2 id="objectives">Objectives</h2>
+<ol><li>Map TicketFlow&#x27;s concepts (app, Postgres, Redis, storage, DNS) onto the equivalent services of any cloud, without marrying a provider.</li><li>Understand IAM as the cloud&#x27;s real security wall: service roles, least privilege and the eternal Access Key mistake.</li><li>Estimate TicketFlow&#x27;s deployment cost and know what moves the bill (egress, NAT, high-availability overhead).</li></ol>
+<hr class="prose__hr">
+<h2 id="1-the-map-ticketflow-in-three-languages">1. The map: TicketFlow in three languages</h2>
+<p>The project needs 6 pieces; all three providers sell them under other names:</p>
+<div class="prose__table-wrap"><table><thead><tr><th scope="col">Piece</th><th scope="col">AWS</th><th scope="col">GCP</th><th scope="col">Azure</th></tr></thead><tbody><tr><td>Compute (container)</td><td>ECS/Fargate, EKS</td><td>Cloud Run, GKE</td><td>Container Apps, AKS</td></tr><tr><td>Managed Postgres</td><td>RDS</td><td>Cloud SQL</td><td>Azure Database</td></tr><tr><td>Managed Redis</td><td>ElastiCache</td><td>Memorystore</td><td>Azure Cache</td></tr><tr><td>Objects (GDPR export, logos)</td><td>S3</td><td>Cloud Storage</td><td>Blob Storage</td></tr><tr><td>DNS/TLS</td><td>Route53 + ACM</td><td>Cloud DNS + certs</td><td>DNS + Front Door</td></tr><tr><td>Queues/messaging</td><td>SQS/SNS</td><td>Pub/Sub</td><td>Service Bus</td></tr></tbody></table></div>
+<p>The concept is the same; the API and the bill vary. The project&#x27;s discipline: <strong>dockerize and configure per environment (27/40) so the provider is a reversible decision</strong> — the image is the same; only the deployment manifest and the IaC (44) change. The beginner&#x27;s mistake: writing the business against the provider&#x27;s API (<code>boto3</code> everywhere): 23&#x27;s storage service defines its Protocol and the S3/GCS implementation stays at the boundary (24).</p>
+<h2 id="2-compute-where-the-container-runs">2. Compute: where the container runs</h2>
+<p>The three general options: <strong>container PaaS</strong> (Cloud Run/Fargate/Container Apps: you upload the image, the provider scales and patches; pay per use), <strong>managed K8s</strong> (GKE/EKS/AKS: full control, operation cost and complexity — 43 decides when it&#x27;s worth it), <strong>classic VM</strong> (one machine with docker-compose: the minimum-budget option with the operation on you). For TicketFlow today: <strong>container PaaS</strong> — 40&#x27;s image deploys unchanged, autoscaling (55) comes free, and the team of 1 operates no nodes. The decision gets reviewed with 30&#x27;s threshold (the ADR setting the deadline): if volume ×10 or the business demands complex inter-service networking, K8s enters.</p>
+<p>The PaaS configurations that DO matter: concurrency per instance (Cloud Run: simultaneous requests per container — with sync gunicorn, 1; with async, more), the request timeout (32/54: the platform&#x27;s timeout must exceed your endpoints&#x27; p99, or the edge kills healthy requests), and the health probe (40: the container&#x27;s healthcheck IS the cloud deployment&#x27;s liveness signal).</p>
+<h2 id="3-the-data-managed-vs-homemade">3. The data: managed vs. homemade</h2>
+<p>Managed Postgres (RDS/Cloud SQL): the provider does backups, read replicas (55), failover and patching — for ~2-3× the cost of a VM with hand-rolled Postgres. The team-of-1 arithmetic: an hour of a DBA&#x27;s (your) time is worth more than the month&#x27;s delta. The decision: managed ALWAYS for prod; the VM with docker compose for the lab. What managed does NOT gift you: expand-contract migration (11) is still yours, 39&#x27;s pool/arithmetic still applies (managed max_connections is small: 100-500 per tier — 39&#x27;s arithmetic is the first meeting with the cloud), and backups must be TESTED (47&#x27;s restore drill: a never-restored backup is a pendrive waiting to fail).</p>
+<p>Object storage (S3/GCS/Blob): the GDPR exports (23), static assets, project logos. Three rules: buckets WITHOUT public listing (<code>Block Public Access</code> on), objects with expiring signed URLs (the user&#x27;s export downloads via a 15-min link, not an open bucket), and versioning ON for what the GDPR requires being able to prove.</p>
+<h2 id="4-networking-the-vpc-that-separates-and-the-nat-that-bills">4. Networking: the VPC that separates and the NAT that bills</h2>
+<p>The minimal topology: a VPC with two subnets (private: DB, Redis, workers — NO public IP; public/proxy: the app serving traffic), security groups allowing ONLY what&#x27;s needed (the app talks to Postgres&#x27;s 5432; nothing else reaches Postgres — 22 applied to the network). The detail that bills: private resources without direct egress use a NAT Gateway (~€32/month + egress) — the worker that only talks to the DB and the broker does NOT need NAT if its egress goes through private endpoints (VPC endpoints/Private Service Connect). Egress (data LEAVING the cloud to the Internet) is the bill&#x27;s surprise item: 38/39&#x27;s CDN doesn&#x27;t just speed up: cached traffic leaves through the CDN&#x27;s edge (cheaper than the origin&#x27;s egress).</p>
+<h2 id="5-iam-the-real-wall">5. IAM: the real wall</h2>
+<p>The root account&#x27;s Access Key pasted into a config file is the cloud&#x27;s original sin. The correct design: <strong>service identities</strong> (IAM roles attached to the container/function — Cloud Run service account, ECS task role) with NO long-lived keys: the app &quot;is&quot; its identity and the token rotates itself. Least privilege per service:</p>
+<figure class="prose__code"><span class="prose__code-lang">json</span><pre><code>{
+  <span class="tok-var">&quot;Role&quot;</span>: <span class="tok-str">&quot;ticketflow-export-worker&quot;</span>,
+  <span class="tok-var">&quot;Allows&quot;</span>: [<span class="tok-str">&quot;s3:PutObject on bucket exports/*&quot;</span>],
+  <span class="tok-var">&quot;Forbidden&quot;</span>: [<span class="tok-str">&quot;s3:*&quot;</span>, <span class="tok-str">&quot;s3:DeleteBucket&quot;</span>, <span class="tok-str">&quot;iam:*&quot;</span>, <span class="tok-str">&quot;the rest of the world&quot;</span>]
+}</code></pre></figure>
+<p>The GDPR export worker (23) can WRITE to the exports bucket and nothing else: if compromised (22), the blast radius is that bucket. The Access Keys policy when unavoidable (CI that can&#x27;t use OIDC): scheduled rotation (27: you already designed dual rotation), in the secrets manager (Secrets Manager/Secret Manager), never in the repo nor the image (40 proved it). And the audit: CloudTrail/Cloud Audit Logs ALWAYS on — 47&#x27;s &quot;who deleted the bucket?&quot; has an answer only if it was recorded.</p>
+<h2 id="6-the-bill-ticketflow-s-five-items">6. The bill: TicketFlow&#x27;s five items</h2>
+<p>Monthly estimate (team of 1, ~50k reservations/month): container PaaS 2 vCPU/4GB ~€35-60; managed Postgres small ~€25-50; managed Redis small ~€15-30; storage+CDN ~€5-15; NAT ~€0-35 (if §4&#x27;s design avoids NAT: 0). Total: <strong>~€80-190/month</strong>. What moves it: egress (the CDN mitigates), multi-zone high availability (×2-3: 46&#x27;s SLO decides whether it&#x27;s paid), and forgotten environments (the 24/7 staging nobody uses: turn it off by schedule — and 53&#x27;s ADR says the modular monolith shrinks the bill too). The monthly bill review is a task of 31&#x27;s: orphan resources (an elastic IP with no instance, a deleted DB&#x27;s disk) are growth&#x27;s tax.</p>
+<hr class="prose__hr">
+<h2 id="self-assessment">Self-assessment</h2>
+<ol><li>Why does dockerizing per environment (27/40) keep the provider decision reversible, and which layer SUFFERS if not?</li><li>Container PaaS vs K8s vs VM: what does each sell, and which PaaS configurations matter for TicketFlow?</li><li>What does managed Postgres gift you, what does it NOT, and which arithmetic stays yours?</li><li>Draw TicketFlow&#x27;s minimal VPC: who lives in the private subnet, and why can the worker NOT need NAT?</li><li>Why does the service role beat the eternal Access Key, and what blast radius does the export worker have under least privilege?</li></ol>
+<p>Continue with the <a href="../../../../en/lessons/42-cloud/exercises/">exercises</a>. The <a href="../../../../en/lessons/42-cloud/solutions/">solutions</a> only after trying it yourself.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/41-ci-cd/"><span class="lesson-pager__dir">Previous</span>Lesson 41 — CI/CD</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/43-kubernetes-managed-services/"><span class="lesson-pager__dir">Next</span>Lesson 43 — Kubernetes and managed services</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

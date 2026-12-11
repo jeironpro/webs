@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 35 — Ejercicios: pruebas E2E y de contrato · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 35: Pruebas E2E y de contrato. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="35-e2e-contract-testing" data-doc="exercises">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/35-e2e-contract-testing/exercises/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/35-e2e-contract-testing/exercises/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Pruebas</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 35</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 7 · Pruebas</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 35 — Pruebas E2E y de contrato</h1>
+      <p class="doc__lede">El flujo completo de compra bajo prueba y contratos que no se rompen.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab" href="../../../lessons/35-e2e-contract-testing/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab is-active" href="../../../lessons/35-e2e-contract-testing/exercises/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab" href="../../../lessons/35-e2e-contract-testing/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-ejercicio-1-el-catalogo" href="#ejercicio-1-el-catalogo">Ejercicio 1 — El catálogo</a></li><li><a id="toc-ejercicio-2-la-compra-completa" href="#ejercicio-2-la-compra-completa">Ejercicio 2 — La compra completa</a></li><li><a id="toc-ejercicio-3-el-flaky-cazado" href="#ejercicio-3-el-flaky-cazado">Ejercicio 3 — El flaky, cazado</a></li><li><a id="toc-ejercicio-4-el-contrato" href="#ejercicio-4-el-contrato">Ejercicio 4 — El contrato</a></li><li><a id="toc-ejercicio-5-la-sala-de-maquinas" href="#ejercicio-5-la-sala-de-maquinas">Ejercicio 5 — La sala de máquinas</a></li><li><a id="toc-entrega" href="#entrega">Entrega</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p>La cúpula de la pirámide, pequeña y estable. Sin <a href="../../../lessons/35-e2e-contract-testing/solutions/">solutions.md</a> hasta entregar.</p></blockquote>
+<h2 id="ejercicio-1-el-catalogo">Ejercicio 1 — El catálogo</h2>
+<ol><li>Enumera las historias de negocio de TicketFlow y marca las que entran al catálogo E2E (objetivo: ≤ 8 para tu alcance). Para cada una: el flujo HTTP completo y qué dependencia se dobla.</li><li>Las que NO entran: lista 5 casos límite que estuviste tentado a subir a E2E y reasígnalos a su capa real (serializer→unitaria, permisos→integración, etc.).</li><li>Corre <code>pytest -m e2e --collect-only</code>: el catálogo es medible. ¿Cuántos? ¿Cuánto tardaría a 20 s/test?</li></ol>
+<h2 id="ejercicio-2-la-compra-completa">Ejercicio 2 — La compra completa</h2>
+<ol><li>Implementa <code>test_compra_feliz</code> completo (buscar → reservar → pagar → confirmar → ticket) con <code>drenar_cola()</code> y asserts sobre el ESTADO final (reserva CONFIRMED, mailbox 1, asientos VENDIDOS).</li><li>La historia trágica: pago declinado → compensación (32). Asserts: estado COMPENSATED, asiento libre de nuevo, email de fallo, webhook NO enviado (el tercero no cobra una venta fallida).</li><li>La historia de la disputa: dos usuarios, mismo asiento, pagos casi simultáneos → UN CONFIRMED, otro compensado con refund. El test de la garantía que vende el negocio.</li></ol>
+<h2 id="ejercicio-3-el-flaky-cazado">Ejercicio 3 — El flaky, cazado</h2>
+<ol><li>Siembra un flaky a propósito: test que hace <code>time.sleep(1)</code> y luego aserta el estado de la saga (falla en máquinas lentas). Cámbialo a <code>wait_for</code> con deadline 5 s: ¿corre estable 10 veces seguidas? (<code>pytest --count=10</code> o loop).</li><li>El dump de estado: añade al <code>wait_for</code> el dump (estado de la saga, tareas pendientes de la cola eager, últimos 3 eventos del outbox). Rompe el flujo a propósito (el pago no confirma): ¿el dump basta para diagnosticar sin abrir el IDE?</li><li>La cuarentena: define <code>@pytest.mark.flaky</code> (o tu marcador) que en CI re-ejecuta una vez con reporte. La regla: máx 2 tests en cuarentena y issue obligatorio. Escribe la regla en el CONTRIBUTING.md.</li></ol>
+<h2 id="ejercicio-4-el-contrato">Ejercicio 4 — El contrato</h2>
+<ol><li>Escribe <code>CONTRATO_FRONT</code> con las 6 interacciones que el front de TicketFlow usa (listado, detalle, reservar, pagar, estado, cancelar) y el test parametrizado que las valida.</li><li>Rompe el contrato a propósito: cambia <code>total</code> (int) por <code>total</code> (objeto {amount, currency}) en la respuesta. ¿Qué test rojo y en cuántos segundos? Ahora cambia el CONTRATO (el consumidor acepta ambos por un sprint, 14: versión dual) — ¿cómo se escribe esa compatibilidad en el test?</li><li>El contrato del error (26): añade al contrato las reglas problem+json (type, title, status). Test: el 409 de asiento disputado cumple el contrato de errores.</li></ol>
+<h2 id="ejercicio-5-la-sala-de-maquinas">Ejercicio 5 — La sala de máquinas</h2>
+<ol><li>Monta el compose de E2E (app + PG + Redis con healthchecks) y el reset limpio entre tests (truncado + flush Redis DB 15). Mide: ¿cuánto tarda el reset? ¿Y el &quot;reiniciar el mundo&quot; (compose down/up)? La diferencia es la que ahorras ×N tests.</li><li>El fixture de auth (18): <code>comprador_autenticado</code> que crea usuario, saca access token y lo usa en el client. Sin login &quot;manual&quot; en ningún test.</li><li>La métrica de salud: corre el catálogo 20 veces (o usa los runs del CI si ya existe) y calcula el flaky_rate. ¿&lt; 1%? Si no: ¿qué test va a cuarentena y por qué?</li></ol>
+<hr class="prose__hr">
+<h2 id="entrega">Entrega</h2>
+<p>Pega el catálogo, los 3 test de historia (feliz/trágica/disputa), el contrato con el rojo del break y la métrica de flakiness. Después: <strong>Lección 36 — Pruebas de carga (k6)</strong>.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/34-integration-testing/"><span class="lesson-pager__dir">Anterior</span>Lección 34 — Pruebas de integración</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/36-load-testing/"><span class="lesson-pager__dir">Siguiente</span>Lección 36 — Pruebas de carga (k6)</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

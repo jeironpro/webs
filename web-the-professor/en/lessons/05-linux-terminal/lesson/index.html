@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 05 — Linux and the terminal · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 05: Linux and the terminal. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="05-linux-terminal" data-doc="lesson">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/05-linux-terminal/lesson/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/05-linux-terminal/lesson/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Foundations that hold everything up</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 05</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 1 · Foundations that hold everything up</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 05 — Linux and the terminal</h1>
+      <p class="doc__lede">Processes, permissions, logs, environment variables, SSH and scripting to operate your backend.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab is-active" href="../../../../en/lessons/05-linux-terminal/lesson/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab" href="../../../../en/lessons/05-linux-terminal/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab" href="../../../../en/lessons/05-linux-terminal/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-objectives" href="#objectives">Objectives</a></li><li><a id="toc-1-processes-see-them-measure-them-signal-them" href="#1-processes-see-them-measure-them-signal-them">1. Processes: see them, measure them, signal them</a></li><li><a id="toc-2-permissions-and-users-least-privilege" href="#2-permissions-and-users-least-privilege">2. Permissions and users: least privilege</a></li><li><a id="toc-3-logs-finding-the-needle" href="#3-logs-finding-the-needle">3. Logs: finding the needle</a></li><li><a id="toc-4-environment-variables-the-configuration-that-is-not-versio" href="#4-environment-variables-the-configuration-that-is-not-versio">4. Environment variables: the configuration that is not versioned</a></li><li><a id="toc-5-ssh-the-door-to-production" href="#5-ssh-the-door-to-production">5. SSH: the door to production</a></li><li><a id="toc-6-scripting-automate-what-you-do-three-times" href="#6-scripting-automate-what-you-do-three-times">6. Scripting: automate what you do three times</a></li><li><a id="toc-self-assessment-answer-me-in-the-chat" href="#self-assessment-answer-me-in-the-chat">Self-assessment (answer me in the chat)</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p><strong>Stack:</strong> Django + DRF · <strong>Project:</strong> TicketFlow · <strong>OS:</strong> Linux <strong>Status:</strong> Published — taught after Lesson 04 is corrected <strong>Prerequisite:</strong> <a href="../../../../en/lessons/04-data-structures-algorithms/lesson/">Lesson 04 — Data structures</a></p></blockquote>
+<hr class="prose__hr">
+<h2 id="objectives">Objectives</h2>
+<p>By the end of this lesson you will be able to:</p>
+<ol><li>See, understand and operate your server&#x27;s processes (Gunicorn, Celery, Postgres) with <code>ps</code>, <code>top</code>/<code>htop</code> and signals.</li><li>Manage permissions and users with production judgement (principle of least privilege).</li><li>Read logs with <code>journalctl</code>, <code>tail -f</code>, <code>grep</code>, <code>awk</code> and find the error among millions of lines.</li><li>Configure the environment with variables (12-factor preview) without leaking secrets.</li><li>Connect to production over SSH with keys and create secure tunnels for debugging.</li></ol>
+<hr class="prose__hr">
+<h2 id="1-processes-see-them-measure-them-signal-them">1. Processes: see them, measure them, signal them</h2>
+<p>Your TicketFlow in production is several processes: Gunicorn (2-4), Celery (1-4), PostgreSQL, Redis, Nginx. Commands of the craft:</p>
+<figure class="prose__code"><span class="prose__code-lang">bash</span><pre><code><span class="tok-kw">ps</span> aux | <span class="tok-kw">grep</span> gunicorn       <span class="tok-com"># who I am, how much memory (RSS), how much CPU</span>
+<span class="tok-kw">top</span>                          <span class="tok-com"># live; P sorts by CPU, M by memory</span>
+<span class="tok-kw">htop</span>                         <span class="tok-com"># the good top: trees and colors</span>
+<span class="tok-kw">ss</span> <span class="tok-var">-tlnp</span>                     <span class="tok-com"># who listens on which port (the modern &quot;netstat&quot;)</span>
+uptime                       <span class="tok-com"># load average: 1, 5 and 15 minutes</span></code></pre></figure>
+<p>The <strong>load average</strong> reads like this: on a 2 vCPU machine, a load of 2.00 is &quot;just full&quot;, 4.00 is &quot;twice as much work as cores&quot; (processes are waiting). If <code>uptime</code> says a sustained 8.00, your API is slow even though no error appears.</p>
+<p><strong>Signals</strong>: the polite way to talk to a process:</p>
+<div class="prose__table-wrap"><table><thead><tr><th scope="col">Signal</th><th scope="col">What it does</th><th scope="col">Typical use</th></tr></thead><tbody><tr><td>SIGTERM (15)</td><td>graceful shutdown</td><td><code>kill &lt;pid&gt;</code>; Gunicorn finishes in-flight requests</td></tr><tr><td>SIGKILL (9)</td><td>violent shutdown</td><td>last resort; the process never even knows</td></tr><tr><td>SIGHUP (1)</td><td>reload config</td><td>Gunicorn uses it to re-read without dropping the service</td></tr><tr><td>SIGUSR1/2</td><td>app-defined</td><td>rotate Gunicorn logs, debug workers</td></tr></tbody></table></div>
+<blockquote class="prose__note"><p>Key: <code>kill -9</code> is surrender: the process cannot save anything (logs, in-flight transactions). SIGTERM first, then wait; SIGKILL only if it is truly hung. Restarting with <code>systemctl restart gunicorn</code> sends SIGTERM and waits properly — that is why production services live in systemd, not in <code>nohup</code>.</p></blockquote>
+<h2 id="2-permissions-and-users-least-privilege">2. Permissions and users: least privilege</h2>
+<p>Production rule: your app <strong>does not run as root</strong>. Ever.</p>
+<figure class="prose__code"><span class="prose__code-lang">bash</span><pre><code><span class="tok-kw">sudo</span> useradd <span class="tok-var">-r</span> <span class="tok-var">-s</span> /usr/sbin/nologin ticketflow   <span class="tok-com"># system user, no shell</span>
+<span class="tok-kw">sudo</span> <span class="tok-kw">chown</span> <span class="tok-var">-R</span> ticketflow:ticketflow /srv/ticketflow
+<span class="tok-com"># in the systemd service: User=ticketflow</span></code></pre></figure>
+<p>Permissions are 3 groups × 3 bits: <code>rwx</code> for user/group/others. <code>755</code> = me everything, others read and execute. <code>600</code> = only I read/write (for secrets). <code>640</code> for <code>.env</code>: owner reads, group reads, others nothing.</p>
+<figure class="prose__code"><span class="prose__code-lang">bash</span><pre><code><span class="tok-kw">chmod</span> <span class="tok-num">600</span> /srv/ticketflow/.env        <span class="tok-com"># secrets: only the app&#x27;s user</span>
+<span class="tok-kw">chmod</span> <span class="tok-num">750</span> /srv/ticketflow             <span class="tok-com"># nobody else on the system can list your code</span>
+ls <span class="tok-var">-la</span>                                <span class="tok-com"># look who is who before touching</span>
+umask <span class="tok-num">027</span>                             <span class="tok-com"># prudent default permissions</span></code></pre></figure>
+<p>Classic mistakes (and their consequences): <code>.env</code> with 644 (any server user reads your keys); running Gunicorn as root (one RCE in your app = the whole server compromised); <code>chmod -R 777</code> as a &quot;quick fix&quot; (a fix that is itself the vulnerability).</p>
+<h2 id="3-logs-finding-the-needle">3. Logs: finding the needle</h2>
+<p>A healthy server generates millions of lines. The cutting tools:</p>
+<figure class="prose__code"><span class="prose__code-lang">bash</span><pre><code>journalctl <span class="tok-var">-u</span> gunicorn <span class="tok-var">-f</span>                     <span class="tok-com"># follow the service live</span>
+<span class="tok-kw">tail</span> <span class="tok-var">-n</span> <span class="tok-num">100</span> error.log                         <span class="tok-com"># the latest</span>
+<span class="tok-kw">grep</span> <span class="tok-var">-i</span> <span class="tok-str">&quot;error&quot;</span> gunicorn-error.log            <span class="tok-com"># filter</span>
+<span class="tok-kw">grep</span> <span class="tok-var">-i</span> error gunicorn-error.log | <span class="tok-kw">awk</span> <span class="tok-str">&#x27;{print $1}&#x27;</span> | <span class="tok-kw">sort</span> | <span class="tok-kw">uniq</span> <span class="tok-var">-c</span> | <span class="tok-kw">sort</span> <span class="tok-var">-rn</span> | <span class="tok-kw">head</span></code></pre></figure>
+<p>The pipeline above is <strong>the</strong> diagnostic command: it counts errors grouped by the first column, sorted most-first. With it you know whether you have one error repeated 5000 times (a bug) or 5000 different errors (a storm).</p>
+<p>What a useful log line contains (we formalize it in Lesson 45):</p>
+<figure class="prose__code"><pre><code>2026-09-28T10:14:22Z INFO [req_id=ab12cd] POST /api/reservations/ 201 45ms user=1042</code></pre></figure>
+<p>Level, UTC timestamp, <strong>correlation id</strong>, action, result, duration, actor. Without <code>req_id</code>, debugging a multi-service incident is divination.</p>
+<p>And the retention rule: logs rotate (<code>logrotate</code>, journald with size limits) or they fill the disk — and a full disk is the #2 way to go down (the #1 is the DB growing without control; you will see it in Module 2).</p>
+<h2 id="4-environment-variables-the-configuration-that-is-not-versio">4. Environment variables: the configuration that is not versioned</h2>
+<p>Keys, passwords and per-environment settings live in the environment, not in the code (12-factor: full Lesson 27):</p>
+<figure class="prose__code"><span class="prose__code-lang">bash</span><pre><code><span class="tok-com"># .env (outside Git: .gitignore already does it since Lesson 00)</span>
+DEBUG=<span class="tok-num">0</span>
+SECRET_KEY=...
+DATABASE_URL=postgres://ticketflow:...@localhost/ticketflow
+CELERY_BROKER_URL=redis://localhost:<span class="tok-num">6379</span>/<span class="tok-num">0</span>
+
+<span class="tok-com"># load them in your dev shell</span>
+<span class="tok-kw">set</span> <span class="tok-var">-a</span>; <span class="tok-kw">source</span> .env; <span class="tok-kw">set</span> +a</code></pre></figure>
+<p>In Python: <code>os.environ[&quot;SECRET_KEY&quot;]</code> (and with <code>django-environ</code> or <code>pydantic-settings</code>, validated at boot). Two hard rules:</p>
+<ol><li>A versioned <code>.env.example</code> with <strong>all</strong> the names and <strong>no</strong> real values. Whoever joins the project copies, fills in and works.</li><li>Secrets never go into logs or tracebacks: <code>DEBUG=1</code> in production prints your configuration to the world (that is why <code>DEBUG=0</code> is the first check of any audit).</li></ol>
+<h2 id="5-ssh-the-door-to-production">5. SSH: the door to production</h2>
+<p>Key-based access, never passwords:</p>
+<figure class="prose__code"><span class="prose__code-lang">bash</span><pre><code><span class="tok-kw">ssh</span>-keygen <span class="tok-var">-t</span> ed25519 <span class="tok-var">-C</span> <span class="tok-str">&quot;you@email&quot;</span>          <span class="tok-com"># one key per machine (or per project)</span>
+<span class="tok-kw">ssh</span>-copy-id user@ticketflow.app            <span class="tok-com"># install the public key on the server</span>
+<span class="tok-kw">ssh</span> <span class="tok-var">-i</span> ~/.<span class="tok-kw">ssh</span>/ed25519 user@ticketflow.app</code></pre></figure>
+<p><code>~/.ssh/config</code> so you don&#x27;t have to type:</p>
+<figure class="prose__code"><span class="prose__code-lang">text</span><pre><code>Host prod
+    HostName ticketflow.app
+    User deploy
+    IdentityFile ~/.ssh/ed25519</code></pre></figure>
+<p>And the two tricks that change your backend life:</p>
+<figure class="prose__code"><span class="prose__code-lang">bash</span><pre><code><span class="tok-com"># Tunnel: the production DB on your localhost (read-only, with your app user)</span>
+<span class="tok-kw">ssh</span> <span class="tok-var">-L</span> <span class="tok-num">5433</span>:localhost:<span class="tok-num">5432</span> prod
+<span class="tok-com"># now: psql -h localhost -p 5433 -U ticketflow ticketflow</span>
+
+<span class="tok-com"># Execute without opening an interactive shell (for deployment scripts)</span>
+<span class="tok-kw">ssh</span> prod <span class="tok-str">&quot;systemctl status gunicorn --no-pager&quot;</span></code></pre></figure>
+<blockquote class="prose__note"><p>Key: the tunnel is for debugging with permission; production data access is governed by GDPR and company policy (Lesson 56). Less access than you need, and always auditable.</p></blockquote>
+<h2 id="6-scripting-automate-what-you-do-three-times">6. Scripting: automate what you do three times</h2>
+<p>Everything above combines into small, readable scripts. A real example: checking TicketFlow&#x27;s full health:</p>
+<figure class="prose__code"><span class="prose__code-lang">bash</span><pre><code><span class="tok-com">#!/usr/bin/env bash</span>
+<span class="tok-com"># healthcheck.sh — TicketFlow health in 4 checks</span>
+<span class="tok-kw">set</span> <span class="tok-var">-euo</span> pipefail                       <span class="tok-com"># fail fast, mandatory variables, strict pipes</span>
+
+<span class="tok-kw">for</span> url <span class="tok-kw">in</span> <span class="tok-str">&quot;http://127.0.0.1:8000/api/health/&quot;</span> <span class="tok-str">&quot;http://127.0.0.1:8000/api/events/&quot;</span>; <span class="tok-kw">do</span>
+  code=$(<span class="tok-kw">curl</span> <span class="tok-var">-s</span> <span class="tok-var">-o</span> /dev/null <span class="tok-var">-w</span> <span class="tok-str">&quot;%{http_code}&quot;</span> <span class="tok-str">&quot;$url&quot;</span>)
+  <span class="tok-kw">if</span> [[ <span class="tok-str">&quot;$code&quot;</span> != <span class="tok-num">200</span> ]]; <span class="tok-kw">then</span>
+    <span class="tok-kw">echo</span> <span class="tok-str">&quot;FAIL $url -&gt; $code&quot;</span> &gt;&amp;<span class="tok-num">2</span>
+    exit <span class="tok-num">1</span>
+  <span class="tok-kw">fi</span>
+<span class="tok-kw">done</span>
+<span class="tok-kw">systemctl</span> is-active <span class="tok-var">--quiet</span> gunicorn celery
+<span class="tok-kw">echo</span> <span class="tok-str">&quot;OK: web and workers alive&quot;</span></code></pre></figure>
+<p>The minimum bash that avoids 90% of the scares: <code>set -euo pipefail</code> (exit on the first error), quotes on every variable (<code>&quot;$var&quot;</code>), and <code>[[ ]]</code> instead of <code>[ ]</code>. And the rule of the craft: if you have done it by hand three times, it is a script; if a cron runs it, it is a job with logs and alerting (Lesson 31).</p>
+<hr class="prose__hr">
+<h2 id="self-assessment-answer-me-in-the-chat">Self-assessment (answer me in the chat)</h2>
+<ol><li>Why <code>systemctl restart gunicorn</code> and not <code>kill -9</code> on the workers? What is lost with SIGKILL?</li><li>Your <code>/srv/ticketflow/.env</code> has 644 permissions and the server has 5 users. What concrete risks exist and how do you close them?</li><li>The pipeline <code>grep... | awk | sort | uniq -c | sort -rn | head</code>: explain each link and which question it answers in an incident.</li><li>Why is <code>DEBUG=1</code> in production the first finding of any audit? What exactly leaks?</li><li>Design TicketFlow&#x27;s minimal <code>deploy.sh</code>: pull, install deps, migrate, collect static, reload services. Which order did you choose and why does &quot;migrate&quot; come before reloading?</li></ol>
+<p>Continue with the <a href="../../../../en/lessons/05-linux-terminal/exercises/">exercises</a>. The <a href="../../../../en/lessons/05-linux-terminal/solutions/">solutions</a> only after trying it yourself.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/04-data-structures-algorithms/"><span class="lesson-pager__dir">Previous</span>Lesson 04 — Data structures and algorithms</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/06-professional-git/"><span class="lesson-pager__dir">Next</span>Lesson 06 — Professional Git</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

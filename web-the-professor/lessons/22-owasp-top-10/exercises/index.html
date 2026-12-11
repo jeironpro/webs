@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 22 — Ejercicios: OWASP Top 10 · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 22: OWASP Top 10. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="22-owasp-top-10" data-doc="exercises">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/22-owasp-top-10/exercises/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/22-owasp-top-10/exercises/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Autenticación y seguridad</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 22</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 4 · Autenticación y seguridad</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 22 — OWASP Top 10</h1>
+      <p class="doc__lede">Inyección SQL, XSS, CSRF, SSRF y control de acceso roto — con ejemplos reales.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab" href="../../../lessons/22-owasp-top-10/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab is-active" href="../../../lessons/22-owasp-top-10/exercises/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab" href="../../../lessons/22-owasp-top-10/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-ejercicio-1-sqli-el-f-string-que-arde" href="#ejercicio-1-sqli-el-f-string-que-arde">Ejercicio 1 — SQLi: el f-string que arde</a></li><li><a id="toc-ejercicio-2-xss-del-json-al-dom" href="#ejercicio-2-xss-del-json-al-dom">Ejercicio 2 — XSS: del JSON al DOM</a></li><li><a id="toc-ejercicio-3-ssrf-el-guard" href="#ejercicio-3-ssrf-el-guard">Ejercicio 3 — SSRF: el guard</a></li><li><a id="toc-ejercicio-4-check-deploy-y-el-browseable-api" href="#ejercicio-4-check-deploy-y-el-browseable-api">Ejercicio 4 — check --deploy y el browseable API</a></li><li><a id="toc-ejercicio-5-componentes-y-dependencias" href="#ejercicio-5-componentes-y-dependencias">Ejercicio 5 — Componentes y dependencias</a></li><li><a id="toc-ejercicio-11-los-tres-del-11-cazados" href="#ejercicio-11-los-tres-del-11-cazados">Ejercicio 11 — Los tres del §11, cazados</a></li><li><a id="toc-ejercicio-12-security-txt-y-el-runbook" href="#ejercicio-12-security-txt-y-el-runbook">Ejercicio 12 — security.txt y el runbook</a></li><li><a id="toc-entrega" href="#entrega">Entrega</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p>Entorno local, ataques contra TU app. No mires <a href="../../../lessons/22-owasp-top-10/solutions/">solutions.md</a> hasta entregar.</p></blockquote>
+<h2 id="ejercicio-1-sqli-el-f-string-que-arde">Ejercicio 1 — SQLi: el f-string que arde</h2>
+<ol><li>Escribe (solo en un branch de prueba, para aprender) una vista que filtre eventos con cursor + f-string: <code>f&quot;... WHERE title LIKE &#x27;%{q}%&#x27;&quot;</code>. Ejecuta con <code>q = &quot;x&#x27; OR &#x27;1&#x27;=&#x27;1&quot;</code>. ¿Qué devolvió? Y con <code>q = &quot;x&#x27;; DROP TABLE events_reservation; --&quot;</code> (en una BD de prueba desechable).</li><li>Reescríbelo con parámetros <code>%s</code>: repite los payloads. ¿Qué sale ahora?</li><li>Tu <code>available_seats</code> usa el ORM: demuestra con un input tipo payload (<code>&quot;&#x27;; DROP --</code> como <code>row</code> de asiento) que nada explota — el ORM parametrizó.</li></ol>
+<h2 id="ejercicio-2-xss-del-json-al-dom">Ejercicio 2 — XSS: del JSON al DOM</h2>
+<ol><li>Crea un evento cuyo título sea <code>&lt;img src=x onerror=alert(&#x27;xss&#x27;)&gt;</code>. Consúmelo desde una mini-página HTML con fetch + <code>innerHTML</code>: ¿se ejecuta? (es el riesgo del FRONTEND, no de tu API).</li><li>Cambia a <code>textContent</code> (o el escape del framework): ¿se ejecuta? Registra la regla para tu equipo frontend: &quot;el HTML de usuario jamás va por innerHTML; si hay HTML rico legítimo: sanitizar con DOMPurify server-side o al render&quot;.</li><li>Cabeceras CSP básicas en tu response (o Nginx): <code>Content-Security-Policy: default-src &#x27;self&#x27;</code> — ¿qué bloquea esto del escenario anterior como segunda capa?</li></ol>
+<h2 id="ejercicio-3-ssrf-el-guard">Ejercicio 3 — SSRF: el guard</h2>
+<ol><li>Añade (branch de prueba) un endpoint <code>POST /api/tools/fetch/ {&quot;url&quot;:...}</code> que devuelve el título de la URL. Atácalo: <code>http://localhost:6379/</code> y <code>http://169.254.169.254/latest/meta-data/</code> (local no tiene metadata real, pero la técnica es la del ataque a nube).</li><li>Implementa el guard: esquema http/https only, resolve con <code>socket.getaddrinfo</code> y rechaza IPs privadas/loopback/link-local (bloquear el rango 169.254.0.0/16, 127.0.0.0/8, 10/8, 172.16/12, 192.168/16), y whitelist de dominios si el caso lo permite.</li><li>¿Por qué la resolución DNS debe hacerse ANTES del fetch y contra la IP a la que conectarás (DNS rebinding)?</li></ol>
+<h2 id="ejercicio-4-check-deploy-y-el-browseable-api">Ejercicio 4 — check --deploy y el browseable API</h2>
+<ol><li>Corre <code>python manage.py check --deploy</code>: lista los warnings que te da hoy.</li><li>Configura el bloque de settings seguro de la lección (HSTS, cookies seguras, nosniff, referrer, X-Frame-Options DENY) y vuelve a correr: ¿queda verde?</li><li>Apaga el browseable API en producción (<code>DEFAULT_RENDERER_CLASSES</code> solo JSON) y justifica qué exponía.</li></ol>
+<h2 id="ejercicio-5-componentes-y-dependencias">Ejercicio 5 — Componentes y dependencias</h2>
+<ol><li><code>pip install pip-audit</code> y corre <code>pip-audit</code> sobre tu requirements: ¿cuántas vulnerabilidades conocidas hay en tus versiones? Anota las 2 más graves.</li><li>Fija versiones exactas (<code>==</code>) en requirements y añade pip-audit a tu &quot;pipeline local&quot; (script). ¿Por qué el pinning + audit es la pareja mínima de A06?</li></ol>
+<h2 id="ejercicio-11-los-tres-del-11-cazados">Ejercicio 11 — Los tres del §11, cazados</h2>
+<ol><li>Mass assignment: crea el endpoint vulnerable a propósito (<code>fields = &quot;__all__&quot;</code> en el serializer de perfil) y demuéstralo: PATCH del perfil con <code>&quot;is_staff&quot;: true</code> → ¿el usuario se auto-escaló? Fix: serializer explícito + test de regresión que envía el campo y verifica que no llegó.</li><li>Timing: compara <code>secret == adivinanza</code> vs <code>hmac.compare_digest</code> con 1000 mediciones (el timeit del 37): ¿la diferencia de tiempo revela caracteres correctos en la primera? Pega los números.</li><li>Dependencias: introduce un typo en una dependencia de test (<code>pip install requets</code> en un venv de laboratorio): ¿qué instala? Después: pinnea tus dependencias con hashes (<code>pip-compile --generate-hashes</code>) y corre <code>pip-audit</code> — el reporte del 41.</li></ol>
+<h2 id="ejercicio-12-security-txt-y-el-runbook">Ejercicio 12 — security.txt y el runbook</h2>
+<ol><li>Escribe tu <code>/.well-known/security.txt</code> (contacto, expiración, política de divulgación, encriptación para reportes) y el test que verifica que existe y expira a futuro.</li><li>El runbook del hallazgo (§12) aplicado a una vulnerabilidad simulada (&quot;reporte externo: el endpoint de eventos filtra emails en el listado de reservas&quot;): los 5 pasos con comandos reales (¿cómo contienes? ¿qué test de regresión? ¿notificas?). Máx 1 página (48).</li><li>La pregunta raíz del postmortem: ¿qué PIEZA del curso (review del 50, pipeline del 41, tests del 34) habría cazado ese filtrado? Si la respuesta es &quot;ninguna&quot;: esa es la acción P1.</li></ol>
+<hr class="prose__hr">
+<h2 id="entrega">Entrega</h2>
+<p>Pega outputs de los ataques (¡en tu entorno!) y los guards implementados. Después: <strong>Lección 23 — Secretos, rate limiting y RGPD</strong>.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/21-authorization/"><span class="lesson-pager__dir">Anterior</span>Lección 21 — Autorización</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/23-secrets-gdpr/"><span class="lesson-pager__dir">Siguiente</span>Lección 23 — Secretos, rate limiting y RGPD</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

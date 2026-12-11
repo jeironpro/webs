@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 48 — Ejercicios: documentación y ADRs · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 48: Documentación y ADRs. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="48-documentation-adrs" data-doc="exercises">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/48-documentation-adrs/exercises/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/48-documentation-adrs/exercises/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Habilidades no técnicas</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 48</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 11 · Habilidades no técnicas</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 48 — Documentación y ADRs</h1>
+      <p class="doc__lede">Registrar decisiones de diseño para que nadie (ni tú) tenga que adivinar.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab" href="../../../lessons/48-documentation-adrs/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab is-active" href="../../../lessons/48-documentation-adrs/exercises/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab" href="../../../lessons/48-documentation-adrs/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-ejercicio-1-el-mapa-de-docs" href="#ejercicio-1-el-mapa-de-docs">Ejercicio 1 — El mapa de docs</a></li><li><a id="toc-ejercicio-2-los-adrs-del-curso" href="#ejercicio-2-los-adrs-del-curso">Ejercicio 2 — Los ADRs del curso</a></li><li><a id="toc-ejercicio-3-la-referencia-viva" href="#ejercicio-3-la-referencia-viva">Ejercicio 3 — La referencia viva</a></li><li><a id="toc-ejercicio-4-la-caducidad" href="#ejercicio-4-la-caducidad">Ejercicio 4 — La caducidad</a></li><li><a id="toc-ejercicio-5-el-onboarding" href="#ejercicio-5-el-onboarding">Ejercicio 5 — El onboarding</a></li><li><a id="toc-entrega" href="#entrega">Entrega</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p>La memoria del proyecto, escrita. Sin <a href="../../../lessons/48-documentation-adrs/solutions/">solutions.md</a> hasta entregar.</p></blockquote>
+<h2 id="ejercicio-1-el-mapa-de-docs">Ejercicio 1 — El mapa de docs</h2>
+<ol><li>Audita TU documentación actual: ¿qué formato tiene cada doc (tutorial/how-to/referencia/explicación)? ¿Cuál mezcla todo en un README de 500 líneas?</li><li>Reorganiza (o diseña) el <code>docs/</code> con la estructura del §1: los 4 directorios, 2 docs mínimos por directorio (el how-to &quot;nuevo-endpoint&quot; y la referencia de eventos son obligatorios).</li><li>El test del lector: para cada doc nuevo escribe en la PR la pregunta del lector que responde (&quot;¿cómo hago X?&quot;). Si un doc responde a 3 preguntas: divídelo.</li></ol>
+<h2 id="ejercicio-2-los-adrs-del-curso">Ejercicio 2 — Los ADRs del curso</h2>
+<ol><li>Escribe los 3 ADRs que más te hayan marcado del índice (§3) en el formato completo (contexto con números, decisión, consecuencias +/−, trigger de revisión, Supersede si aplica).</li><li>El índice: crea <code>docs/adr/README.md</code> con la tabla de decisiones del curso (las 12 del §3 + las tuyas) — cada fila enlaza al ADR y a la lección que lo originó.</li><li>La cadena de Supersede: simula el cambio de decisión (¿Kafka por volumen ×10?): escribe el ADR-0018 que reemplaza al 0011 (contexto nuevo, decisión nueva, el enlace al viejo con su estado &quot;superseded&quot;). ¿Qué pasa con el viejo (¿se borra? ¿se edita? la respuesta está en el §2).</li></ol>
+<h2 id="ejercicio-3-la-referencia-viva">Ejercicio 3 — La referencia viva</h2>
+<ol><li>La referencia de eventos del 45: conviértela en la fuente de verdad documentada (tabla evento/claves/nivel/emisor) y añade el test que la valida: el catálogo de eventos del código y el doc deben coincidir (test que lee ambos y falla si divergen — el doc-enlazado-al-código del §4).</li><li>La API: verifica que la referencia de la 15 (drf-spectacular) se regenera en el pipeline del 41 y que el doc enlaza al schema generado (jamás copiado a mano).</li><li>El settings del 27: la referencia de variables de entorno generada DESDE el settings (el.env.example como fuente) — ¿cómo evitas que el doc y el código diverjan? Implementa el mecanismo (test o generación).</li></ol>
+<h2 id="ejercicio-4-la-caducidad">Ejercicio 4 — La caducidad</h2>
+<ol><li>Añade la cabecera de revisión a TODOS tus docs (<code>Última revisión</code>, dueño) y la tarea trimestral del 31 (o el check del CI: el doc sin revisión en 6 meses marca warning en el build — implementable con un script de 20 líneas).</li><li>El doc-enlazado-al-código: elige 2 afirmaciones de tus docs que PUEDEN ser tests (&quot;los listados no traen total&quot; del 39, &quot;la disponibilidad no se cachea en checkout&quot; del 38) y crea los tests que las guardan. El doc queda enlazado al test por nombre.</li><li>El README del repo: reescríbelo con la matriz de Diátaxis: 30 líneas máximo con los 4 enlaces (onboarding, howtos, referencia, ADRs) — la puerta, no la casa.</li></ol>
+<h2 id="ejercicio-5-el-onboarding">Ejercicio 5 — El onboarding</h2>
+<ol><li>Escribe el <code>docs/onboarding.md</code> (tutorial del día 1): clonar → compose del 40 → seed → el primer test en verde → el tour de los ADRs. El test del tutorial: ¿un compañero (o tú en máquina limpia) termina el día 1 con el sistema corriendo y un PR hecho?</li><li>La prueba real: sigue TU onboarding en un entorno limpio (o simúlalo paso a paso): ¿cuántos pasos faltaban? Arregla el doc con lo que descubriste (el doc que no se prueba es ficción).</li><li>El cierre del módulo: la lista de &quot;las 5 documentaciones que más te sirvieron del curso&quot; (¿el runbook del 47? ¿el ADR del 43? ¿el.env.example del 27?) — la regla personal de qué documentas primero cuando el tiempo aprieta.</li></ol>
+<hr class="prose__hr">
+<h2 id="entrega">Entrega</h2>
+<p>Pega la estructura de docs/, 3 ADRs completos, el test doc↔código y el onboarding probado. Después: <strong>Lección 49 — Estimar y dividir problemas</strong>.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/47-debugging-production/"><span class="lesson-pager__dir">Anterior</span>Lección 47 — Depurar en producción</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/49-estimation-decomposition/"><span class="lesson-pager__dir">Siguiente</span>Lección 49 — Estimar y dividir problemas</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

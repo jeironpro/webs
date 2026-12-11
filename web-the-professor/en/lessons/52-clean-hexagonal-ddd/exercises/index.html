@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 52 — Exercises: Clean/Hexagonal and DDD · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 52: Clean/Hexagonal and DDD applied. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="52-clean-hexagonal-ddd" data-doc="exercises">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/52-clean-hexagonal-ddd/exercises/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/52-clean-hexagonal-ddd/exercises/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Enterprise level (capstone)</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 52</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 12 · Enterprise level (capstone)</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 52 — Clean/Hexagonal and DDD applied</h1>
+      <p class="doc__lede">The TicketFlow domain at the center and infrastructure at the edge.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab" href="../../../../en/lessons/52-clean-hexagonal-ddd/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab is-active" href="../../../../en/lessons/52-clean-hexagonal-ddd/exercises/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab" href="../../../../en/lessons/52-clean-hexagonal-ddd/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-exercise-1-the-hexagonal-audit" href="#exercise-1-the-hexagonal-audit">Exercise 1 — The hexagonal audit</a></li><li><a id="toc-exercise-2-the-value-objects" href="#exercise-2-the-value-objects">Exercise 2 — The value objects</a></li><li><a id="toc-exercise-3-the-reservation-aggregate" href="#exercise-3-the-reservation-aggregate">Exercise 3 — The Reservation aggregate</a></li><li><a id="toc-exercise-4-the-ddd-decision" href="#exercise-4-the-ddd-decision">Exercise 4 — The DDD decision</a></li><li><a id="toc-exercise-5-the-ubiquitous-language" href="#exercise-5-the-ubiquitous-language">Exercise 5 — The ubiquitous language</a></li><li><a id="toc-submit" href="#submit">Submit</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p>TicketFlow&#x27;s pure domain, with the cost in view. No <a href="../../../../en/lessons/52-clean-hexagonal-ddd/solutions/">solutions.md</a> before submitting.</p></blockquote>
+<h2 id="exercise-1-the-hexagonal-audit">Exercise 1 — The hexagonal audit</h2>
+<ol><li>Draw (ASCII) your current architecture with the hexagonal rings: domain / application / ports / adapters. Which arrow points OUTWARD from the domain (the Model in the service? settings imported in services?).</li><li>The ports: list your repo&#x27;s Protocols (Clock, Gateway, Repos...): are any ports missing (email? 23&#x27;s rate limiter?)? Add the missing one and 33&#x27;s fake implementation.</li><li>The arrows rule: <code>grep -rn &quot;import.*models&quot; services/</code> and <code>grep -rn &quot;from django&quot; domain/</code> — the second must be empty after the course. The first: decide what stays (00b&#x27;s active-record pattern?) and document it.</li></ol>
+<h2 id="exercise-2-the-value-objects">Exercise 2 — The value objects</h2>
+<ol><li>Implement <code>Money</code> and <code>SeatRef</code> (§2) with their invariants and the pure unit test (no Django, 33): the different currency raises, the invalid seat raises, the correct sum.</li><li>The missing business VO: <code>Percentage</code> (the org&#x27;s commission, 0-30% with validation) or <code>TimeRange</code> (the event with start&lt;end). Implement the one you use and migrate ONE service to it.</li><li>The VOs&#x27; cost: measure the impact on 25&#x27;s serializer: does the DTO accept Money or convert it? Where does the conversion live (the mapper? the serializer?) and why NOT in the domain?</li></ol>
+<h2 id="exercise-3-the-reservation-aggregate">Exercise 3 — The Reservation aggregate</h2>
+<ol><li>Extract <code>Reservation</code> to the pure domain (§3): 00b&#x27;s state machine in the class, <code>confirmar()</code>/<code>expirar()</code>/<code>cancelar(motivo)</code> with the transitions as methods, no Django.</li><li>The bidirectional mapper (adapters/mappers.py) and 25&#x27;s repository adjusted: <code>get()</code> returns DOMAIN (with the seats loaded: the full aggregate), <code>save()</code> persists from the domain. What happened to lazy-loading? Is the repo&#x27;s <code>prefetch_related</code> now mandatory? Document the consequence.</li><li>The domain test: the aggregate&#x27;s unit suite runs WITHOUT a DB: <code>pytest tests/unit/domain -q</code> in &lt;1 s. How many tests did you migrate from integration to pure unit? Which ones STAY in integration (the lock? the outbox?)?</li></ol>
+<h2 id="exercise-4-the-ddd-decision">Exercise 4 — The DDD decision</h2>
+<ol><li>Write the ADR &quot;Partial DDD in TicketFlow&quot; (48): what it extracts (VOs, the Reservation aggregate), what stays (CRUD in the ORM), the measured cost (the mappers, the weeks), and full DDD&#x27;s trigger (53&#x27;s second service? the rules &gt; N?).</li><li>The counterfactual: estimate (49) FULL DDD for your repo: how many weeks? What would it really gain? Which lines of 51&#x27;s model would pay that bill? The honest answer: is it worth it TODAY or not?</li><li>The border with 53: which modules of the modular monolith would be the &quot;bounded contexts&quot; (tickets vs payments vs events?)? Draw the context map with its own language (the ubiquitous per context): does &quot;reserva&quot; mean the same in payments as in tickets?</li></ol>
+<h2 id="exercise-5-the-ubiquitous-language">Exercise 5 — The ubiquitous language</h2>
+<ol><li>The language audit: list the names in your code that do NOT speak the business (<code>XDataModel</code>? <code>process_stuff</code>?) and rename them to the domain&#x27;s language. The test: the business owner (51: the pitch) reads your classes&#x27; names and understands half of them — do they?</li><li>The Anti-corruption layer: the gateway&#x27;s payload (or 17&#x27;s webhook): where does <code>settled</code> get translated to <code>PaymentSucceeded</code>? If the foreign vocabulary reached the domain (an <code>if status == &quot;settled&quot;</code> in services?), move it to the adapter.</li><li>The glossary: create <code>docs/reference/lenguaje.md</code> with the domain&#x27;s 15 words (reserva, expira, confirma, tarjeta regalo, comisión...) and their exact ONE-line definition — the vocabulary shared between the business and the repo (48&#x27;s doc that 51 promised).</li></ol>
+<hr class="prose__hr">
+<h2 id="submit">Submit</h2>
+<p>Paste the hexagonal ring, the VOs with tests, the Django-free aggregate with its mapper and the partial-DDD ADR. Next: <strong>Lesson 53 — Modular monolith vs microservices</strong>.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/51-understanding-the-business/"><span class="lesson-pager__dir">Previous</span>Lesson 51 — Understanding the business</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/53-modular-monolith-microservices/"><span class="lesson-pager__dir">Next</span>Lesson 53 — Modular monolith vs microservices</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 04 — Data structures and algorithms · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 04: Data structures and algorithms. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="04-data-structures-algorithms" data-doc="lesson">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/04-data-structures-algorithms/lesson/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/04-data-structures-algorithms/lesson/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Foundations that hold everything up</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 04</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 1 · Foundations that hold everything up</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 04 — Data structures and algorithms</h1>
+      <p class="doc__lede">Complexity and performance with intent: which structure survives the sales peak and which one sinks.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab is-active" href="../../../../en/lessons/04-data-structures-algorithms/lesson/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab" href="../../../../en/lessons/04-data-structures-algorithms/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab" href="../../../../en/lessons/04-data-structures-algorithms/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-objectives" href="#objectives">Objectives</a></li><li><a id="toc-1-big-o-without-panic-and-without-fanaticism" href="#1-big-o-without-panic-and-without-fanaticism">1. Big-O without panic (and without fanaticism)</a></li><li><a id="toc-2-the-python-structures-you-will-use-every-week" href="#2-the-python-structures-you-will-use-every-week">2. The Python structures you will use every week</a></li><li><a id="toc-3-choosing-structures-ticketflow-s-real-problems" href="#3-choosing-structures-ticketflow-s-real-problems">3. Choosing structures: TicketFlow&amp;#x27;s real problems</a></li><li><a id="toc-4-complexity-hiding-in-normal-code" href="#4-complexity-hiding-in-normal-code">4. Complexity hiding in &amp;quot;normal&amp;quot; code</a></li><li><a id="toc-5-concrete-algorithms-you-will-actually-know-by-heart" href="#5-concrete-algorithms-you-will-actually-know-by-heart">5. Concrete algorithms you will actually know by heart</a></li><li><a id="toc-self-assessment-answer-me-in-the-chat" href="#self-assessment-answer-me-in-the-chat">Self-assessment (answer me in the chat)</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p><strong>Stack:</strong> Django + DRF · <strong>Project:</strong> TicketFlow <strong>Status:</strong> Published — taught after Lesson 03 is corrected <strong>Prerequisite:</strong> <a href="../../../../en/lessons/03-concurrency-async/lesson/">Lesson 03 — Concurrency</a></p></blockquote>
+<hr class="prose__hr">
+<h2 id="objectives">Objectives</h2>
+<p>By the end of this lesson you will be able to:</p>
+<ol><li>Analyze an algorithm&#x27;s cost with Big-O and, more importantly, know when Big-O does not matter.</li><li>Choose the right data structure for each domain problem (cart, availability, seat map).</li><li>Recognize the hidden costs of Python&#x27;s collections (lists, sets, dicts, <code>defaultdict</code>, <code>Counter</code>).</li><li>Translate in-memory structures into database indexes — and understand why Lesson 09 is this lesson&#x27;s natural continuation.</li></ol>
+<hr class="prose__hr">
+<h2 id="1-big-o-without-panic-and-without-fanaticism">1. Big-O without panic (and without fanaticism)</h2>
+<p>Big-O describes how cost <strong>grows</strong> as the input grows. The orders you will use:</p>
+<div class="prose__table-wrap"><table><thead><tr><th scope="col">Notation</th><th scope="col">Name</th><th scope="col">A real example</th></tr></thead><tbody><tr><td>O(1)</td><td>constant</td><td>dict/list access by key/index</td></tr><tr><td>O(log n)</td><td>logarithmic</td><td>binary search; B-tree index</td></tr><tr><td>O(n)</td><td>linear</td><td>walking the day&#x27;s event listing</td></tr><tr><td>O(n log n)</td><td>linearithmic</td><td>sorting the sales ranking</td></tr><tr><td>O(n²)</td><td>quadratic</td><td>comparing every seat against every reservation</td></tr><tr><td>O(2^n)</td><td>exponential</td><td>seat subsets; ignore except crypto/combinatorics</td></tr></tbody></table></div>
+<p>Two uncomfortable truths juniors don&#x27;t know:</p>
+<ol><li><strong>Big-O does not tell you the real time.</strong> An O(n) with n=50 can beat an O(1) that makes a DB query. The constant matters until n is large; and in backend, &quot;large&quot; is usually n&gt;10,000.</li><li><strong>Your bottleneck is almost never the algorithm: it is the I/O.</strong> An in-memory O(n²) with n=1000 is milliseconds; an O(n) making 1000 DB queries is seconds. The O(N+1) (Lesson 09) is API killer number one, and its full name is &quot;n+1 round trips over the network&quot;.</li></ol>
+<blockquote class="prose__note"><p>Key: measure first (Lesson 37), then optimize the right algorithm. But <strong>choose the right structure from day one</strong>, because that decision doesn&#x27;t show up in the profiler: it shows up in the code&#x27;s readability.</p></blockquote>
+<h2 id="2-the-python-structures-you-will-use-every-week">2. The Python structures you will use every week</h2>
+<div class="prose__table-wrap"><table><thead><tr><th scope="col">Structure</th><th scope="col">Access cost</th><th scope="col">Use it for</th></tr></thead><tbody><tr><td><code>list</code></td><td>O(1) by index, O(n) to search</td><td>ordered sequences, in-memory pagination</td></tr><tr><td><code>dict</code></td><td>O(1) average</td><td>key→value index (user_id → cart)</td></tr><tr><td><code>set</code></td><td>O(1) average</td><td>membership; deduplication; differences</td></tr><tr><td><code>deque</code></td><td>O(1) at both ends</td><td>FIFO queues; capped history</td></tr><tr><td><code>heapq</code></td><td>O(log n) push/pop</td><td>top-K; priorities (nearest expirations)</td></tr><tr><td><code>defaultdict(list)</code></td><td>O(1)</td><td>grouping (seats by section)</td></tr><tr><td><code>Counter</code></td><td>O(1)</td><td>counting (sales by ticket type)</td></tr></tbody></table></div>
+<p>Costs that surprise everyone:</p>
+<ul><li><code>x in lista</code> is O(n); <code>x in set</code> is O(1) average. <strong>The most common junior-backend performance bug is searching inside lists within loops.</strong></li><li>Concatenating strings with <code>+=</code> in a loop is O(n²) worst case; <code>&#x27;&#x27;.join(pieces)</code> is O(n).</li><li><code>list.pop(0)</code> is O(n); <code>deque.popleft()</code> is O(1). A growing queue is a deque, not a list.</li><li>Copying large lists inside loops is a silent memory killer.</li></ul>
+<h2 id="3-choosing-structures-ticketflow-s-real-problems">3. Choosing structures: TicketFlow&#x27;s real problems</h2>
+<h3 id="problem-a-is-this-set-of-seats-free-shopping-cart">Problem A — &quot;Is this set of seats free?&quot; (shopping cart)</h3>
+<p>The user selects <code>[A-12, B-3, C-9]</code> and you want to know whether ALL of them are free before reserving.</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-com"># O(k · n): for each chosen seat (k), search the free list (n)</span>
+<span class="tok-kw">for</span> seat <span class="tok-kw">in</span> requested_seats:
+    <span class="tok-kw">if</span> seat <span class="tok-kw">not</span> <span class="tok-kw">in</span> available_list:   <span class="tok-com"># O(n) per iteration → O(k·n)</span>
+        <span class="tok-kw">return</span> conflict(seat)
+
+<span class="tok-com"># O(k): turn the free seats into a set once, ask k times at O(1)</span>
+available_set = set(available_seats)          <span class="tok-com"># O(n)</span>
+missing = [s <span class="tok-kw">for</span> s <span class="tok-kw">in</span> requested_seats <span class="tok-kw">if</span> s <span class="tok-kw">not</span> <span class="tok-kw">in</span> available_set]  <span class="tok-com"># O(k)</span>
+<span class="tok-kw">if</span> missing:
+    <span class="tok-kw">return</span> conflict(missing)</code></pre></figure>
+<p>With n=20,000 seats and k=6, the difference is invisible <em>on your laptop</em>. It shows up on concert day, at 200 requests per second, where CPU cycles multiply by the worker&#x27;s queue latency.</p>
+<h3 id="problem-b-group-seats-by-section-availability-response">Problem B — &quot;Group seats by section&quot; (availability response)</h3>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-com"># Less efficient: walk seats and sections (nested)</span>
+<span class="tok-com"># Efficient: one pass with defaultdict</span>
+<span class="tok-kw">from</span> collections <span class="tok-kw">import</span> defaultdict
+
+by_sector = defaultdict(list)
+<span class="tok-kw">for</span> seat <span class="tok-kw">in</span> seats:                    <span class="tok-com"># O(n)</span>
+    by_sector[seat.sector].append(seat)   <span class="tok-com"># O(1) per seat</span></code></pre></figure>
+<h3 id="problem-c-the-10-reservations-that-expire-soonest-expiration">Problem C — &quot;The 10 reservations that expire soonest&quot; (expiration job)</h3>
+<p>For a top-K of minimums, a heap (or simply <code>ORDER BY expires_at LIMIT 10</code> in SQL — with the <code>(status, expires_at)</code> index you already created in 00b). The &quot;right&quot; structure in backend is often <strong>a well-chosen index</strong>: the B-tree is your persistent, ordered, transactional heap, shared across processes. That is why the senior backend&#x27;s priority order is:</p>
+<ol><li>Let the DB sort/filter (indexes, LIMIT).</li><li>If it must be processed in memory, pick the structure with the right cost.</li><li>Measure. The rest is superstition.</li></ol>
+<h2 id="4-complexity-hiding-in-normal-code">4. Complexity hiding in &quot;normal&quot; code</h2>
+<p>Big fish you will see in reviews:</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-com"># 1. N+1: O(n) queries — the classic (Lesson 09 kills it with select_related)</span>
+<span class="tok-kw">for</span> reservation <span class="tok-kw">in</span> reservations:
+    print(reservation.user.email)     <span class="tok-com"># 1 query per reservation</span>
+
+<span class="tok-com"># 2. Double loop where a dict suffices: O(n²) → O(n)</span>
+<span class="tok-kw">for</span> a <span class="tok-kw">in</span> asientos:
+    <span class="tok-kw">for</span> r <span class="tok-kw">in</span> reservas:
+        <span class="tok-kw">if</span> r.seat_id == a.id: ...
+
+seats_by_id = {a.id: a <span class="tok-kw">for</span> a <span class="tok-kw">in</span> asientos}   <span class="tok-com"># O(n) once</span>
+<span class="tok-kw">for</span> r <span class="tok-kw">in</span> reservas:
+    a = seats_by_id.get(r.seat_id)          <span class="tok-com"># O(1) per lookup</span>
+
+<span class="tok-com"># 3. &quot;Is it in the list?&quot; inside a loop: O(n·m)</span>
+<span class="tok-kw">if</span> user.id <span class="tok-kw">in</span> lista_de_ids_vip:  <span class="tok-com"># list → set()</span>
+
+<span class="tok-com"># 4. Building strings in a loop: O(n²)</span>
+html = <span class="tok-str">&quot;&quot;</span>
+<span class="tok-kw">for</span> fila <span class="tok-kw">in</span> filas:
+    html += f<span class="tok-str">&quot;&lt;tr&gt;{fila}&lt;/tr&gt;&quot;</span>    <span class="tok-com"># use list + &quot;&quot;.join()</span></code></pre></figure>
+<p>And the rule that ties it all together: <strong>each of these mistakes is invisible with development data and explosive with production data</strong>. Not because the algorithm changes; because n changes.</p>
+<h2 id="5-concrete-algorithms-you-will-actually-know-by-heart">5. Concrete algorithms you will actually know by heart</h2>
+<ul><li><strong>Binary search</strong>: over sorted lists, O(log n). PostgreSQL&#x27;s B-tree index uses it every time you filter. Understanding it is understanding <code>EXPLAIN</code> (Lesson 09).</li><li><strong>Merge / stable sort</strong>: Django <code>order_by</code> and rankings; know that sorting is O(n log n) and that sorting twice (by two fields) can be one call with tuples.</li><li><strong>BFS/DFS</strong> (graph traversal): shows up computing &quot;contiguous available sections&quot; or dependency relations. You won&#x27;t implement them daily, but recognizing the &quot;dependency graph&quot; pattern will save you in Module 12 (resilience: dependencies between services).</li><li><strong>Sliding window / two pointers</strong>: for &quot;best contiguous block of seats&quot; (the user wants 4 together): pointers over the sorted row of seats, O(n) instead of O(n²).</li></ul>
+<hr class="prose__hr">
+<h2 id="self-assessment-answer-me-in-the-chat">Self-assessment (answer me in the chat)</h2>
+<ol><li>An endpoint takes 800 ms: the algorithm is O(n) over 500 elements. What would you do first, and why is Big-O not (yet) in the way?</li><li>Why is <code>seat in free_list</code> inside a loop the most common bug? Rewrite it and name the cost before and after.</li><li>Which structure would you use for &quot;top 10 events by sales in the last 2 hours&quot; in memory? And if the source is SQL? Why does the answer change?</li><li>&quot;Best contiguous block of 4 seats in a row&quot; — which algorithmic pattern do you apply and what would its cost be?</li><li>Why do we say &quot;a B-tree index is a persistent, shared heap&quot;? What does it gain and lose against an in-process <code>heapq</code>?</li></ol>
+<p>Continue with the <a href="../../../../en/lessons/04-data-structures-algorithms/exercises/">exercises</a>. The <a href="../../../../en/lessons/04-data-structures-algorithms/solutions/">solutions</a> only after trying it yourself.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/03-concurrency-async/"><span class="lesson-pager__dir">Previous</span>Lesson 03 — Concurrency and asynchrony</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/05-linux-terminal/"><span class="lesson-pager__dir">Next</span>Lesson 05 — Linux and the terminal</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

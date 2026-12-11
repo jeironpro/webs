@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 45 — Ejercicios: logs estructurados · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 45: Logs estructurados. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="45-structured-logging" data-doc="exercises">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/45-structured-logging/exercises/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/45-structured-logging/exercises/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Observabilidad y depuración</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 45</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 10 · Observabilidad y depuración</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 45 — Logs estructurados</h1>
+      <p class="doc__lede">Identificadores de correlación para seguir una petición por todo el sistema.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab" href="../../../lessons/45-structured-logging/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab is-active" href="../../../lessons/45-structured-logging/exercises/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab" href="../../../lessons/45-structured-logging/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-ejercicio-1-el-json-formatter" href="#ejercicio-1-el-json-formatter">Ejercicio 1 — El JSON formatter</a></li><li><a id="toc-ejercicio-2-el-trace-id-end-to-end" href="#ejercicio-2-el-trace-id-end-to-end">Ejercicio 2 — El trace_id end-to-end</a></li><li><a id="toc-ejercicio-3-el-catalogo-de-eventos" href="#ejercicio-3-el-catalogo-de-eventos">Ejercicio 3 — El catálogo de eventos</a></li><li><a id="toc-ejercicio-4-la-consulta-del-diagnostico" href="#ejercicio-4-la-consulta-del-diagnostico">Ejercicio 4 — La consulta del diagnóstico</a></li><li><a id="toc-ejercicio-5-el-audit-log-vs-el-log" href="#ejercicio-5-el-audit-log-vs-el-log">Ejercicio 5 — El audit log vs el log</a></li><li><a id="toc-entrega" href="#entrega">Entrega</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p>El rastro de TicketFlow, consultable. Sin <a href="../../../lessons/45-structured-logging/solutions/">solutions.md</a> hasta entregar.</p></blockquote>
+<h2 id="ejercicio-1-el-json-formatter">Ejercicio 1 — El JSON formatter</h2>
+<ol><li>Configura el LOGGING del §3 (pythonjsonlogger o el tuyo propio) y verifica: una línea de log del servicio es JSON válido con ts/level/logger/event/trace_id/version. Pega la línea.</li><li>El <code>extra</code> como hábito: reescribe 5 llamadas de log que usan f-string a <code>logger.info(event, extra={...})</code>. El test: <code>grep -rn &#x27;logger.*f&quot;&#x27; services/</code> devuelve vacío.</li><li>La TZ: simula un servidor en UTC con <code>TIME_ZONE=Europe/Madrid</code>: ¿qué timestamp graba el log y cuál muestra la consola del colector? Decide y documenta: ¿el log lleva UTC SIEMPRE (¿y la hora del evento para el usuario? — la 31: la hora de negocio es dominio, no log).</li></ol>
+<h2 id="ejercicio-2-el-trace-id-end-to-end">Ejercicio 2 — El trace_id end-to-end</h2>
+<ol><li>Implementa el middleware + ContextFilter (§2) y el test: dos requests concurrentes (ThreadPoolExecutor, la 34) llevan trace_ids DISTINTOS en sus logs (sin mezcla bajo threads).</li><li>La propagación a la cola: añade trace_id a los kwargs de <code>enviar_email_confirmacion.delay</code> y el <code>trace_id_var.set</code> al inicio de la tarea. Test: endpoint → tarea eager → el log de la tarea lleva el MISMO tid.</li><li>La propagación al outbox y a la respuesta: el evento del outbox (25) lleva trace_id en el payload; la respuesta HTTP (y el problem+json del 26) lo expone como <code>X-Request-ID</code>/<code>trace_id</code>. Test E2E del hilo: POST reserva → el tid de la respuesta aparece en el log del endpoint, en el outbox y en el email fake.</li></ol>
+<h2 id="ejercicio-3-el-catalogo-de-eventos">Ejercicio 3 — El catálogo de eventos</h2>
+<ol><li>Escribe el catálogo completo: tabla evento | nivel | logger | claves extra | quién lo emite. Cubre los ~12 eventos del curso (dominio del 25, saga del 32, jobs del 29/31, DLQ del 30, auth del 18-20).</li><li>El nivel correcto: re-clasifica los que tienes mal (¿el 404 del request como ERROR? ¿el reintento del gateway como ERROR? — el §4 decide). El test del spam: corre la suite de integración y cuenta los WARNING/ERROR: ¿el ratio es legible o el ruido se come la señal?</li><li>Lo que NO va: busca en tu código <code>logger.*request.data|payload|body</code> y <code>django.db.backends</code> en DEBUG: cada hallazgo con su riesgo PII (23) y su fix (¿el campo que SÍ va: el id del usuario, no el body?).</li></ol>
+<h2 id="ejercicio-4-la-consulta-del-diagnostico">Ejercicio 4 — La consulta del diagnóstico</h2>
+<ol><li>Con el log JSON en fichero (o el stack local): simula el incidente del 47 — &quot;el cliente RF-8A21 dice que pagó y no confirma&quot;: escribe la consulta (jq/grep) que reconstruye la historia con UN trace_id. ¿Cuántos comandos te costó?</li><li>El historial por usuario: &quot;¿qué hizo u-841 el 2027-09-28 entre 14:00 y 15:00?&quot; — la consulta y su implicación RGPD (23): ¿quién puede ejecutar esa consulta y con qué autorización? Documenta la política de acceso al log.</li><li>La retención: decide (o documenta el default del proveedor) los 30 días + frío 1 año del §5 con el costo estimado (el volumen: los logs del 36 × 50k reservas/mes ≈ ¿GB?).</li></ol>
+<h2 id="ejercicio-5-el-audit-log-vs-el-log">Ejercicio 5 — El audit log vs el log</h2>
+<ol><li>Implementa la distinción: el audit log (23/56) como TABLA append-only (quién, qué, cuándo, IP, resultado) para: login, cambio de rol, descarga de export RGPD, cambio de precio. El log de diagnóstico NO registra esto (o sí: decide y justifica la doble vida).</li><li>El test del audit: un cambio de rol genera fila audit Y log WARNING; el export genera fila audit + log INFO. ¿Qué consulta del auditor (56) satisface cada uno?</li><li>El dashboard del log: escribe la consulta del &quot;top 5 de errores de la última hora agrupados por event&quot; (jq o el lenguaje del stack). La consulta que la 46 convertirá en alerta.</li></ol>
+<hr class="prose__hr">
+<h2 id="entrega">Entrega</h2>
+<p>Pega la línea JSON, la tabla del catálogo, la consulta del incidente simulado y la política del audit vs log. Después: <strong>Lección 46 — Métricas, trazas y alertas</strong>.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/44-infrastructure-as-code/"><span class="lesson-pager__dir">Anterior</span>Lección 44 — Infraestructura como código (Terraform)</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/46-metrics-tracing-alerts/"><span class="lesson-pager__dir">Siguiente</span>Lección 46 — Métricas, trazas y alertas</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

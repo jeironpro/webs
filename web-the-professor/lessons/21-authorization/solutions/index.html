@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 21 — Soluciones: Autorización · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 21: Autorización. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="21-authorization" data-doc="solutions">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/21-authorization/solutions/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/21-authorization/solutions/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Autenticación y seguridad</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 21</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 4 · Autenticación y seguridad</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 21 — Autorización</h1>
+      <p class="doc__lede">Roles, permisos y control de acceso por recurso: quién puede tocar qué.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab" href="../../../lessons/21-authorization/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab" href="../../../lessons/21-authorization/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab is-active" href="../../../lessons/21-authorization/solutions/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-ejercicio-1-la-matriz-la-del-profesor" href="#ejercicio-1-la-matriz-la-del-profesor">Ejercicio 1 — La matriz (la del profesor)</a></li><li><a id="toc-ejercicio-2-idor" href="#ejercicio-2-idor">Ejercicio 2 — IDOR</a></li><li><a id="toc-ejercicio-3-organizer" href="#ejercicio-3-organizer">Ejercicio 3 — Organizer</a></li><li><a id="toc-ejercicio-4-abac" href="#ejercicio-4-abac">Ejercicio 4 — ABAC</a></li><li><a id="toc-ejercicio-5-escalada" href="#ejercicio-5-escalada">Ejercicio 5 — Escalada</a></li><li><a id="toc-resumen-del-profesor" href="#resumen-del-profesor">Resumen del profesor</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<h2 id="ejercicio-1-la-matriz-la-del-profesor">Ejercicio 1 — La matriz (la del profesor)</h2>
+<div class="prose__table-wrap"><table><thead><tr><th scope="col">Acción</th><th scope="col">BUYER</th><th scope="col">ORGANIZER</th><th scope="col">STAFF</th><th scope="col">SYSTEM</th></tr></thead><tbody><tr><td>Listar/detalle evento</td><td>sí</td><td>sí</td><td>sí</td><td>sí</td></tr><tr><td>Crear evento</td><td>no</td><td>sí</td><td>sí</td><td>no</td></tr><tr><td>Editar evento</td><td>no</td><td><strong>solo el suyo</strong> (+ABAC 24h)</td><td>sí</td><td>no</td></tr><tr><td>Disponibilidad</td><td>sí</td><td>sí</td><td>sí</td><td>sí</td></tr><tr><td>Crear reserva</td><td>sí (para sí)</td><td>sí</td><td>sí</td><td>no</td></tr><tr><td>Ver reserva ajena</td><td>no</td><td>no</td><td>sí</td><td>n/a</td></tr><tr><td>Cancelar reserva</td><td><strong>solo la suya</strong></td><td>no</td><td>sí</td><td>job de expiración (PENDING vencidas)</td></tr><tr><td>Iniciar pago</td><td><strong>solo su reserva</strong></td><td>no</td><td>no</td><td>webhook firmado</td></tr><tr><td>Ver ventas</td><td>no</td><td><strong>de sus eventos</strong></td><td>sí</td><td>no</td></tr><tr><td>Reembolsar</td><td>no</td><td>no</td><td>sí</td><td>no</td></tr><tr><td>Cambiar rol</td><td>no</td><td>no</td><td>sí</td><td>no</td></tr></tbody></table></div>
+<p>Las celdas con condición son las que el framework no trae: viven en objeto + servicio.</p>
+<h2 id="ejercicio-2-idor">Ejercicio 2 — IDOR</h2>
+<ol><li>Si respondió 200 con la reserva de B: agujero en vivo (y la 9172 de B con sus datos). Es EL bug de seguridad más frecuente en APIs.</li><li>Con <code>get_queryset</code> filtrado: 404. El 404 evita confirmar la existencia del recurso (no filtra que existe pero no es tuyo; el 403 sobre IDs enumerables confirma). Con UUIDs (13) + 404: nada que enumerar ni confirmar.</li><li>Orden: permisos de vista → filtrado de queryset (el objeto ni se busca) → has_object_permission (por si el objeto llegó por otra vía). Ambas capas: si mañana alguien usa <code>get_object_or_404</code> sin filtro, el permission de objeto salva.</li></ol>
+<h2 id="ejercicio-3-organizer">Ejercicio 3 — Organizer</h2>
+<ol><li>B sobre evento de A: 404 (queryset del organizador filtrado por <code>organizer=request.user</code>) o 403 con permission de objeto — el 404 es preferible por la misma fuga. B sobre el suyo: 200.</li><li><code>organizer = serializers.HiddenField(default=serializers.CurrentUserDefault())</code> o <code>read_only</code> + asignación en perform_create. Si acepta organizer del input: cualquier organizador podría crear eventos &quot;a nombre de&quot; otro (y con suerte de STAFF): escalada por mass assignment.</li></ol>
+<h2 id="ejercicio-4-abac">Ejercicio 4 — ABAC</h2>
+<ol><li>Vive en el servicio (<code>update_event</code>) — no en el serializer ni en el permission (necesita estado del mundo y será llamada desde múltiples entradas). Lanza <code>DomainError(&quot;event-locked&quot;, 422,...)</code> (13).</li><li>draft → 200; publicado a 48h → 200; a 2h → 422 <code>event-locked</code> con detail &quot;El evento se bloquea a la edición 24h antes de comenzar&quot;.</li><li>Política sugerida: STAFF cancela siempre; el organizador puede cancelar si faltan &gt;48h; el efecto: estado CANCELLED + todas las reservas activas → CANCELLED con reembolso automático en cola (transacciones por reserva, la 10; la notificación por la 17/29). El ADR registra la decisión de reembolso automático vs manual.</li></ol>
+<h2 id="ejercicio-5-escalada">Ejercicio 5 — Escalada</h2>
+<ol><li>Cerrado: <code>role</code> fuera de los fields del serializer de usuario; endpoint de staff aparte (<code>POST /api/staff/users/{id}/role/</code>) con audit log (quién, a quién, cuándo, antes/después — la 45/56).</li><li>Test de regresión:</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">def</span> test_buyer_no_puede_elescarse(<span class="tok-kw">self</span>):
+    <span class="tok-kw">self</span>.client.force_authenticate(<span class="tok-kw">self</span>.buyer)
+    resp = <span class="tok-kw">self</span>.client.patch(<span class="tok-str">&quot;/api/users/me/&quot;</span>, {<span class="tok-str">&quot;role&quot;</span>: <span class="tok-str">&quot;STAFF&quot;</span>}, format=<span class="tok-str">&quot;json&quot;</span>)
+    <span class="tok-kw">self</span>.buyer.refresh_from_db()
+    <span class="tok-kw">self</span>.assertEqual(resp.status_code, <span class="tok-num">200</span>)     <span class="tok-com"># edita lo que puede (nombre...)</span>
+    <span class="tok-kw">self</span>.assertEqual(<span class="tok-kw">self</span>.buyer.role, <span class="tok-str">&quot;BUYER&quot;</span>)  <span class="tok-com"># el rol NO cambió</span></code></pre></figure>
+<hr class="prose__hr">
+<h2 id="resumen-del-profesor">Resumen del profesor</h2>
+<ul><li>Matriz primero: los agujeros se ven en la tabla, no en el código.</li><li>Tres capas: endpoint (roles), objeto (propiedad), servicio (regla viva). Las tres, siempre.</li><li>IDOR se cierra con queryset: el recurso ajeno no existe (404).</li><li>La escalada clásica: campo sensible aceptado del input. Los roles se cambian por puertas de staff con auditoría.</li></ul>
+<p>Después: <strong>Lección 22 — OWASP Top 10</strong>.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/20-hashing-mfa/"><span class="lesson-pager__dir">Anterior</span>Lección 20 — Hash de contraseñas y MFA</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/22-owasp-top-10/"><span class="lesson-pager__dir">Siguiente</span>Lección 22 — OWASP Top 10</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

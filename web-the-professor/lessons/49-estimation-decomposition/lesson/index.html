@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 49 — Estimar y dividir problemas · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 49: Estimar y dividir problemas. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="49-estimation-decomposition" data-doc="lesson">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/49-estimation-decomposition/lesson/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/49-estimation-decomposition/lesson/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Habilidades no técnicas</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 49</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 11 · Habilidades no técnicas</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 49 — Estimar y dividir problemas</h1>
+      <p class="doc__lede">Partir tareas grandes y comunicar trade-offs con honestidad.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab is-active" href="../../../lessons/49-estimation-decomposition/lesson/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab" href="../../../lessons/49-estimation-decomposition/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab" href="../../../lessons/49-estimation-decomposition/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-objetivos" href="#objetivos">Objetivos</a></li><li><a id="toc-1-el-error-del-numero-unico" href="#1-el-error-del-numero-unico">1. El error del número único</a></li><li><a id="toc-2-el-historico-la-memoria-que-la-estimacion-pide" href="#2-el-historico-la-memoria-que-la-estimacion-pide">2. El histórico: la memoria que la estimación pide</a></li><li><a id="toc-3-dividir-entregables-verticales-no-horizontales" href="#3-dividir-entregables-verticales-no-horizontales">3. Dividir: entregables verticales, no horizontales</a></li><li><a id="toc-4-la-comunicacion-del-trade-off-el-si-pero-estructurado" href="#4-la-comunicacion-del-trade-off-el-si-pero-estructurado">4. La comunicación del trade-off: el &amp;quot;sí, pero&amp;quot; estructurado</a></li><li><a id="toc-5-la-estimacion-en-el-mundo-del-curso" href="#5-la-estimacion-en-el-mundo-del-curso">5. La estimación en el mundo del curso</a></li><li><a id="toc-autoevaluacion" href="#autoevaluacion">Autoevaluación</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p><strong>Stack:</strong> Habilidades · <strong>Proyecto:</strong> TicketFlow <strong>Estado:</strong> Publicada — estimar con honestidad y partir problemas grandes <strong>Prerrequisito:</strong> <a href="../../../lessons/48-documentation-adrs/lesson/">Lección 48 — Documentación y ADRs</a></p></blockquote>
+<hr class="prose__hr">
+<h2 id="objetivos">Objetivos</h2>
+<ol><li>Estimar con rangos e incertidumbre declarada (no con números-facha): el método de la ancla, la descomposición y el histórico.</li><li>Dividir un problema grande en entregables verticales que el negocio puede ver y el equipo puede terminar.</li><li>Comunicar el trade-off cuando la estimación muerde: el &quot;sí, pero&quot; estructurado que vence al sí mudo y al no seco.</li></ol>
+<hr class="prose__hr">
+<h2 id="1-el-error-del-numero-unico">1. El error del número único</h2>
+<p>La pregunta &quot;¿cuánto tarda esto?&quot; merece la respuesta &quot;entre X e Y, con esta incertidumbre&quot; — el número único (&quot;3 días&quot;) falsea la realidad: los problemas conocidos tienen variación, los desconocidos (la pasarela nueva, la migración del legado) tienen incertidumbre REAL. El método del curso:</p>
+<figure class="prose__code"><span class="prose__code-lang">markdown</span><pre><code>Tarea: webhooks salientes con firma y reintentos (17)
+- Conocido bien:  firma HMAC + outbox + poller        → 3-5 d   (confianza alta)
+- Conocido medio: cola con backoff + DLQ               → 2-3 d   (confianza media)
+- Desconocido:    el sandbox del proveedor (¿responde?, ¿docs?) → 0-3 d (incertidumbre real)
+Total: 5-11 días, confianza media. El gatillo: si el sandbox demora &gt;1 d, re-estimo y aviso.</code></pre></figure>
+<p>Las tres piezas: la descomposición (cada parte estimable), el rango (la incertidumbre explícita), y el <strong>gatillo de re-estimación</strong> (la condición que convierte el rango en un número y dispara la comunicación: la estimación es un contrato con revisión, no una promesa fija). Y el multiplicador del imparcial: la tarea estimada &quot;2 h&quot; por alguien que la conoce bien suele ser &quot;medio día&quot; en la realidad — el buffer del conocimiento, no del miedo: se declara en el rango.</p>
+<h2 id="2-el-historico-la-memoria-que-la-estimacion-pide">2. El histórico: la memoria que la estimación pide</h2>
+<p>La mejor herramienta de estimación es TU histórico (lo que la suite del curso registra): la tabla de tareas pasadas con estimado vs real. El patrón que el histórico revela (la ley de Hofstadter operativa): las tareas de 2 días toman 3; las de 2 semanas toman 4 (la incertidumbre escala más que el trabajo). El correctivo del proyecto: rango multiplicado por 1.5 en tareas &gt; 1 semana, y la pregunta de la tarea grande: &quot;¿esto es UNA tarea o tres mal separadas?&quot; — la respuesta casi siempre es la segunda (§3). El histórico NO se comparte como arma (el &quot;tardaste 2× lo estimado&quot; del jefe tóxico): se usa para calibrar los rangos propios.</p>
+<figure class="prose__code"><span class="prose__code-lang">markdown</span><pre><code># docs/estimates/2027-Q4.md — el histórico
+| Tarea | Estimado | Real | Desvío | Por qué |
+|---|---|---|---|---|
+| Webhooks salientes | 5-11 d | 9 d | ok | sandbox del proveedor: 2 d |
+| Expiración con Celery | 3 d | 2 d | -1 | la lógica ya extraída (28) |
+| Export RGPD | 4 d | 8 d | ×2 | la anonimización era el 70% del trabajo |</code></pre></figure>
+<h2 id="3-dividir-entregables-verticales-no-horizontales">3. Dividir: entregables verticales, no horizontales</h2>
+<p>La división del problema grande: <strong>vertical</strong> (cada trozo entrega valor al usuario de punta a punta: &quot;registrar pago y mostrarlo&quot; con la pasarela fake) vs <strong>horizontal</strong> (&quot;primero todo el modelo, luego todo el servicio, luego la vista&quot; — nada funciona hasta el final, el feedback llega tarde, y la integración final es el infierno clásico). El troceado del curso (la feature &quot;compra con tarjeta regalo&quot;, la 08):</p>
+<figure class="prose__code"><pre><code>1. (0.5 d) El modelo GiftCard + migración + admin: el negocio VE el inventario
+2. (1 d)   Pagar CON tarjeta regalo (el happy path completo, pasarela fake): el flujo E2E existe
+3. (1 d)   El ledger de la tarjeta (08): la trazabilidad del dinero
+4. (1 d)   Los bordes: saldo insuficiente (26), expiración (31), concurrencia (10)
+5. (0.5 d) La pasarela real + smoke: el borde final</code></pre></figure>
+<p>Cada trozo: terminable, testeable, demostrable (el negocio ve la feature crecer); el total: 4 días con feedback en cada corte. La regla del troceado: si un trozo supera 3 días, se divide más (¿cuál es el happy path de ESTE trozo?); y el trozo 1 no es &quot;solo el modelo&quot; — es el modelo + admin + el primer test: vertical también.</p>
+<h2 id="4-la-comunicacion-del-trade-off-el-si-pero-estructurado">4. La comunicación del trade-off: el &quot;sí, pero&quot; estructurado</h2>
+<p>El trade-off que la estimación revela se comunica estructurado — el sí mudo (aceptar la fecha imposible: el cliff del deadline) y el no seco (&quot;no se puede&quot;: la obstrucción sin alternativas) son los dos fracasos de comunicación del junior. El formato del &quot;sí, pero&quot;:</p>
+<figure class="prose__code"><span class="prose__code-lang">markdown</span><pre><code>&quot;Podemos tener el checkout con tarjeta regalo el día X SI:
+ (a) el sandbox del proveedor responde esta semana (riesgo: su lado, no el nuestro), Y
+ (b) el alcance es el happy path + bordes — el reembolso de tarjetas regalo (el
+     monto inverso) es la semana siguiente.
+ Opciones si la fecha no se mueve: (1) el scope (a) es lo que entra;
+ (2) el reembolso entra si desplazamos el export RGPD; (3) nadie más toca
+ el checkout esta semana (el riesgo de merge del 40 lo pide).&quot;</code></pre></figure>
+<p>Las tres piezas: la condición (qué debe ser verdad), el alcance (qué entra y qué NO — el no explícito del scope), y las opciones (el dueño del trade-off es el negocio: tú presentas, ellos eligen). La regla de oro del oficio: el problema comunicado a tiempo es un plan; comunicado a mitad del sprint es un incendio; comunicado al deadline es una dimisión.</p>
+<h2 id="5-la-estimacion-en-el-mundo-del-curso">5. La estimación en el mundo del curso</h2>
+<p>TicketFlow aplica el método: la feature de preventa (el turnstile del 36) estimada con el método: conocido (rate limiter del 23: 2 d), medio (la cola de espera con SSE del 16: 3-4 d), desconocido (el UX de la sala de espera: 2-4 d con el front) → 7-10 días en 4 trozos verticales (rate limit solo → cola en memoria → cola con Redis → UX pulido), con el gatillo &quot;si la sala de espera supera 2 d, el MVP sale sin ella&quot;. Y el histórico del trimestre alimentado por los commits: la estimación es una habilidad que mejora con medición — la misma tesis del 37 (medir antes de optimizar) aplicada al tiempo.</p>
+<hr class="prose__hr">
+<h2 id="autoevaluacion">Autoevaluación</h2>
+<ol><li>¿Por qué el número único falsea y qué tres piezas lleva la estimación honesta (descomposición, rango, gatillo)?</li><li>¿Qué revela el histórico personal y cómo se usa sin convertirse en arma?</li><li>Vertical vs horizontal: ¿por qué &quot;todo el modelo primero&quot; fracasa y qué propiedad tiene cada trozo vertical?</li><li>¿Qué tres piezas lleva el &quot;sí, pero&quot; y quién es el dueño del trade-off?</li><li>La regla de oro de la comunicación: ¿qué convierte el problema en plan vs incendio vs dimisión?</li></ol>
+<p>Continúa con los <a href="../../../lessons/49-estimation-decomposition/exercises/">ejercicios</a>. Las <a href="../../../lessons/49-estimation-decomposition/solutions/">solutions.md</a> solo tras intentarlo.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/48-documentation-adrs/"><span class="lesson-pager__dir">Anterior</span>Lección 48 — Documentación y ADRs</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/50-code-review/"><span class="lesson-pager__dir">Siguiente</span>Lección 50 — Revisión de código</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

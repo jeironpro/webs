@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 09 — Indexes and query plans · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 09: Indexes and query plans. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="09-indexes-explain-plans" data-doc="lesson">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/09-indexes-explain-plans/lesson/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/09-indexes-explain-plans/lesson/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Databases</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 09</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 2 · Databases</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 09 — Indexes and query plans</h1>
+      <p class="doc__lede">EXPLAIN, slow queries and the N+1 problem: the lesson that solves TicketFlow availability.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab is-active" href="../../../../en/lessons/09-indexes-explain-plans/lesson/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab" href="../../../../en/lessons/09-indexes-explain-plans/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab" href="../../../../en/lessons/09-indexes-explain-plans/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-objectives" href="#objectives">Objectives</a></li><li><a id="toc-1-the-b-tree-index-in-one-picture" href="#1-the-b-tree-index-in-one-picture">1. The B-tree index in one picture</a></li><li><a id="toc-2-explain-analyze-the-reading-that-matters" href="#2-explain-analyze-the-reading-that-matters">2. EXPLAIN ANALYZE: the reading that matters</a></li><li><a id="toc-3-the-n-1-in-django" href="#3-the-n-1-in-django">3. The N+1 in Django</a></li><li><a id="toc-4-ticketflow-s-indexes-the-ones-it-has-the-ones-it-lacks" href="#4-ticketflow-s-indexes-the-ones-it-has-the-ones-it-lacks">4. TicketFlow&amp;#x27;s indexes (the ones it has, the ones it lacks)</a></li><li><a id="toc-self-assessment" href="#self-assessment">Self-assessment</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p><strong>Stack:</strong> PostgreSQL · <strong>Project:</strong> TicketFlow <strong>Status:</strong> Published <strong>Prerequisite:</strong> <a href="../../../../en/lessons/08-data-modeling/lesson/">Lesson 08 — Data modeling</a></p></blockquote>
+<hr class="prose__hr">
+<h2 id="objectives">Objectives</h2>
+<ol><li>Read <code>EXPLAIN ANALYZE</code> and know what to look for (seq scan, index scan, cost, estimated vs actual rows).</li><li>Understand what a B-tree index is, which queries use it and which operations kill it.</li><li>Diagnose and kill the N+1 in Django (<code>select_related</code>/<code>prefetch_related</code>).</li><li>Design the indexes TicketFlow really needs (and delete the ones it doesn&#x27;t).</li></ol>
+<hr class="prose__hr">
+<h2 id="1-the-b-tree-index-in-one-picture">1. The B-tree index in one picture</h2>
+<p>A B-tree is an ordered tree: searching <code>expires_at = X</code> descends the tree (log n) instead of reading the whole table (n). It serves:</p>
+<ul><li>Equality (<code>WHERE email =...</code>)</li><li>Ranges and ordering (<code>WHERE starts_at &gt;...</code>, <code>ORDER BY created_at</code>)</li><li>Prefixes of composite columns and <code>LIKE &#x27;abc%&#x27;</code> (not <code>&#x27;%abc&#x27;</code>)</li></ul>
+<p><strong>The golden rule of composite indexes</strong> (order left→right): an index <code>(status, expires_at)</code> serves filters by <code>status</code>, by <code>status + expires_at</code>, and ordering by <code>expires_at</code> <em>within</em> a fixed <code>status</code>. It does <strong>not</strong> serve a search by <code>expires_at</code> alone. Equality column first; range column after.</p>
+<p>Costs: every index is paid on every INSERT/UPDATE (writing means maintaining all the trees) and on disk. That is why you don&#x27;t index &quot;just in case&quot;.</p>
+<h2 id="2-explain-analyze-the-reading-that-matters">2. EXPLAIN ANALYZE: the reading that matters</h2>
+<figure class="prose__code"><span class="prose__code-lang">sql</span><pre><code>EXPLAIN ANALYZE
+<span class="tok-kw">SELECT</span> s.* <span class="tok-kw">FROM</span> seat s
+<span class="tok-kw">WHERE</span> s.event_id = <span class="tok-num">42</span>
+  <span class="tok-kw">AND</span> <span class="tok-kw">NOT</span> <span class="tok-kw">EXISTS</span> (
+    <span class="tok-kw">SELECT</span> <span class="tok-num">1</span> <span class="tok-kw">FROM</span> reservation_item ri
+    <span class="tok-kw">JOIN</span> reservation r <span class="tok-kw">ON</span> r.id = ri.reservation_id
+    <span class="tok-kw">WHERE</span> ri.seat_id = s.id <span class="tok-kw">AND</span> r.status <span class="tok-kw">IN</span> (<span class="tok-str">&#x27;PENDING_PAYMENT&#x27;</span>,<span class="tok-str">&#x27;CONFIRMED&#x27;</span>)
+  )
+<span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> s.sector, s.row, s.number;</code></pre></figure>
+<p>What to look at, in order:</p>
+<ol><li><strong>Seq Scan vs Index Scan</strong>: on small tables the seq scan is correct (reading everything is cheaper than the tree); on big ones with a selective filter, it must be an Index Scan. A Seq Scan with a filter returning 3 out of 2M rows = missing index.</li><li><strong>rows=estimated vs actual</strong>: if the estimate says 1 and reality is 50,000, the planner chose badly (stale statistics → <code>ANALYZE table</code>).</li><li><strong>Buffers</strong> (with <code>EXPLAIN (ANALYZE, BUFFERS)</code>): how many pages were read — the real I/O cost.</li><li><strong>Sort</strong>: <code>Sort Method: external merge</code> = sorting on disk = an index that would sort for you is missing.</li></ol>
+<h2 id="3-the-n-1-in-django">3. The N+1 in Django</h2>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-com"># WRONG: 1 query for reservations + N for users + N for events</span>
+<span class="tok-kw">for</span> r <span class="tok-kw">in</span> Reservation.objects.all():
+    print(r.user.email, r.event.title)
+
+<span class="tok-com"># RIGHT: 3 queries total (join for FKs, prefetch for M2M/reverse)</span>
+reservas = (Reservation.objects
+            .select_related(<span class="tok-str">&quot;user&quot;</span>, <span class="tok-str">&quot;event&quot;</span>)     <span class="tok-com"># FK: JOIN</span>
+            .all())
+items = (ReservationItem.objects
+         .select_related(<span class="tok-str">&quot;reservation&quot;</span>, <span class="tok-str">&quot;seat&quot;</span>)
+         .prefetch_related(<span class="tok-str">&quot;seat__reservation_items&quot;</span>))  <span class="tok-com"># reverse: 2 queries + stitch in Python</span></code></pre></figure>
+<p><code>select_related</code> = SQL JOIN (forward FKs). <code>prefetch_related</code> = a second query + stitching in Python (M2M and reverse relations). The universal detector: <code>len(connection.queries)</code> before/after, or django-debug-toolbar.</p>
+<h2 id="4-ticketflow-s-indexes-the-ones-it-has-the-ones-it-lacks">4. TicketFlow&#x27;s indexes (the ones it has, the ones it lacks)</h2>
+<div class="prose__table-wrap"><table><thead><tr><th scope="col">Table</th><th scope="col">Index</th><th scope="col">For what</th></tr></thead><tbody><tr><td>event</td><td>(state, starts_at)</td><td>public listing: published future events by date</td></tr><tr><td>seat</td><td>(event_id, sector, row, number)</td><td>ordered availability; UNIQUE already covers identity</td></tr><tr><td>reservation</td><td>(status, expires_at)</td><td>the per-minute expiration job</td></tr><tr><td>payment</td><td>idempotency_key UNIQUE</td><td>I3 (you already have it)</td></tr><tr><td>payment</td><td>(reservation_id, status)</td><td>&quot;has this reservation been paid?&quot; without a seq scan</td></tr><tr><td>reservation_item</td><td>seat_id (implied by the conditional UNIQUE)</td><td>the availability NOT EXISTS</td></tr></tbody></table></div>
+<p>Indexes you would NOT breed: low-cardinality columns alone (<code>status</code> alone), small tables, columns that never appear in WHERE/ORDER. Every index is a query hypothesis; no query, no index.</p>
+<hr class="prose__hr">
+<h2 id="self-assessment">Self-assessment</h2>
+<ol><li>Why does an index <code>(status, expires_at)</code> NOT serve <code>WHERE expires_at &lt; now()</code> alone? Which index would you create for that case?</li><li>The planner estimates 1 row and reality is 50,000. What do you look at, and which command fixes the most common cause?</li><li>When is a Seq Scan CORRECT? Give a concrete TicketFlow case.</li><li><code>select_related</code> vs <code>prefetch_related</code>: why each in its place? What happens if you use <code>select_related</code> on a reverse relation?</li><li>What do you pay for every extra index, and how do you decide an index &quot;isn&#x27;t worth it&quot;?</li></ol>
+<p>Continue with the <a href="../../../../en/lessons/09-indexes-explain-plans/exercises/">exercises</a>. The <a href="../../../../en/lessons/09-indexes-explain-plans/solutions/">solutions</a> only after trying it yourself.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/08-data-modeling/"><span class="lesson-pager__dir">Previous</span>Lesson 08 — Data modeling</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/10-transactions/"><span class="lesson-pager__dir">Next</span>Lesson 10 — Transactions</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 37 — Perfilado · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 37: Perfilado. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="37-profiling" data-doc="lesson">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/37-profiling/lesson/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/37-profiling/lesson/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Rendimiento y caché</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 37</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 8 · Rendimiento y caché</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 37 — Perfilado</h1>
+      <p class="doc__lede">Medir antes de optimizar: dónde se va realmente el tiempo.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab is-active" href="../../../lessons/37-profiling/lesson/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab" href="../../../lessons/37-profiling/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab" href="../../../lessons/37-profiling/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-objetivos" href="#objetivos">Objetivos</a></li><li><a id="toc-1-el-ciclo-nunca-optimices-a-ciegas" href="#1-el-ciclo-nunca-optimices-a-ciegas">1. El ciclo: nunca optimices a ciegas</a></li><li><a id="toc-2-el-micro-perfil-las-herramientas-de-la-caja-python" href="#2-el-micro-perfil-las-herramientas-de-la-caja-python">2. El micro-perfil: las herramientas de la caja Python</a></li><li><a id="toc-3-el-perfil-de-queries-donde-django-esconde-el-70" href="#3-el-perfil-de-queries-donde-django-esconde-el-70">3. El perfil de queries: donde Django esconde el 70%</a></li><li><a id="toc-4-perfilado-en-produccion-sin-tumbarla" href="#4-perfilado-en-produccion-sin-tumbarla">4. Perfilado en producción: sin tumbarla</a></li><li><a id="toc-5-el-caso-completo-el-p99-del-checkout" href="#5-el-caso-completo-el-p99-del-checkout">5. El caso completo: el p99 del checkout</a></li><li><a id="toc-autoevaluacion" href="#autoevaluacion">Autoevaluación</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p><strong>Stack:</strong> Django/DRF · <strong>Proyecto:</strong> TicketFlow <strong>Estado:</strong> Publicada — apertura del módulo de rendimiento <strong>Prerrequisito:</strong> <a href="../../../lessons/36-load-testing/lesson/">Lección 36 — Pruebas de carga (k6)</a></p></blockquote>
+<hr class="prose__hr">
+<h2 id="objetivos">Objetivos</h2>
+<ol><li>Medir antes de optimizar: el ciclo medir→hipótesis→medir con las herramientas de perfilado de Python y Django.</li><li>Perfilado de queries: N+1, tiempos de query, y el costo escondido del ORM (serialización, cuenta de queries).</li><li>Perfilado de CPU y memoria en producción sin tumbarla: sampling, flamegraphs y la variable de entorno que apaga todo.</li></ol>
+<hr class="prose__hr">
+<h2 id="1-el-ciclo-nunca-optimices-a-ciegas">1. El ciclo: nunca optimices a ciegas</h2>
+<p>La regla de Knuth mal citada y bien usada: el 97% del tiempo se va en el 3% del código — encontrar ESE 3% es el trabajo del perfilado, no de la intuición. El ciclo del proyecto: (1) medir la línea base (k6 de la 36 o un test de perfil local); (2) perfil: dónde se va el tiempo (función, query, serialización); (3) UNA hipótesis (&quot;el <code>total()</code> de ReservationSummary recalcula N veces&quot;); (4) la mejora; (5) re-medir con la MISMA herramienta y criterio. Dos medidas = un dato; una medida sin después = una opinión. El anti-patrón: &quot;voy a cachearlo&quot; (38) antes de saber qué es lento — el caché mal puesto añade invalidación (el costo de la 38) SIN quitar el cuello real.</p>
+<h2 id="2-el-micro-perfil-las-herramientas-de-la-caja-python">2. El micro-perfil: las herramientas de la caja Python</h2>
+<p>Para el test o el script de perfil local (nunca en prod el profiler intrusivo):</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">import</span> cProfile, pstats
+
+<span class="tok-kw">def</span> test_perfil_resumen():
+    r = preparar_reserva()
+    pr = cProfile.Profile()
+    pr.enable()
+    <span class="tok-kw">for</span> _ <span class="tok-kw">in</span> range(<span class="tok-num">1000</span>):
+        resumen(r)
+    pr.disable()
+    stats = pstats.Stats(pr).sort_stats(<span class="tok-str">&quot;cumulative&quot;</span>)
+    stats.print_stats(<span class="tok-num">12</span>)          <span class="tok-com"># top 12 por tiempo acumulado</span></code></pre></figure>
+<p>El output dice la verdad incómoda: el 60% del tiempo de <code>resumen()</code> está en <code>Money.__add__</code> por los decimales (la 08) o en el <code>str(uuid)</code> repetido. Complementos: <code>timeit</code> para el micro (¿<code>f&quot;{x}&quot;</code> vs <code>str(x)</code> importa? casi nunca: mide antes de discutir), <code>line_profiler</code> (<code>@profile</code> línea a línea: el bucle que nadie sospechaba), y <code>py-spy</code> (más abajo, el que sí entra en prod). La regla de lectura de cProfile: mira <code>cumulative</code> para encontrar la FUNCIÓN culpable y <code>tottime</code> para el interno — el 80% de los hallazgos están en las 3 primeras filas.</p>
+<h2 id="3-el-perfil-de-queries-donde-django-esconde-el-70">3. El perfil de queries: donde Django esconde el 70%</h2>
+<p>En una API DRF típica, el 70% de la latencia es BD+ORM. Las herramientas: <code>connection.queries</code> con <code>DEBUG</code> (dev only), y sobre todo <strong>django-debug-toolbar</strong> (dev) y <strong>silk</strong> (dev/staging): cuentan queries por request y marcan los duplicados. El hallazgo modelo del proyecto:</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-com"># ANTES: 1 + N queries (el N+1 del 09, en la vista de listado)</span>
+<span class="tok-kw">for</span> reserva <span class="tok-kw">in</span> Reservation.objects.filter(user=user):
+    total += reserva.total()           <span class="tok-com"># → reserva.event Tariff: query por fila</span>
+
+<span class="tok-com"># DESPUÉS: 1 query</span>
+qs = (Reservation.objects.filter(user=user)
+      .select_related(<span class="tok-str">&quot;event&quot;</span>)         <span class="tok-com"># FK: JOIN</span>
+      .prefetch_related(<span class="tok-str">&quot;seats&quot;</span>))      <span class="tok-com"># M2M/reverse: segunda query, no N</span></code></pre></figure>
+<p>El perfilado de la query honesta: <code>EXPLAIN (ANALYZE, BUFFERS)</code> (09) SOBRE la query que el ORM emite (<code>.query</code> es una aproximación; silk/toolbar te da la SQL real), con el SETTING de datos realista. Y el costo escondido del ORM: la SERIALIZACIÓN — el DRF serializer de 400 filas con <code>SerializerMethodField</code> que consulta por fila es el N+1 con otro disfraz; el perfil de silk lo marca como &quot;queries dentro de to_representation&quot;.</p>
+<h2 id="4-perfilado-en-produccion-sin-tumbarla">4. Perfilado en producción: sin tumbarla</h2>
+<p>El profiler intrusivo (cProfile) en prod es un DoS propio: bloquea el event loop y duplica la CPU. Las alternativas adultas: <strong>py-spy</strong> (sampling sobre el proceso VIVO, ~1-3% overhead, sin instrumentar código: <code>py-spy dump --pid</code> para ver dónde está colgado un worker AHORA, <code>py-spy record --pid -o flame.svg --duration 60</code> para el flamegraph del worker lento). El flamegraph se lee del ancho: la barra ancha = tiempo; la pila call se lee de abajo arriba; y el hallazgo se reporta con el SVG adjunto (46 lo coloca junto a las métricas).</p>
+<figure class="prose__code"><span class="prose__code-lang">bash</span><pre><code>py-spy record <span class="tok-var">--pid</span> $(pgrep <span class="tok-var">-f</span> <span class="tok-str">&quot;gunicorn.*worker&quot;</span>) <span class="tok-var">-o</span> /tmp/checkout-flame.svg <span class="tok-var">--duration</span> <span class="tok-num">60</span> <span class="tok-var">--subprocesses</span></code></pre></figure>
+<p>Y el tercer nivel: <strong>el perfilado continuo</strong> (pyroscope/otel, 46): sampling permanente con overhead mínimo, con el histórico &quot;¿qué cambió en el flamegraph entre el deploy 42 y el 43?&quot; — la regresión de rendimiento se ve como la de errores. La regla de datos (23): los flamegraphs NO contienen payloads, solo funciones: seguros para el repo de incidencias.</p>
+<h2 id="5-el-caso-completo-el-p99-del-checkout">5. El caso completo: el p99 del checkout</h2>
+<p>Ejemplo real del ciclo: k6 marca p99 de checkout 1.4 s (36); el desglose por endpoint acusa <code>POST /reservations</code>; py-spy en la meseta muestra el flamegraph: 55% en <code>pg execute</code> (el UPDATE masivo del 36, ya medido), 22% en <code>resumen()</code> → <code>Money.__add__</code> (el micro-perfil de §2 lo confirma: 1.2 ms × 12 llamadas = 14 ms/petición), 18% en pasarela (remoto, 32/54). El plan ordenado por impacto: (1) bulk UPDATE (ganado: -700 ms); (2) el <code>total()</code> precalculado en la fila al confirmar (denormalización justificada: el snapshot de precio de la 08) → -14 ms y menos CPU de Python; (3) la pasarela: timeout + breaker (54), no es perfilable localmente. Tres tools (k6, py-spy, cProfile) una historia: medir → localizar → arreglar → re-medir.</p>
+<hr class="prose__hr">
+<h2 id="autoevaluacion">Autoevaluación</h2>
+<ol><li>Describe el ciclo medir→hipótesis→medir y por qué &quot;voy a cachearlo&quot; antes de medir es el error que paga la 38.</li><li>En cProfile, ¿qué te dice <code>cumulative</code> y qué <code>tottime</code>? ¿Dónde están el 80% de los hallazgos?</li><li>El N+1 &quot;con disfraz&quot;: ¿cómo se manifiesta en el serializer de DRF y qué herramienta lo marca?</li><li>¿Por qué cProfile en prod es un DoS propio y qué tres alternativas hay (con su costo y su uso)?</li><li>En el caso del checkout: ¿qué herramienta produjo cada hallazgo y por qué el orden del plan importa?</li></ol>
+<p>Continúa con los <a href="../../../lessons/37-profiling/exercises/">ejercicios</a>. Las <a href="../../../lessons/37-profiling/solutions/">solutions.md</a> solo tras intentarlo.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/36-load-testing/"><span class="lesson-pager__dir">Anterior</span>Lección 36 — Pruebas de carga (k6)</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/38-caching-strategies/"><span class="lesson-pager__dir">Siguiente</span>Lección 38 — Estrategias de caché</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

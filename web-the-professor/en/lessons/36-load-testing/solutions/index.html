@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 36 — Solutions: load testing (k6) · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 36: Load testing (k6). Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="36-load-testing" data-doc="solutions">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/36-load-testing/solutions/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/36-load-testing/solutions/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Testing</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 36</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 7 · Testing</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 36 — Load testing (k6)</h1>
+      <p class="doc__lede">Find the bottleneck before the concert queue does.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab" href="../../../../en/lessons/36-load-testing/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab" href="../../../../en/lessons/36-load-testing/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab is-active" href="../../../../en/lessons/36-load-testing/solutions/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-exercise-1-the-script" href="#exercise-1-the-script">Exercise 1 — The script</a></li><li><a id="toc-exercise-2-the-checkout" href="#exercise-2-the-checkout">Exercise 2 — The checkout</a></li><li><a id="toc-exercise-3-the-bottleneck" href="#exercise-3-the-bottleneck">Exercise 3 — The bottleneck</a></li><li><a id="toc-exercise-4-the-curve" href="#exercise-4-the-curve">Exercise 4 — The curve</a></li><li><a id="toc-exercise-5-the-measured-improvement" href="#exercise-5-the-measured-improvement">Exercise 5 — The measured improvement</a></li><li><a id="toc-professor-s-summary" href="#professor-s-summary">Professor&amp;#x27;s summary</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<h2 id="exercise-1-the-script">Exercise 1 — The script</h2>
+<ol><li>The two p95s (the course environment&#x27;s reference figures): runserver ~850 ms (a single synchronous process, no pooling, debug-ish mode: measuring the dev server), gunicorn 4 workers ~210 ms. The first measurement wasn&#x27;t of the system: it was of the development toy. runserver exists to iterate on HTML, not to sustain traffic — a load test against it is data about nothing.</li></ol>
+<ol><li>The correctness check:</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">javascript</span><pre><code>check(detalle, { &quot;detail schema&quot;: (r) =&gt; r.status === 200
+    &amp;&amp; typeof r.json().seats_available === &quot;number&quot; });</code></pre></figure>
+<p>Without correctness, an endpoint answering 500 quickly &quot;wins&quot; the load test: thresholds mix speed and correctness, and <code>checks&gt;0.999</code> forces the system to answer WELL under pressure.</p>
+<h2 id="exercise-2-the-checkout">Exercise 2 — The checkout</h2>
+<p>1-2. The plateau (200 VUs, 5 min, gunicorn+PG):</p>
+<figure class="prose__code"><pre><code>http_req_duration: p95=380ms  p99=720ms  ✓ thresholds
+http_req_failed: 0.02%         ✓
+rate_409: 1.8% of reservation attempts      ← normal contention (two clickers, same seat)
+checks: 99.98%                 ✓</code></pre></figure>
+<p>The 409s (3.6 of every 200 attempts) are the system deciding cleanly; k6&#x27;s check accepts them and the Counter records them — the 409 rate is CONTENTION data (if it spikes to 30%, the mix is unrealistic or there is an availability bug: seats shown as free are no longer free, 12/32).</p>
+<ol><li>Arena vs small event: reserve p95 in arenas 2.1 s vs 290 ms in small ones. The cause: the UPDATE of the same event&#x27;s seats contends (10&#x27;s lock serializes the same event&#x27;s rows) and the planner (09) scans 20k seat rows. Conclusion: capacity is NOT one number — it is per event. Partitioning by event (55) and the <code>(event_id, status)</code> index are the answer; the global &quot;N concurrent users&quot; is the sum of per-event capacities with the mix.</li></ol>
+<h2 id="exercise-3-the-bottleneck">Exercise 3 — The bottleneck</h2>
+<ol><li>pg_stat_statements&#x27; top on the plateau:</li></ol>
+<figure class="prose__code"><pre><code>total_time   calls    query
+1.8e6 ms     4200     UPDATE seats SET status=$1 WHERE id IN (...) AND status=&#x27;FREE&#x27;
+4.2e5 ms     91000    SELECT ... FROM events WHERE uuid=$1
+...</code></pre></figure>
+<p>The UPDATE explains 74% of DB time: it is the bottleneck. The listing&#x27;s queries (cached, 12) don&#x27;t even appear: the intuition &quot;the listing is the slow part&quot; was internal marketing.</p>
+<ol><li>The pool: <code>pg_stat_activity</code> shows 38 <code>idle in transaction</code> connections at the peak (the &quot;open transaction, call the gateway, commit&quot; pattern of 10/32 holds the lock AND the connection during 1.2 s of remote latency) — the checkout&#x27;s p95 coincides with the connection-wait moments. The finding: separate the local TX from the remote (the saga already does it: charge outside the TX, 32) and tune CONN_MAX_AGE/pool (39). Two findings for the price of one SELECT.</li></ol>
+<ol><li>The 3 plateaus with gateway delay: 0/200/500 ms → checkout p99 720/1100/1600 ms. The increase is ~1:1 with the delay: the gateway adds its latency WITHOUT saturating your CPU. Honest conclusion: you can commit to the p95 of YOUR part (DB+app), not of the whole chain — that is why the SLO is written per component and 54&#x27;s breaker protects the user from the slow third party.</li></ol>
+<h2 id="exercise-4-the-curve">Exercise 4 — The curve</h2>
+<ol><li>The 400 peak: graceful degradation if: p95 rises to 610 ms (not to 5 s), rate_409 rises to 4.2%, real errors &lt;0.3%, CPU &lt;85%. Collapse would be: chained timeouts (the exhausted pool blocks everything), container OOM, growing 500s. 55&#x27;s design threshold: the latency curve&#x27;s slope — graceful degradation has a gentle slope; the hard bottleneck (pool/lock) has a vertical one.</li></ol>
+<ol><li>The ramp-down: baseline returned in 40 s, but the worker&#x27;s log showed 1.2k Celery tasks accumulated at the peak (the peak&#x27;s reservations&#x27; emails/webhooks) draining for 6 more minutes. The finding: the queue ABSORBS the peak (good) but the expiration job (31) running during the drain contends with new reservations (skip_locked (10) resolved it without corruption). The queue&#x27;s and the worker&#x27;s capacity are PART of the capacity number: &quot;supports 200&quot; includes emails going out &lt;5 min post-peak.</li></ol>
+<ol><li>The capacity document (<code>load/results/2027-09-28.md</code>):</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">markdown</span><pre><code># TicketFlow capacity — 2027-09-28 (commit a1b2c3d)
+Hardware: staging 2 vCPU/4GB app, PG 16 2 vCPU, shared dev Redis.
+Seed: 50k events (200 arenas with 20k seats), 100k users.
+Scenario: 70/20/9/1 mix, 0.5-2s think, 200 VU × 5m plateau.
+Results: p95 380ms / p99 720ms global; reserve p95 2.1s in arenas.
+Declared capacity: 200 mixed concurrent ≈ 12k reservations/min.
+Peak 400: graceful degradation (409 4.2%, no 500s). Recovery: 40s.
+Findings: bulk seats UPDATE (74% of DB time); idle-in-tx with the gateway.
+Measured improvements: bulk UPDATE → arenas reserve p95 1.4s. Next: partition by event.</code></pre></figure>
+<p>15 lines worth more than an hour&#x27;s meeting: hardware, seed, scenario, numbers, findings, next step.</p>
+<h2 id="exercise-5-the-measured-improvement">Exercise 5 — The measured improvement</h2>
+<ol><li>The before/after:</li></ol>
+<figure class="prose__code"><pre><code>BEFORE: UPDATE ... WHERE id IN (12 ids) × 4200 calls → 1.8e6 ms total
+AFTER: bulk_update in a single statement + (event_id, status) index → 5.4e5 ms
+arenas reserve p95: 2.1s → 1.4s (plateau 200)     global p95: 380 → 290 ms</code></pre></figure>
+<ol><li>Post-improvement capacity: the clean plateau rises to ~280 VUs (+40%): the improvement hit the EXACT bottleneck (measured, not guessed). Next: partition by event (55) because the remaining bottleneck is per-EVENT contention (the arenas), not global — exercise 2&#x27;s data points to it.</li></ol>
+<ol><li>The product decision: with 280 measured concurrent and a forecast peak of 400, two paths: (a) admit by turns to the checkout (23: the per-event rate limiter as the presale &quot;gate&quot;) — product cost: waiting UX; infra cost: ~0; (b) scale to 3 replicas (55): cost ~3× infra, BUT the per-event lock does NOT distribute (contention is over the same event&#x27;s rows): scaling replicas helps browse, NOT the full-arena checkout. The correct answer: (a) for the arena (the bottleneck is the row), replicas for browse — the decision&#x27;s mix comes from the numbers, not from fear.</li></ol>
+<hr class="prose__hr">
+<h2 id="professor-s-summary">Professor&#x27;s summary</h2>
+<ul><li>Define the SLOs first (p95/p99/errors/correctness) and count the 409 as success: without prior criteria, load testing is theater.</li><li>The bottleneck is localized with pg_stat_statements + pg_stat_activity + per-endpoint breakdown; remote latency is measured separately and not fixed with servers.</li><li>Capacity is a dated document (hardware, seed, scenario) feeding product and infra decisions — and every improvement is re-measured with the same run.</li></ul>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/35-e2e-contract-testing/"><span class="lesson-pager__dir">Previous</span>Lesson 35 — E2E and contract testing</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/37-profiling/"><span class="lesson-pager__dir">Next</span>Lesson 37 — Profiling</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

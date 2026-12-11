@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 20 — Hash de contraseñas y MFA · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 20: Hash de contraseñas y MFA. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="20-hashing-mfa" data-doc="lesson">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/20-hashing-mfa/lesson/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/20-hashing-mfa/lesson/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Autenticación y seguridad</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 20</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 4 · Autenticación y seguridad</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 20 — Hash de contraseñas y MFA</h1>
+      <p class="doc__lede">bcrypt/argon2, MFA y recuperación de cuenta sin abrir la puerta al atacante.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab is-active" href="../../../lessons/20-hashing-mfa/lesson/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab" href="../../../lessons/20-hashing-mfa/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab" href="../../../lessons/20-hashing-mfa/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-objetivos" href="#objetivos">Objetivos</a></li><li><a id="toc-1-por-que-no-hash-a-secas" href="#1-por-que-no-hash-a-secas">1. Por qué no &amp;quot;hash&amp;quot; a secas</a></li><li><a id="toc-2-la-contrasena-en-el-flujo-mas-alla-del-hash" href="#2-la-contrasena-en-el-flujo-mas-alla-del-hash">2. La contraseña en el flujo (más allá del hash)</a></li><li><a id="toc-3-totp-el-segundo-factor-que-si-funciona" href="#3-totp-el-segundo-factor-que-si-funciona">3. TOTP: el segundo factor que sí funciona</a></li><li><a id="toc-4-recuperacion-de-cuenta-la-puerta-que-no-puede-ser-de-atras" href="#4-recuperacion-de-cuenta-la-puerta-que-no-puede-ser-de-atras">4. Recuperación de cuenta: la puerta que no puede ser de atrás</a></li><li><a id="toc-5-mfa-y-el-futuro-del-modulo" href="#5-mfa-y-el-futuro-del-modulo">5. MFA y el futuro del módulo</a></li><li><a id="toc-5-la-biometria-y-el-hardware-mfa-mas-alla-del-totp" href="#5-la-biometria-y-el-hardware-mfa-mas-alla-del-totp">5. La biometría y el hardware: MFA más allá del TOTP</a></li><li><a id="toc-6-recuperacion-de-cuenta-la-puerta-que-abre-y-cierra" href="#6-recuperacion-de-cuenta-la-puerta-que-abre-y-cierra">6. Recuperación de cuenta: la puerta que abre y cierra</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p><strong>Stack:</strong> Django (argon2) + pyotp · <strong>Proyecto:</strong> TicketFlow <strong>Estado:</strong> Publicada <strong>Prerrequisito:</strong> <a href="../../../lessons/19-oauth2-oidc/lesson/">Lección 19 — OAuth2</a></p></blockquote>
+<hr class="prose__hr">
+<h2 id="objetivos">Objetivos</h2>
+<ol><li>Almacenar contraseñas con KDFs modernos (argon2/bcrypt) entendiendo salt, iteraciones y coste de memoria.</li><li>Añadir TOTP (Google Authenticator) con QR, verificación y códigos de recuperación de un solo uso.</li><li>Diseñar la recuperación de cuenta sin convertirla en la puerta de atrás del sistema.</li></ol>
+<hr class="prose__hr">
+<h2 id="1-por-que-no-hash-a-secas">1. Por qué no &quot;hash&quot; a secas</h2>
+<p>SHA-256 de una contraseña es inútil: GPU hace miles de millones/segundo. Los KDFs están diseñados para ser <strong>lentos a propósito</strong>:</p>
+<div class="prose__table-wrap"><table><thead><tr><th scope="col">KDF</th><th scope="col">Coste</th><th scope="col">Nota</th></tr></thead><tbody><tr><td><strong>argon2id</strong></td><td>CPU + MEMORIA configurable</td><td>el ganador del concurso; la memoria duele en GPU</td></tr><tr><td>bcrypt</td><td>CPU (cost 10-12)</td><td>veterano, 72 bytes de límite</td></tr><tr><td>PBKDF2</td><td>CPU puro</td><td>el más débil de los tres, pero omnipresente</td></tr></tbody></table></div>
+<p>Django: <code>PASSWORD_HASHERS</code> con Argon2 primero (<code>pip install django[argon2]</code>). El hash guarda algoritmo+parámetros+salt+digest (<code>argon2id$v=19$m=65536,t=3,p=4$...</code>): actualizar parámetros por usuario en el próximo login (upgrade transparente).</p>
+<p>El <strong>salt</strong> (aleatorio por usuario, incluido en el hash) mata las rainbow tables: dos usuarios con &quot;password123&quot; tienen hashes distintos. El coste lento mata el brute force offline: si tu BD filtra, &quot;password123&quot; sigue costando horas por intento-masa.</p>
+<p>La verificación con <code>check_password</code> es constante-time: no filtra por timing cuánto coincidió.</p>
+<h2 id="2-la-contrasena-en-el-flujo-mas-alla-del-hash">2. La contraseña en el flujo (más allá del hash)</h2>
+<ul><li><strong>Rate limit del login por usuario+IP</strong> (23): el hash lento también protege el endpoint, pero 10 intentos/s contra &quot;p@ssw0rd&quot; del usuario real = diccionario online. Límite + backoff + captcha progresivo.</li><li><strong>Mensajes de error idénticos</strong>: &quot;Credenciales inválidas&quot; tanto si falla el email como la contraseña (no enumerar usuarios).</li><li><strong>Nunca loguear contraseñas</strong> (ni en exception handlers): sanitizador de logs (45).</li><li>Longitud &gt; complejidad: permite 64+ chars, no fuerces cambios ciegas mensuales (NIST: sin rotación forzada; sí: lista de contraseñas filtradas — <code>django-pwned-passwords</code> contra el API de Have I Been Pwned con k-anonymity).</li></ul>
+<h2 id="3-totp-el-segundo-factor-que-si-funciona">3. TOTP: el segundo factor que sí funciona</h2>
+<ol><li><strong>Enrolamiento</strong>: generas secreto compartido por usuario (<code>pyotp.random_base32()</code>), lo muestras como <strong>QR</strong> (<code>otpauth://totp/TicketFlow:ana?secret=...&amp;issuer=TicketFlow</code>), la app del usuario lo escanea.</li><li><strong>Verificación</strong>: <code>pyotp.TOTP(secret).verify(code, valid_window=1)</code> — ventana de ±30s para relojes desincronizados.</li><li><strong>Guardado del secreto</strong>: cifrado en reposo (field encriptado con clave de settings/KMS — 23). Si tu BD filtra y el secreto está plano, el 2FA es decorativo.</li><li><strong>Códigos de recuperación</strong>: 8-10 códigos de un solo uso, hash como contraseñas, mostrados UNA vez al activar. Sin ellos, un móvil perdido = cuenta perdida (soporte = puerta de atrás si es flojo).</li><li><strong>Recordar dispositivo</strong> (opcional): cookie firmada 30 días con marca &quot;MFA completado&quot; — equilibro UX/riesgo consciente.</li></ol>
+<h2 id="4-recuperacion-de-cuenta-la-puerta-que-no-puede-ser-de-atras">4. Recuperación de cuenta: la puerta que no puede ser de atrás</h2>
+<p>El flujo de &quot;olvidé mi contraseña&quot; es el punto más atacado (bypasea hash y MFA si lo haces mal):</p>
+<ul><li><strong>Token</strong>: aleatorio (secrets.token_urlsafe), hash en BD (como contraseña), TTL 1h, <strong>un solo uso</strong>, vinculado al usuario.</li><li><strong>Entrega</strong>: email al usuario registrado (NUNCA &quot;¿es este tu email?&quot; en la respuesta — enumera usuarios). Respuesta siempre la misma: &quot;Si existe una cuenta, recibirás un email&quot;.</li><li><strong>Al restablecer</strong>: invalidar todas las sesiones/tokens (logout global), notificar por email, y si tenía MFA... NO permitir reset sin MFA (o exigir códigos de recuperación: el atacante con el email solo no pasa el TOTP).</li><li><strong>Enlaces</strong>: dominio propio, sin token en logs/referers (el email cliente puede pre-cargar links: el token de un solo uso + hash en BD mitiga).</li></ul>
+<h2 id="5-mfa-y-el-futuro-del-modulo">5. MFA y el futuro del módulo</h2>
+<p>TOTP cubre el 95%. SMS es débil (SIM swapping) pero mejor que nada para usuarios sin app. Passkeys/WebAuthn (llaves del SO) es el destino en 2026 — se cita como evolución natural del ADR, no se implementa hoy para no abrir otro frente.</p>
+<h2 id="5-la-biometria-y-el-hardware-mfa-mas-alla-del-totp">5. La biometría y el hardware: MFA más allá del TOTP</h2>
+<p>El TOTP de la 20 cubre el estándar; el mapa completo del segundo factor, de más débil a más fuerte:</p>
+<div class="prose__table-wrap"><table><thead><tr><th scope="col">Factor</th><th scope="col">Qué es</th><th scope="col">Resistencia al phishing</th></tr></thead><tbody><tr><td>SMS</td><td>código por mensaje</td><td>BAJA: SIM-swapping y reenvío de SMS; desaconsejado por NIST</td></tr><tr><td>Email</td><td>código/clic por correo</td><td>BAJA: el email es el factor más robado del mundo</td></tr><tr><td>TOTP (app)</td><td>código de 6 dígitos rotando cada 30 s</td><td>MEDIA: el phishing en tiempo real (proxy entre usuario y sitio) lo captura y lo usa al instante</td></tr><tr><td>Push con número</td><td>notificación con verificación cruzada</td><td>MEDIA-ALTA: exige atención del usuario (el &quot;MFA fatigue&quot; es el ataque)</td></tr><tr><td>WebAuthn / passkey</td><td>clave criptográfica ligada al origen (TPM/llave)</td><td>ALTA: el phishing NO la roba — solo responde al dominio legítimo</td></tr></tbody></table></div>
+<p>La recomendación de TicketFlow: TOTP como factor universal (lo que la lección implementó), passkeys/WebAuthn como la vía premium (el navegador hace todo; el backend guarda la clave pública y verifica el desafío con <code>django-webauthn</code> o py_webauthn), y SMS solo como último recurso de recuperación — documentado como riesgo aceptado. La regla del phishing: el factor que NO sabe en qué sitio está (SMS, TOTP) es engañable; el que sabe (WebAuthn) no.</p>
+<h2 id="6-recuperacion-de-cuenta-la-puerta-que-abre-y-cierra">6. Recuperación de cuenta: la puerta que abre y cierra</h2>
+<p>El flujo de reset ya implementado (MFA exigida, códigos hasheados, no enumeración) es la mitad; la otra mitad es el RESTO de las puertas laterales que un atacante usa: (1) el soporte humano (el &quot;llamo y me hacen reset por teléfono&quot;: protocolo del soporte con verificación equivalente al reset automático — la ingeniería social es el vector #1 real); (2) el email de la cuenta (recuperar el email ajeno = recuperar todo: documenta la cadena de dependencia); (3) los códigos de recuperación (los 10 de un solo uso: hasheados, ya implementados — el usuario debe guardarlos OFFLINE, no en el mismo gestor de contraseñas comprometible); (4) la rotación de SESIÓN tras el reset (invalidar todas las sesiones activas del usuario — la 18: el atacante que ya estaba dentro no hereda la recuperación).</p>
+<p>La prueba de la puerta: el pentest de cuenta ajena lista TODAS las vías de volver a entrar y verifica que cada una exige la misma fuerza. El reset seguro con una puerta lateral débil es un candado en la puerta principal y la ventana abierta.</p>
+<hr class="prose__hr">
+<ol><li>¿Qué tres parámetros de argon2 ajustarías en un servidor de 2GB y por qué la memoria es parte de la defensa?</li><li>¿Por qué &quot;cambiar la contraseña cada mes&quot; ya no se recomienda y qué se hace en su lugar?</li><li>¿Por qué el secreto TOTP se cifra en reposo y qué vale tu MFA si tu BD entera se filtra con secretos planos?</li><li>Diseña el flujo de reset para una cuenta CON MFA: ¿qué exige además del email y por qué?</li><li>¿Por qué la respuesta del endpoint &quot;forgot password&quot; es idéntica exista o no el usuario?</li></ol>
+<p>Continúa con los <a href="../../../lessons/20-hashing-mfa/exercises/">ejercicios</a>. Las <a href="../../../lessons/20-hashing-mfa/solutions/">solutions.md</a> solo tras intentarlo.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/19-oauth2-oidc/"><span class="lesson-pager__dir">Anterior</span>Lección 19 — OAuth2 y OpenID Connect</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/21-authorization/"><span class="lesson-pager__dir">Siguiente</span>Lección 21 — Autorización</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

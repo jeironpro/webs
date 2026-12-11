@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 15 — Soluciones: Validación y OpenAPI · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 15: Validación y contratos con OpenAPI. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="15-validation-openapi" data-doc="solutions">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/15-validation-openapi/solutions/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/15-validation-openapi/solutions/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Diseño de APIs</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 15</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 3 · Diseño de APIs</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 15 — Validación y contratos con OpenAPI</h1>
+      <p class="doc__lede">Validación de entrada y un contrato que el cliente puede leer sin preguntarte.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab" href="../../../lessons/15-validation-openapi/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab" href="../../../lessons/15-validation-openapi/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab is-active" href="../../../lessons/15-validation-openapi/solutions/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-ejercicio-1-serializer" href="#ejercicio-1-serializer">Ejercicio 1 — Serializer</a></li><li><a id="toc-ejercicio-2-capas" href="#ejercicio-2-capas">Ejercicio 2 — Capas</a></li><li><a id="toc-ejercicio-3-contrato" href="#ejercicio-3-contrato">Ejercicio 3 — Contrato</a></li><li><a id="toc-ejercicio-4-test-de-contrato" href="#ejercicio-4-test-de-contrato">Ejercicio 4 — Test de contrato</a></li><li><a id="toc-resumen-del-profesor" href="#resumen-del-profesor">Resumen del profesor</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<h2 id="ejercicio-1-serializer">Ejercicio 1 — Serializer</h2>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">class</span> SeatRefSerializer(serializers.Serializer):
+    sector = serializers.CharField(max_length=<span class="tok-num">50</span>)
+    row = serializers.CharField(max_length=<span class="tok-num">10</span>)
+    number = serializers.IntegerField(min_value=<span class="tok-num">1</span>)
+
+<span class="tok-kw">class</span> ReserveInputSerializer(serializers.Serializer):
+    event = serializers.UUIDField()
+    seats = SeatRefSerializer(many=<span class="tok-kw">True</span>, min_length=<span class="tok-num">1</span>, max_length=<span class="tok-num">8</span>)  <span class="tok-com"># límites</span>
+    promo_code = serializers.CharField(max_length=<span class="tok-num">32</span>, required=<span class="tok-kw">False</span>, write_only=<span class="tok-kw">True</span>)
+
+    <span class="tok-kw">def</span> validate_event(<span class="tok-kw">self</span>, value):
+        <span class="tok-kw">if</span> <span class="tok-kw">not</span> Event.objects.filter(uuid=value).exists():   <span class="tok-com"># referencia trivial</span>
+            <span class="tok-kw">raise</span> serializers.ValidationError(<span class="tok-str">&quot;El evento no existe&quot;</span>)
+        <span class="tok-kw">return</span> value</code></pre></figure>
+<ol><li>Mensajes por caso: listas vacías/grade → &quot;Este campo debe tener entre 1 y 8 elementos&quot;; formato → error por índice con campo concreto; uuid → &quot;El evento no existe&quot; (mensaje de negocio, no &quot;Invalid pk \&quot;...\&quot;&quot;).</li><li>&quot;Evento pasado&quot; consulta estado mutable y podría cambiar entre validate y action (raza): lo decide el servicio con el evento bloqueado (10). El serializer es forma; el servicio, mundo.</li></ol>
+<h2 id="ejercicio-2-capas">Ejercicio 2 — Capas</h2>
+<ol><li>JSON roto → 400 (parser DRF, capa sintaxis); tipos mal → 400 con <code>errors</code> por campo (capa forma); asiento ocupado → 409 con <code>type: seat-already-reserved</code> (capa negocio, desde DomainError de la 10/13).</li><li>&quot;Asiento libre&quot; en el serializer reintroduce check-then-act sin bloqueo: dos requests validan ok y ambos crean — exactamente la carrera de la 03/10 que la constraint convierte en 409 tarde y con mala UX. La validación de negocio mutable va bajo bloqueo, en el servicio.</li></ol>
+<h2 id="ejercicio-3-contrato">Ejercicio 3 — Contrato</h2>
+<ol><li>Lo típico que adivina mal: viewsets con múltiples serializers (list vs detail), FileField/binary, errores 4xx no documentados. El YAML te lo señala.</li><li><code>@extend_schema(request=ReserveInputSerializer, responses={201: ReservationOut, 409: ProblemDetail, 422: ProblemDetail}, summary=&quot;Crear reserva&quot;)</code> — y el webhook con <code>request=GatewayWebhookIn, responses={200: None}</code>.</li><li><code>--fail-on-warn</code> obliga a documentar lo que el AutoSchema no deduce: cada warning arreglado es un endpoint que el frontend consume sin preguntarte.</li></ol>
+<h2 id="ejercicio-4-test-de-contrato">Ejercicio 4 — Test de contrato</h2>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">def</span> test_reserva_cumple_contrato(<span class="tok-kw">self</span>, client, ...):
+    resp = client.post(<span class="tok-str">&quot;/api/reservations/&quot;</span>, payload)
+    <span class="tok-kw">self</span>.assertEqual(resp.status_code, <span class="tok-num">201</span>)
+    <span class="tok-kw">self</span>.assertEqual(set(resp.data), set(ReservationOut.Meta.fields))  <span class="tok-com"># claves del schema</span></code></pre></figure>
+<ol><li>Con los examples extraídos y <code>jsonschema.validate(resp.data, example_schema)</code>: las docs mienten cuando el código evoluciona sin actualizarlas — el test hace que mentir rompa CI.</li></ol>
+<hr class="prose__hr">
+<h2 id="resumen-del-profesor">Resumen del profesor</h2>
+<ul><li>Capas: sintaxis → forma → negocio; el negocio bajo bloqueo, no en el serializer.</li><li>Serializer con límites explícitos, fields explícitos y mensajes de dominio.</li><li>OpenAPI generado del código + extend_schema donde adivina; --fail-on-warn en CI.</li><li>Un test de contrato por endpoint crítico: las docs dejan de mentir.</li></ul>
+<p>Después: <strong>Lección 16 — gRPC, GraphQL, WebSockets/SSE</strong>.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/14-idempotency-versioning/"><span class="lesson-pager__dir">Anterior</span>Lección 14 — Idempotencia y versionado</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/16-grpc-graphql-websockets/"><span class="lesson-pager__dir">Siguiente</span>Lección 16 — gRPC, GraphQL, WebSockets y SSE</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>
