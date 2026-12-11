@@ -58,6 +58,7 @@ const WEBS_CANONICAS = [
     "web-pokemon",
     "web-pomodoro",
     "web-pythoncises",
+    "web-query-lab",
     "web-tests-daw",
     "web-timestamp",
     "web-trigonometria",
