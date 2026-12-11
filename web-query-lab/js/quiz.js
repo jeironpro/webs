@@ -1,4 +1,4 @@
-import { calcularPorcentaje, letraDe, mensajeFinal } from "./puntaje.js";
+import { LETRAS, calcularPorcentaje, letraDe, mensajeFinal } from "./puntaje.js";
 
 const TOTAL_MARCAS = 50;
 
@@ -21,6 +21,8 @@ const elementos = {
     resultadoFallos: document.getElementById("resultado-fallos"),
     resultadoTotal: document.getElementById("resultado-total"),
     resultadoNota: document.getElementById("resultado-nota"),
+    repaso: document.getElementById("repaso"),
+    repasoLista: document.getElementById("repaso-lista"),
     repetir: document.getElementById("repetir"),
     anio: document.getElementById("anio"),
 };
@@ -31,6 +33,7 @@ const estado = {
     aciertos: 0,
     fallos: 0,
     respondida: false,
+    falladas: [],
 };
 
 const dosCifras = (valor) => String(valor).padStart(2, "0");
@@ -116,6 +119,12 @@ const responder = (elegido) => {
         elementos.aviso.textContent = `Acertaste. La opción ${letraDe(correcta)} es la correcta.`;
     } else {
         estado.fallos += 1;
+        estado.falladas.push({
+            numero: estado.indice + 1,
+            pregunta: pregunta.pregunta,
+            elegida: { letra: letraDe(elegido), texto: pregunta.opciones[elegido] },
+            correcta: { letra: letraDe(correcta), texto: pregunta.opciones[correcta] },
+        });
         elementos.aviso.dataset.tono = "fallo";
         elementos.aviso.textContent = `No era esa. La opción ${letraDe(correcta)} es la correcta.`;
     }
@@ -123,6 +132,41 @@ const responder = (elegido) => {
     marcarRespuesta(botones, elegido, correcta);
     elementos.siguiente.disabled = false;
     actualizarMarcador();
+};
+
+/** Letras A–F para responder y Enter para pasar, sin pisar el foco de los botones. */
+const atajoTeclado = (evento) => {
+    if (evento.ctrlKey || evento.metaKey || evento.altKey) {
+        return;
+    }
+    if (evento.target instanceof HTMLElement && evento.target.closest("button")) {
+        return;
+    }
+    if (elementos.bloquePregunta.hidden) {
+        return;
+    }
+    if (evento.key === "Enter") {
+        if (!estado.respondida) {
+            return;
+        }
+        evento.preventDefault();
+        avanzar();
+        return;
+    }
+    if (estado.respondida) {
+        return;
+    }
+    const pregunta = estado.preguntas[estado.indice];
+    if (!pregunta) {
+        return;
+    }
+    const posicion = LETRAS.indexOf(evento.key.toUpperCase());
+    if (posicion === -1 || posicion >= pregunta.opciones.length) {
+        return;
+    }
+    evento.preventDefault();
+    responder(posicion);
+    elementos.siguiente.focus();
 };
 
 const mostrarPregunta = () => {
@@ -140,6 +184,7 @@ const mostrarPregunta = () => {
         const boton = crearElemento("button", "opcion");
         boton.type = "button";
         boton.dataset.indice = String(posicion);
+        boton.setAttribute("aria-keyshortcuts", letraDe(posicion));
         boton.append(
             crearElemento("span", "opcion__letra", letraDe(posicion)),
             crearElemento("span", "opcion__texto", texto),
@@ -153,6 +198,44 @@ const mostrarPregunta = () => {
     actualizarMarcador();
 };
 
+const pintarRepaso = () => {
+    const items = estado.falladas.map((fallo) => {
+        const item = document.createElement("li");
+        item.className = "repaso__item";
+
+        const titulo = document.createElement("p");
+        titulo.className = "repaso__pregunta";
+        titulo.append(
+            crearElemento("span", "repaso__numero", dosCifras(fallo.numero)),
+            crearElemento("span", "repaso__texto", fallo.pregunta)
+        );
+
+        const elegida = document.createElement("p");
+        elegida.className = "repaso__opcion repaso__opcion--elegida";
+        elegida.append(
+            crearElemento("span", "repaso__etiqueta", "Tu respuesta"),
+            crearElemento("span", "repaso__valor", `${fallo.elegida.letra}. ${fallo.elegida.texto}`)
+        );
+
+        const correcta = document.createElement("p");
+        correcta.className = "repaso__opcion repaso__opcion--correcta";
+        correcta.append(
+            crearElemento("span", "repaso__etiqueta", "Correcta"),
+            crearElemento(
+                "span",
+                "repaso__valor",
+                `${fallo.correcta.letra}. ${fallo.correcta.texto}`
+            )
+        );
+
+        item.append(titulo, elegida, correcta);
+        return item;
+    });
+
+    elementos.repasoLista.replaceChildren(...items);
+    elementos.repaso.hidden = items.length === 0;
+};
+
 const mostrarResultado = () => {
     const total = estado.preguntas.length;
     const porcentaje = calcularPorcentaje(estado.aciertos, total);
@@ -163,6 +246,7 @@ const mostrarResultado = () => {
     elementos.resultadoTotal.textContent = String(total);
     elementos.resultadoNota.textContent = mensajeFinal(porcentaje);
     elementos.progreso.textContent = `Test completado · ${porcentaje}% de aciertos`;
+    pintarRepaso();
 
     elementos.bloquePregunta.hidden = true;
     elementos.resultado.hidden = false;
@@ -186,6 +270,9 @@ const reiniciar = () => {
     estado.aciertos = 0;
     estado.fallos = 0;
     estado.respondida = false;
+    estado.falladas = [];
+    elementos.repaso.hidden = true;
+    elementos.repasoLista.replaceChildren();
     elementos.resultado.hidden = true;
     elementos.bloquePregunta.hidden = false;
     mostrarPregunta();
@@ -210,6 +297,7 @@ const cargar = async () => {
 };
 
 elementos.siguiente.addEventListener("click", avanzar);
+document.addEventListener("keydown", atajoTeclado);
 elementos.reiniciar.addEventListener("click", reiniciar);
 elementos.repetir.addEventListener("click", reiniciar);
 elementos.anio.textContent = String(new Date().getFullYear());

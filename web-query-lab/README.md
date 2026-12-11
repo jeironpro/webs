@@ -5,8 +5,9 @@ Laboratorio de consultas: un test de opción múltiple sobre bases de datos y SQ
 ## Características
 
 - Una pregunta por pantalla, con corrección inmediata: la opción correcta se marca en verde y la elegida incorrecta en rojo.
+- Respuesta con el ratón o con las teclas A–E; Enter pasa a la siguiente pregunta.
 - Raíl de progreso con las 50 preguntas, contador de aciertos y fallos, y reinicio en cualquier momento.
-- Resultado final con porcentaje, aciertos, fallos y una nota según el puntaje.
+- Resultado final con porcentaje, aciertos, fallos, una nota según el puntaje y la lista de preguntas falladas con la opción correcta para repasar antes de repetir.
 - Diseño responsive (raíl superior en móvil, lateral en escritorio) con tipografía Instrument Serif, DM Sans y JetBrains Mono.
 
 ## Estructura del proyecto
