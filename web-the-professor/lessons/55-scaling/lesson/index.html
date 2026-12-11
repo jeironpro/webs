@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 55 — Escalado · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 55: Escalado. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="55-scaling" data-doc="lesson">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/55-scaling/lesson/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/55-scaling/lesson/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Nivel empresarial (integración)</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 55</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 12 · Nivel empresarial (integración)</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 55 — Escalado</h1>
+      <p class="doc__lede">Réplicas de lectura, particionado y servicios sin estado.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab is-active" href="../../../lessons/55-scaling/lesson/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab" href="../../../lessons/55-scaling/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab" href="../../../lessons/55-scaling/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-objetivos" href="#objetivos">Objetivos</a></li><li><a id="toc-1-la-ley-cero-sin-estado" href="#1-la-ley-cero-sin-estado">1. La ley cero: sin estado</a></li><li><a id="toc-2-replicas-de-lectura-el-browse-escala-la-escritura-no" href="#2-replicas-de-lectura-el-browse-escala-la-escritura-no">2. Réplicas de lectura: el browse escala, la escritura no</a></li><li><a id="toc-3-el-cuello-de-escritura-el-plan-antes-del-peldano" href="#3-el-cuello-de-escritura-el-plan-antes-del-peldano">3. El cuello de escritura: el plan antes del peldaño</a></li><li><a id="toc-4-la-particion-cuando-la-contencion-es-por-recurso" href="#4-la-particion-cuando-la-contencion-es-por-recurso">4. La partición: cuando la contención es por recurso</a></li><li><a id="toc-5-la-escalera-completa-peldano-costo-y-el-siguiente" href="#5-la-escalera-completa-peldano-costo-y-el-siguiente">5. La escalera completa: peldaño, costo y el siguiente</a></li><li><a id="toc-autoevaluacion" href="#autoevaluacion">Autoevaluación</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p><strong>Stack:</strong> Django/DRF · <strong>Proyecto:</strong> TicketFlow <strong>Estado:</strong> Publicada — réplicas, particionado y servicios sin estado <strong>Prerrequisito:</strong> <a href="../../../lessons/54-resilience/lesson/">Lección 54 — Resiliencia</a></p></blockquote>
+<hr class="prose__hr">
+<h2 id="objetivos">Objetivos</h2>
+<ol><li>Aplicar las tres leyes del escalado: estado fuera (stateless), réplicas de lectura para el browse, y el cuello real (la BD de escritura) con su plan.</li><li>Particionar lo que el índice no arregla: el shard por evento y el límite de la partición.</li><li>Conocer la escalera completa (vertical → réplicas → caché → partición → servicios) con el costo de cada peldaño antes de subirlo.</li></ol>
+<hr class="prose__hr">
+<h2 id="1-la-ley-cero-sin-estado">1. La ley cero: sin estado</h2>
+<p>El servicio SIN ESTADO es el prerrequisito de todo escalado horizontal: cualquier réplica puede servir cualquier request — el estado (sesión, datos, ficheros) vive FUERA (la BD del 10, Redis del 12, el bucket del 42). La auditoría de TicketFlow: (1) la sesión del 18 ya es token (sin session-store en memoria: las réplicas no comparten memoria); (2) los ficheros del export (23) ya viven en el bucket; (3) el <code>local-memory cache</code> de dev NO va a prod (cada réplica tendría su caché divergente: la 38); (4) el estado del proceso (el breaker del 54 en memoria) es aceptable (por réplica, divergencia tolerada) — pero el lock de corrida (31) ya vive en Postgres/Redis. La prueba de la ley cero: mata una réplica EN MEDIO de un checkout con otra réplica viva: el usuario no nota (la sesión del token sigue) — el load balancer (43) reparte y el estado es externo.</p>
+<p>La trampa del estado escondido: el <code>lru_cache</code> de Python en un módulo (la config del 27 cacheada por proceso: las réplicas divergen hasta el restart — tolerable si el TTL del despliegue lo acota, un bug si no), los globals mutables (el contador en memoria del 12: por réplica, NO global), y el file-system compartido asumido (el <code>/tmp</code> de la réplica no es el de la otra).</p>
+<h2 id="2-replicas-de-lectura-el-browse-escala-la-escritura-no">2. Réplicas de lectura: el browse escala, la escritura no</h2>
+<p>Postgres con réplicas de lectura (42: el gestionado lo regala): las lecturas (el browse del 36: el 70% del tráfico) van a réplicas, las escrituras al primario. La regla de Django:</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code>DATABASE_ROUTERS = [<span class="tok-str">&quot;core.routers.ReadWriteRouter&quot;</span>]
+
+<span class="tok-kw">class</span> ReadWriteRouter:
+    <span class="tok-kw">def</span> db_for_read(<span class="tok-kw">self</span>, model, **hints):
+        <span class="tok-kw">return</span> <span class="tok-str">&quot;replica&quot;</span> <span class="tok-kw">if</span> <span class="tok-kw">not</span> hints.get(<span class="tok-str">&quot;for_write&quot;</span>) <span class="tok-kw">else</span> <span class="tok-str">&quot;default&quot;</span>
+    <span class="tok-kw">def</span> db_for_write(<span class="tok-kw">self</span>, model, **hints):
+        <span class="tok-kw">return</span> <span class="tok-str">&quot;default&quot;</span></code></pre></figure>
+<p>El problema que la réplica introduce (el precio del peldaño): <strong>el lag de replicación</strong> — el comprador crea la reserva (primario) y el listado de &quot;mis reservas&quot; (réplica) NO la ve durante los ~50-500 ms del lag: el &quot;acabo de comprar y no aparece&quot; del ticket de soporte. La cura: el read-your-writes — las operaciones POST-log-in del mismo usuario van al primario (el hint del router por request: la vista marca <code>for_write</code> o el cookie del checkout fuerza el primario 10 s). La regla de asignación: la réplica para lo público-anónimo (browse, catálogo), el primario para lo personal-escrito y lo que el usuario ACABA de escribir. El número del 36: el browse (290 ms p95) baja a ~120 ms con réplicas dedicadas y el primario respira — pero el cuello del checkout (el lock del asiento) es de ESCRITURA: las réplicas no lo tocan (la lección del 36 que aquí se cierra).</p>
+<h2 id="3-el-cuello-de-escritura-el-plan-antes-del-peldano">3. El cuello de escritura: el plan antes del peldaño</h2>
+<p>La escritura escala peor: el primario es UNO (el multi-primario es el peldaño caro y peligroso del §5). El plan del cuello de escritura de TicketFlow (el lock del asiento): (1) <strong>reducir el trabajo por escritura</strong>: el bulk UPDATE del 36 (medido: −40%), el índice mínimo en la tabla caliente (09: cada índice es una escritura extra); (2) <strong>encolar lo no-crítico</strong>: el email/analytics ya están en cola (29) — el primario solo hace el negocio; (3) <strong>acortar los locks</strong>: la TX corta (32: la pasarela fuera de la TX), el <code>skip_locked</code> (10); (4) <strong>particionar</strong> (§4) si la contención es por el MISMO recurso; (5) el escalado vertical (más CPU/RAM al primario: el peldaño barato hasta su límite — el siguiente es el shard). La métrica que decide: <code>pg_stat_activity</code> en el pico (36) + el lock-wait del primario: el plan se activa por números, no por miedo.</p>
+<h2 id="4-la-particion-cuando-la-contencion-es-por-recurso">4. La partición: cuando la contención es por recurso</h2>
+<p>El caso del 36: la arena con 20k asientos y 500 compradores simultáneos: el lock serializa los compradores del MISMO evento mientras los de OTRO evento esperan detrás (la contención por recurso: el nodo del plan). La partición (por evento en el gateway/lógica, por rango/hash en la BD):</p>
+<figure class="prose__code"><span class="prose__code-lang">sql</span><pre><code><span class="tok-com">-- partición por evento (lista) o por rango de fecha: el caso del curso</span>
+<span class="tok-kw">CREATE</span> <span class="tok-kw">TABLE</span> reservations (...) PARTITION <span class="tok-kw">BY</span> LIST (event_id);
+<span class="tok-kw">CREATE</span> <span class="tok-kw">TABLE</span> reservations_event_01H... PARTITION OF reservations <span class="tok-kw">FOR</span> <span class="tok-kw">VALUES</span> <span class="tok-kw">IN</span> (<span class="tok-str">&#x27;01H...&#x27;</span>);
+<span class="tok-com">-- cada partición: su índice (09), su vacuum, su lock-wait independiente</span></code></pre></figure>
+<p>El beneficio: la contención del evento A no toca al B (el lock-wait se reparte por partición); el costo: las queries SIN el filtro de partición escanean TODAS (el plan del 09 exige el <code>WHERE event_id</code> — el contrato del particionado: toda query nombra la partición), y las particiones se crean/mantienen (el job del 31 crea la del próximo evento). La regla del peldaño: particiona cuando la contención es POR RECURSO y el índice ya no la arregla — el índice primero (09), la partición después: la partición prematura es el sobre-diseño del 51.</p>
+<h2 id="5-la-escalera-completa-peldano-costo-y-el-siguiente">5. La escalera completa: peldaño, costo y el siguiente</h2>
+<p>La escalera del backend (de abajo arriba, cada peldaño con su costo):</p>
+<div class="prose__table-wrap"><table><thead><tr><th scope="col">Peldaño</th><th scope="col">Qué compra</th><th scope="col">Costo</th><th scope="col">Trigger</th></tr></thead><tbody><tr><td>Vertical (más CPU/RAM)</td><td>Todo un poco</td><td>Dinero, límite físico</td><td>el primero: siempre</td></tr><tr><td>Réplicas de lectura</td><td>El browse (lecturas)</td><td>Lag de replicación (§2)</td><td>lecturas &gt; 70% del tráfico</td></tr><tr><td>Caché (38)</td><td>Las lecturas calientes</td><td>Invalidación</td><td>el listado dominate el p95</td></tr><tr><td>Colas (29)</td><td>Lo no-crítico fuera del request</td><td>Eventualidad</td><td>el email en el p95</td></tr><tr><td>Partición (§4)</td><td>La contención por recurso</td><td>Contrato de queries</td><td>lock-wait por recurso</td></tr><tr><td>Sharding (multi-primario)</td><td>La escritura global</td><td>La complejidad ×10</td><td>el primario al límite REAL</td></tr><tr><td>Servicios (53)</td><td>Equipos/ritmos divergentes</td><td>La red y la saga</td><td>Conway</td></tr></tbody></table></div>
+<p>El anti-patrón del escalador ansioso: subir peldaños sin trigger (el sharding de la app de 50k ventas: el 51 lo marca). La métrica del peldaño: cada uno se activa por SU número (el lock-wait, el lag, el p95 del dash del 46) y se re-mide tras subirlo (36): la escalera se sube midiendo, no adivinando.</p>
+<hr class="prose__hr">
+<h2 id="autoevaluacion">Autoevaluación</h2>
+<ol><li>¿Qué tres formas de estado escondido matan la ley cero y cuál es la prueba (¿la réplica muerta a mitad de checkout)?</li><li>¿Qué compra la réplica de lectura, qué problema introduce (¿el lag?) y cuál es la cura del read-your-writes?</li><li>Enumera 4 reducciones del cuello de escritura ANTES de particionar/shardear. ¿Qué métrica decide?</li><li>¿Cuándo la partición y qué contrato impone (¿el WHERE del plan)? ¿Por qué el índice primero?</li><li>Recorre la escalera: ¿qué compra, cuesta y dispara cada peldaño? ¿Cuál es el anti-patrón del escalador ansioso?</li></ol>
+<p>Continúa con los <a href="../../../lessons/55-scaling/exercises/">ejercicios</a>. Las <a href="../../../lessons/55-scaling/solutions/">solutions.md</a> solo tras intentarlo.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/54-resilience/"><span class="lesson-pager__dir">Anterior</span>Lección 54 — Resiliencia</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/56-compliance/"><span class="lesson-pager__dir">Siguiente</span>Lección 56 — Cumplimiento</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

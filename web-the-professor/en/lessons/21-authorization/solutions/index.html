@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 21 — Solutions: Authorization · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 21: Authorization. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="21-authorization" data-doc="solutions">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/21-authorization/solutions/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/21-authorization/solutions/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Authentication and security</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 21</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 4 · Authentication and security</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 21 — Authorization</h1>
+      <p class="doc__lede">Roles, permissions and per-resource access control: who can touch what.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab" href="../../../../en/lessons/21-authorization/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab" href="../../../../en/lessons/21-authorization/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab is-active" href="../../../../en/lessons/21-authorization/solutions/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-exercise-1-the-matrix-the-professor-s" href="#exercise-1-the-matrix-the-professor-s">Exercise 1 — The matrix (the professor&amp;#x27;s)</a></li><li><a id="toc-exercise-2-idor" href="#exercise-2-idor">Exercise 2 — IDOR</a></li><li><a id="toc-exercise-3-organizer" href="#exercise-3-organizer">Exercise 3 — Organizer</a></li><li><a id="toc-exercise-4-abac" href="#exercise-4-abac">Exercise 4 — ABAC</a></li><li><a id="toc-exercise-5-escalation" href="#exercise-5-escalation">Exercise 5 — Escalation</a></li><li><a id="toc-professor-s-summary" href="#professor-s-summary">Professor&amp;#x27;s summary</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<h2 id="exercise-1-the-matrix-the-professor-s">Exercise 1 — The matrix (the professor&#x27;s)</h2>
+<div class="prose__table-wrap"><table><thead><tr><th scope="col">Action</th><th scope="col">BUYER</th><th scope="col">ORGANIZER</th><th scope="col">STAFF</th><th scope="col">SYSTEM</th></tr></thead><tbody><tr><td>Event list/detail</td><td>yes</td><td>yes</td><td>yes</td><td>yes</td></tr><tr><td>Create event</td><td>no</td><td>yes</td><td>yes</td><td>no</td></tr><tr><td>Edit event</td><td>no</td><td><strong>only their own</strong> (+ABAC 24h)</td><td>yes</td><td>no</td></tr><tr><td>Availability</td><td>yes</td><td>yes</td><td>yes</td><td>yes</td></tr><tr><td>Create reservation</td><td>yes (for themselves)</td><td>yes</td><td>yes</td><td>no</td></tr><tr><td>View someone else&#x27;s reservation</td><td>no</td><td>no</td><td>yes</td><td>n/a</td></tr><tr><td>Cancel reservation</td><td><strong>only their own</strong></td><td>no</td><td>yes</td><td>expiration job (expired PENDING)</td></tr><tr><td>Start payment</td><td><strong>only their reservation</strong></td><td>no</td><td>no</td><td>signed webhook</td></tr><tr><td>View sales</td><td>no</td><td><strong>of their events</strong></td><td>yes</td><td>no</td></tr><tr><td>Refund</td><td>no</td><td>no</td><td>yes</td><td>no</td></tr><tr><td>Change role</td><td>no</td><td>no</td><td>yes</td><td>no</td></tr></tbody></table></div>
+<p>The cells with a condition are the ones the framework doesn&#x27;t ship: they live in object + service.</p>
+<h2 id="exercise-2-idor">Exercise 2 — IDOR</h2>
+<ol><li>If it answered 200 with B&#x27;s reservation: live hole (and B&#x27;s 9172 with its data). It is THE most frequent security bug in APIs.</li><li>With a filtered <code>get_queryset</code>: 404. The 404 avoids confirming the resource&#x27;s existence (it doesn&#x27;t leak that it exists but isn&#x27;t yours; a 403 over enumerable IDs confirms it). With UUIDs (13) + 404: nothing to enumerate nor confirm.</li><li>Order: view permissions → queryset filtering (the object isn&#x27;t even fetched) → has_object_permission (in case the object arrived by another path). Both layers: if tomorrow someone uses <code>get_object_or_404</code> without a filter, the object permission saves you.</li></ol>
+<h2 id="exercise-3-organizer">Exercise 3 — Organizer</h2>
+<ol><li>B on A&#x27;s event: 404 (the organizer&#x27;s queryset filtered by <code>organizer=request.user</code>) or 403 with an object permission — 404 is preferable for the same leak reason. B on their own: 200.</li><li><code>organizer = serializers.HiddenField(default=serializers.CurrentUserDefault())</code> or <code>read_only</code> + assignment in perform_create. If it accepts organizer from the input: any organizer could create events &quot;on behalf of&quot; another (and hopefully of STAFF): escalation by mass assignment.</li></ol>
+<h2 id="exercise-4-abac">Exercise 4 — ABAC</h2>
+<ol><li>It lives in the service (<code>update_event</code>) — not in the serializer nor in the permission (it needs the world&#x27;s state and will be called from multiple entry points). Raise <code>DomainError(&quot;event-locked&quot;, 422,...)</code> (13).</li><li>draft → 200; published 48h ahead → 200; 2h ahead → 422 <code>event-locked</code> with detail &quot;The event locks for editing 24h before it starts&quot;.</li><li>Suggested policy: STAFF always cancels; the organizer may cancel if more than 48h remain; the effect: state CANCELLED + all active reservations → CANCELLED with automatic refunds queued (transactions per reservation, 10; notification via 17/29). The ADR records the automatic vs manual refund decision.</li></ol>
+<h2 id="exercise-5-escalation">Exercise 5 — Escalation</h2>
+<ol><li>Closed: <code>role</code> out of the user serializer&#x27;s fields; a separate staff endpoint (<code>POST /api/staff/users/{id}/role/</code>) with an audit log (who, whom, when, before/after — 45/56).</li><li>Regression test:</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">def</span> test_buyer_no_puede_elescarse(<span class="tok-kw">self</span>):
+    <span class="tok-kw">self</span>.client.force_authenticate(<span class="tok-kw">self</span>.buyer)
+    resp = <span class="tok-kw">self</span>.client.patch(<span class="tok-str">&quot;/api/users/me/&quot;</span>, {<span class="tok-str">&quot;role&quot;</span>: <span class="tok-str">&quot;STAFF&quot;</span>}, format=<span class="tok-str">&quot;json&quot;</span>)
+    <span class="tok-kw">self</span>.buyer.refresh_from_db()
+    <span class="tok-kw">self</span>.assertEqual(resp.status_code, <span class="tok-num">200</span>)     <span class="tok-com"># edits what they can (name...)</span>
+    <span class="tok-kw">self</span>.assertEqual(<span class="tok-kw">self</span>.buyer.role, <span class="tok-str">&quot;BUYER&quot;</span>)  <span class="tok-com"># the role did NOT change</span></code></pre></figure>
+<hr class="prose__hr">
+<h2 id="professor-s-summary">Professor&#x27;s summary</h2>
+<ul><li>Matrix first: holes are visible in the table, not in the code.</li><li>Three layers: endpoint (roles), object (ownership), service (the living rule). All three, always.</li><li>IDOR is closed with the queryset: someone else&#x27;s resource doesn&#x27;t exist (404).</li><li>The classic escalation: a sensitive field accepted from input. Roles change through staff doors with auditing.</li></ul>
+<p>Next: <strong>Lesson 22 — OWASP Top 10</strong>.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/20-hashing-mfa/"><span class="lesson-pager__dir">Previous</span>Lesson 20 — Password hashing and MFA</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/22-owasp-top-10/"><span class="lesson-pager__dir">Next</span>Lesson 22 — OWASP Top 10</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

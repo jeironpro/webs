@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 24 — Solutions: SOLID and layers · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 24: SOLID and dependency injection. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="24-solid-dependency-injection" data-doc="solutions">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/24-solid-dependency-injection/solutions/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/24-solid-dependency-injection/solutions/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Architecture and maintainable code</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 24</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 5 · Architecture and maintainable code</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 24 — SOLID and dependency injection</h1>
+      <p class="doc__lede">Layer separation and dependencies pointing in the right direction.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab" href="../../../../en/lessons/24-solid-dependency-injection/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab" href="../../../../en/lessons/24-solid-dependency-injection/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab is-active" href="../../../../en/lessons/24-solid-dependency-injection/solutions/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-exercise-1-the-operated-view" href="#exercise-1-the-operated-view">Exercise 1 — The operated view</a></li><li><a id="toc-exercise-2-clock" href="#exercise-2-clock">Exercise 2 — Clock</a></li><li><a id="toc-exercise-3-l" href="#exercise-3-l">Exercise 3 — L</a></li><li><a id="toc-exercise-4-o" href="#exercise-4-o">Exercise 4 — O</a></li><li><a id="toc-exercise-5-i" href="#exercise-5-i">Exercise 5 — I</a></li><li><a id="toc-professor-s-summary" href="#professor-s-summary">Professor&amp;#x27;s summary</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<h2 id="exercise-1-the-operated-view">Exercise 1 — The operated view</h2>
+<p>Expected after (the whole view):</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-dec">@api_view</span>([<span class="tok-str">&quot;POST&quot;</span>])
+<span class="tok-kw">def</span> reserve_view(request):
+    serializer = ReserveInputSerializer(data=request.data)
+    serializer.is_valid(raise_exception=<span class="tok-kw">True</span>)
+    <span class="tok-kw">try</span>:
+        reservation = reservar(request.user, **serializer.validated_data)
+    <span class="tok-kw">except</span> DomainError <span class="tok-kw">as</span> exc:
+        <span class="tok-kw">return</span> problem(exc)                     <span class="tok-com"># 13</span>
+    <span class="tok-kw">return</span> ReservationOut(reservation, status=<span class="tok-num">201</span>)</code></pre></figure>
+<p>~15 lines vs 150: HTTP is translation, the domain lives in the service, and <code>manage.py shell &gt;&gt;&gt; reservar(u,...)</code> works without a request — the cotton test. If it failed: some <code>request</code>/<code>Response</code> is still hiding in the service (remove it: inject data, not HTTP).</p>
+<h2 id="exercise-2-clock">Exercise 2 — Clock</h2>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">class</span> FakeClock:
+    <span class="tok-kw">def</span> __init__(<span class="tok-kw">self</span>, fixed: datetime): <span class="tok-kw">self</span>._fixed = fixed
+    <span class="tok-kw">def</span> now(<span class="tok-kw">self</span>) -&gt; datetime: <span class="tok-kw">return</span> <span class="tok-kw">self</span>._fixed
+
+<span class="tok-kw">def</span> test_reserva_expira_diez_minutos_despues():
+    clock = FakeClock(datetime(<span class="tok-num">2027</span>, <span class="tok-num">3</span>, <span class="tok-num">1</span>, <span class="tok-num">23</span>, <span class="tok-num">59</span>, tzinfo=dt.UTC))
+    r = reservar(user=<span class="tok-kw">self</span>.buyer, event_uuid=..., seat_refs=[...], clock=clock)
+    <span class="tok-kw">self</span>.assertEqual(r.expires_at, datetime(<span class="tok-num">2027</span>, <span class="tok-num">3</span>, <span class="tok-num">2</span>, <span class="tok-num">0</span>, <span class="tok-num">9</span>, tzinfo=dt.UTC))</code></pre></figure>
+<p>No sleeps or freezegun patches: the dependency enters by parameter and the test is deterministic. Lesson 29&#x27;s job will use the same Clock for &quot;now&quot; — a single place where time is negotiable in tests.</p>
+<h2 id="exercise-3-l">Exercise 3 — L</h2>
+<ol><li>The test that catches it:</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">def</span> test_gateway_siempre_responde_o_lanza(<span class="tok-kw">self</span>):
+    <span class="tok-kw">with</span> <span class="tok-kw">self</span>.assertRaises((GatewayError, ChargeResult)):
+        <span class="tok-kw">self</span>.broken_gateway.charge(Amount(<span class="tok-num">50</span>), intent)</code></pre></figure>
+<p>If the broken implementation returns None, <code>assertRaises</code> fails (nothing was raised) and the type doesn&#x27;t match: substitutability breaks in tests before production — that is the value of L with Protocols + contract tests per implementation.</p>
+<ol><li>Docstring contract: &quot;Returns ChargeResult(status=SUCCEEDED|PENDING). Raises GatewayError on temporary failure and DomainConflict on business rejection. Guarantees idempotency by intent.id (14)&quot;. With strict typing (<code>-&gt; ChargeResult</code>) mypy catches the None statically: docstring + types = an honest contract.</li></ol>
+<h2 id="exercise-4-o">Exercise 4 — O</h2>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code>PAYMENT_METHODS: dict[str, type[PaymentMethod]] = {}
+
+<span class="tok-kw">def</span> register(name: str):
+    <span class="tok-kw">def</span> deco(cls):
+        PAYMENT_METHODS[name] = cls
+        <span class="tok-kw">return</span> cls
+    <span class="tok-kw">return</span> deco
+
+<span class="tok-dec">@register</span>(<span class="tok-str">&quot;gift_card&quot;</span>)
+<span class="tok-kw">class</span> GiftCardMethod(PaymentMethod): ...
+
+<span class="tok-dec">@register</span>(<span class="tok-str">&quot;cash_on_delivery&quot;</span>)
+<span class="tok-kw">class</span> CodMethod(PaymentMethod): ...</code></pre></figure>
+<p>Adding &quot;crypto&quot; = 1 new file with its class + registration; the service iterates <code>PAYMENT_METHODS[name]</code> without knowing implementations. The if/elif would have touched N places (an O violation and a merge risk). Fine note: the explicit registry avoids the magic auto-imports that confuse people.</p>
+<h2 id="exercise-5-i">Exercise 5 — I</h2>
+<ol><li>First attempt: a &quot;ReservationRepository&quot; interface with 14 methods. The public endpoint uses 1 (read availability); the checkout, 3. Interfaces per consumer: <code>AvailabilityReader.read(event_id) -&gt; list[SeatFree]</code> and <code>ReservationWriter.create(...)</code> — nobody depends on methods they don&#x27;t use; test fakes are tiny.</li><li>utils.py is split by domain; the preventive rule: &quot;utils is only pure stateless functions; if it needs config or I/O, it is a service&quot;.</li></ol>
+<hr class="prose__hr">
+<h2 id="professor-s-summary">Professor&#x27;s summary</h2>
+<ul><li>Layers are tested with the request-less call; principles, with tests that fail when you violate them.</li><li>Clock, gateway and cache: the first dependencies worth injecting (time, money, network = the non-deterministic parts).</li><li>Protocol + production default: DI in Python without containers; the test fake is the living documentation.</li><li>O is demonstrated by adding a payment method without touching the service: 1 new file, 0 modified.</li></ul>
+<p>Next: <strong>Lesson 25 — Service patterns</strong>.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/23-secrets-gdpr/"><span class="lesson-pager__dir">Previous</span>Lesson 23 — Secrets, rate limiting and GDPR</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/25-service-patterns/"><span class="lesson-pager__dir">Next</span>Lesson 25 — Service patterns</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

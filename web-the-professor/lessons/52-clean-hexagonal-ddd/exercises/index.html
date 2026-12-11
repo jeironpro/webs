@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 52 — Ejercicios: Clean/Hexagonal y DDD · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 52: Clean/Hexagonal y DDD aplicados. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="52-clean-hexagonal-ddd" data-doc="exercises">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/52-clean-hexagonal-ddd/exercises/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/52-clean-hexagonal-ddd/exercises/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Nivel empresarial (integración)</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 52</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 12 · Nivel empresarial (integración)</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 52 — Clean/Hexagonal y DDD aplicados</h1>
+      <p class="doc__lede">El dominio de TicketFlow en el centro y la infraestructura en el borde.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab" href="../../../lessons/52-clean-hexagonal-ddd/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab is-active" href="../../../lessons/52-clean-hexagonal-ddd/exercises/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab" href="../../../lessons/52-clean-hexagonal-ddd/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-ejercicio-1-la-auditoria-hexagonal" href="#ejercicio-1-la-auditoria-hexagonal">Ejercicio 1 — La auditoría hexagonal</a></li><li><a id="toc-ejercicio-2-los-value-objects" href="#ejercicio-2-los-value-objects">Ejercicio 2 — Los value objects</a></li><li><a id="toc-ejercicio-3-el-agregado-reservation" href="#ejercicio-3-el-agregado-reservation">Ejercicio 3 — El agregado Reservation</a></li><li><a id="toc-ejercicio-4-la-decision-ddd" href="#ejercicio-4-la-decision-ddd">Ejercicio 4 — La decisión DDD</a></li><li><a id="toc-ejercicio-5-el-lenguaje-ubicuo" href="#ejercicio-5-el-lenguaje-ubicuo">Ejercicio 5 — El lenguaje ubicuo</a></li><li><a id="toc-entrega" href="#entrega">Entrega</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p>El dominio puro de TicketFlow, con el costo a la vista. Sin <a href="../../../lessons/52-clean-hexagonal-ddd/solutions/">solutions.md</a> hasta entregar.</p></blockquote>
+<h2 id="ejercicio-1-la-auditoria-hexagonal">Ejercicio 1 — La auditoría hexagonal</h2>
+<ol><li>Dibuja (ASCII) tu arquitectura actual con los anillos hexagonales: dominio / aplicación / puertos / adaptadores. ¿Qué flecha apunta HACIA FUERA del dominio (¿el Model en el servicio? ¿settings importado en services?).</li><li>Los puertos: lista los Protocols de tu repo (Clock, Gateway, Repos...): ¿faltan puertos (¿el email? ¿el rate limiter del 23?)? Añade el que falte y la implementación fake del 33.</li><li>La regla de las flechas: <code>grep -rn &quot;import.*models&quot; services/</code> y <code>grep -rn &quot;from django&quot; domain/</code> — el segundo debe ser vacío tras el curso. El primero: decide qué queda (¿el patrón activo-record de la 00b?) y documéntalo.</li></ol>
+<h2 id="ejercicio-2-los-value-objects">Ejercicio 2 — Los value objects</h2>
+<ol><li>Implementa <code>Money</code> y <code>SeatRef</code> (§2) con sus invariantes y el test unitario puro (sin Django, la 33): la moneda distinta lanza, el asiento inválido lanza, la suma correcta.</li><li>El VO del negocio que falta: <code>Percentage</code> (la comisión del org, 0-30% con validación) o <code>TimeRange</code> (el evento con start&lt;end). Implementa el que uses y migra UN servicio a él.</li><li>El costo de los VOs: mide el impacto en el serializer del 25: ¿el DTO acepta Money o lo convierte? ¿Dónde vive la conversión (¿en el mapper, en el serializer?) y por qué NO en el dominio?</li></ol>
+<h2 id="ejercicio-3-el-agregado-reservation">Ejercicio 3 — El agregado Reservation</h2>
+<ol><li>Extrae <code>Reservation</code> al dominio puro (§3): la máquina de estados (00b) en la clase, el <code>confirmar()</code>/<code>expirar()</code>/<code>cancelar(motivo)</code> con las transiciones como métodos, sin Django.</li><li>El mapper bidireccional (adapters/mappers.py) y el repositorio del 25 ajustado: <code>get()</code> devuelve DOMINIO (con los seats cargados: el agregado completo), <code>save()</code> persiste desde el dominio. ¿Qué pasó con el lazy-loading? ¿El <code>prefetch_related</code> del repo es ahora obligatorio? Documenta la consecuencia.</li><li>El test del dominio: la suite unitaria del agregado corre SIN BD: <code>pytest tests/unit/domain -q</code> en &lt;1 s. ¿Cuántos tests migraste del integrado al unitario puro? ¿Cuáles SE QUEDAN en integración (¿el lock? ¿el outbox?)?</li></ol>
+<h2 id="ejercicio-4-la-decision-ddd">Ejercicio 4 — La decisión DDD</h2>
+<ol><li>Escribe el ADR &quot;DDD parcial en TicketFlow&quot; (48): qué extrae (VOs, agregado Reservation), qué queda (CRUD en ORM), el costo medido (los mappers, las semanas), y el trigger del DDD completo (¿el segundo servicio del 53? ¿las reglas &gt; N?).</li><li>El contrafáctico: estima (49) el DDD COMPLETO para tu repo: ¿cuántas semanas? ¿Qué ganaría de verdad? ¿Qué líneas del modelo del 51 pagarían esa factura? La respuesta honesta: ¿vale o no vale HOY?</li><li>La frontera con el 53: ¿qué módulos del monolito modular serían los &quot;bounded contexts&quot; (¿tickets vs payments vs events)? Dibuja el mapa de contextos con su lenguaje propio (el ubicuo por contexto): ¿&quot;reserva&quot; significa lo mismo en payments que en tickets?</li></ol>
+<h2 id="ejercicio-5-el-lenguaje-ubicuo">Ejercicio 5 — El lenguaje ubicuo</h2>
+<ol><li>La auditoría del lenguaje: lista los nombres de tu código que NO hablan el negocio (¿<code>XDataModel</code>? ¿<code>process_stuff</code>?) y re-nómbralos al idioma del dominio. El test: el dueño del negocio (51: el pitch) lee los nombres de tus clases y entiende la mitad — ¿la entiende?</li><li>El Anti-corruption layer: el payload de la pasarela (o del webhook del 17): ¿dónde se traduce <code>settled</code> → <code>PaymentSucceeded</code>? Si el vocabulario ajeno llegó al dominio (¿un <code>if status == &quot;settled&quot;</code> en services?), muévelo al adaptador.</li><li>El glosario: crea <code>docs/reference/lenguaje.md</code> con las 15 palabras del dominio (reserva, expira, confirma, tarjeta regalo, comisión...) y su definición exacta de UNA línea — el vocabulario compartido entre el negocio y el repo (el doc del 48 que el 51 prometió).</li></ol>
+<hr class="prose__hr">
+<h2 id="entrega">Entrega</h2>
+<p>Pega el anillo hexagonal, los VOs con tests, el agregado sin Django con su mapper y el ADR de DDD parcial. Después: <strong>Lección 53 — Monolito modular frente a microservicios</strong>.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/51-understanding-the-business/"><span class="lesson-pager__dir">Anterior</span>Lección 51 — Entender el negocio</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/53-modular-monolith-microservices/"><span class="lesson-pager__dir">Siguiente</span>Lección 53 — Monolito modular frente a microservicios</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

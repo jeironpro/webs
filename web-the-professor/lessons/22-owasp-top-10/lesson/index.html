@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 22 — OWASP Top 10 aplicado · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 22: OWASP Top 10. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="22-owasp-top-10" data-doc="lesson">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/22-owasp-top-10/lesson/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/22-owasp-top-10/lesson/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Autenticación y seguridad</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 22</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 4 · Autenticación y seguridad</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 22 — OWASP Top 10</h1>
+      <p class="doc__lede">Inyección SQL, XSS, CSRF, SSRF y control de acceso roto — con ejemplos reales.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab is-active" href="../../../lessons/22-owasp-top-10/lesson/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab" href="../../../lessons/22-owasp-top-10/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab" href="../../../lessons/22-owasp-top-10/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-objetivos" href="#objetivos">Objetivos</a></li><li><a id="toc-1-a01-broken-access-control-el-1-real" href="#1-a01-broken-access-control-el-1-real">1. A01 — Broken Access Control (el #1 real)</a></li><li><a id="toc-2-a02-cryptographic-failures" href="#2-a02-cryptographic-failures">2. A02 — Cryptographic Failures</a></li><li><a id="toc-3-a03-injection-sql-comandos-plantillas" href="#3-a03-injection-sql-comandos-plantillas">3. A03 — Injection (SQL, comandos, plantillas)</a></li><li><a id="toc-4-a04-insecure-design-a05-security-misconfiguration" href="#4-a04-insecure-design-a05-security-misconfiguration">4. A04 — Insecure Design / A05 — Security Misconfiguration</a></li><li><a id="toc-5-a07-identification-auth-failures-a10-ssrf" href="#5-a07-identification-auth-failures-a10-ssrf">5. A07 — Identification/Auth failures + A10 SSRF</a></li><li><a id="toc-6-el-inventario-de-ticketflow-ejercicio" href="#6-el-inventario-de-ticketflow-ejercicio">6. El inventario de TicketFlow (ejercicio)</a></li><li><a id="toc-11-mas-alla-del-top-10-los-tres-ataques-que-el-ranking-no-en" href="#11-mas-alla-del-top-10-los-tres-ataques-que-el-ranking-no-en">11. Más allá del Top 10: los tres ataques que el ranking no encabeza y sí muerden</a></li><li><a id="toc-12-la-respuesta-a-la-vulnerabilidad-el-runbook-del-hallazgo" href="#12-la-respuesta-a-la-vulnerabilidad-el-runbook-del-hallazgo">12. La respuesta a la vulnerabilidad: el runbook del hallazgo</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p><strong>Stack:</strong> Django/DRF · <strong>Proyecto:</strong> TicketFlow <strong>Estado:</strong> Publicada <strong>Prerrequisito:</strong> <a href="../../../lessons/21-authorization/lesson/">Lección 21 — Autorización</a></p></blockquote>
+<hr class="prose__hr">
+<h2 id="objetivos">Objetivos</h2>
+<ol><li>Recorrer el OWASP Top 10 (2021) con el ataque concreto y la defensa concreta en tu stack.</li><li>Encontrar y cerrar las debilidades que tu propio proyecto ya tiene (inventario honesto).</li><li>Aprender el triaje: qué arreglas hoy, qué vigila el framework, qué audita un pentest.</li></ol>
+<hr class="prose__hr">
+<h2 id="1-a01-broken-access-control-el-1-real">1. A01 — Broken Access Control (el #1 real)</h2>
+<p>El agujero de la 21 (IDOR, escalada de rol, reglas solo en frontend). Defensas ya implementadas: queryset filtrado, permissions de objeto, reglas en el servicio, tests de regresión de escalada. El check que falta SIEMPRE: revisar cada endpoint nuevo con la matriz de la 21 — el OWASP no se &quot;arregla una vez&quot;, es una disciplina por-PR.</p>
+<h2 id="2-a02-cryptographic-failures">2. A02 — Cryptographic Failures</h2>
+<p>Datos sensibles sin cifrar o con cifrado débil:</p>
+<ul><li>En tránsito: TLS obligatorio (HSTS de la 01), nada sensible por HTTP.</li><li>En reposo: hashes de contraseña con argon2 (20); <strong>secretos TOTP cifrados en reposo</strong> (20); tokens de reset hasheados.</li><li>Cifrado de campo: <code>django-fernet-fields</code>/field custom con clave de settings/KMS (23) para lo que la BD no debe leer (documento de identidad del comprador si lo pidiera el negocio).</li><li>Nunca: inventar &quot;cifrado&quot; propio, MD5/SHA1 para nada de seguridad, contraseñas reversibles.</li></ul>
+<h2 id="3-a03-injection-sql-comandos-plantillas">3. A03 — Injection (SQL, comandos, plantillas)</h2>
+<ul><li><strong>SQLi</strong>: el ORM parametriza SIEMPRE. El agujero aparece con <code>.raw()</code>, <code>extra()</code> o cursores con f-strings: <code>cursor.execute(f&quot;SELECT... {user_input}&quot;)</code> = inyección servida. Regla: parámetros <code>%s</code> siempre; si el SQL dinámico es inevitable (orden por columna), whitelist de identificadores (13).</li><li><strong>Comandos</strong>: <code>os.system(&quot;convert &quot; + filename)</code> — jamás: <code>subprocess.run([...], shell=False)</code> con lista, o mejor: librerías en lugar de shell.</li><li><strong>Template injection</strong>: renderizar input de usuario con <code>Template(...)</code> ejecuta código. Django templates auto-escapan; el riesgo es usar el input como <em>plantilla</em>.</li><li><strong>XSS</strong> (encaja aquí en DRF): tu API devuelve JSON y el frontend escapa al renderizar (React/Vue lo hacen por defecto) — el agujero aparece con <code>dangerouslySetInnerHTML</code>/<code>v-html</code> con datos de usuario (el nombre del evento con <code>&lt;script&gt;</code>: escapar o sanitizar con DOMPurify si hay HTML rico legítimo).</li></ul>
+<h2 id="4-a04-insecure-design-a05-security-misconfiguration">4. A04 — Insecure Design / A05 — Security Misconfiguration</h2>
+<p>Diseño: las invariantes en BD (00b/10) y la matriz de autorización (21) SON seguridad de diseño: el OWASP premia prevenir en el esquema antes que parchear en la vista. Misconfiguración — el checklist de Django:</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code>DEBUG = <span class="tok-kw">False</span>                        <span class="tok-com"># el stacktrace filtra settings y rutas</span>
+ALLOWED_HOSTS = [<span class="tok-str">&quot;ticketflow.app&quot;</span>]   <span class="tok-com"># evita host header poisoning</span>
+SECURE_SSL_REDIRECT, SECURE_HSTS_SECONDS = <span class="tok-kw">True</span>, <span class="tok-num">31536000</span>
+SESSION_COOKIE_SECURE, CSRF_COOKIE_SECURE = <span class="tok-kw">True</span>, <span class="tok-kw">True</span>
+SECURE_CONTENT_TYPE_NOSNIFF, SECURE_REFERRER_POLICY = <span class="tok-kw">True</span>, <span class="tok-str">&quot;same-origin&quot;</span>
+X_FRAME_OPTIONS = <span class="tok-str">&quot;DENY&quot;</span>             <span class="tok-com"># clickjacking</span></code></pre></figure>
+<p><code>python manage.py check --deploy</code> lo audita — entra al pipeline (41). Y los errores por defecto de DRF: browseable API <strong>apagado en producción</strong> (<code>renderer</code> JSON solo) para no exponer formularios de prueba.</p>
+<h2 id="5-a07-identification-auth-failures-a10-ssrf">5. A07 — Identification/Auth failures + A10 SSRF</h2>
+<p>Auth: credential stuffing (rate limit 20/23), tokens eternos (18), resets flojos (20) — todo cubierto. <strong>SSRF</strong> (Server-Side Request Forgery): tu backend hace fetch a URLs dadas por usuarios (p. ej. &quot;avatar_url&quot; del organizador) y un atacante pide <code>http://169.254.169.254/</code> (metadata de la nube = credenciales) o <code>http://localhost:6379/</code> (tu Redis). Defensa: whitelist de dominios/esquemas, resolver y bloquear IPs privadas, nunca fetch ciego de URLs de usuario.</p>
+<p>El resto (A06 componentes vulnerables: <code>pip-audit</code> en CI; A08 integridad de despliegue: firmas de imágenes/dependencias pinneadas; A09 logging/monitoring: la 45/46) se cubre en sus módulos — el OWASP es un mapa, no un sprint.</p>
+<h2 id="6-el-inventario-de-ticketflow-ejercicio">6. El inventario de TicketFlow (ejercicio)</h2>
+<p>Tu proyecto ya tiene: ORM parametrizado, argon2, HMAC en webhooks, rate limit, autorización en capas, constraints como invariantes. Sus agujeros típicos pendientes: check --deploy sin pasar, browseable API activo, alguna URL de avatar/imagen de usuario (SSRF latente), logs sin sanitizar de payloads. Los ejercicios los convierten en tickets.</p>
+<h2 id="11-mas-alla-del-top-10-los-tres-ataques-que-el-ranking-no-en">11. Más allá del Top 10: los tres ataques que el ranking no encabeza y sí muerden</h2>
+<p>El Top 10 es un ranking de CATEGORÍAS; los ataques concretos del día a día del backend: (1) <strong>Mass assignment</strong>: el cliente envía <code>is_staff: true</code> en el JSON del perfil y el serializer lo asigna — la cura: serializers explícitos (solo los campos del contrato, 15) jamás <code>fields = &quot;__all__&quot;</code> (la 21 lo completa con permisos por campo); (2) <strong>Timing attacks</strong>: la comparación de secretos con <code>==</code> filtra por tiempo — la cura: <code>hmac.compare_digest</code> SIEMPRE (ya la usaste en la 17/27) y respuestas de reset con timing uniforme (la 20); (3) <strong>Dependency confusion / typosquatting</strong>: el <code>pip install requests</code> de un typo instala el paquete del atacante — la cura: lockfile con hashes (40), proxy privado para el nombrado interno, y el <code>pip-audit</code> del 41.</p>
+<h2 id="12-la-respuesta-a-la-vulnerabilidad-el-runbook-del-hallazgo">12. La respuesta a la vulnerabilidad: el runbook del hallazgo</h2>
+<p>Encontrar (o que te reporten) una vulnerabilidad es el inicio del proceso, no el final: (1) <strong>triage</strong> en &lt;24 h: explotable en TU contexto (el triage de CVE del 40), severidad, quién decide; (2) <strong>contención</strong> si está siendo explotada: el flag/rollback del 41, el rate limit del 23, la revocación de secretos (27); (3) <strong>fix + test de regresión</strong> (33: el test que reproduce el exploit, ahora verde); (4) <strong>divulgación responsable</strong>: si afecta a usuarios (brecha, 56): el runbook de notificación 72 h; si no: el changelog discreto; (5) <strong>el postmortem</strong> (47) con la pregunta raíz: ¿por qué el review/pipeline no lo cazó? — y la acción que lo cazará la próxima.</p>
+<p>El programa de recompensas (security.txt + correo de seguridad) convierte el reporte ajeno en regalo: la página <code>/.well-known/security.txt</code> de TicketFlow con contacto, política de divulgación y PGP — 20 líneas que el pentester honesto busca antes de reportar a un foro.</p>
+<hr class="prose__hr">
+<ol><li>¿Por qué el OWASP #1 es control de acceso y no inyección? ¿Qué disciplina lo sostiene?</li><li>Explica a un junior por qué <code>cursor.execute(f&quot;... {email}&quot;)</code> es grave y <code>execute(&quot;... %s&quot;, [email])</code> no.</li><li>Tu SPA muestra <code>event.description</code> que el organizador escribe con HTML: ¿dónde está el riesgo de XSS y qué decisión tomas (escapar vs sanitizar)?</li><li>¿Por qué SSRF apunta a <code>169.254.169.254</code> y qué obtiene el atacante si lo logras?</li><li>¿Qué tres checks de <code>check --deploy</code> fallarían en tu proyecto hoy?</li></ol>
+<p>Continúa con los <a href="../../../lessons/22-owasp-top-10/exercises/">ejercicios</a>. Las <a href="../../../lessons/22-owasp-top-10/solutions/">solutions.md</a> solo tras intentarlo.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/21-authorization/"><span class="lesson-pager__dir">Anterior</span>Lección 21 — Autorización</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/23-secrets-gdpr/"><span class="lesson-pager__dir">Siguiente</span>Lección 23 — Secretos, rate limiting y RGPD</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

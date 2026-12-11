@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 05 — Ejercicios: Linux y terminal · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 05: Linux y terminal. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="05-linux-terminal" data-doc="exercises">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/05-linux-terminal/exercises/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/05-linux-terminal/exercises/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Fundamentos que sostienen todo</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 05</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 1 · Fundamentos que sostienen todo</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 05 — Linux y terminal</h1>
+      <p class="doc__lede">Procesos, permisos, logs, variables de entorno, SSH y scripting para operar tu backend.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab" href="../../../lessons/05-linux-terminal/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab is-active" href="../../../lessons/05-linux-terminal/exercises/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab" href="../../../lessons/05-linux-terminal/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-ejercicio-1-anatomia-de-tus-procesos" href="#ejercicio-1-anatomia-de-tus-procesos">Ejercicio 1 — Anatomía de tus procesos</a></li><li><a id="toc-ejercicio-2-puertos-y-carga" href="#ejercicio-2-puertos-y-carga">Ejercicio 2 — Puertos y carga</a></li><li><a id="toc-ejercicio-3-el-pipeline-de-logs" href="#ejercicio-3-el-pipeline-de-logs">Ejercicio 3 — El pipeline de logs</a></li><li><a id="toc-ejercicio-4-permisos-de-verdad" href="#ejercicio-4-permisos-de-verdad">Ejercicio 4 — Permisos de verdad</a></li><li><a id="toc-ejercicio-5-el-env-bien-hecho" href="#ejercicio-5-el-env-bien-hecho">Ejercicio 5 — El.env bien hecho</a></li><li><a id="toc-ejercicio-6-ssh-local-laboratorio" href="#ejercicio-6-ssh-local-laboratorio">Ejercicio 6 — SSH local (laboratorio)</a></li><li><a id="toc-ejercicio-7-tu-primer-script-de-operacion" href="#ejercicio-7-tu-primer-script-de-operacion">Ejercicio 7 — Tu primer script de operación</a></li><li><a id="toc-entrega" href="#entrega">Entrega</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p>Todo se puede hacer en tu máquina local (tu &quot;servidor de pruebas&quot;). Lo que toque producción lo simulamos aquí. No mires <a href="../../../lessons/05-linux-terminal/solutions/">solutions.md</a> hasta entregar.</p></blockquote>
+<p><strong>Preparación:</strong></p>
+<figure class="prose__code"><span class="prose__code-lang">bash</span><pre><code><span class="tok-kw">cd</span> ~/dev/ticketflow &amp;&amp; <span class="tok-kw">source</span> .venv/bin/activate</code></pre></figure>
+<hr class="prose__hr">
+<h2 id="ejercicio-1-anatomia-de-tus-procesos">Ejercicio 1 — Anatomía de tus procesos</h2>
+<ol><li>Arranca Gunicorn: <code>gunicorn config.wsgi --bind 127.0.0.1:8000 --workers 2</code> en un terminal.</li><li>En otro: <code>ps -o pid,ppid,rss,cmd -C gunicorn</code>. Identifica el <strong>proceso padre</strong> (arbiter) y los 2 <strong>workers</strong>. ¿Cómo lo distingues por el comando?</li><li><code>kill -TERM &lt;pid_de_un_worker&gt;</code>: ¿qué pasa en el terminal de Gunicorn? ¿El servicio sigue respondiendo a <code>curl</code>? (pista: el arbiter lo reemplaza).</li><li><code>kill -9 &lt;pid_de_un_worker&gt;</code> y repite: ¿qué diferencia observas en los logs?</li></ol>
+<h2 id="ejercicio-2-puertos-y-carga">Ejercicio 2 — Puertos y carga</h2>
+<ol><li><code>ss -tlnp | grep -E &#x27;8000|5432|6379&#x27;</code>: ¿qué procesos escuchan en cada puerto?</li><li>Genera carga y observa: <code>top</code> (o <code>htop</code>) mientras corres <code>for i in $(seq 200); do curl -s -o /dev/null http://127.0.0.1:8000/api/health/ &amp; done</code>. ¿Cuánta CPU consumen los workers? ¿Y el proceso <code>curl</code>?</li><li><code>uptime</code> tras la prueba: ¿cómo interpretas los tres números en TU máquina (busca cuántos núcleos tiene con <code>nproc</code>)?</li></ol>
+<h2 id="ejercicio-3-el-pipeline-de-logs">Ejercicio 3 — El pipeline de logs</h2>
+<ol><li>Genera un log de prueba con 100 líneas (o usa el error.log de Gunicorn).</li><li>Ejecuta y explica cada eslabón:</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">bash</span><pre><code><span class="tok-kw">cat</span> access.log | <span class="tok-kw">awk</span> <span class="tok-str">&#x27;{print $9}&#x27;</span> | <span class="tok-kw">sort</span> | <span class="tok-kw">uniq</span> <span class="tok-var">-c</span> | <span class="tok-kw">sort</span> <span class="tok-var">-rn</span></code></pre></figure>
+<p>(¿qué es <code>$9</code> en un log de acceso de Nginx/Gunicorn? ¿qué pregunta responde?)</p>
+<ol><li>Escribe un pipeline que muestre el top 5 de rutas más lentas (las que tarden más). Pista: si tu log tiene la duración, usa <code>sort -k</code> y <code>head</code>; si no, añade la duración al formato de log primero.</li></ol>
+<h2 id="ejercicio-4-permisos-de-verdad">Ejercicio 4 — Permisos de verdad</h2>
+<ol><li>Crea un usuario sin shell: <code>sudo useradd -r -s /usr/sbin/nologin app_test</code>.</li><li>Crea un fichero con un secreto simulado y dale 644: <code>echo &quot;SECRET=x&quot; &gt; /tmp/secreto.env &amp;&amp; chmod 644 /tmp/secreto.env</code>. Con <code>sudo -u app_test cat /tmp/secreto.env</code>, ¿puede leerlo? ¿Por qué?</li><li>Cambia a <code>chmod 640</code> y pon grupo del usuario de la app: ¿quién puede leerlo ahora? ¿Y con 600?</li><li>Escribe la regla que aplicarás a tu <code>.env</code> real (y ejecútala en tu proyecto: <code>chmod 600.env</code>).</li></ol>
+<h2 id="ejercicio-5-el-env-bien-hecho">Ejercicio 5 — El.env bien hecho</h2>
+<ol><li>En tu proyecto, crea <code>env.example</code> con todos los nombres que usa <code>settings.py</code> (sin valores reales).</li><li>Verifica que tu <code>.env</code> real está ignorado por Git: <code>git check-ignore -v.env</code> (si no lo está, corrígelo YA y confirma con <code>git status</code> que no aparece).</li><li>Busca secretos filtrados en tu historial: <code>git log -p | grep -iE &quot;secret|password|key&quot; | head</code>. Si aparece algo, anótalo para rotarlo (la lección de seguridad lo sistematiza).</li></ol>
+<h2 id="ejercicio-6-ssh-local-laboratorio">Ejercicio 6 — SSH local (laboratorio)</h2>
+<ol><li>Genera (si no tienes) tu clave ed25519 y pruébala contra localhost: <code>ssh-copy-id tu_usuario@localhost</code> y luego <code>ssh tu_usuario@localhost &quot;hostname&quot;</code>. ¿Entró sin contraseña?</li><li>Crea <code>~/.ssh/config</code> con un host <code>localtest</code> apuntando a localhost y repite el comando con <code>ssh localtest hostname</code>.</li><li>Túnel simulado: <code>ssh -L 5433:localhost:5432 tu_usuario@localhost</code> en un terminal; en otro, comprueba el puerto: <code>ss -tlnp | grep 5433</code>. ¿Quién está escuchando? ¿Qué te permitiría esto con una BD real remota?</li></ol>
+<h2 id="ejercicio-7-tu-primer-script-de-operacion">Ejercicio 7 — Tu primer script de operación</h2>
+<ol><li>Escribe <code>healthcheck.sh</code> (el de la lección) y hazlo ejecutable (<code>chmod +x</code>). Prueba con Gunicorn caído y levantado.</li><li>Añade la comprobación del broker: si Redis no responde (<code>redis-cli ping</code>), el script avisa pero <strong>no</strong> falla (exit 0 con aviso); si la API no responde, sí falla. Justifica la diferencia de severidad.</li><li>Programa que se ejecute cada minuto en segundo plano con <code>watch -n 60./healthcheck.sh</code> durante un rato. ¿Cómo lo harías &quot;de verdad&quot; en producción? (pista: systemd timer o cron — anótalo, lo formalizamos en la Lección 31).</li></ol>
+<hr class="prose__hr">
+<h2 id="entrega">Entrega</h2>
+<p>Pega outputs recortados y tu <code>healthcheck.sh</code> en el chat. Cierra la 05 y pasamos a la <strong>Lección 06 — Git profesional</strong>: del commit diario al flujo de equipo con ramas, rebase y conflictos.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/04-data-structures-algorithms/"><span class="lesson-pager__dir">Anterior</span>Lección 04 — Estructuras de datos y algoritmos</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/06-professional-git/"><span class="lesson-pager__dir">Siguiente</span>Lección 06 — Git profesional</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

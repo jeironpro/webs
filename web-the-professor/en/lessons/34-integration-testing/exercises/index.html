@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 34 — Exercises: integration testing · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 34: Integration testing. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="34-integration-testing" data-doc="exercises">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/34-integration-testing/exercises/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/34-integration-testing/exercises/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Testing</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 34</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 7 · Testing</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 34 — Integration testing</h1>
+      <p class="doc__lede">Real databases in containers: no SQLite pretending to be Postgres.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab" href="../../../../en/lessons/34-integration-testing/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab is-active" href="../../../../en/lessons/34-integration-testing/exercises/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab" href="../../../../en/lessons/34-integration-testing/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-exercise-1-the-test-environment" href="#exercise-1-the-test-environment">Exercise 1 — The test environment</a></li><li><a id="toc-exercise-2-one-seat-one-winner" href="#exercise-2-one-seat-one-winner">Exercise 2 — One seat, one winner</a></li><li><a id="toc-exercise-3-the-outbox-and-ledger-seams" href="#exercise-3-the-outbox-and-ledger-seams">Exercise 3 — The outbox and ledger seams</a></li><li><a id="toc-exercise-4-isolation" href="#exercise-4-isolation">Exercise 4 — Isolation</a></li><li><a id="toc-exercise-5-the-guarantees-table" href="#exercise-5-the-guarantees-table">Exercise 5 — The guarantees table</a></li><li><a id="toc-submit" href="#submit">Submit</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p>Real Postgres in a container. No <a href="../../../../en/lessons/34-integration-testing/solutions/">solutions.md</a> before submitting.</p></blockquote>
+<h2 id="exercise-1-the-test-environment">Exercise 1 — The test environment</h2>
+<ol><li>Bring up the <code>docker-compose.test.yml</code> (Postgres 16 on 5433 + Redis on 6380) and run the integration suite with <code>DATABASE_URL</code> pointing there. Paste the complete command (env var + pytest).</li><li>Lie on purpose: run the outbox&#x27;s partial-index test (25) against SQLite (<code>override_settings</code> or a SQLite test DB). What happens and why? Document the lie concretely (does the test pass and lie, or fail honestly?).</li><li>Add the version check to the conftest: if the test DB isn&#x27;t Postgres 16, <code>pytest.fail</code> at boot with a clear message (27: fail-fast).</li></ol>
+<h2 id="exercise-2-one-seat-one-winner">Exercise 2 — One seat, one winner</h2>
+<ol><li>Implement the concurrency test (ThreadPoolExecutor + <code>transaction=True</code>) with N=2, then N=10 threads over the SAME seat: exactly 1 winner, 9 <code>SeatUnavailable</code>.</li><li>Measure: how long does the N=10 test take? Note the number as the baseline (36 will compare it under load).</li><li>The <code>nowait</code> variant (10): the same test with <code>select_for_update(nowait=True)</code> — the losers fail IMMEDIATELY with LockNotAvailable. Which checkout UX do you prefer and why? (2 lines: wait-block vs reject-retry).</li></ol>
+<h2 id="exercise-3-the-outbox-and-ledger-seams">Exercise 3 — The outbox and ledger seams</h2>
+<ol><li>The outbox atomicity test with a REAL TX: force a failure in the middle of <code>reservar()</code>&#x27;s transaction (a trigger/constraint that explodes) and verify zero published events. No transaction mocks: the DB decides.</li><li>The ledger constraint&#x27;s test (31): insert a duplicate <code>(org, mes)</code> and verify <code>IntegrityError</code> — and that <code>liquidar_mes</code>&#x27;s code turns it into a skip, not a crash (the <code>get_or_create</code>).</li><li>The resumable saga&#x27;s test (32): create a PENDING saga with intent_id, &quot;kill&quot; the process (simulate with an uncaught exception), resume, and verify ONE charge in the fake gateway with the Idempotency-Key.</li></ol>
+<h2 id="exercise-4-isolation">Exercise 4 — Isolation</h2>
+<ol><li>Break isolation on purpose: a test that writes to Redis DB 0 (the dev one) and another that depends on that key. Run the second alone: red? Run the whole suite: green by ordering? Document the smell and fix it (prefix + DB 15).</li><li>Run the integration suite with <code>pytest -p no:randomly</code> and then with randomization (<code>pytest-randomly</code>): did any dependent test surface? The test that only passes in order: fix it or kill it.</li><li>The conftest&#x27;s final rule: an <code>autouse</code> fixture verifying that NO test writes to the dev DB (the URL must contain <code>tf_test</code>). How would you implement the guard in the fixture?</li></ol>
+<h2 id="exercise-5-the-guarantees-table">Exercise 5 — The guarantees table</h2>
+<ol><li>Write the guarantees table (§5) for YOUR project with the real state: each row with its test (or &quot;missing&quot;). How many guarantees sold to the business have no policy?</li><li>Implement the most critical missing one (pick: advisory lock, ledger&#x27;s UniqueConstraint, or resumable saga) and paste it.</li><li>Run the whole suite and time it per layer: units X s, integration Y s, e2e Z s. Does it meet the budget (10s / 2min / 10min)? If not: which test is in the wrong layer?</li></ol>
+<hr class="prose__hr">
+<h2 id="submit">Submit</h2>
+<p>Paste the test compose, the N=10 test with its ms, the outbox atomicity test and the guarantees table with its gaps. Next: <strong>Lesson 35 — E2E and contract testing</strong>.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/33-unit-testing/"><span class="lesson-pager__dir">Previous</span>Lesson 33 — Unit testing done well</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/35-e2e-contract-testing/"><span class="lesson-pager__dir">Next</span>Lesson 35 — E2E and contract testing</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

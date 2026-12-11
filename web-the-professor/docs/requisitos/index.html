@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Requisitos de proyecto · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/fonts.css">
+  <link rel="stylesheet" href="../../css/main.css">
+  <link rel="stylesheet" href="../../css/consent.css">
+  <link rel="stylesheet" href="../../css/progreso.css">
+  <script type="module" src="../../js/main.js?v=8" defer></script>
+  <script src="../../js/consent.js" defer></script>
+  <script type="module" src="../../js/progreso.js"></script>
+  </head>
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../"><img class="nav-edge__logo" src="../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../docs/requisitos/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../en/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc doc--fill" id="principal">
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="page-title">
+      <p class="u-label">requisitos del proyecto</p>
+      <h1 class="lesson-hero__title" id="page-title">Requisitos de proyecto</h1>
+    </section>
+        <section class="doc__section lesson-body" aria-label="Contenido" id="contenido"><article class="prose" tabindex="-1"><blockquote class="prose__note"><p><strong>Última actualización: 29 de septiembre de 2026.</strong> Este documento es el inventario vivo de los requisitos de los proyectos del curso. No habrá solo uno: hoy empieza el hilo conductor, y cada proyecto nuevo abrirá aquí su propia sección con su propio código de identificación.</p></blockquote>
+<p>Cada requisito lleva un <strong>ID estable</strong> para citarlo en lecciones, ejercicios, soluciones y ADRs. Un requisito no se renumera jamás: si muere, se tacha y se explica; si nace, se añade al final. El número es para nombre, no para orden.</p>
+<h2 id="convencion">Convención</h2>
+<div class="prose__table-wrap"><table><thead><tr><th scope="col">Pieza</th><th scope="col">Regla</th></tr></thead><tbody><tr><td>ID</td><td><code>RF-XX-nn</code> (funcional) · <code>RNF-XX-nn</code> (no funcional) — <code>XX</code> es el código del proyecto</td></tr><tr><td>Prioridad</td><td><strong>Must</strong> (sin esto el proyecto no existe) · <strong>Should</strong> (importante, negociable a corto plazo)</td></tr><tr><td>Estado</td><td><strong>Activo</strong> (vigente) · <strong>Satisfecho → Lección NN</strong> (implementado y demostrado) · <strong>Deprecado</strong> (tachado, con motivo)</td></tr><tr><td>Fuente</td><td>La lección o decisión que lo introdujo — trazable en ambos sentidos</td></tr></tbody></table></div>
+<p>La prioridad sigue MoSCoW en su versión honesta: lo que no es Must, no bloquea la entrega, pero también se escribe para no vivir en la cabeza de nadie.</p>
+<hr class="prose__hr">
+<h2 id="ticketflow-plataforma-de-venta-de-entradas-tf">TicketFlow — plataforma de venta de entradas (<code>TF</code>)</h2>
+<blockquote class="prose__note"><p>API para eventos con aforo limitado: catálogo, reservas de asientos con concurrencia real, cola de compra con Celery, webhooks de pasarela de pago, caché de disponibilidad, idempotencia de pagos, roles y despliegue con Docker. Elegido el 2026-09-28; modelado en la [Lección 00b](/lessons/00b-ticketflow-initial-modeling/lesson/).</p></blockquote>
+<h3 id="requisitos-funcionales">Requisitos funcionales</h3>
+<div class="prose__table-wrap"><table><thead><tr><th scope="col">ID</th><th scope="col">Requisito</th><th scope="col">Prioridad</th><th scope="col">Introducido en</th><th scope="col">Estado</th></tr></thead><tbody><tr><td>RF-TF-01</td><td>El sistema mantiene un catálogo de eventos con aforo y asientos numerados.</td><td>Must</td><td>[00b](/lessons/00b-ticketflow-initial-modeling/lesson/)</td><td>Activo</td></tr><tr><td>RF-TF-02</td><td>Un usuario reserva asientos concretos y recibe una reserva con plazo de pago; si el plazo vence, los asientos vuelven a estar disponibles.</td><td>Must</td><td>[00b](/lessons/00b-ticketflow-initial-modeling/lesson/)</td><td>Activo</td></tr><tr><td>RF-TF-03</td><td>El pago de una reserva confirmada es único e idempotente: la pasarela no puede cobrar dos veces (invariante I3).</td><td>Must</td><td>[00b](/lessons/00b-ticketflow-initial-modeling/lesson/)</td><td>Activo</td></tr><tr><td>RF-TF-04</td><td>La pasarela de pago notifica el resultado por webhook firmado, con reintentos y verificación de firma.</td><td>Must</td><td>[17 · Webhooks](/lessons/17-webhooks/lesson/)</td><td>Activo</td></tr><tr><td>RF-TF-05</td><td>Los roles (comprador, organizador, staff) limitan qué puede hacer cada usuario.</td><td>Should</td><td>[21 · Autorización](/lessons/21-authorization/lesson/)</td><td>Activo</td></tr><tr><td>RF-TF-06</td><td>Las tareas lentas —expiración de reservas, correos de confirmación— corren en cola con Celery, no en el ciclo request/response.</td><td>Should</td><td>[29 · Colas](/lessons/29-queues-celery/lesson/)</td><td>Activo</td></tr><tr><td>RF-TF-07</td><td>La disponibilidad de un evento se sirve desde caché con estrategia de invalidación explícita.</td><td>Should</td><td>[38 · Caché](/lessons/38-caching-strategies/lesson/)</td><td>Activo</td></tr></tbody></table></div>
+<h3 id="requisitos-no-funcionales">Requisitos no funcionales</h3>
+<div class="prose__table-wrap"><table><thead><tr><th scope="col">ID</th><th scope="col">Requisito</th><th scope="col">Prioridad</th><th scope="col">Introducido en</th><th scope="col">Estado</th></tr></thead><tbody><tr><td>RNF-TF-01</td><td>Un asiento no puede estar en dos reservas activas o confirmadas a la vez (invariante I1): lo impide la base de datos con constraints, no &quot;esperemos que no pase&quot;.</td><td>Must</td><td>[00b](/lessons/00b-ticketflow-initial-modeling/lesson/)</td><td>Activo</td></tr><tr><td>RNF-TF-02</td><td>Toda reserva vence sola si nadie paga: expiración automática sin cron humano ni vigilancia manual.</td><td>Must</td><td>[00b](/lessons/00b-ticketflow-initial-modeling/lesson/) · [29](/lessons/29-queues-celery/lesson/)</td><td>Activo</td></tr><tr><td>RNF-TF-03</td><td>No se pueden reservar asientos de un evento pasado o cancelado (invariante I4).</td><td>Must</td><td>[00b](/lessons/00b-ticketflow-initial-modeling/lesson/)</td><td>Activo</td></tr><tr><td>RNF-TF-04</td><td>Reservar, confirmar y pagar son operaciones transaccionales con nivel de aislamiento explícito y razonado.</td><td>Must</td><td>[10 · Transacciones](/lessons/10-transactions/lesson/)</td><td>Activo</td></tr><tr><td>RNF-TF-05</td><td>El rendimiento objetivo se verifica con pruebas de carga (k6) antes de optimizar; no se adivina.</td><td>Should</td><td>[36 · Pruebas de carga](/lessons/36-load-testing/lesson/)</td><td>Activo</td></tr><tr><td>RNF-TF-06</td><td>Los secretos viven fuera del código y el tratamiento de datos personales cumple el RGPD.</td><td>Must</td><td>[23 · Secretos y RGPD](/lessons/23-secrets-gdpr/lesson/)</td><td>Activo</td></tr></tbody></table></div>
+<h3 id="invariantes-del-dominio-la-ley-del-sistema">Invariantes del dominio (la ley del sistema)</h3>
+<p>Extraídas en la [Lección 00b](/lessons/00b-ticketflow-initial-modeling/lesson/) — negocio primero, invariantes después, esquema al final. Todo requisito anterior se remonta a una de estas:</p>
+<ul><li><strong>I1</strong> — Dos reservas activas no pueden incluir el mismo asiento. <em>(La más importante: es el dinero y la reputación del negocio.)</em></li><li><strong>I2</strong> — Una reserva tiene un plazo de expiración; pasada la hora, no es confirmable.</li><li><strong>I3</strong> — Solo se puede pagar una vez una reserva (idempotencia de pago).</li><li><strong>I4</strong> — No se pueden reservar asientos de un evento pasado o cancelado.</li></ul>
+<p>Ninguna está satisfecha todavía: el estado <strong>Satisfecho → Lección NN</strong> se escribe solo cuando TicketFlow lo demuestre con código real, no cuando la teoría lo explique.</p>
+<hr class="prose__hr">
+<h2 id="como-crece-este-documento">Cómo crece este documento</h2>
+<ul><li><strong>Requisito nuevo:</strong> fila nueva con el ID siguiente del proyecto, al final de su tabla.</li><li><strong>Requisito que muere:</strong> ~~tachado~~ con el motivo y la fecha; nunca se borra.</li><li><strong>Requisito satisfecho:</strong> el Estado pasa a <code>Satisfecho → Lección NN</code>, con enlace a la lección</li></ul>
+<p>que lo demuestra.</p>
+<ul><li><strong>Proyecto nuevo:</strong> sección propia con su código de dos letras y sus tablas. Mientras no exista,</li></ul>
+<p>este epígrafe es la prueba de que la estructura ya lo espera.</p></article></section>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../">Portada</a>
+      <a class="ocean__link" href="../../#curso">Índice</a>
+      <a class="ocean__link" href="../../curriculum/">Temario</a>
+      <a class="ocean__link" href="../../docs/requisitos/">Requisitos</a>
+      <a class="ocean__link" href="../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

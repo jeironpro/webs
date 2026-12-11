@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 07 — Exercises: Advanced SQL · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 07: Advanced SQL. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="07-advanced-sql" data-doc="exercises">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/07-advanced-sql/exercises/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/07-advanced-sql/exercises/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Databases</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 07</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 2 · Databases</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 07 — Advanced SQL</h1>
+      <p class="doc__lede">Joins, subqueries, CTEs, window functions and aggregations on PostgreSQL.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab" href="../../../../en/lessons/07-advanced-sql/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab is-active" href="../../../../en/lessons/07-advanced-sql/exercises/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab" href="../../../../en/lessons/07-advanced-sql/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-exercise-1-cte-of-repeat-buyers" href="#exercise-1-cte-of-repeat-buyers">Exercise 1 — CTE of repeat buyers</a></li><li><a id="toc-exercise-2-ranking-with-a-window" href="#exercise-2-ranking-with-a-window">Exercise 2 — Ranking with a window</a></li><li><a id="toc-exercise-3-the-silent-duplication" href="#exercise-3-the-silent-duplication">Exercise 3 — The silent duplication</a></li><li><a id="toc-exercise-4-availability-as-the-database-writes-it" href="#exercise-4-availability-as-the-database-writes-it">Exercise 4 — Availability as the database writes it</a></li><li><a id="toc-exercise-5-revenue-series-and-conversion" href="#exercise-5-revenue-series-and-conversion">Exercise 5 — Revenue series and conversion</a></li><li><a id="toc-exercise-6-the-organization-tree-recursive-cte" href="#exercise-6-the-organization-tree-recursive-cte">Exercise 6 — The organization tree (recursive CTE)</a></li><li><a id="toc-exercise-7-the-two-grain-report" href="#exercise-7-the-two-grain-report">Exercise 7 — The two-grain report</a></li><li><a id="toc-submit" href="#submit">Submit</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p>On your TicketFlow PostgreSQL (psql or Django shell with <code>connection.cursor()</code>). Do not look at <a href="../../../../en/lessons/07-advanced-sql/solutions/">solutions.md</a> before submitting.</p></blockquote>
+<p><strong>Setup:</strong> minimal test data in the Django shell (or what you already have from 00b).</p>
+<hr class="prose__hr">
+<h2 id="exercise-1-cte-of-repeat-buyers">Exercise 1 — CTE of repeat buyers</h2>
+<ol><li>With a CTE, list users with 3 or more confirmed historical reservations and their count.</li><li>Rewrite it with a subquery in the <code>FROM</code> without <code>WITH</code>: which version reads better in a review?</li><li>Add the total amount spent by each one (second CTE + JOIN).</li></ol>
+<h2 id="exercise-2-ranking-with-a-window">Exercise 2 — Ranking with a window</h2>
+<ol><li>Ranking of events by revenue (<code>RANK()</code>). What happens if two tie?</li><li>Add a column with the previous event&#x27;s revenue (<code>LAG()</code>) and the difference.</li><li><code>ROW_NUMBER()</code> over <code>(event_id, created_at)</code> of reservations: number each event&#x27;s reservations by age and keep the first 2 per event (the top-N-per-group pattern).</li></ol>
+<h2 id="exercise-3-the-silent-duplication">Exercise 3 — The silent duplication</h2>
+<ol><li>Write the &quot;WRONG&quot; query from lesson point 3 on your DB (or simulate it with little data) and demonstrate with a case (1 reservation, 2 items, 1 payment) that <code>SUM(p.amount)</code> comes out multiplied.</li><li>Fix it with separate CTEs and check the correct amount.</li></ol>
+<h2 id="exercise-4-availability-as-the-database-writes-it">Exercise 4 — Availability as the database writes it</h2>
+<ol><li>Run the availability query (lesson point 4.1) and compare the result with your Python <code>available_seats()</code> from 00b. Do they match?</li><li>Rewrite it with <code>LEFT JOIN + IS NULL</code> instead of <code>NOT EXISTS</code>. Which one reads clearer to you?</li><li>Add the sector and the ordering by row/number, and limit to the first 50 (SQL pagination).</li></ol>
+<h2 id="exercise-5-revenue-series-and-conversion">Exercise 5 — Revenue series and conversion</h2>
+<ol><li>Run the 30-day revenue query with <code>generate_series</code> and manually insert a payment &quot;from yesterday&quot; to see the day with a non-zero value.</li><li>Conversion query per event with <code>FILTER</code>. Add the &quot;expiration rate&quot; one (expired reservations / created).</li></ol>
+<h2 id="exercise-6-the-organization-tree-recursive-cte">Exercise 6 — The organization tree (recursive CTE)</h2>
+<ol><li>Write the recursive CTE of the organization tree (§5) with the anti-cycle guard (<code>depth</code> column, <code>WHERE depth &lt; 20</code>). Verify: a 3-level tree returns sales for every node, root included.</li><li>Break the data: insert a cycle (<code>A → B → A</code>). Run WITHOUT the guard (does the query hang or explode?) and with the guard (does it finish?). Document the evidence of the disaster and of the remedy.</li><li>The recursive step&#x27;s index: <code>EXPLAIN</code> the query without and with an index on <code>parent_id</code> (Lesson 09). What does each hop cost?</li></ol>
+<h2 id="exercise-7-the-two-grain-report">Exercise 7 — The two-grain report</h2>
+<ol><li>Rewrite the sales-per-event report with <code>GROUPING SETS</code> ((event), (event, day)) and <code>GROUPING()</code> to label each row with its level. Verify that the event-grain total matches the sum of the event×day grain (the accounting cross-check from 08).</li><li>The equivalent naïve query with a subquery (§6&#x27;s): compare plans (<code>EXPLAIN ANALYZE</code>) and times. When does each pay off?</li><li>Document in 5 lines what each report of your project IS per row (its &quot;grain&quot;) — the question this module leaves installed.</li></ol>
+<hr class="prose__hr">
+<h2 id="submit">Submit</h2>
+<p>Paste the queries and trimmed outputs. When corrected we close Lesson 07; next up <strong>Lesson 08 — Data modeling</strong>.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/06-professional-git/"><span class="lesson-pager__dir">Previous</span>Lesson 06 — Professional Git</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/08-data-modeling/"><span class="lesson-pager__dir">Next</span>Lesson 08 — Data modeling</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

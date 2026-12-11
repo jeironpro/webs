@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 00b — Solutions: TicketFlow initial modeling · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 00b: TicketFlow initial modeling. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="00b-ticketflow-initial-modeling" data-doc="solutions">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/00b-ticketflow-initial-modeling/solutions/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/00b-ticketflow-initial-modeling/solutions/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Getting set up</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 00b</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 0 · Getting set up</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 00b — TicketFlow initial modeling</h1>
+      <p class="doc__lede">From the business to the invariants and from there to the schema: constraints that make selling a seat twice impossible.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab" href="../../../../en/lessons/00b-ticketflow-initial-modeling/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab" href="../../../../en/lessons/00b-ticketflow-initial-modeling/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab is-active" href="../../../../en/lessons/00b-ticketflow-initial-modeling/solutions/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-exercise-1-implementation" href="#exercise-1-implementation">Exercise 1 — Implementation</a></li><li><a id="toc-exercise-2-proving-invariant-i1" href="#exercise-2-proving-invariant-i1">Exercise 2 — Proving invariant I1</a></li><li><a id="toc-exercise-3-availability" href="#exercise-3-availability">Exercise 3 — Availability</a></li><li><a id="toc-exercise-4-state-machine" href="#exercise-4-state-machine">Exercise 4 — State machine</a></li><li><a id="toc-exercise-5-designing-what-s-missing-reasoned-solution" href="#exercise-5-designing-what-s-missing-reasoned-solution">Exercise 5 — Designing what&amp;#x27;s missing (reasoned solution)</a></li><li><a id="toc-exercise-6-scale-reflection" href="#exercise-6-scale-reflection">Exercise 6 — Scale reflection</a></li><li><a id="toc-professor-s-summary" href="#professor-s-summary">Professor&amp;#x27;s summary</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p>Don&#x27;t read this without having tried the exercises. Feedback is where learning sticks.</p></blockquote>
+<hr class="prose__hr">
+<h2 id="exercise-1-implementation">Exercise 1 — Implementation</h2>
+<p>Checkpoints:</p>
+<ul><li><code>AUTH_USER_MODEL = &quot;events.User&quot;</code> declared <strong>before</strong> the first migration. If you did it later with migrations already applied, you saw Django&#x27;s warning about <code>auth.User</code> vs the new model — hence the warning.</li><li>The constraints are created in the migration. Verify them: <code>python manage.py sqlmigrate events 0001 | grep -i unique</code> should show the partial unique indexes.</li><li><code>PROTECT</code> on <code>organizer</code>, <code>user</code>, <code>event</code> (from Reservation) and <code>seat</code> (from ReservationItem). CASCADE only where the child is worthless without the parent (<code>Seat</code> dies with its event; <code>ReservationItem</code> dies with its reservation).</li></ul>
+<p>Typical mistakes: forgetting <code>settings.AUTH_USER_MODEL</code> and hardcoding <code>&quot;events.User&quot;</code> in the ForeignKey (works, but less flexible), or <code>on_delete=CASCADE</code> on Payment→Reservation (deleting a reservation must not delete payments! — audit).</p>
+<h2 id="exercise-2-proving-invariant-i1">Exercise 2 — Proving invariant I1</h2>
+<ol><li>The last line raises an <code>IntegrityError</code> similar to:</li></ol>
+<figure class="prose__code"><pre><code>django.db.utils.IntegrityError: duplicate key value violates unique constraint &quot;uniq_active_reservation_per_seat&quot;
+DETAIL: Key (seat_id)=(1) already exists.</code></pre></figure>
+<ol><li>Without the constraints, the second reservation <strong>is created</strong>: two users &quot;own&quot; the same seat. Once both are confirmed, the business has sold the same chair twice: refunds, broken data, compensation and, in a real case, sanctions.</li><li>What you demonstrated: <strong>business integrity is guaranteed by the database, not by the good will of the code.</strong> An <code>if</code> in the view between &quot;check if it&#x27;s free&quot; and &quot;create the reservation&quot; has a millisecond window where another request does the same (race condition). The constraint is atomic.</li></ol>
+<p><strong>Fine note:</strong> catching the <code>IntegrityError</code> in a real view would answer <strong>409 Conflict</strong> — exactly the code you designed in Lesson 01, Exercise 2. HTTP theory and the data model embrace.</p>
+<h2 id="exercise-3-availability">Exercise 3 — Availability</h2>
+<p>Typical correct solution (a single query):</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">from</span> django.db.models <span class="tok-kw">import</span> Q
+
+<span class="tok-kw">def</span> available_seats(event_id):
+    <span class="tok-kw">return</span> (
+        Seat.objects
+        .filter(event_id=event_id)
+        .filter(
+            Q(reservation_items__isnull=<span class="tok-kw">True</span>)
+            | ~Q(reservation_items__reservation__status__in=[
+                ReservationState.PENDING_PAYMENT, ReservationState.CONFIRMED
+            ])
+        )
+        .distinct()
+    )</code></pre></figure>
+<p>What matters:</p>
+<ul><li>It must be <strong>1 query</strong>. If you used a per-seat loop (<code>for seat in seats: seat.reservation_items...</code>), you ran N+1 queries: the classic API killer (Lesson 09).</li><li>The <code>Index(fields=[&quot;event&quot;, &quot;sector&quot;, &quot;row&quot;, &quot;number&quot;])</code> on <code>Seat</code> makes <code>filter(event_id=...)</code> an index scan instead of a full scan.</li><li>With <code>connection.queries</code> you should see a single SELECT with a JOIN/subquery.</li></ul>
+<h2 id="exercise-4-state-machine">Exercise 4 — State machine</h2>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">class</span> Reservation(TimeStampedModel):
+    <span class="tok-com"># ... fields ...</span>
+
+    <span class="tok-kw">def</span> confirm(<span class="tok-kw">self</span>, when):
+        <span class="tok-str">&quot;&quot;&quot;PENDING_PAYMENT -&gt; CONFIRMED with a successful payment and not expired.&quot;&quot;&quot;</span>
+        <span class="tok-kw">if</span> <span class="tok-kw">self</span>.status != ReservationState.PENDING_PAYMENT:
+            <span class="tok-kw">raise</span> InvalidTransition(f<span class="tok-str">&quot;Only PENDING_PAYMENT can be confirmed (current state: {self.status})&quot;</span>)
+        <span class="tok-kw">if</span> when &gt;= <span class="tok-kw">self</span>.expires_at:
+            <span class="tok-kw">raise</span> InvalidTransition(<span class="tok-str">&quot;Reservation expired; it cannot be confirmed&quot;</span>)
+        has_payment = <span class="tok-kw">self</span>.payments.filter(status=PaymentState.SUCCEEDED).exists()
+        <span class="tok-kw">if</span> <span class="tok-kw">not</span> has_payment:
+            <span class="tok-kw">raise</span> InvalidTransition(<span class="tok-str">&quot;A SUCCEEDED payment is required to confirm&quot;</span>)
+        <span class="tok-kw">self</span>.status = ReservationState.CONFIRMED
+        <span class="tok-kw">self</span>.save(update_fields=[<span class="tok-str">&quot;status&quot;</span>, <span class="tok-str">&quot;updated_at&quot;</span>])
+
+    <span class="tok-kw">def</span> cancel(<span class="tok-kw">self</span>, when):
+        <span class="tok-str">&quot;&quot;&quot;PENDING_PAYMENT/CONFIRMED -&gt; CANCELLED. Idempotent: cancelling twice doesn&#x27;t fail.&quot;&quot;&quot;</span>
+        <span class="tok-kw">if</span> <span class="tok-kw">self</span>.status == ReservationState.CANCELLED:
+            <span class="tok-kw">return</span> <span class="tok-kw">False</span>  <span class="tok-com"># idempotent no-op: the caller&#x27;s intent is already satisfied</span>
+        <span class="tok-kw">if</span> <span class="tok-kw">self</span>.status <span class="tok-kw">not</span> <span class="tok-kw">in</span> (ReservationState.PENDING_PAYMENT, ReservationState.CONFIRMED):
+            <span class="tok-kw">raise</span> InvalidTransition(f<span class="tok-str">&quot;State cannot be cancelled: {self.status}&quot;</span>)
+        <span class="tok-kw">self</span>.status = ReservationState.CANCELLED
+        <span class="tok-kw">self</span>.save(update_fields=[<span class="tok-str">&quot;status&quot;</span>, <span class="tok-str">&quot;updated_at&quot;</span>])
+        <span class="tok-kw">return</span> <span class="tok-kw">True</span></code></pre></figure>
+<ol><li>With <code>expires_at</code> in the past, <code>confirm()</code> raises <code>InvalidTransition(&quot;Reservation expired...&quot;)</code>. Invariant I2 lives <strong>in the model</strong>, not in the view.</li><li>Double <code>cancel()</code>: the second one is a <strong>no-op</strong> (returns <code>False</code>). Justification: <em>idempotency</em> in state operations protects against client retries and duplicated queue messages. If you raised an exception, a legitimate retry would fail. This decision returns in Lesson 14 (API idempotency) and Lesson 30 (queue consumers).</li></ol>
+<h2 id="exercise-5-designing-what-s-missing-reasoned-solution">Exercise 5 — Designing what&#x27;s missing (reasoned solution)</h2>
+<ol><li><strong>VIP row as a product:</strong> add <code>TicketType</code> (name, price, applicable sector/rows) and have <code>ReservationItem</code> reference <code>ticket_type</code> besides the seat. It&#x27;s a reasonable change and <em>the price stops being on the item</em>, coming from the type instead. For v1 I reject it because it adds an entity and queries before validating the base model, but it&#x27;s the first natural extension. Criterion: extend when the use case exists, not &quot;just in case&quot; (YAGNI).</li><li><strong>Max 4 seats per user/event:</strong> it&#x27;s a <strong>business</strong> rule (it may change tomorrow), not a physical law of the schema. It lives in the <strong>model/service</strong> (e.g. validation when creating the reservation, at the same point where the transaction happens). A DB constraint (<code>COUNT &lt;= 4</code> per active user+event) is defensible as defense in depth but rigid for business changes; a serializer only validates HTTP input, not invocations from other services/cron. Rule: structural invariants → DB; business rules → model/service.</li><li><strong>Tickets without a seat:</strong> mixing both in <code>Seat</code> with <code>number=NULL</code> pollutes the seat&#x27;s physical identity and breaks the partial constraints (two &quot;seats without a number&quot; would be indistinguishable at the unique level). Better: a <code>TicketType</code> with <code>seated=True/False</code>, and for unseated events use capacity (a counter) instead of seats, with a capacity constraint. Real trade-off: two capacity-control mechanisms that should be unified after Lesson 10 (transactions) — the honest discussion is worth more than a &quot;closed&quot; answer.</li></ol>
+<h2 id="exercise-6-scale-reflection">Exercise 6 — Scale reflection</h2>
+<ol><li><strong>The availability query</strong>: everyone makes it when opening the event page. It&#x27;s read thousands of times per second during sales peaks.</li><li><strong><code>ReservationItem</code></strong> (it grows with every historical active reservation) and <code>Seat</code>&#x27;s composite index. With 2M seats and accumulated old reservations, filters by <code>reservation__status</code> scan more than needed; partitioning by state/date will come (Lesson 55).</li><li>Cheap-today, very-expensive-tomorrow:</li><li><strong>Right indexes now</strong> (done: <code>state+starts_at</code>, <code>event+sector+row+number</code>).</li><li><strong><code>expires_at</code> indexed with state</strong> (done: <code>status+expires_at</code>) because the expiry job queries it every minute.</li><li><strong>Never delete: states and dates</strong> instead of DELETE (auditable history).</li><li><strong>Integer IDs + public UUID separated</strong> (the API doesn&#x27;t expose sequential IDs; we&#x27;ll see it in Lesson 13).</li></ol>
+<hr class="prose__hr">
+<h2 id="professor-s-summary">Professor&#x27;s summary</h2>
+<ul><li>Senior modeling is: <strong>business → invariants → schema</strong>. Never the other way around.</li><li>The DB constraint is not a technical detail: it&#x27;s the <strong>contractual guarantee</strong> that the system won&#x27;t sell the same seat twice.</li><li>State machines live in model methods, and illegal transitions raise domain exceptions.</li><li>Every modeling decision has a nameable trade-off. If you can&#x27;t say what you&#x27;re sacrificing, you haven&#x27;t decided: you&#x27;ve copied.</li></ul>
+<p>When you submit the exercises, we&#x27;ll grade them and continue with the syllabus (Lesson 01 if it&#x27;s not done, then Lesson 02 — Networking).</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/00-environment-first-endpoint/"><span class="lesson-pager__dir">Previous</span>Lesson 00 — Environment and your first endpoint</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/01-http-in-depth/"><span class="lesson-pager__dir">Next</span>Lesson 01 — HTTP in depth</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

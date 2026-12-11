@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 07 — Advanced SQL · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 07: Advanced SQL. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="07-advanced-sql" data-doc="lesson">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/07-advanced-sql/lesson/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/07-advanced-sql/lesson/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Databases</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 07</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 2 · Databases</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 07 — Advanced SQL</h1>
+      <p class="doc__lede">Joins, subqueries, CTEs, window functions and aggregations on PostgreSQL.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab is-active" href="../../../../en/lessons/07-advanced-sql/lesson/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab" href="../../../../en/lessons/07-advanced-sql/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab" href="../../../../en/lessons/07-advanced-sql/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-objectives" href="#objectives">Objectives</a></li><li><a id="toc-1-ctes-readability-before-cleverness" href="#1-ctes-readability-before-cleverness">1. CTEs: readability before cleverness</a></li><li><a id="toc-2-window-functions-the-ranking-without-group-by" href="#2-window-functions-the-ranking-without-group-by">2. Window functions: the ranking without GROUP BY</a></li><li><a id="toc-3-joins-and-aggregations-the-silent-duplication" href="#3-joins-and-aggregations-the-silent-duplication">3. Joins and aggregations: the silent duplication</a></li><li><a id="toc-4-ticketflow-s-three-queries-in-sql" href="#4-ticketflow-s-three-queries-in-sql">4. TicketFlow&amp;#x27;s three queries in SQL</a></li><li><a id="toc-5-recursive-ctes-and-the-hop-aware-inventory-query" href="#5-recursive-ctes-and-the-hop-aware-inventory-query">5. Recursive CTEs and the hop-aware inventory query</a></li><li><a id="toc-6-group-by-with-judgement-the-grain-trap-revisited-in-depth" href="#6-group-by-with-judgement-the-grain-trap-revisited-in-depth">6. GROUP BY with judgement: the grain trap (revisited in depth)</a></li><li><a id="toc-self-assessment-answer-me-in-the-chat" href="#self-assessment-answer-me-in-the-chat">Self-assessment (answer me in the chat)</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p><strong>Stack:</strong> PostgreSQL · <strong>Project:</strong> TicketFlow <strong>Status:</strong> Published — taught when you submit the previous one <strong>Prerequisite:</strong> <a href="../../../../en/lessons/06-professional-git/lesson/">Lesson 06 — Professional Git</a></p></blockquote>
+<hr class="prose__hr">
+<h2 id="objectives">Objectives</h2>
+<ol><li>Write queries with CTEs and subqueries that are readable and composable.</li><li>Use window functions for rankings and running totals without collapsing rows.</li><li>Master joins and aggregations with judgement (and know when a JOIN duplicates).</li><li>Solve TicketFlow&#x27;s three dominant queries in pure SQL.</li></ol>
+<hr class="prose__hr">
+<h2 id="1-ctes-readability-before-cleverness">1. CTEs: readability before cleverness</h2>
+<p>A CTE (<code>WITH</code>) names an intermediate step. Chain steps like a pipeline:</p>
+<figure class="prose__code"><span class="prose__code-lang">sql</span><pre><code><span class="tok-kw">WITH</span> active_reservations <span class="tok-kw">AS</span> (
+    <span class="tok-kw">SELECT</span> user_id, COUNT(*) <span class="tok-kw">AS</span> n
+    <span class="tok-kw">FROM</span> reservation
+    <span class="tok-kw">WHERE</span> status <span class="tok-kw">IN</span> (<span class="tok-str">&#x27;PENDING_PAYMENT&#x27;</span>, <span class="tok-str">&#x27;CONFIRMED&#x27;</span>)
+    <span class="tok-kw">GROUP</span> <span class="tok-kw">BY</span> user_id
+)
+<span class="tok-kw">SELECT</span> u.email, ra.n
+<span class="tok-kw">FROM</span> active_reservations ra
+<span class="tok-kw">JOIN</span> &quot;user&quot; u <span class="tok-kw">ON</span> u.id = ra.user_id
+<span class="tok-kw">WHERE</span> ra.n &gt;= <span class="tok-num">3</span>
+<span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> ra.n DESC;</code></pre></figure>
+<p>Rule: if a query needs a comment explaining &quot;what that subquery is&quot;, it is a CTE. In PostgreSQL 12+ non-recursive CTEs are inlined (same plan as the subquery), so <strong>readability costs you nothing</strong>.</p>
+<h2 id="2-window-functions-the-ranking-without-group-by">2. Window functions: the ranking without GROUP BY</h2>
+<p><code>GROUP BY</code> collapses rows; a window function <strong>adds a per-row calculation</strong> over a &quot;window&quot;:</p>
+<figure class="prose__code"><span class="prose__code-lang">sql</span><pre><code><span class="tok-com">-- Top events by sales, with ranking and share of the total</span>
+<span class="tok-kw">SELECT</span> e.title,
+       SUM(ri.price_at_purchase)              <span class="tok-kw">AS</span> sold,
+       RANK()       OVER (<span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> SUM(ri.price_at_purchase) DESC) <span class="tok-kw">AS</span> rank_,
+       SUM(ri.price_at_purchase) / SUM(SUM(ri.price_at_purchase)) OVER () <span class="tok-kw">AS</span> pct
+<span class="tok-kw">FROM</span> reservation_item ri
+<span class="tok-kw">JOIN</span> reservation r <span class="tok-kw">ON</span> r.id = ri.reservation_id
+<span class="tok-kw">JOIN</span> event e       <span class="tok-kw">ON</span> e.id = r.event_id
+<span class="tok-kw">WHERE</span> r.status = <span class="tok-str">&#x27;CONFIRMED&#x27;</span>
+<span class="tok-kw">GROUP</span> <span class="tok-kw">BY</span> e.title;</code></pre></figure>
+<p>The ones you will use: <code>ROW_NUMBER()</code> (gapless pagination), <code>RANK()</code>/<code>DENSE_RANK()</code> (tops with ties), <code>LAG()</code>/<code>LEAD()</code> (difference from the previous period), <code>SUM(...) OVER (PARTITION BY... ORDER BY...)</code> (running totals).</p>
+<h2 id="3-joins-and-aggregations-the-silent-duplication">3. Joins and aggregations: the silent duplication</h2>
+<p>JOINing a 1:N table and then <code>SUM</code>ing counts wrong if you don&#x27;t respect the level:</p>
+<figure class="prose__code"><span class="prose__code-lang">sql</span><pre><code><span class="tok-com">-- WRONG: the JOIN to items duplicates the payment rows → double counting</span>
+<span class="tok-kw">SELECT</span> r.id, SUM(p.amount), SUM(ri.price_at_purchase)
+<span class="tok-kw">FROM</span> reservation r
+<span class="tok-kw">JOIN</span> payment p          <span class="tok-kw">ON</span> p.reservation_id = r.id
+<span class="tok-kw">JOIN</span> reservation_item ri <span class="tok-kw">ON</span> ri.reservation_id = r.id
+<span class="tok-kw">GROUP</span> <span class="tok-kw">BY</span> r.id;
+
+<span class="tok-com">-- RIGHT: aggregate each relationship in its own CTE, then join the results</span>
+<span class="tok-kw">WITH</span> payments <span class="tok-kw">AS</span> (
+  <span class="tok-kw">SELECT</span> reservation_id, SUM(amount) <span class="tok-kw">AS</span> total <span class="tok-kw">FROM</span> payment <span class="tok-kw">GROUP</span> <span class="tok-kw">BY</span> reservation_id
+),
+items <span class="tok-kw">AS</span> (
+  <span class="tok-kw">SELECT</span> reservation_id, SUM(price_at_purchase) <span class="tok-kw">AS</span> total <span class="tok-kw">FROM</span> reservation_item <span class="tok-kw">GROUP</span> <span class="tok-kw">BY</span> reservation_id
+)
+<span class="tok-kw">SELECT</span> r.id, pg.total, it.total
+<span class="tok-kw">FROM</span> reservation r
+<span class="tok-kw">JOIN</span> payments pg <span class="tok-kw">ON</span> pg.reservation_id = r.id
+<span class="tok-kw">JOIN</span> items it <span class="tok-kw">ON</span> it.reservation_id = r.id;</code></pre></figure>
+<p>JOIN types in one line: <code>INNER</code> (intersection), <code>LEFT</code> (everything from the left, NULL when there is no match — for &quot;events with no sales&quot;), <code>EXISTS</code> (only need to know if a match exists: cheaper than LEFT + IS NULL).</p>
+<h2 id="4-ticketflow-s-three-queries-in-sql">4. TicketFlow&#x27;s three queries in SQL</h2>
+<figure class="prose__code"><span class="prose__code-lang">sql</span><pre><code><span class="tok-com">-- 1. Availability of an event (seats with no active or confirmed reservation)</span>
+<span class="tok-kw">SELECT</span> s.id
+<span class="tok-kw">FROM</span> seat s
+<span class="tok-kw">WHERE</span> s.event_id = %s
+  <span class="tok-kw">AND</span> <span class="tok-kw">NOT</span> <span class="tok-kw">EXISTS</span> (
+    <span class="tok-kw">SELECT</span> <span class="tok-num">1</span> <span class="tok-kw">FROM</span> reservation_item ri
+    <span class="tok-kw">JOIN</span> reservation r <span class="tok-kw">ON</span> r.id = ri.reservation_id
+    <span class="tok-kw">WHERE</span> ri.seat_id = s.id
+      <span class="tok-kw">AND</span> r.status <span class="tok-kw">IN</span> (<span class="tok-str">&#x27;PENDING_PAYMENT&#x27;</span>, <span class="tok-str">&#x27;CONFIRMED&#x27;</span>)
+  )
+<span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> s.sector, s.row, s.number;
+
+<span class="tok-com">-- 2. Revenue per day for the last 30 (complete series, including no-sale days)</span>
+<span class="tok-kw">SELECT</span> d::date <span class="tok-kw">AS</span> day, COALESCE(SUM(p.amount), <span class="tok-num">0</span>) <span class="tok-kw">AS</span> revenue
+<span class="tok-kw">FROM</span> generate_series(CURRENT_DATE - <span class="tok-num">29</span>, CURRENT_DATE, interval <span class="tok-str">&#x27;1 day&#x27;</span>) d
+<span class="tok-kw">LEFT</span> <span class="tok-kw">JOIN</span> payment p <span class="tok-kw">ON</span> p.created_at::date = d::date <span class="tok-kw">AND</span> p.status = <span class="tok-str">&#x27;SUCCEEDED&#x27;</span>
+<span class="tok-kw">GROUP</span> <span class="tok-kw">BY</span> d <span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> d;
+
+<span class="tok-com">-- 3. Conversion rate per event (confirmed / created reservations)</span>
+<span class="tok-kw">SELECT</span> e.title,
+       COUNT(r.id) FILTER (<span class="tok-kw">WHERE</span> r.status = <span class="tok-str">&#x27;CONFIRMED&#x27;</span>)::float
+       / NULLIF(COUNT(r.id), <span class="tok-num">0</span>) <span class="tok-kw">AS</span> conversion
+<span class="tok-kw">FROM</span> event e <span class="tok-kw">LEFT</span> <span class="tok-kw">JOIN</span> reservation r <span class="tok-kw">ON</span> r.event_id = e.id
+<span class="tok-kw">GROUP</span> <span class="tok-kw">BY</span> e.title;</code></pre></figure>
+<p>New tools in these queries: <code>EXISTS</code>/<code>NOT EXISTS</code>, <code>generate_series</code> (time series), <code>FILTER</code> (conditional aggregation), <code>COALESCE</code>/<code>NULLIF</code> (defaults and division by zero).</p>
+<h2 id="5-recursive-ctes-and-the-hop-aware-inventory-query">5. Recursive CTEs and the hop-aware inventory query</h2>
+<p>Trees (categories, folders, the venue/organization hierarchy) are NOT walked with N queries: they are walked with ONE recursive CTE. The TicketFlow case: the lesson 08 organization has sub-organizations; list every sale of a whole tree:</p>
+<figure class="prose__code"><span class="prose__code-lang">sql</span><pre><code><span class="tok-kw">WITH</span> RECURSIVE org_tree <span class="tok-kw">AS</span> (
+    <span class="tok-com">-- base case: the root organization</span>
+    <span class="tok-kw">SELECT</span> id, parent_id, name <span class="tok-kw">FROM</span> org <span class="tok-kw">WHERE</span> id = :root_id
+    <span class="tok-kw">UNION</span> ALL
+    <span class="tok-com">-- recursive step: the children of what was already visited</span>
+    <span class="tok-kw">SELECT</span> o.id, o.parent_id, o.name
+    <span class="tok-kw">FROM</span> org o
+    <span class="tok-kw">JOIN</span> org_tree t <span class="tok-kw">ON</span> o.parent_id = t.id
+)
+<span class="tok-kw">SELECT</span> o.name, COUNT(r.id) <span class="tok-kw">AS</span> sales, SUM(r.total_amount) <span class="tok-kw">AS</span> raised
+<span class="tok-kw">FROM</span> org_tree t
+<span class="tok-kw">JOIN</span> org o <span class="tok-kw">ON</span> o.id = t.id
+<span class="tok-kw">LEFT</span> <span class="tok-kw">JOIN</span> reservations r <span class="tok-kw">ON</span> r.org_id = t.id <span class="tok-kw">AND</span> r.status = <span class="tok-str">&#x27;CONFIRMED&#x27;</span>
+<span class="tok-kw">GROUP</span> <span class="tok-kw">BY</span> o.name
+<span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> raised DESC NULLS LAST;</code></pre></figure>
+<p>Three production warnings: (1) the recursive one can LOOP FOREVER with corrupted data (a cycle in parent_id): add a guard (<code>WHERE depth &lt; 20</code> with a depth column incremented in the recursive step); (2) without an index on <code>parent_id</code>, every step is a seq scan (Lesson 09); (3) <code>UNION ALL</code> (fast, allows duplicate paths) vs <code>UNION</code> (deduplicates, more expensive): in honest trees, <code>UNION ALL</code>.</p>
+<h2 id="6-group-by-with-judgement-the-grain-trap-revisited-in-depth">6. GROUP BY with judgement: the grain trap (revisited in depth)</h2>
+<p>The question that decides the design of EVERY report: <strong>what IS one row of the result?</strong> &quot;Sales per day&quot; (one row = day), &quot;sales per event and day&quot; (one row = event×day), &quot;ranking of events per month with their best day&quot; (one row = event, with a sub-aggregation inside). The wrong-grain mistake: mixing a day-level COUNT with a row-level MAX without the right GROUP BY → numbers that don&#x27;t match lesson 08&#x27;s accounting.</p>
+<figure class="prose__code"><span class="prose__code-lang">sql</span><pre><code><span class="tok-com">-- Per event: its total sales AND the day of its best sale (two grains in one query)</span>
+<span class="tok-kw">SELECT</span> e.name,
+       SUM(r.total_amount)                          <span class="tok-kw">AS</span> event_total,
+       (<span class="tok-kw">SELECT</span> SUM(r2.total_amount)
+          <span class="tok-kw">FROM</span> reservations r2
+         <span class="tok-kw">WHERE</span> r2.event_id = e.id <span class="tok-kw">AND</span> r2.status = <span class="tok-str">&#x27;CONFIRMED&#x27;</span>
+         <span class="tok-kw">GROUP</span> <span class="tok-kw">BY</span> DATE(r2.created_at)
+         <span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> <span class="tok-num">1</span> DESC <span class="tok-kw">LIMIT</span> <span class="tok-num">1</span>)                   <span class="tok-kw">AS</span> best_day
+<span class="tok-kw">FROM</span> events e
+<span class="tok-kw">JOIN</span> reservations r <span class="tok-kw">ON</span> r.event_id = e.id <span class="tok-kw">AND</span> r.status = <span class="tok-str">&#x27;CONFIRMED&#x27;</span>
+<span class="tok-kw">GROUP</span> <span class="tok-kw">BY</span> e.id, e.name;</code></pre></figure>
+<p>The modern alternative without a subquery: <code>GROUP BY GROUPING SETS ((e.id), (e.id, DATE(r.created_at)))</code> — a single pass producing both the event grain AND the event×day grain, with <code>GROUPING()</code> to tell which level each row is. Useful for lesson 31&#x27;s report; readable only with a comment.</p>
+<hr class="prose__hr">
+<h2 id="self-assessment-answer-me-in-the-chat">Self-assessment (answer me in the chat)</h2>
+<ol><li>When would you choose <code>NOT EXISTS</code> over <code>LEFT JOIN... IS NULL</code>, and why is the former usually clearer?</li><li>What is the difference between <code>RANK()</code> and <code>ROW_NUMBER()</code>, and what happens to ties in each?</li><li>Why does the &quot;join + two SUMs&quot; from point 3 duplicate amounts, and at which grain level must you aggregate?</li><li>What does <code>FILTER (WHERE...)</code> give you over <code>CASE WHEN</code> inside a <code>SUM</code>?</li><li>In the <code>generate_series</code> revenue query: why does the LEFT JOIN start from the series and not from <code>payment</code>?</li></ol>
+<p>Continue with the <a href="../../../../en/lessons/07-advanced-sql/exercises/">exercises</a>. The <a href="../../../../en/lessons/07-advanced-sql/solutions/">solutions</a> only after trying it yourself.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/06-professional-git/"><span class="lesson-pager__dir">Previous</span>Lesson 06 — Professional Git</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/08-data-modeling/"><span class="lesson-pager__dir">Next</span>Lesson 08 — Data modeling</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 01 — HTTP a fondo · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 01: HTTP a fondo. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="01-http-in-depth" data-doc="lesson">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/01-http-in-depth/lesson/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/01-http-in-depth/lesson/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Fundamentos que sostienen todo</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 01</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 1 · Fundamentos que sostienen todo</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 01 — HTTP a fondo</h1>
+      <p class="doc__lede">Métodos, códigos de estado con criterio, CORS, cookies seguras, caché y TLS — verificado con curl.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab is-active" href="../../../lessons/01-http-in-depth/lesson/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab" href="../../../lessons/01-http-in-depth/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab" href="../../../lessons/01-http-in-depth/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-objetivos" href="#objetivos">Objetivos</a></li><li><a id="toc-1-anatomia-de-una-peticion-http" href="#1-anatomia-de-una-peticion-http">1. Anatomía de una petición HTTP</a></li><li><a id="toc-2-cabeceras-que-dominas-o-sufres" href="#2-cabeceras-que-dominas-o-sufres">2. Cabeceras que dominas o sufres</a></li><li><a id="toc-3-keep-alive-https-y-tls" href="#3-keep-alive-https-y-tls">3. Keep-alive, HTTPS y TLS</a></li><li><a id="toc-4-http-en-drf-lo-que-el-framework-hace-y-no-debe-hacer-por-t" href="#4-http-en-drf-lo-que-el-framework-hace-y-no-debe-hacer-por-t">4. HTTP en DRF: lo que el framework hace (y no debe hacer) por ti</a></li><li><a id="toc-autoevaluacion-respondeme-en-el-chat" href="#autoevaluacion-respondeme-en-el-chat">Autoevaluación (respóndeme en el chat)</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p><strong>Stack:</strong> Django + DRF · <strong>Proyecto:</strong> TicketFlow <strong>Estado:</strong>  Impartida — ejercicios pendientes de entrega <strong>Prerrequisito:</strong> <a href="../../../lessons/00-environment-first-endpoint/lesson/">Lección 00 — Entorno y primer endpoint</a></p></blockquote>
+<hr class="prose__hr">
+<h2 id="objetivos">Objetivos</h2>
+<p>Al terminar esta lección podrás:</p>
+<ol><li>Describir la anatomía exacta de una petición y una respuesta HTTP.</li><li>Elegir método y código de estado correctos <strong>justificándolo</strong> (entrevistas).</li><li>Explicar qué cabeceras controlan CORS, caché, cookies y compresión, y verificarlas con <code>curl</code>.</li><li>Razonar sobre keep-alive, HTTPS/TLS y por qué importan en producción.</li><li>Aplicar todo esto en DRF: por qué <code>Response</code> elige códigos por ti y cuándo no dejarle que lo haga.</li></ol>
+<hr class="prose__hr">
+<h2 id="1-anatomia-de-una-peticion-http">1. Anatomía de una petición HTTP</h2>
+<p>HTTP es un <strong>protocolo de texto (ahora binario en HTTP/2) sobre TCP</strong>, sin estado: cada petición lleva toda la información necesaria. Estructura:</p>
+<figure class="prose__code"><span class="prose__code-lang">http</span><pre><code><span class="tok-kw">POST</span> /api/events/<span class="tok-num">42</span>/reserve <span class="tok-kw">HTTP/1.1</span>      ← método + ruta + versión
+<span class="tok-var">Host:</span> ticketflow.example.com              ← obligatoria en <span class="tok-kw">HTTP/1.1</span>
+<span class="tok-var">Content-Type:</span> application/json            ← qué envío
+<span class="tok-var">Authorization:</span> Bearer eyJhbGci...         ← quién soy
+<span class="tok-var">Idempotency-Key:</span> 7f3c9a2e                 ← anti-duplicados (Lección <span class="tok-num">14</span>)
+<span class="tok-var">Content-Length:</span> <span class="tok-num">58</span>
+
+{<span class="tok-str">&quot;seat_id&quot;</span>: <span class="tok-num">1051</span>, <span class="tok-str">&quot;quantity&quot;</span>: <span class="tok-num">2</span>}          ← cuerpo (opcional)</code></pre></figure>
+<p>Y la respuesta:</p>
+<figure class="prose__code"><span class="prose__code-lang">http</span><pre><code><span class="tok-kw">HTTP/1.1</span> <span class="tok-num">201</span> Created
+<span class="tok-var">Location:</span> /api/reservations/<span class="tok-num">9172</span>/         ← dónde quedó lo creado
+<span class="tok-var">Content-Type:</span> application/json
+<span class="tok-var">Cache-Control:</span> no-store
+
+{<span class="tok-str">&quot;id&quot;</span>: <span class="tok-num">9172</span>, <span class="tok-str">&quot;status&quot;</span>: <span class="tok-str">&quot;pending_payment&quot;</span>, <span class="tok-str">&quot;seats&quot;</span>: [<span class="tok-num">1051</span>, <span class="tok-num">1052</span>]}</code></pre></figure>
+<blockquote class="prose__note"><p><strong>Concepto clave para entrevistas:</strong> HTTP es <em>sin estado</em> (stateless) pero puede mantener <em>sesión</em> mediante cookies o tokens. No confundas estado del protocolo con estado de la aplicación.</p></blockquote>
+<h3 id="metodos-seguro-idempotente-cacheable">Métodos: seguro, idempotente, cacheable</h3>
+<div class="prose__table-wrap"><table><thead><tr><th scope="col">Método</th><th scope="col">Seguro</th><th scope="col">Idempotente</th><th scope="col">Uso típico en TicketFlow</th></tr></thead><tbody><tr><td>GET</td><td></td><td></td><td>listar eventos, ver disponibilidad</td></tr><tr><td>POST</td><td></td><td></td><td>crear reserva, iniciar compra</td></tr><tr><td>PUT</td><td></td><td></td><td>reemplazar un evento completo</td></tr><tr><td>PATCH</td><td></td><td>*</td><td>editar precio de un evento</td></tr><tr><td>DELETE</td><td></td><td></td><td>cancelar reserva</td></tr></tbody></table></div>
+<p>\* PATCH es idempotente solo si el parche es absoluto (<code>{&quot;price&quot;: 20}</code>), no relativo (<code>{&quot;price&quot;: &quot;+2&quot;}</code>).</p>
+<ul><li><strong>Seguro</strong> = no modifica estado del servidor (el cliente puede repetirlo sin miedo).</li><li><strong>Idempotente</strong> = repetir N veces produce el mismo resultado que una vez. Crucial en pagos y webhooks (Lección 14).</li></ul>
+<h3 id="codigos-de-estado-los-que-de-verdad-usaras">Códigos de estado: los que de verdad usarás</h3>
+<div class="prose__table-wrap"><table><thead><tr><th scope="col">Código</th><th scope="col">Significado</th><th scope="col">Ejemplo TicketFlow</th></tr></thead><tbody><tr><td>200 OK</td><td>éxito genérico</td><td>GET de disponibilidad</td></tr><tr><td>201 Created</td><td>recurso creado</td><td>POST de reserva (con <code>Location</code>)</td></tr><tr><td>204 No Content</td><td>éxito sin cuerpo</td><td>DELETE de reserva</td></tr><tr><td>400 Bad Request</td><td>petición mal formada / inválida</td><td>asientos negativos</td></tr><tr><td>401 Unauthorized</td><td><strong>no autenticado</strong> (el nombre engaña)</td><td>sin token</td></tr><tr><td>403 Forbidden</td><td>autenticado pero <strong>sin permiso</strong></td><td>comprador intenta editar evento</td></tr><tr><td>404 Not Found</td><td>no existe (o <em>no quieres decir que existe</em>)</td><td>—</td></tr><tr><td>409 Conflict</td><td>choque de estado</td><td>asiento ya reservado</td></tr><tr><td>422 Unprocessable</td><td>válido en forma, inválido en negocio</td><td>evento ya pasado</td></tr><tr><td>429 Too Many Requests</td><td>rate limit</td><td>bot comprando todo</td></tr><tr><td>500</td><td>bug nuestro</td><td>¡nuestro fallo, no del cliente!</td></tr></tbody></table></div>
+<blockquote class="prose__note"><p><strong>Regla de oro:</strong> los 4xx son culpa del <strong>cliente</strong>; los 5xx, del <strong>servidor</strong>. Devolver 500 por una validación fallida es un bug de tu API.</p></blockquote>
+<h2 id="2-cabeceras-que-dominas-o-sufres">2. Cabeceras que dominas o sufres</h2>
+<h3 id="cors-cross-origin-resource-sharing">CORS (Cross-Origin Resource Sharing)</h3>
+<p>El navegador bloquea por defecto las respuestas de otro origen. CORS es cómo el servidor <strong>autoriza</strong> esos orígenes. Petición <em>preflight</em> <code>OPTIONS</code> con:</p>
+<figure class="prose__code"><span class="prose__code-lang">http</span><pre><code><span class="tok-var">Access-Control-Allow-Origin:</span> https://ticketflow.app
+<span class="tok-var">Access-Control-Allow-Methods:</span> <span class="tok-kw">GET</span>, <span class="tok-kw">POST</span>, <span class="tok-kw">PATCH</span>, <span class="tok-kw">DELETE</span>
+<span class="tok-var">Access-Control-Allow-Headers:</span> Authorization, Content-Type, Idempotency-Key</code></pre></figure>
+<p>En DRF lo gestiona <code>django-cors-headers</code> (lo instalamos en los ejercicios). <strong>El CORS se valida en el servidor, no es una medida de seguridad del cliente</strong>: si la API pública no tiene CORS, es que no quiere navegadores de otros orígenes; <code>curl</code> ignora CORS siempre.</p>
+<h3 id="cookies-y-atributos-de-seguridad">Cookies y atributos de seguridad</h3>
+<figure class="prose__code"><span class="prose__code-lang">http</span><pre><code><span class="tok-var">Set-Cookie:</span> sessionid=abc123; HttpOnly; Secure; SameSite=Lax; Path=/</code></pre></figure>
+<ul><li><code>HttpOnly</code> → JavaScript no puede leerla (mitiga XSS robando sesión).</li><li><code>Secure</code> → solo viaja por HTTPS.</li><li><code>SameSite=Lax|Strict|None</code> → mitiga CSRF restringiendo envíos cross-site.</li><li>Caduca: <code>Expires</code>/<code>Max-Age</code>; sin ellas es cookie de sesión (muere al cerrar navegador).</li></ul>
+<h3 id="cache-http">Caché HTTP</h3>
+<figure class="prose__code"><span class="prose__code-lang">http</span><pre><code><span class="tok-var">Cache-Control:</span> max-age=<span class="tok-num">60</span>, public          # política fuerte (recomendada)
+<span class="tok-var">ETag:</span> <span class="tok-str">&quot;v17&quot;</span>                                # identificador de la versión del recurso</code></pre></figure>
+<ul><li>Cliente repite petición con <code>If-None-Match: &quot;v17&quot;</code> → si no cambió, servidor responde <strong>304 Not Modified</strong> sin cuerpo: ahorro de ancho de banda.</li><li><code>Cache-Control: no-store</code> para datos sensibles (pagos). <code>no-cache</code> = &quot;puedes cachear pero valida siempre&quot; (nombre tramposo).</li><li><strong>Caché compartida</strong> (CDN/proxy) frente a privada: <code>private</code> evita que un CDN cachee respuestas con datos de usuario.</li></ul>
+<h3 id="negociacion-y-cuerpo">Negociación y cuerpo</h3>
+<ul><li><code>Content-Type: application/json</code> (petición) y respuesta. DRF hace <em>content negotiation</em>: con <code>Accept: application/json</code> vs <code>text/html</code> (el navegador te muestra el HTML navegable del APIView).</li><li><code>Accept-Language</code>, <code>Accept-Encoding: gzip, br</code> → compresión de respuesta (la hace el servidor o el proxy, Lección 02).</li></ul>
+<h2 id="3-keep-alive-https-y-tls">3. Keep-alive, HTTPS y TLS</h2>
+<h3 id="keep-alive-y-el-coste-de-las-conexiones">Keep-alive y el coste de las conexiones</h3>
+<p>HTTP/1.0 abría una conexión TCP por petición (costoso: <em>handshake</em> TCP + TLS). HTTP/1.1 introdujo conexiones persistentes (<code>Connection: keep-alive</code> por defecto): muchas peticiones reutilizan la conexión. HTTP/2 va más allá con <strong>multiplexado</strong> (varias peticiones en paralelo por una sola conexión).</p>
+<blockquote class="prose__note"><p>En producción tu Django no habla directamente con el mundo: Gunicorn/Uvicorn detrás de Nginx mantiene keep-alive hacia el cliente y conexiones eficientes hacia la app (Lección 02).</p></blockquote>
+<h3 id="https-tls-en-4-pasos">HTTPS/TLS en 4 pasos</h3>
+<ol><li><strong>Handshake</strong>: cliente y servidor negocian versión y cifrados.</li><li><strong>Certificado</strong>: el servidor presenta su certificado firmado por una CA en la que el cliente confía.</li><li><strong>Claves</strong>: mediante (clásicamente) intercambio Diffie-Hellman se deriva una clave simétrica de sesión.</li><li><strong>Cifrado simétrico</strong> para todos los datos (rápido).</li></ol>
+<p>Esto da <strong>confidencialidad</strong> (nadie lee), <strong>integridad</strong> (nadie altera) y <strong>autenticidad</strong> (el servidor es quien dice ser). En 2026 el estándar es TLS 1.3: 1 round-trip (o 0 en reconexión) y cifrados modernos.</p>
+<blockquote class="prose__note"><p><strong>HSTS</strong>: cabecera <code>Strict-Transport-Security</code> que le dice al navegador &quot;solo hables HTTPS conmigo durante X tiempo&quot;, impidiendo ataques de downgrade.</p></blockquote>
+<h2 id="4-http-en-drf-lo-que-el-framework-hace-y-no-debe-hacer-por-t">4. HTTP en DRF: lo que el framework hace (y no debe hacer) por ti</h2>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">from</span> rest_framework <span class="tok-kw">import</span> status
+<span class="tok-kw">from</span> rest_framework.decorators <span class="tok-kw">import</span> api_view
+<span class="tok-kw">from</span> rest_framework.response <span class="tok-kw">import</span> Response
+
+<span class="tok-dec">@api_view</span>([<span class="tok-str">&quot;POST&quot;</span>])
+<span class="tok-kw">def</span> reserve(request):
+    <span class="tok-kw">if</span> request.method == <span class="tok-str">&quot;POST&quot;</span>:
+        <span class="tok-com"># DRF: request.data ya parsea JSON según Content-Type</span>
+        <span class="tok-com"># Response sin status= devolvería 200: ¡para crear un recurso di 201!</span>
+        <span class="tok-kw">return</span> Response({<span class="tok-str">&quot;status&quot;</span>: <span class="tok-str">&quot;pending_payment&quot;</span>}, status=status.HTTP_201_CREATED)</code></pre></figure>
+<p>Puntos que un senior controla:</p>
+<ul><li><strong>Códigos explícitos</strong>: el default silencioso de <code>Response</code> es 200. Para <code>POST</code> que crea → 201; para acciones de negocio → 200; para &quot;aceptado para procesar en cola&quot; → 202 (Lección 06).</li><li><strong><code>request.data</code> vs <code>request.query_params</code></strong>: cuerpo vs query string. Confundirlos es fuente de bugs.</li><li><strong>Errores consistentes</strong>: DRF devuelve <code>{&quot;detail&quot;:...}</code> o <code>{&quot;campo&quot;: [errores]}</code>; definiremos un formato de error propio y centralizado (Lección 26).</li><li><strong>Cabeceras de respuesta</strong>: <code>Response(headers={&quot;Location&quot;:...})</code>, <code>Cache-Control</code> en listados cacheables.</li><li><strong>401 vs 403 en DRF</strong>: <code>NotAuthenticated</code> (401) vs <code>PermissionDenied</code> (403). DRF lo resuelve, pero debes saber explicarlo.</li></ul>
+<hr class="prose__hr">
+<h2 id="autoevaluacion-respondeme-en-el-chat">Autoevaluación (respóndeme en el chat)</h2>
+<ol><li>¿Por qué <code>POST /reserve</code> no es idempotente y qué consecuencias tiene si el cliente reintenta por timeout?</li><li>Cliente envía credenciales válidas pero su rol no permite esa acción. ¿401 o 403? ¿Por qué?</li><li>¿Qué cabecera(s) usarías para que un listado de eventos públicos se cachee 60s en CDN pero los datos de pago nunca?</li><li>¿Qué pasa exactamente cuando el navegador hace un preflight y el servidor no permite la cabecera <code>Idempotency-Key</code>?</li><li>¿Por qué devolver 500 cuando un JSON viene mal formado es un error del backend, no del cliente?</li></ol>
+<p>Continúa con los <a href="../../../lessons/01-http-in-depth/exercises/">ejercicios</a>. Las <a href="../../../lessons/01-http-in-depth/solutions/">soluciones</a> solo tras intentarlo.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/00b-ticketflow-initial-modeling/"><span class="lesson-pager__dir">Anterior</span>Lección 00b — Modelado inicial de TicketFlow</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/02-networking-fundamentals/"><span class="lesson-pager__dir">Siguiente</span>Lección 02 — Redes básicas</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

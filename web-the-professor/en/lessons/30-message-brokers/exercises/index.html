@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 30 — Exercises: message brokers · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 30: Message brokers. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="30-message-brokers" data-doc="exercises">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/30-message-brokers/exercises/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/30-message-brokers/exercises/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Async processing and messaging</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 30</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 6 · Async processing and messaging</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 30 — Message brokers</h1>
+      <p class="doc__lede">RabbitMQ, Kafka and SQS: at-least-once delivery, ordering and dead-letter queues.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab" href="../../../../en/lessons/30-message-brokers/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab is-active" href="../../../../en/lessons/30-message-brokers/exercises/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab" href="../../../../en/lessons/30-message-brokers/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-exercise-1-the-stream-with-consumer-groups" href="#exercise-1-the-stream-with-consumer-groups">Exercise 1 — The stream with consumer groups</a></li><li><a id="toc-exercise-2-consumer-deduplication" href="#exercise-2-consumer-deduplication">Exercise 2 — Consumer deduplication</a></li><li><a id="toc-exercise-3-an-operated-dlq" href="#exercise-3-an-operated-dlq">Exercise 3 — An operated DLQ</a></li><li><a id="toc-exercise-4-the-decision-matrix" href="#exercise-4-the-decision-matrix">Exercise 4 — The decision matrix</a></li><li><a id="toc-exercise-5-command-vs-event" href="#exercise-5-command-vs-event">Exercise 5 — Command vs event</a></li><li><a id="toc-submit" href="#submit">Submit</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p>Streams, DLQ and guarantees. No <a href="../../../../en/lessons/30-message-brokers/solutions/">solutions.md</a> before submitting.</p></blockquote>
+<h2 id="exercise-1-the-stream-with-consumer-groups">Exercise 1 — The stream with consumer groups</h2>
+<ol><li>With local Redis: create the <code>ticketflow:events</code> stream, the <code>notificaciones</code> group and publish 3 events (2 <code>ReservationConfirmed</code>, 1 <code>PaymentFailed</code>). Consume with XREADGROUP from 2 &quot;workers&quot; (two shells) and verify: each message is taken by ONE of them.</li><li>Simulate a dead consumer: read WITHOUT ack, close the shell, and claim with <code>XAUTOCLAIM</code> from another one. What happens to the pending messages?</li><li>Write the outbox→stream poller (25): read outbox pendings, XADD with <code>event_id</code> and mark published. Test: two pollers in parallel don&#x27;t duplicate (25&#x27;s partial index + FOR UPDATE SKIP LOCKED).</li></ol>
+<h2 id="exercise-2-consumer-deduplication">Exercise 2 — Consumer deduplication</h2>
+<ol><li>Add the <code>event:{event_id}</code> dedup with <code>cache.add</code> (25) to the <code>notificaciones</code> group&#x27;s consumer. Test: publish the SAME event twice → the effect (fake email) happens once.</li><li>Publish events of the SAME reservation out of order (<code>updated_at</code> 10:00, 10:05, 10:02) and verify the consumer applies the guard: <code>if msg.updated_at &lt; state.updated_at: skip</code>.</li><li>Write the partition rule: why does the stream/grouping go by reservation and not global? What would happen to global throughput if it went by reservation and you had 1M concurrent reservations? (answer in 3 lines, 55 picks up the number).</li></ol>
+<h2 id="exercise-3-an-operated-dlq">Exercise 3 — An operated DLQ</h2>
+<ol><li>Implement the <code>ticketflow:dlq</code> queue (Redis list or stream) and the worker&#x27;s policy: after 5 failed retries, XADD to the DLQ with cause, payload and trace_id (45). Test: a task that always fails → 5 attempts → DLQ depth 1.</li><li>Write <code>manage.py dlq_replay --since 2h --dry-run</code>: lists without applying; without <code>--dry-run</code> it re-enqueues. Test: a message in the DLQ → dry-run lists it without removing it; replay re-enqueues it and the fixed consumer processes it.</li><li>Document the alert: <code>dlq_depth &gt; 0 for 15 min</code> → notice; <code>&gt; 50</code> → incident (47). What would YOU do receiving the &gt; 50 alert? Write the runbook in 5 steps.</li></ol>
+<h2 id="exercise-4-the-decision-matrix">Exercise 4 — The decision matrix</h2>
+<ol><li>Complete the table for YOUR volumes (estimate messages/day per flow: emails, outgoing webhooks, analytics, sagas):</li></ol>
+<p>Redis lists / Redis streams / RabbitMQ / Kafka / SQS — with: guarantee, ordering, replay, operation, estimated monthly cost.</p>
+<ol><li>Write the 10-line ADR (48): &quot;TicketFlow&#x27;s event broker: Redis Streams&quot; with the 3 reasons, the discarded alternative and the review threshold.</li></ol>
+<h2 id="exercise-5-command-vs-event">Exercise 5 — Command vs event</h2>
+<ol><li>Classify: <code>enviar_email</code>, <code>ReservationConfirmed</code>, <code>cobrar_intent</code>, <code>PaymentFailed</code>, <code>expirar_reservas</code>, <code>EventPublished</code>. Which goes through the task broker and which through the event stream?</li><li>Break the rule on purpose: publish <code>enviar_email</code> as an EVENT on the stream and <code>ReservationConfirmed</code> as a TASK. What breaks conceptually? (the answer lies in who decides the effect and when).</li></ol>
+<hr class="prose__hr">
+<h2 id="submit">Submit</h2>
+<p>Paste the consumer-group evidence, the dedup test, the DLQ runbook and the ADR. Next: <strong>Lesson 31 — Scheduled tasks and batches</strong>.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/29-queues-celery/"><span class="lesson-pager__dir">Previous</span>Lesson 29 — Queues and background jobs</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/31-scheduled-jobs-batches/"><span class="lesson-pager__dir">Next</span>Lesson 31 — Scheduled tasks and batches</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

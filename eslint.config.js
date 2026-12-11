@@ -60,6 +60,7 @@ const WEBS_CANONICAS = [
     "web-pythoncises",
     "web-query-lab",
     "web-tests-daw",
+    "web-the-professor",
     "web-timestamp",
     "web-trigonometria",
     "web-porcentaje-anual",

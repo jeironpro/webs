@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 09 — Solutions: Indexes and EXPLAIN · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 09: Indexes and query plans. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="09-indexes-explain-plans" data-doc="solutions">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/09-indexes-explain-plans/solutions/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/09-indexes-explain-plans/solutions/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Databases</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 09</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 2 · Databases</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 09 — Indexes and query plans</h1>
+      <p class="doc__lede">EXPLAIN, slow queries and the N+1 problem: the lesson that solves TicketFlow availability.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab" href="../../../../en/lessons/09-indexes-explain-plans/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab" href="../../../../en/lessons/09-indexes-explain-plans/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab is-active" href="../../../../en/lessons/09-indexes-explain-plans/solutions/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-exercise-1" href="#exercise-1">Exercise 1</a></li><li><a id="toc-exercise-2" href="#exercise-2">Exercise 2</a></li><li><a id="toc-exercise-3" href="#exercise-3">Exercise 3</a></li><li><a id="toc-exercise-4" href="#exercise-4">Exercise 4</a></li><li><a id="toc-exercise-5" href="#exercise-5">Exercise 5</a></li><li><a id="toc-professor-s-summary" href="#professor-s-summary">Professor&amp;#x27;s summary</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<h2 id="exercise-1">Exercise 1</h2>
+<ol><li>Without the index: Seq Scan with a filter, high cost, and estimated ≈ actual rows if statistics are fresh.</li><li>With the index: Index Scan (or Bitmap Heap Scan + Index), cost drops an order of magnitude; if the table is cached, <code>shared hit</code> dominates in BUFFERS.</li><li>With low selectivity (status nearly uniform), the planner may prefer a Seq Scan: reading the index + jumping to the table for 40% of the rows is more expensive than reading everything once. The index shines with high selectivity (few results).</li></ol>
+<h2 id="exercise-2">Exercise 2</h2>
+<ol><li>Expected: Index Scan on seat by (event_id,...), a subplan with Index Scan on reservation_item by seat_id (the conditional UNIQUE creates an index), and a top-N Sort (quicksort in memory if few rows). Actual vs estimated rows with a reasonable deviation percentage.</li><li>The planner usually picks equivalent plans; NOT EXISTS wins on clarity and sometimes on plan with an anti-join. The honest conclusion: <strong>measure, don&#x27;t guess</strong> — and write the one that reads better.</li></ol>
+<h2 id="exercise-3">Exercise 3</h2>
+<ol><li>~51 queries (1 + 50). 2. With select_related: 1 (JOIN). 3. Adding event without fixing: 51 again (now per event); with <code>select_related(&quot;user&quot;, &quot;event&quot;)</code>: 1. 4. Reverse relations: without prefetch = N+1; with <code>prefetch_related(&quot;items&quot;)</code> = 2 queries. Rule: <strong>select_related for forward FKs; prefetch for reverse and M2M</strong>.</li></ol>
+<h2 id="exercise-4">Exercise 4</h2>
+<ol><li><code>(event_id, state, starts_at)</code> — or <code>(state, starts_at)</code> if you always filter state first; since event_id is equality and starts_at is range/order: equalities first, ordering last.</li><li><code>(gift_card_id, created_at)</code> — equality + ordering: the index returns the ledger already sorted, no Sort node.</li><li><code>(user_id, created_at DESC)</code> — equality + recent range.</li><li><code>code UNIQUE</code> — beyond the index, it guarantees the coupon cannot be duplicated (business rule).</li><li><code>(status, expires_at)</code> — already exists from 00b; it is THE hot query: equality + range. If the job only processes PENDING, consider a partial index: <code>CREATE INDEX... WHERE status = &#x27;PENDING_PAYMENT&#x27;</code> (even smaller).</li></ol>
+<h2 id="exercise-5">Exercise 5</h2>
+<ol><li>INSERTs slow down (worse on tables with many indexes: every tree gets the insert too). Typical numbers: 10-30% slower with a useless long-text index.</li><li>Proposed rule: <strong>an index is created with the query that justifies it in hand</strong> (or the integrity constraint). No query, no index — and <code>pg_stat_user_indexes</code> audits usage (idx_scan = 0 → candidate for deletion).</li></ol>
+<hr class="prose__hr">
+<h2 id="professor-s-summary">Professor&#x27;s summary</h2>
+<ul><li>B-tree for equality/range/order; composites: equalities first, range/order after; prefixes matter.</li><li>EXPLAIN ANALYZE: scan type, estimate vs reality, Sort in memory/disk, buffers.</li><li>The N+1 is killed with select_related (JOIN) and prefetch_related (2 queries); detected by counting queries.</li><li>Every index is a hypothesis: created with the query in hand, audited, and dropped when nobody uses it.</li></ul>
+<p>After the correction: <strong>Lesson 10 — Transactions</strong>.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/08-data-modeling/"><span class="lesson-pager__dir">Previous</span>Lesson 08 — Data modeling</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/10-transactions/"><span class="lesson-pager__dir">Next</span>Lesson 10 — Transactions</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 08 — Modelado de datos · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 08: Modelado de datos. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="08-data-modeling" data-doc="lesson">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/08-data-modeling/lesson/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/08-data-modeling/lesson/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Bases de datos</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 08</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 2 · Bases de datos</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 08 — Modelado de datos</h1>
+      <p class="doc__lede">Normalización, relaciones y cuándo desnormalizar: el diseño como consecuencia de las invariantes.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab is-active" href="../../../lessons/08-data-modeling/lesson/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab" href="../../../lessons/08-data-modeling/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab" href="../../../lessons/08-data-modeling/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-objetivos" href="#objetivos">Objetivos</a></li><li><a id="toc-1-el-proceso-recap-formal-de-la-00b" href="#1-el-proceso-recap-formal-de-la-00b">1. El proceso (recap formal de la 00b)</a></li><li><a id="toc-2-normalizacion-con-criterio" href="#2-normalizacion-con-criterio">2. Normalización con criterio</a></li><li><a id="toc-3-claves-y-tipos-con-dominio-real" href="#3-claves-y-tipos-con-dominio-real">3. Claves y tipos con dominio real</a></li><li><a id="toc-4-jerarquias-polimorfismo-y-anti-patrones" href="#4-jerarquias-polimorfismo-y-anti-patrones">4. Jerarquías, polimorfismo y anti-patrones</a></li><li><a id="toc-5-de-la-invariante-al-esquema-cerrando-i1-i4" href="#5-de-la-invariante-al-esquema-cerrando-i1-i4">5. De la invariante al esquema (cerrando I1-I4)</a></li><li><a id="toc-autoevaluacion" href="#autoevaluacion">Autoevaluación</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p><strong>Stack:</strong> PostgreSQL · <strong>Proyecto:</strong> TicketFlow <strong>Estado:</strong> Publicada <strong>Prerrequisito:</strong> <a href="../../../lessons/07-advanced-sql/lesson/">Lección 07 — SQL avanzado</a></p></blockquote>
+<hr class="prose__hr">
+<h2 id="objetivos">Objetivos</h2>
+<ol><li>Formalizar el proceso de modelado (la 00b fue la práctica; esta es la teoría).</li><li>Aplicar normalización con criterio: 1FN-3FN y cuándo romperla a propósito.</li><li>Elegir claves, tipos y relaciones conscientemente (no &quot;porque Django lo pone&quot;).</li><li>Modelar jerarquías y estados sin trucos que luego dueñen (polimórficos, EAV, flags de tipo).</li></ol>
+<hr class="prose__hr">
+<h2 id="1-el-proceso-recap-formal-de-la-00b">1. El proceso (recap formal de la 00b)</h2>
+<ol><li><strong>Casos de uso</strong> → qué consultas y transacciones debe servir el esquema.</li><li><strong>Invariantes</strong> → qué no puede pasar nunca (I1-I4): el esquema debe <em>impedirlo</em>.</li><li><strong>Entidades y relaciones</strong> → cardinalidades explícitas (1:1, 1:N, N:M con atributos propios).</li><li><strong>Claves y tipos</strong> → identidad, unicidad, tipos con dominio real.</li><li><strong>Normalización</strong> → quitar redundancia donde daña; romperla donde compensa (snapshot).</li></ol>
+<p>La secuencia importa: el esquema es la consecuencia de los casos de uso y las invariantes, no un diagrama estético.</p>
+<h2 id="2-normalizacion-con-criterio">2. Normalización con criterio</h2>
+<div class="prose__table-wrap"><table><thead><tr><th scope="col">Forma</th><th scope="col">Regla</th><th scope="col">En TicketFlow</th></tr></thead><tbody><tr><td>1FN</td><td>valores atómicos, sin grupos repetidos</td><td>no guardar &quot;seats: 12,13,14&quot; en una columna</td></tr><tr><td>2FN</td><td>sin dependencias parciales de una clave compuesta</td><td>ítem depende de su id, no de (reserva, asiento) a medias</td></tr><tr><td>3FN</td><td>sin dependencias transitivas</td><td>el nombre del organizador NO vive en <code>event</code></td></tr></tbody></table></div>
+<p>El sentido de normalizar: <strong>una verdad, un lugar</strong>. Si el nombre del organizador vive en cada evento, cambiarlo toca N filas (y alguien olvidará una).</p>
+<p>Cuándo romperla a propósito (desnormalización defendible):</p>
+<ul><li><strong>Snapshot histórico</strong>: <code>price_at_purchase</code> en el ítem (el precio &quot;actual&quot; cambia; lo facturado no). No es redundancia: es otra verdad (la del pasado).</li><li><strong>Derivados caros materializados</strong> con regeneración barata: <code>event.total_sales</code> actualizado por trigger/job — aceptable cuando se lee mil veces más de lo que se escribe.</li><li><strong>Reportes analíticos</strong>: tablas agregadas aparte (el OLTP queda normalizado; el OLAP, desnormalizado).</li></ul>
+<h2 id="3-claves-y-tipos-con-dominio-real">3. Claves y tipos con dominio real</h2>
+<ul><li><strong>PK</strong>: surrogate (<code>id</code> entero o UUID) para todo; la identidad de negocio va en constraints <code>UNIQUE</code> aparte (asiento: <code>(event, sector, row, number)</code>).</li><li><strong>UUID vs entero</strong>: entero = más compacto y rápido; UUID v4 = no secuencial (no filtra URLs ni carga caliente en un índice) — patrón pro: PK entera interna + UUID público en la API (lo verás en la 13).</li><li><strong>Tipos</strong>: <code>DECIMAL</code> para dinero (¡nunca float!), <code>TIMESTAMPTZ</code> para todo instante (UTC dentro), <code>TEXT</code> con CHECK o enums de Django para estados acotados, <code>BOOLEAN</code> sin ternarios escondidos (NULL ≠ false).</li><li><strong>Nulos</strong>: cada columna NULL debe justificarse (&quot;aún no conocido&quot; vs &quot;no aplica&quot;). <code>gateway_reference</code> NULL hasta que la pasarela responde: correcto.</li></ul>
+<h2 id="4-jerarquias-polimorfismo-y-anti-patrones">4. Jerarquías, polimorfismo y anti-patrones</h2>
+<ul><li><strong>N:M con atributos propios</strong>: <code>reservation_item</code> (reserva × asiento + precio). La tabla puente no es un mal necesario: es donde vive la verdad de la relación.</li><li><strong>Self-referencia</strong>: <code>user.referred_by → user.id</code> ( referrals de TicketFlow): una FK a la misma tabla y ya.</li><li><strong>Polimórfico (evítalo)</strong>: columna <code>related_type</code> + <code>related_id</code> apuntando a cualquier tabla — sin FK real, sin integridad. Alternativa: tabla por tipo, o una tabla base compartida.</li><li><strong>EAV (evítalo)</strong>: filas clave-valor para atributos flexibles. Flexible e injugable: sin tipos, sin constraints, sin planes decentes. Si el dominio es &quot;cada evento tiene campos distintos&quot;, mejor JSONB con GIN + validación en la app, no EAV.</li><li><strong>Flags de tipo</strong>: <code>is_vip</code>, <code>is_cancelled</code>, <code>type_v2</code> apilados en columnas — huele a jerarquía escondida. Si hay N tipos con comportamiento distinto, tabla hija o enum + campos anulables justificados.</li></ul>
+<h2 id="5-de-la-invariante-al-esquema-cerrando-i1-i4">5. De la invariante al esquema (cerrando I1-I4)</h2>
+<div class="prose__table-wrap"><table><thead><tr><th scope="col">Invariante</th><th scope="col">Dónde vive en el esquema</th></tr></thead><tbody><tr><td>I1: asiento no vendible dos veces</td><td>UNIQUE condicional en <code>reservation_item</code> (00b)</td></tr><tr><td>I2: reserva caduca</td><td><code>expires_at</code> NOT NULL + índice (status, expires_at)</td></tr><tr><td>I3: pago único</td><td><code>payment.idempotency_key</code> UNIQUE</td></tr><tr><td>I4: no reservar evento pasado/cancelado</td><td>CHECK + regla de servicio (la BD cubre lo estructural)</td></tr></tbody></table></div>
+<hr class="prose__hr">
+<h2 id="autoevaluacion">Autoevaluación</h2>
+<ol><li>¿Por qué &quot;snapshot&quot; (<code>price_at_purchase</code>) no es una violación dañina de 3FN? ¿Qué la diferencia de una redundancia accidentale?</li><li>Dame dos razones para separar PK surrogate de identidad de negocio.</li><li>¿Por qué <code>DECIMAL</code> y no <code>FLOAT</code> para dinero? ¿Qué bug concreto produce float?</li><li>Un compañero propone <code>comment(related_type, related_id)</code> para comentarios sobre eventos o reservas. ¿Qué propones en su lugar y por qué?</li><li>¿Cuándo usarías JSONB en lugar de columnas, y qué pierdes si lo haces?</li></ol>
+<p>Continúa con los <a href="../../../lessons/08-data-modeling/exercises/">ejercicios</a>. Las <a href="../../../lessons/08-data-modeling/solutions/">soluciones</a> solo tras intentarlo.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/07-advanced-sql/"><span class="lesson-pager__dir">Anterior</span>Lección 07 — SQL avanzado</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/09-indexes-explain-plans/"><span class="lesson-pager__dir">Siguiente</span>Lección 09 — Índices y planes de ejecución</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

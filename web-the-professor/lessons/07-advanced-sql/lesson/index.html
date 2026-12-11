@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 07 — SQL avanzado · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 07: SQL avanzado. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="07-advanced-sql" data-doc="lesson">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/07-advanced-sql/lesson/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/07-advanced-sql/lesson/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Bases de datos</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 07</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 2 · Bases de datos</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 07 — SQL avanzado</h1>
+      <p class="doc__lede">Joins, subconsultas, CTEs, funciones de ventana y agregaciones sobre PostgreSQL.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab is-active" href="../../../lessons/07-advanced-sql/lesson/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab" href="../../../lessons/07-advanced-sql/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab" href="../../../lessons/07-advanced-sql/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-objetivos" href="#objetivos">Objetivos</a></li><li><a id="toc-1-ctes-legibilidad-antes-que-astucia" href="#1-ctes-legibilidad-antes-que-astucia">1. CTEs: legibilidad antes que astucia</a></li><li><a id="toc-2-funciones-de-ventana-el-ranking-sin-group-by" href="#2-funciones-de-ventana-el-ranking-sin-group-by">2. Funciones de ventana: el ranking sin GROUP BY</a></li><li><a id="toc-3-joins-y-agregaciones-el-duplicado-silencioso" href="#3-joins-y-agregaciones-el-duplicado-silencioso">3. Joins y agregaciones: el duplicado silencioso</a></li><li><a id="toc-4-las-tres-consultas-de-ticketflow-en-sql" href="#4-las-tres-consultas-de-ticketflow-en-sql">4. Las tres consultas de TicketFlow en SQL</a></li><li><a id="toc-5-ctes-recursivas-y-consulta-de-inventario-con-hops" href="#5-ctes-recursivas-y-consulta-de-inventario-con-hops">5. CTEs recursivas y consulta de inventario con hops</a></li><li><a id="toc-6-group-by-con-criterio-la-trampa-del-grano-revisitada-con-m" href="#6-group-by-con-criterio-la-trampa-del-grano-revisitada-con-m">6. GROUP BY con criterio: la trampa del grano (revisitada con más profundidad)</a></li><li><a id="toc-autoevaluacion-respondeme-en-el-chat" href="#autoevaluacion-respondeme-en-el-chat">Autoevaluación (respóndeme en el chat)</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p><strong>Stack:</strong> PostgreSQL · <strong>Proyecto:</strong> TicketFlow <strong>Estado:</strong> Publicada — impartición cuando entregues la anterior <strong>Prerrequisito:</strong> <a href="../../../lessons/06-professional-git/lesson/">Lección 06 — Git profesional</a></p></blockquote>
+<hr class="prose__hr">
+<h2 id="objetivos">Objetivos</h2>
+<ol><li>Escribir consultas con CTEs y subconsultas legibles y componibles.</li><li>Usar funciones de ventana para rankings y acumulados sin cortar las filas.</li><li>Dominar joins y agregaciones con criterio (y saber cuándo el JOIN duplica).</li><li>Resolver las tres consultas dominantes de TicketFlow en SQL puro.</li></ol>
+<hr class="prose__hr">
+<h2 id="1-ctes-legibilidad-antes-que-astucia">1. CTEs: legibilidad antes que astucia</h2>
+<p>Un CTE (<code>WITH</code>) nombra un paso intermedio. Encadena pasos como un pipeline:</p>
+<figure class="prose__code"><span class="prose__code-lang">sql</span><pre><code><span class="tok-kw">WITH</span> reservas_activas <span class="tok-kw">AS</span> (
+    <span class="tok-kw">SELECT</span> user_id, COUNT(*) <span class="tok-kw">AS</span> n
+    <span class="tok-kw">FROM</span> reservation
+    <span class="tok-kw">WHERE</span> status <span class="tok-kw">IN</span> (<span class="tok-str">&#x27;PENDING_PAYMENT&#x27;</span>, <span class="tok-str">&#x27;CONFIRMED&#x27;</span>)
+    <span class="tok-kw">GROUP</span> <span class="tok-kw">BY</span> user_id
+)
+<span class="tok-kw">SELECT</span> u.email, ra.n
+<span class="tok-kw">FROM</span> reservas_activas ra
+<span class="tok-kw">JOIN</span> &quot;user&quot; u <span class="tok-kw">ON</span> u.id = ra.user_id
+<span class="tok-kw">WHERE</span> ra.n &gt;= <span class="tok-num">3</span>
+<span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> ra.n DESC;</code></pre></figure>
+<p>Regla: si una consulta necesita un comentario para explicar &quot;qué es esa subconsulta&quot;, es un CTE. En PostgreSQL 12+ los CTE no recursivos se inlinean (mismo plan que la subconsulta), así que <strong>no pagas legibilidad</strong>.</p>
+<h2 id="2-funciones-de-ventana-el-ranking-sin-group-by">2. Funciones de ventana: el ranking sin GROUP BY</h2>
+<p><code>GROUP BY</code> colapsa filas; una función de ventana <strong>añade un cálculo por fila</strong> sobre una &quot;ventana&quot;:</p>
+<figure class="prose__code"><span class="prose__code-lang">sql</span><pre><code><span class="tok-com">-- Top de eventos por ventas, con ranking y parte del total</span>
+<span class="tok-kw">SELECT</span> e.title,
+       SUM(ri.price_at_purchase)              <span class="tok-kw">AS</span> vendido,
+       RANK()       OVER (<span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> SUM(ri.price_at_purchase) DESC) <span class="tok-kw">AS</span> rank_,
+       SUM(ri.price_at_purchase) / SUM(SUM(ri.price_at_purchase)) OVER () <span class="tok-kw">AS</span> pct
+<span class="tok-kw">FROM</span> reservation_item ri
+<span class="tok-kw">JOIN</span> reservation r <span class="tok-kw">ON</span> r.id = ri.reservation_id
+<span class="tok-kw">JOIN</span> event e       <span class="tok-kw">ON</span> e.id = r.event_id
+<span class="tok-kw">WHERE</span> r.status = <span class="tok-str">&#x27;CONFIRMED&#x27;</span>
+<span class="tok-kw">GROUP</span> <span class="tok-kw">BY</span> e.title;</code></pre></figure>
+<p>Las que usarás: <code>ROW_NUMBER()</code> (paginación sin saltos), <code>RANK()</code>/<code>DENSE_RANK()</code> (top con empates), <code>LAG()</code>/<code>LEAD()</code> (diferencia con el periodo anterior), <code>SUM(...) OVER (PARTITION BY... ORDER BY...)</code> (acumulado).</p>
+<h2 id="3-joins-y-agregaciones-el-duplicado-silencioso">3. Joins y agregaciones: el duplicado silencioso</h2>
+<p>JOIN contra una tabla 1:N y luego <code>SUM</code> cuenta mal si no distingues el nivel:</p>
+<figure class="prose__code"><span class="prose__code-lang">sql</span><pre><code><span class="tok-com">-- MAL: el JOIN a items duplica las filas de payment → doble conteo</span>
+<span class="tok-kw">SELECT</span> r.id, SUM(p.amount), SUM(ri.price_at_purchase)
+<span class="tok-kw">FROM</span> reservation r
+<span class="tok-kw">JOIN</span> payment p          <span class="tok-kw">ON</span> p.reservation_id = r.id
+<span class="tok-kw">JOIN</span> reservation_item ri <span class="tok-kw">ON</span> ri.reservation_id = r.id
+<span class="tok-kw">GROUP</span> <span class="tok-kw">BY</span> r.id;
+
+<span class="tok-com">-- BIEN: agrega cada relación en su CTE y luego une resultados</span>
+<span class="tok-kw">WITH</span> pagos <span class="tok-kw">AS</span> (
+  <span class="tok-kw">SELECT</span> reservation_id, SUM(amount) <span class="tok-kw">AS</span> total <span class="tok-kw">FROM</span> payment <span class="tok-kw">GROUP</span> <span class="tok-kw">BY</span> reservation_id
+),
+items <span class="tok-kw">AS</span> (
+  <span class="tok-kw">SELECT</span> reservation_id, SUM(price_at_purchase) <span class="tok-kw">AS</span> total <span class="tok-kw">FROM</span> reservation_item <span class="tok-kw">GROUP</span> <span class="tok-kw">BY</span> reservation_id
+)
+<span class="tok-kw">SELECT</span> r.id, pg.total, it.total
+<span class="tok-kw">FROM</span> reservation r
+<span class="tok-kw">JOIN</span> pagos pg <span class="tok-kw">ON</span> pg.reservation_id = r.id
+<span class="tok-kw">JOIN</span> items it <span class="tok-kw">ON</span> it.reservation_id = r.id;</code></pre></figure>
+<p>Tipos de JOIN en una línea: <code>INNER</code> (intersección), <code>LEFT</code> (todo el de la izquierda, NULL si no hay pareja — para &quot;eventos sin ventas&quot;), <code>EXISTS</code> (solo saber si hay pareja: más barato que LEFT + IS NULL).</p>
+<h2 id="4-las-tres-consultas-de-ticketflow-en-sql">4. Las tres consultas de TicketFlow en SQL</h2>
+<figure class="prose__code"><span class="prose__code-lang">sql</span><pre><code><span class="tok-com">-- 1. Disponibilidad de un evento (asientos sin reserva activa ni confirmada)</span>
+<span class="tok-kw">SELECT</span> s.id
+<span class="tok-kw">FROM</span> seat s
+<span class="tok-kw">WHERE</span> s.event_id = %s
+  <span class="tok-kw">AND</span> <span class="tok-kw">NOT</span> <span class="tok-kw">EXISTS</span> (
+    <span class="tok-kw">SELECT</span> <span class="tok-num">1</span> <span class="tok-kw">FROM</span> reservation_item ri
+    <span class="tok-kw">JOIN</span> reservation r <span class="tok-kw">ON</span> r.id = ri.reservation_id
+    <span class="tok-kw">WHERE</span> ri.seat_id = s.id
+      <span class="tok-kw">AND</span> r.status <span class="tok-kw">IN</span> (<span class="tok-str">&#x27;PENDING_PAYMENT&#x27;</span>, <span class="tok-str">&#x27;CONFIRMED&#x27;</span>)
+  )
+<span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> s.sector, s.row, s.number;
+
+<span class="tok-com">-- 2. Ingresos por día de los últimos 30 (serie completa, con días sin ventas)</span>
+<span class="tok-kw">SELECT</span> d::date <span class="tok-kw">AS</span> dia, COALESCE(SUM(p.amount), <span class="tok-num">0</span>) <span class="tok-kw">AS</span> ingresos
+<span class="tok-kw">FROM</span> generate_series(CURRENT_DATE - <span class="tok-num">29</span>, CURRENT_DATE, interval <span class="tok-str">&#x27;1 day&#x27;</span>) d
+<span class="tok-kw">LEFT</span> <span class="tok-kw">JOIN</span> payment p <span class="tok-kw">ON</span> p.created_at::date = d::date <span class="tok-kw">AND</span> p.status = <span class="tok-str">&#x27;SUCCEEDED&#x27;</span>
+<span class="tok-kw">GROUP</span> <span class="tok-kw">BY</span> d <span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> d;
+
+<span class="tok-com">-- 3. Tasa de conversión por evento (reservas confirmadas / creadas)</span>
+<span class="tok-kw">SELECT</span> e.title,
+       COUNT(r.id) FILTER (<span class="tok-kw">WHERE</span> r.status = <span class="tok-str">&#x27;CONFIRMED&#x27;</span>)::float
+       / NULLIF(COUNT(r.id), <span class="tok-num">0</span>) <span class="tok-kw">AS</span> conversion
+<span class="tok-kw">FROM</span> event e <span class="tok-kw">LEFT</span> <span class="tok-kw">JOIN</span> reservation r <span class="tok-kw">ON</span> r.event_id = e.id
+<span class="tok-kw">GROUP</span> <span class="tok-kw">BY</span> e.title;</code></pre></figure>
+<p>Herramientas nuevas de estas consultas: <code>EXISTS</code>/<code>NOT EXISTS</code>, <code>generate_series</code> (series temporales), <code>FILTER</code> (agregación condicional), <code>COALESCE</code>/<code>NULLIF</code> (valores por defecto y división por cero).</p>
+<h2 id="5-ctes-recursivas-y-consulta-de-inventario-con-hops">5. CTEs recursivas y consulta de inventario con hops</h2>
+<p>Los árboles (categorías, carpetas, jerarquía de venues/organizadores) NO se recorren con N queries: se recorren con UNA CTE recursiva. El caso de TicketFlow: la organización del 08 tiene sub-organizaciones; listar todas las ventas de un árbol entero:</p>
+<figure class="prose__code"><span class="prose__code-lang">sql</span><pre><code><span class="tok-kw">WITH</span> RECURSIVE org_tree <span class="tok-kw">AS</span> (
+    <span class="tok-com">-- caso base: la organización raíz</span>
+    <span class="tok-kw">SELECT</span> id, parent_id, name <span class="tok-kw">FROM</span> org <span class="tok-kw">WHERE</span> id = :root_id
+    <span class="tok-kw">UNION</span> ALL
+    <span class="tok-com">-- paso recursivo: los hijos de lo ya visitado</span>
+    <span class="tok-kw">SELECT</span> o.id, o.parent_id, o.name
+    <span class="tok-kw">FROM</span> org o
+    <span class="tok-kw">JOIN</span> org_tree t <span class="tok-kw">ON</span> o.parent_id = t.id
+)
+<span class="tok-kw">SELECT</span> o.name, COUNT(r.id) <span class="tok-kw">AS</span> ventas, SUM(r.total_amount) <span class="tok-kw">AS</span> recaudado
+<span class="tok-kw">FROM</span> org_tree t
+<span class="tok-kw">JOIN</span> org o <span class="tok-kw">ON</span> o.id = t.id
+<span class="tok-kw">LEFT</span> <span class="tok-kw">JOIN</span> reservations r <span class="tok-kw">ON</span> r.org_id = t.id <span class="tok-kw">AND</span> r.status = <span class="tok-str">&#x27;CONFIRMED&#x27;</span>
+<span class="tok-kw">GROUP</span> <span class="tok-kw">BY</span> o.name
+<span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> recaudado DESC NULLS LAST;</code></pre></figure>
+<p>Tres avisos de producción: (1) el recursivo puede LOOPEAR INFINITO con datos corruptos (un ciclo en parent_id): añade una guardia (<code>WHERE depth &lt; 20</code> con una columna depth incrementada en el paso recursivo); (2) sin índice en <code>parent_id</code>, cada paso es un seq scan (09); (3) <code>UNION ALL</code> (rápido, permite duplicados de ruta) vs <code>UNION</code> (deduplica, más caro): en árboles honestos, <code>UNION ALL</code>.</p>
+<h2 id="6-group-by-con-criterio-la-trampa-del-grano-revisitada-con-m">6. GROUP BY con criterio: la trampa del grano (revisitada con más profundidad)</h2>
+<p>La pregunta que decide el diseño de TODO informe: <strong>¿qué ES una fila del resultado?</strong> &quot;Ventas por día&quot; (una fila = día), &quot;ventas por evento y día&quot; (una fila = evento×día), &quot;ranking de eventos por mes con su mejor día&quot; (una fila = evento, con una subagregación dentro). El error del grano equivocado: mezclar un COUNT de nivel día con un MAX de nivel fila sin GROUP BY correcto → números que no cuadran con la contabilidad del 08.</p>
+<figure class="prose__code"><span class="prose__code-lang">sql</span><pre><code><span class="tok-com">-- Por evento: su venta total Y el día de su mejor venta (dos granos en una query)</span>
+<span class="tok-kw">SELECT</span> e.name,
+       SUM(r.total_amount)                          <span class="tok-kw">AS</span> total_evento,
+       (<span class="tok-kw">SELECT</span> SUM(r2.total_amount)
+          <span class="tok-kw">FROM</span> reservations r2
+         <span class="tok-kw">WHERE</span> r2.event_id = e.id <span class="tok-kw">AND</span> r2.status = <span class="tok-str">&#x27;CONFIRMED&#x27;</span>
+         <span class="tok-kw">GROUP</span> <span class="tok-kw">BY</span> DATE(r2.created_at)
+         <span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> <span class="tok-num">1</span> DESC <span class="tok-kw">LIMIT</span> <span class="tok-num">1</span>)                   <span class="tok-kw">AS</span> mejor_dia
+<span class="tok-kw">FROM</span> events e
+<span class="tok-kw">JOIN</span> reservations r <span class="tok-kw">ON</span> r.event_id = e.id <span class="tok-kw">AND</span> r.status = <span class="tok-str">&#x27;CONFIRMED&#x27;</span>
+<span class="tok-kw">GROUP</span> <span class="tok-kw">BY</span> e.id, e.name;</code></pre></figure>
+<p>La alternativa moderna sin subquery: <code>GROUP BY GROUPING SETS ((e.id), (e.id, DATE(r.created_at)))</code> — una sola pasada que produce el grano evento Y el grano evento×día, con <code>GROUPING()</code> para saber qué nivel es cada fila. Útil para el informe del 31; legible solo con comentario.</p>
+<hr class="prose__hr">
+<h2 id="autoevaluacion-respondeme-en-el-chat">Autoevaluación (respóndeme en el chat)</h2>
+<ol><li>¿Cuándo elegirías <code>NOT EXISTS</code> frente a <code>LEFT JOIN... IS NULL</code> y por qué el primero suele ser más claro?</li><li>¿Qué diferencia hay entre <code>RANK()</code> y <code>ROW_NUMBER()</code> y qué pasa con los empates en cada uno?</li><li>¿Por qué el &quot;join + dos SUM&quot; del punto 3 duplica importes y a qué nivel de grano hay que agregar?</li><li>¿Qué aporta <code>FILTER (WHERE...)</code> frente a <code>CASE WHEN</code> dentro de un <code>SUM</code>?</li><li>En la consulta de ingresos con <code>generate_series</code>: ¿por qué el LEFT JOIN va desde la serie y no desde <code>payment</code>?</li></ol>
+<p>Continúa con los <a href="../../../lessons/07-advanced-sql/exercises/">ejercicios</a>. Las <a href="../../../lessons/07-advanced-sql/solutions/">soluciones</a> solo tras intentarlo.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/06-professional-git/"><span class="lesson-pager__dir">Anterior</span>Lección 06 — Git profesional</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/08-data-modeling/"><span class="lesson-pager__dir">Siguiente</span>Lección 08 — Modelado de datos</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

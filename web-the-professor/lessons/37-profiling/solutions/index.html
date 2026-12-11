@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 37 — Soluciones: perfilado · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 37: Perfilado. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="37-profiling" data-doc="solutions">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/37-profiling/solutions/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/37-profiling/solutions/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Rendimiento y caché</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 37</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 8 · Rendimiento y caché</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 37 — Perfilado</h1>
+      <p class="doc__lede">Medir antes de optimizar: dónde se va realmente el tiempo.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab" href="../../../lessons/37-profiling/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab" href="../../../lessons/37-profiling/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab is-active" href="../../../lessons/37-profiling/solutions/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-ejercicio-1-la-linea-base" href="#ejercicio-1-la-linea-base">Ejercicio 1 — La línea base</a></li><li><a id="toc-ejercicio-2-el-n-1" href="#ejercicio-2-el-n-1">Ejercicio 2 — El N+1</a></li><li><a id="toc-ejercicio-3-el-micro-perfil" href="#ejercicio-3-el-micro-perfil">Ejercicio 3 — El micro-perfil</a></li><li><a id="toc-ejercicio-4-py-spy" href="#ejercicio-4-py-spy">Ejercicio 4 — py-spy</a></li><li><a id="toc-ejercicio-5-el-informe" href="#ejercicio-5-el-informe">Ejercicio 5 — El informe</a></li><li><a id="toc-resumen-del-profesor" href="#resumen-del-profesor">Resumen del profesor</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<h2 id="ejercicio-1-la-linea-base">Ejercicio 1 — La línea base</h2>
+<ol><li>El output modelo (500 reservas, un evento):</li></ol>
+<figure class="prose__code"><pre><code>         1204512 function calls (1120004 primitive) in 2.411 seconds
+ncalls    tottime  percall  cumtime  filename:lineno(function)
+500       0.812    0.0016   1.988    services.py:88(reservar)
+6000      0.641    0.0001   0.912    money.py:31(__add__)
+12000     0.233    0.0000   0.244    {built-in method builtins.str}
+1500      0.121    0.0001   0.301    uuid.py:278(__str__)
+...</code></pre></figure>
+<ol><li>La hipótesis del output: el 82% del tiempo (1.988/2.411) está en <code>reservar</code>, y DENTRO el 46% (0.912) en <code>Money.__add__</code> — el recálculo del total con Decimals por cada operación del checkout. NO era &quot;la BD&quot; ni &quot;el serializer&quot;: la intuición falló, el perfil no.</li></ol>
+<ol><li>La mejora mínima: acumular en <code>Decimal</code> interno durante el checkout y construir el <code>Money</code> UNA vez al final (o <code>sum(amounts, Decimal(0))</code> → un solo <code>Money</code>). Antes/después: 2.411 → 1.512 s; <code>Money.__add__</code> del top 3 (0.912 → 0.091). El mismo test, el mismo criterio: la medida es la que declara la victoria, no el diff.</li></ol>
+<h2 id="ejercicio-2-el-n-1">Ejercicio 2 — El N+1</h2>
+<ol><li>La vista con el disfraz: 40 reservas → <strong>83 queries</strong> (1 de reservas + 40 de tarifas + 40 de seats + 2 de extras). El toolbar lo muestra con la columna de tiempo: 412 ms en BD para un listado que debería costar 2 queries y 40 ms.</li></ol>
+<ol><li>El fix:</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code>qs = (Reservation.objects.filter(user=user)
+      .select_related(<span class="tok-str">&quot;event__tariff&quot;</span>)        <span class="tok-com"># FK anidada: un JOIN</span>
+      .prefetch_related(<span class="tok-str">&quot;seats&quot;</span>))             <span class="tok-com"># reverse FK: 1 query por lote</span>
+<span class="tok-com"># 3 queries totales, 44 ms</span></code></pre></figure>
+<p>El índice de calidad: <code>queries/recurso</code> no debe crecer con las filas — es O(1) en queries o hay un N+1.</p>
+<ol><li><code>.iterator()</code> solo cambia el TRANSPORTE (cursor por lotes, útil para 2M filas, la 31): las queries siguen siendo N porque cada <code>reserva.seats.all()</code> dispara su SELECT. <code>prefetch_related</code> materializa el lote UNA vez y el related manager lee del cache (<code>reserva.seats.all()</code> NO re-querya si hay prefetch). La regla: iterator para memoria, prefetch para queries — no se sustituyen.</li></ol>
+<h2 id="ejercicio-3-el-micro-perfil">Ejercicio 3 — El micro-perfil</h2>
+<ol><li>Los números: <code>str(uuid)</code> 21.4 µs, <code>f&quot;{uuid}&quot;</code> 21.9 µs, <code>uuid.hex</code> 0.9 µs por iteración. ¿Importa? En un endpoint con 1 conversión: no (0.02 ms). En un CSV de 100k filas con 3 por fila: 6 s de diferencia. La lección doble: &quot;no optimices esto&quot; Y &quot;si el flujo es masivo, <code>.hex</code> es gratis&quot;. El dato decide, no la superstición.</li></ol>
+<ol><li>El line_profiler en <code>calcular_total</code>:</li></ol>
+<figure class="prose__code"><pre><code>Line #  Hits   Time    % Time  Content
+   12   500    118400  71.2%   tariff = Tariff.objects.get(event=self.event)   ← la query
+   14   500     21400  12.9%   total = sum(...)</code></pre></figure>
+<p>Es el N+1 de nuevo (71% en la query), no la CPU de los Decimals (12.9%): el micro-perfil te evita optimizar el Decimal cuando el costo es la BD. Las herramientas en cascada: cProfile localiza la función, line_profiler la línea, EXPLAIN (09) la query.</p>
+<ol><li>El snapshot:</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">def</span> confirmar(<span class="tok-kw">self</span>):
+    <span class="tok-kw">self</span>.total_amount = <span class="tok-kw">self</span>.total()          <span class="tok-com"># FROZEN: el precio del momento de compra (08)</span>
+    <span class="tok-kw">self</span>.save(update_fields=[<span class="tok-str">&quot;total_amount&quot;</span>, <span class="tok-str">&quot;status&quot;</span>])</code></pre></figure>
+<p>El test de la 08 (cambiar la tarifa después de confirmar NO cambia el total de la reserva) sigue en verde: la denormalización es legal porque es un snapshot del hecho económico, no un cache de un dato vivo — la distinción exacta que separa esto de la caché de la 38.</p>
+<h2 id="ejercicio-4-py-spy">Ejercicio 4 — py-spy</h2>
+<ol><li>Los dumps de 3 workers durante la meseta: worker-1 en <code>recv</code> (esperando request: normal), worker-2 en <code>pg execute</code> (el UPDATE: coincide con la 36), worker-3 en <code>json.dumps</code> del serializer de listado (hallazgo nuevo: la serialización del listado de 400 eventos por request — candidato a paginación más agresiva, 39, o caché de la respuesta completa, 38).</li></ol>
+<ol><li>El flamegraph: la pila ancha domina <code>UPDATE seats...</code> (55%) y detrás <code>pg execute</code> anida el pool wait (el hallazgo del pool del 36 confirmado visualmente). Lo nuevo del SVG: el <code>json.dumps</code> del listado es el 12% de la CPU total — invisible en cProfile de unitaria (los datos eran 5 eventos; con 400 reales, la serialización pesa). Moraleja: el perfil de PROD con datos REALES cuenta cosas que la unitaria no puede.</li></ol>
+<ol><li>El on-call con el dump: &quot;worker-3 está en <code>time.sleep</code> invocado por <code>enviar_recordatorio</code> línea 88 desde hace 118 s; la tarea es la de recordatorios del 31, no bloquea la cola (prefetch=1) ni la BD (sin transacción activa en pg_stat_activity). Espera programada, no bug: NO reiniciar&quot; — el dump convierte &quot;algo va lento&quot; en una decisión informada.</li></ol>
+<h2 id="ejercicio-5-el-informe">Ejercicio 5 — El informe</h2>
+<ol><li>La estructura del informe (extracto):</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">markdown</span><pre><code># Perfil del checkout — 2027-09
+Línea base (k6, meseta 200): p99 1.4s; desglose: BD 55%, app 22%, pasarela 18%.
+Hallazgos: [cProfile] Money.__add__ 46% de reservar(); [silk] N+1 en mis-reservas (83q);
+           [py-spy] UPDATE masivo (coincide con k6/36); pasarela = latencia remota.
+Mejoras: bulk UPDATE (-700ms p99), snapshot total_amount (-14ms), prefetch (-368ms listado).
+NO arregladas: str(uuid) (0.02ms/req), json listado (12% CPU: la paginación 39 lo aborda).
+Re-medición: p99 640ms. Próximo: paginación del listado.</code></pre></figure>
+<p>Las NO-mejoras documentadas valen tanto como las arregladas: protegen del &quot;refactor de rendimiento&quot; sin criterio la próxima vez.</p>
+<ol><li>La plantilla del PR:</li></ol>
+<figure class="prose__code"><pre><code>Mejora: [qué]
+Before: [p95/p99/queries — herramienta y fecha]
+After:  [mismo criterio]
+Costo:  [complejidad añadida, invalidación, riesgo]
+Revert: [cómo se deshace]</code></pre></figure>
+<p>Cinco líneas que convierten cada optimización en un dato versionado (y en el caso de &quot;no mejoró&quot;: el PR no se mergea — el caché que no mejora se rechaza, la 38).</p>
+<hr class="prose__hr">
+<h2 id="resumen-del-profesor">Resumen del profesor</h2>
+<ul><li>El ciclo medir→hipótesis→medir con la MISMA herramienta y criterio; una sola medición es una opinión.</li><li>cProfile localiza la función, line_profiler la línea, EXPLAIN la query; en prod solo sampling (py-spy) — el flamegraph de prod revela lo que la unitaria no ve.</li><li>Toda mejora lleva before/after medido en el PR; las NO-mejoras se documentan igual.</li></ul>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/36-load-testing/"><span class="lesson-pager__dir">Anterior</span>Lección 36 — Pruebas de carga (k6)</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/38-caching-strategies/"><span class="lesson-pager__dir">Siguiente</span>Lección 38 — Estrategias de caché</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 19 — Ejercicios: OAuth2 y OIDC · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 19: OAuth2 y OpenID Connect. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="19-oauth2-oidc" data-doc="exercises">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/19-oauth2-oidc/exercises/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/19-oauth2-oidc/exercises/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Autenticación y seguridad</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 19</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 4 · Autenticación y seguridad</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 19 — OAuth2 y OpenID Connect</h1>
+      <p class="doc__lede">Flujos, scopes y por qué «conectar con Google» es más difícil de lo que parece.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab" href="../../../lessons/19-oauth2-oidc/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab is-active" href="../../../lessons/19-oauth2-oidc/exercises/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab" href="../../../lessons/19-oauth2-oidc/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-ejercicio-1-el-flujo-observado" href="#ejercicio-1-el-flujo-observado">Ejercicio 1 — El flujo, observado</a></li><li><a id="toc-ejercicio-2-el-id-token-bajo-la-lupa" href="#ejercicio-2-el-id-token-bajo-la-lupa">Ejercicio 2 — El id_token bajo la lupa</a></li><li><a id="toc-ejercicio-3-account-linking-el-hoyo-clasico" href="#ejercicio-3-account-linking-el-hoyo-clasico">Ejercicio 3 — Account linking (el hoyo clásico)</a></li><li><a id="toc-ejercicio-4-tu-api-con-scopes-adelanto-21" href="#ejercicio-4-tu-api-con-scopes-adelanto-21">Ejercicio 4 — Tu API con scopes (adelanto 21)</a></li><li><a id="toc-ejercicio-5-adr-0009-login-con-google-oidc" href="#ejercicio-5-adr-0009-login-con-google-oidc">Ejercicio 5 — ADR-0009: &amp;quot;Login con Google (OIDC)&amp;quot;</a></li><li><a id="toc-ejercicio-6-scopes-y-el-mapa-de-flujos" href="#ejercicio-6-scopes-y-el-mapa-de-flujos">Ejercicio 6 — Scopes y el mapa de flujos</a></li><li><a id="toc-entrega" href="#entrega">Entrega</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p>Cuenta de Google + proyecto en Google Cloud Console (credenciales OAuth gratuitas). No mires <a href="../../../lessons/19-oauth2-oidc/solutions/">solutions.md</a> hasta entregar.</p></blockquote>
+<h2 id="ejercicio-1-el-flujo-observado">Ejercicio 1 — El flujo, observado</h2>
+<ol><li>Configura django-allauth con proveedor Google (client_id/secret en settings por entorno — 27). Arranca y haz el login completo desde tu app.</li><li>Durante el flujo, captura (DevTools → Network): la URL de <code>/authorize</code> (¿está el <code>code_challenge</code> y el <code>state</code>?), el redirect con <code>?code=</code>, y la llamada de canje. Enumera los 6 pasos de la lección vistos en tu propio tráfico.</li><li>Cambia el <code>state</code> en el callback a mano y repite: ¿qué error? ¿Qué ataque evita esa validación?</li></ol>
+<h2 id="ejercicio-2-el-id-token-bajo-la-lupa">Ejercicio 2 — El id_token bajo la lupa</h2>
+<ol><li>Copia el <code>id_token</code> a jwt.io: lista los claims (<code>iss</code>, <code>aud</code>, <code>sub</code>, <code>email</code>, <code>email_verified</code>, <code>exp</code>, <code>iat</code>, <code>nonce</code>).</li><li>Verifica la firma contra el JWKS público de Google (<code>https://www.googleapis.com/oauth2/v3/certs</code>): ¿qué clave corresponde por <code>kid</code>?</li><li>Lista los 4 checks mínimos que haría tu backend además de la firma, y qué ataque evita cada uno.</li></ol>
+<h2 id="ejercicio-3-account-linking-el-hoyo-clasico">Ejercicio 3 — Account linking (el hoyo clásico)</h2>
+<ol><li>Escenario A: usuario registrado con email+password (email verificado). Luego entra con Google con EL MISMO email verificado. ¿Qué debe pasar? Implementa el enlazado.</li><li>Escenario B: email de Google <strong>no verificado</strong> (proveedor que no verifica) con el mismo email: ¿qué hace tu código? Implementa la regla: nunca enlazar sin <code>email_verified=true</code>.</li><li>Escenario C: mismo humano, dos proveedores (Google + GitHub con emails distintos): ¿dos cuentas? ¿mechanismo de unificación manual? Decide y registra en el ADR.</li></ol>
+<h2 id="ejercicio-4-tu-api-con-scopes-adelanto-21">Ejercicio 4 — Tu API con scopes (adelanto 21)</h2>
+<ol><li>Si TicketFlow expusiera API a integradores: define 3 scopes (<code>events:read</code>, <code>tickets:write</code>, <code>refunds:write</code>) y el check en tus viewsets (<code>has_permission</code> por scope).</li><li>Escribe la respuesta 403 con el scope que faltó (formato RFC 7807, <code>type: missing-scope</code>).</li></ol>
+<h2 id="ejercicio-5-adr-0009-login-con-google-oidc">Ejercicio 5 — ADR-0009: &quot;Login con Google (OIDC)&quot;</h2>
+<p>Contexto (fricción de registro, verificación de email gratis), decisión (allauth + OIDC + linking por email verificado), alternativas (solo password+MFA, magic links), consecuencias (dependencia del proveedor solo en el login, JWKS caching, cuenta local siempre).</p>
+<h2 id="ejercicio-6-scopes-y-el-mapa-de-flujos">Ejercicio 6 — Scopes y el mapa de flujos</h2>
+<ol><li>Implementa los 5 scopes de TicketFlow (§6) en tu IdP fake y añade el middleware de verificación de scope por endpoint: el checkout exige <code>tickets:purchase</code>, el panel del organizador <code>organizer:*</code>. Test: token sin el scope → 403 con problem+json (26) que dice QUÉ scope faltó.</li><li>El consentimiento humano: escribe la pantalla (o el JSON) del consentimiento que el usuario ve: cada scope traducido a lenguaje humano (51: la traducción bidireccional). ¿&quot;tickets:purchase&quot; cómo se lo explicas a tu tía?</li><li>El flujómetro: clasifica 4 integraciones reales de tu proyecto en la tabla del §5 (el worker→pasarela, el login del comprador, el terminal físico de taquilla, la SPA vieja que heredaste). ¿Cuál exige migración y por qué?</li></ol>
+<hr class="prose__hr">
+<h2 id="entrega">Entrega</h2>
+<p>Pega claims, checks y decisiones de linking. Después: <strong>Lección 20 — Hash de contraseñas y MFA</strong>.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/18-sessions-vs-tokens/"><span class="lesson-pager__dir">Anterior</span>Lección 18 — Sesiones frente a tokens</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/20-hashing-mfa/"><span class="lesson-pager__dir">Siguiente</span>Lección 20 — Hash de contraseñas y MFA</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

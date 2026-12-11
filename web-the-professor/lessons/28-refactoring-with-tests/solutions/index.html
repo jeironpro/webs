@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 28 — Soluciones: refactor con pruebas · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 28: Refactorizar sin romper nada. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="28-refactoring-with-tests" data-doc="solutions">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/28-refactoring-with-tests/solutions/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/28-refactoring-with-tests/solutions/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Arquitectura y código mantenible</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 28</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 5 · Arquitectura y código mantenible</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 28 — Refactorizar sin romper nada</h1>
+      <p class="doc__lede">Refactor apoyado en pruebas: cambiar el interior sin mover el contrato.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab" href="../../../lessons/28-refactoring-with-tests/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab" href="../../../lessons/28-refactoring-with-tests/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab is-active" href="../../../lessons/28-refactoring-with-tests/solutions/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-ejercicio-1-auditoria-de-la-red" href="#ejercicio-1-auditoria-de-la-red">Ejercicio 1 — Auditoría de la red</a></li><li><a id="toc-ejercicio-2-extraccion-guiada" href="#ejercicio-2-extraccion-guiada">Ejercicio 2 — Extracción guiada</a></li><li><a id="toc-ejercicio-3-el-experimento-prohibido" href="#ejercicio-3-el-experimento-prohibido">Ejercicio 3 — El experimento prohibido</a></li><li><a id="toc-ejercicio-4-contract-guard" href="#ejercicio-4-contract-guard">Ejercicio 4 — Contract guard</a></li><li><a id="toc-ejercicio-5-extraccion-del-job" href="#ejercicio-5-extraccion-del-job">Ejercicio 5 — Extracción del job</a></li><li><a id="toc-resumen-del-profesor" href="#resumen-del-profesor">Resumen del profesor</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<h2 id="ejercicio-1-auditoria-de-la-red">Ejercicio 1 — Auditoría de la red</h2>
+<p>Respuesta esperada (con huecos reales del curso hasta aquí): unitarias de la máquina de estados y <code>resumen()</code> (24/25), integración de la transacción con lock (10), contrato del problem+json del 409 (26) — y el hueco clásico: nadie prueba que el outbox se escribe DESPUÉS del commit de la reserva. El test que fija ese orden:</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">def</span> test_outbox_solo_si_commit(<span class="tok-kw">self</span>):
+    <span class="tok-kw">with</span> patch(<span class="tok-str">&quot;core.db.transaction.atomic&quot;</span>, side_effect=IntegrityError):
+        <span class="tok-kw">with</span> <span class="tok-kw">self</span>.assertRaises(DomainError):
+            reservar(<span class="tok-kw">self</span>.user, <span class="tok-kw">self</span>.event, [<span class="tok-str">&quot;A1&quot;</span>], clock=<span class="tok-kw">self</span>.clock)
+    <span class="tok-kw">self</span>.assertFalse(OutboxEvent.objects.exists())   <span class="tok-com"># rollback se llevó el evento</span></code></pre></figure>
+<p>Si alguien publica antes del commit, este test rojo lo dice en 2 segundos.</p>
+<h2 id="ejercicio-2-extraccion-guiada">Ejercicio 2 — Extracción guiada</h2>
+<p>El log esperado (los hashes son tuyos; lo que importa es la granularidad):</p>
+<figure class="prose__code"><pre><code>a1b2c3d test: caracterización del outbox tras commit (rojo→verde, sin tocar código)
+e4f5a6b refactor: extraer _validar_asientos() (suite verde, 0 tests tocados)
+b7c8d9e refactor: extraer _cobrar() tras el Protocol PaymentGateway (0 tests tocados)
+c9d0e1f refactor: ReservacionService absorbe transacción+outbox (0 tests tocados)
+d1e2f3a refactor: deprecar función suelta, delega en el servicio (1 test nuevo: deprecación)</code></pre></figure>
+<p>La métrica del ejercicio: 0 tests de caracterización tocados en los 4 pasos (si tocaste alguno, el paso era dos). El paso 4: la función vieja muere cuando el grep de sus llamadas devuelve vacío UN sprint después; el test de deprecación (<code>assertWarns(DeprecationWarning)</code>) es el recordatorio vivo.</p>
+<h2 id="ejercicio-3-el-experimento-prohibido">Ejercicio 3 — El experimento prohibido</h2>
+<p>Rojo esperado: los tests de contrato (26) que fijan el shape de la respuesta (el campo nuevo), el test del redondeo si existía (si no existía, el bug de pasada PASA desapercibido: esa es la lección — la mezcla se cuela cuando la red tiene agujeros, no porque el refactor sea malo), y posiblemente la E2E de compra completa (35). Número concreto: 3-5 rojos por una &quot;mejora de pasada&quot;.</p>
+<p>La versión bien hecha:</p>
+<figure class="prose__code"><pre><code>commit 1: test de regresión del redondeo (rojo) → fix mínimo (verde)   [bug]
+commit 2: test del campo nuevo (rojo) → campo + nota de versión (14)    [feature]
+commit 3-6: el refactor puro (0 tests tocados)                          [refactor]</code></pre></figure>
+<p>Tres intenciones, tres commits, cada uno revertible sin arrastrar a los otros. El bisect de git (06) te lo agradecerá el día que algo se rompa en producción.</p>
+<h2 id="ejercicio-4-contract-guard">Ejercicio 4 — Contract guard</h2>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">class</span> ContractGuardTest(TestCase):
+    <span class="tok-kw">def</span> test_shape_de_reserva(<span class="tok-kw">self</span>):
+        res = <span class="tok-kw">self</span>.client.get(f<span class="tok-str">&quot;/api/v1/reservations/{self.ref}&quot;</span>)
+        body = res.json()
+        <span class="tok-kw">self</span>.assertCountEqual(
+            body.keys(),
+            {<span class="tok-str">&quot;public_ref&quot;</span>, <span class="tok-str">&quot;event&quot;</span>, <span class="tok-str">&quot;seats&quot;</span>, <span class="tok-str">&quot;total&quot;</span>, <span class="tok-str">&quot;expires_at&quot;</span>, <span class="tok-str">&quot;expires_in_seconds&quot;</span>, <span class="tok-str">&quot;status&quot;</span>},
+        )
+        <span class="tok-kw">self</span>.assertEqual(res.status_code, <span class="tok-num">200</span>)
+
+    <span class="tok-kw">def</span> test_409_es_problem(<span class="tok-kw">self</span>):
+        res = <span class="tok-kw">self</span>.client.post(<span class="tok-str">&quot;/api/v1/reservations&quot;</span>, {...})   <span class="tok-com"># asiento ocupado</span>
+        assert_problem(<span class="tok-kw">self</span>, res)
+        <span class="tok-kw">self</span>.assertEqual(res.json()[<span class="tok-str">&quot;type&quot;</span>], BASE + <span class="tok-str">&quot;seat-unavailable&quot;</span>)</code></pre></figure>
+<p>Al renombrar <code>seat_refs</code> → <code>seats</code>, el <code>test_shape_de_reserva</code> falla en &lt;2s (suite rápida) con un diff que dice exactamente qué campo faltaba. El valor del guard: convierte &quot;cambiar el contrato&quot; en algo que exige un commit consciente (el test se edita a propósito), no un accidente.</p>
+<h2 id="ejercicio-5-extraccion-del-job">Ejercicio 5 — Extracción del job</h2>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-com"># services/reservations.py</span>
+<span class="tok-kw">def</span> expirar_reservas(clock: Clock) -&gt; list[str]:
+    vencidas = list(Reservation.objects.select_for_update(skip_locked=<span class="tok-kw">True</span>).filter(
+        status=Reservation.Status.ACTIVE, expires_at__lt=clock.now()
+    ))
+    refs = []
+    <span class="tok-kw">for</span> r <span class="tok-kw">in</span> vencidas:
+        r.expire()                      <span class="tok-com"># transición de máquina de estados (00b/10)</span>
+        outbox.publish(ReservationExpired(ref=r.public_ref, user_id=r.user_id))
+        refs.append(r.public_ref)
+    <span class="tok-kw">return</span> refs
+
+<span class="tok-com"># management command: SOLO transporte</span>
+<span class="tok-kw">class</span> Command(BaseCommand):
+    <span class="tok-kw">def</span> handle(<span class="tok-kw">self</span>, *args, **opts):
+        refs = expirar_reservas(SystemClock())
+        <span class="tok-kw">self</span>.stdout.write(f<span class="tok-str">&quot;{len(refs)} reservas expiradas&quot;</span>)</code></pre></figure>
+<p>El test con FakeClock y <code>skip_locked</code> (10): si dos workers lo corren a la vez, no se pisan — el test de la 29 añadirá el worker Celery como nuevo transporte sin tocar la lógica. El mock del disparador verifica la delegación: <code>patch(&quot;reservations.management.commands.expirar_reservas.expirar_reservas&quot;)</code> y assert de llamada única + propagación de la excepción (el worker de la 29 necesita ver el fallo para reintentar).</p>
+<hr class="prose__hr">
+<h2 id="resumen-del-profesor">Resumen del profesor</h2>
+<ul><li>Refactor = interior cambia, observable no; la observable la define tu suite, y si tiene agujeros, la caracterización los tapa antes de mover nada.</li><li>Commits atómicos por intención: bug, feature y refactor nunca viajan juntos; el bisect y el revert lo exigen.</li><li>Extrae primero la lógica del mecanismo: el servicio queda estable y el transporte (cron → Celery → lo que venga) es un detalle del borde.</li></ul>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/27-twelve-factor-config/"><span class="lesson-pager__dir">Anterior</span>Lección 27 — Configuración por entorno (12-factor)</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/29-queues-celery/"><span class="lesson-pager__dir">Siguiente</span>Lección 29 — Colas y jobs en segundo plano</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

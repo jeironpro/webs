@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 53 — Solutions: modular monolith vs microservices · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 53: Modular monolith vs microservices. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="53-modular-monolith-microservices" data-doc="solutions">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/53-modular-monolith-microservices/solutions/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/53-modular-monolith-microservices/solutions/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Enterprise level (capstone)</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 53</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 12 · Enterprise level (capstone)</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 53 — Modular monolith vs microservices</h1>
+      <p class="doc__lede">A reasoned decision, not a fashion: when to split and when not to.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab" href="../../../../en/lessons/53-modular-monolith-microservices/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab" href="../../../../en/lessons/53-modular-monolith-microservices/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab is-active" href="../../../../en/lessons/53-modular-monolith-microservices/solutions/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-exercise-1-the-honest-matrix" href="#exercise-1-the-honest-matrix">Exercise 1 — The honest matrix</a></li><li><a id="toc-exercise-2-the-modularization" href="#exercise-2-the-modularization">Exercise 2 — The modularization</a></li><li><a id="toc-exercise-3-the-contracts" href="#exercise-3-the-contracts">Exercise 3 — The contracts</a></li><li><a id="toc-exercise-4-the-threshold-and-the-strangle" href="#exercise-4-the-threshold-and-the-strangle">Exercise 4 — The threshold and the strangle</a></li><li><a id="toc-exercise-5-defending-the-decision" href="#exercise-5-defending-the-decision">Exercise 5 — Defending the decision</a></li><li><a id="toc-professor-s-summary" href="#professor-s-summary">Professor&amp;#x27;s summary</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<h2 id="exercise-1-the-honest-matrix">Exercise 1 — The honest matrix</h2>
+<ol><li>TicketFlow&#x27;s numbers: 5 microservices = 5 pipelines (41&#x27;s CI ×5), 5 deploys/week (cadence drops from 2.1/day to ~0.4/service), 12 of the roadmap&#x27;s 18 features would become distributed (checkout touches tickets+payments+events), and 32&#x27;s saga would go from &quot;one case&quot; to &quot;the standard&quot; of every cross-module flow. The network+timeouts+breakers (54) cost at every edge: ~2 weeks of setup + permanent maintenance.</li><li>The best REAL argument in favor: payment&#x27;s deployment and failure independence — &quot;if checkout explodes (36&#x27;s peak), payments must NOT fall with it&quot; (the blast radius). It outweighs its cost when: the payments volume justifies its separate operation AND the PCI (56) demands the physical boundary AND the team exceeds 8-10 devs.</li><li>The counter-argument (the decision): &quot;With 1 dev, 1 app and 50k sales/month, the modular boundary (2) buys the boundaries and the open exit for 10% of the cost; microservices would pay 5 pipelines, 12 distributed flows and a saga per feature. Documented trigger: PCI or volume ×10. Review: the trigger, not fashion&quot;.</li></ol>
+<h2 id="exercise-2-the-modularization">Exercise 2 — The modularization</h2>
+<ol><li>The map: tickets (reservation/expiration/availability), payments (gateway/ledger/commissions), events (catalog/venues), identity (auth/MFA), shared (Money, Clock, outbox, 26&#x27;s errors). 24&#x27;s <code>utils</code> dissolves: domain stuff to its module, stable shared stuff to shared, the orphans deleted (the hunting).</li><li>What the interface reveals: payments used tickets&#x27; <code>Ticket</code> DIRECTLY (the hidden import of the commission calculation) and events read <code>Reservation.objects</code> (the occupancy dashboard) — 2 real violators caught WHILE WRITING the interface: the imports the boundary forces up are the coupling&#x27;s honest inventory.</li><li>The CI with 12 forbidden combinations (5 modules, n×(n−1)): caught exercise 2&#x27;s 2 violators + 1 tests fixture importing another module&#x27;s models (migrated to the interface). The boundary test is architecture&#x27;s linter: without it, the constitution is a pretty doc.</li></ol>
+<h2 id="exercise-3-the-contracts">Exercise 3 — The contracts</h2>
+<ol><li>The synchronous contract:</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">def</span> test_contrato_tickets_reservar():
+    r = tickets.reservar(user, event_uuid, [<span class="tok-str">&quot;A1&quot;</span>], clock=FakeClock(...))
+    <span class="tok-kw">assert</span> isinstance(r, ReservationSummary)          <span class="tok-com"># 25&#x27;s DTO: the contract</span>
+    <span class="tok-kw">with</span> pytest.raises(SeatUnavailable):              <span class="tok-com"># the exceptions ARE the contract</span>
+        tickets.reservar(user, event_uuid, [<span class="tok-str">&quot;A1&quot;</span>], clock=FakeClock(...))</code></pre></figure>
+<p>If the signature changes, this test (running from payments/) breaks: the contract between modules is tested like 35&#x27;s pact between services.</p>
+<ol><li>The async contract: <code>PaymentSucceeded</code> with minimum payload <code>{intent_id, ref, amount}</code> (25: self-sufficient), consumed by tickets to CONFIRM. If it were synchronous: the single transaction would break (the charge inside the reservation&#x27;s TX = 39&#x27;s pool suffering + 32&#x27;s UNKNOWN without reconciliation) and the receiver would stay coupled to the sender in real time — async buys temporal decoupling at the price of eventuality (32: it converges).</li></ol>
+<ol><li>The rule (8 lines): &quot;Synchronous if the operation belongs to the SAME transaction (seat+state). Async if the receiver is peripheral or tolerates delay (emails, analytics, confirmation after payment). Case study: reservar() synchronous (same TX), PaymentSucceeded async (convergence), PaymentFailed async (compensation)&quot;.</li></ol>
+<h2 id="exercise-4-the-threshold-and-the-strangle">Exercise 4 — The threshold and the strangle</h2>
+<ol><li>The trigger: the PCI (56) — &quot;payments gets extracted when compliance demands the physical boundary of card data (the domain that PAYS for its operation with a regulatory requirement) or when the payments volume ×10 versus the rest (55: divergent scaling). Measurable: the PCI&#x27;s date and the volume ratio on 46&#x27;s dash&quot;.</li></ol>
+<ol><li>The compared strangle (49&#x27;s estimate):</li></ol>
+<figure class="prose__code"><pre><code>WITH the prepared boundary (interfaces+events+tests): 3 weeks
+  P1 (3 d)  the new service duplicates the flow (the flag decides)
+  P2 (3 d)  46&#x27;s canary (5%→50% of traffic to the new service)
+  P3 (2 d)  100% + the monolith dethrones the code (11)
+  P4 (3 d)  cleanup + the HTTP contract (14)
+WITHOUT the boundary (rewriting the coupling): 2-3 months
+  (the 12 distributed flows, the saga in each one, the contracts from scratch)</code></pre></figure>
+<p>The 3:1-4:1 ratio IS the value of today&#x27;s modularity: the boundary is not bought tomorrow, it is paid in small installments from today.</p>
+<ol><li>The 5 changes extraction forces (mitigated by the boundary): (1) the contract between modules goes from import to HTTP/gRPC (35&#x27;s tests are the mold); (2) 32&#x27;s saga crosses the network (network UNKNOWNs join the gateway&#x27;s — 54); (3) the outbox stops being a shared table: external stream (30); (4) identity: 18&#x27;s internal token between services; (5) observability: 46&#x27;s trace crosses services (the trace_id already travels, 45).</li></ol>
+<h2 id="exercise-5-defending-the-decision">Exercise 5 — Defending the decision</h2>
+<ol><li>The pitch (10 lines): &quot;Today the monolith uses 3 replicas, 2 of which exist for Friday&#x27;s checkout: the divergent scaling justifying microservices is 1 service out of 5. The 12 flows that would be touched become distributed: each with 32&#x27;s saga, 54 and 14&#x27;s contract. The proposal: modular monolith with tested boundaries (today), the documented PCI/volume trigger (tomorrow), and the strangle with the boundary built (day X): the same exit at 1/4 of the cost. If the ×10 volume arrives, the plan is already paid for.&quot;</li></ol>
+<ol><li>The 3-sentence answer: &quot;Boundaries yes, physics not yet: the modules are separated by interface and events (52/53). Extracting now pays 5 pipelines and 12 distributed flows for the benefit of 1. The ADR has the trigger: when PCI or volume asks for it, the extraction is already paid for.&quot;</li></ol>
+<ol><li>The personal rule (excerpt): &quot;Modularity before distribution; the boundary is paid in installments from day 1 (interface+events+test); the strangle&#x27;s trigger is written BEFORE needing it; fashion is not a metric.&quot;</li></ol>
+<hr class="prose__hr">
+<h2 id="professor-s-summary">Professor&#x27;s summary</h2>
+<ul><li>Microservices do not fix coupling: they make it payable — first the conceptual boundary (with tests), then the physical one if the business demands it.</li><li>The modular monolith: public interfaces, events via outbox, cross-module FKs forbidden, small shared — the boundary test in CI is the constitution.</li><li>The strangle with a prepared boundary costs 1/3-1/4 of doing it without: today&#x27;s modularity is tomorrow&#x27;s extraction pre-paid — with the trigger written in the ADR.</li></ul>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/52-clean-hexagonal-ddd/"><span class="lesson-pager__dir">Previous</span>Lesson 52 — Clean/Hexagonal and DDD applied</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/54-resilience/"><span class="lesson-pager__dir">Next</span>Lesson 54 — Resilience</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

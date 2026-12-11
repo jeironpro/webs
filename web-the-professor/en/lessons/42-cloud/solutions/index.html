@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 42 — Solutions: cloud · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 42: Cloud. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="42-cloud" data-doc="solutions">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/42-cloud/solutions/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/42-cloud/solutions/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Deployment and operations</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 42</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 9 · Deployment and operations</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 42 — Cloud</h1>
+      <p class="doc__lede">Compute, storage, networking and IAM on AWS/GCP/Azure.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab" href="../../../../en/lessons/42-cloud/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab" href="../../../../en/lessons/42-cloud/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab is-active" href="../../../../en/lessons/42-cloud/solutions/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-exercise-1-the-lock-free-map" href="#exercise-1-the-lock-free-map">Exercise 1 — The lock-free map</a></li><li><a id="toc-exercise-2-the-compute" href="#exercise-2-the-compute">Exercise 2 — The compute</a></li><li><a id="toc-exercise-3-the-data" href="#exercise-3-the-data">Exercise 3 — The data</a></li><li><a id="toc-exercise-4-the-network-and-the-bill" href="#exercise-4-the-network-and-the-bill">Exercise 4 — The network and the bill</a></li><li><a id="toc-exercise-5-the-iam" href="#exercise-5-the-iam">Exercise 5 — The IAM</a></li><li><a id="toc-professor-s-summary" href="#professor-s-summary">Professor&amp;#x27;s summary</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<h2 id="exercise-1-the-lock-free-map">Exercise 1 — The lock-free map</h2>
+<ol><li>The GCP table (the course&#x27;s): Cloud Run (2M requests free tier, then ~€0.40/M), Cloud SQL PostgreSQL (no free tier: ~€25 for the small), Memorystore Redis basic 1GB (~€35), Cloud Storage (5GB free), Cloud DNS (~€0.20/zone), Pub/Sub (10GB free). The lab&#x27;s start: ~60% free tier — prod&#x27;s real bill: ~€100-150.</li></ol>
+<ol><li>The direct-SDK finding: the GDPR export (23) with <code>import boto3</code> inside the service (the URL and SDK nailed in). The fix with 24&#x27;s Protocol:</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">class</span> ObjectStore(Protocol):
+    <span class="tok-kw">def</span> put(<span class="tok-kw">self</span>, key: str, data: bytes) -&gt; <span class="tok-kw">None</span>: ...
+    <span class="tok-kw">def</span> signed_url(<span class="tok-kw">self</span>, key: str, ttl: timedelta) -&gt; str: ...
+
+<span class="tok-kw">class</span> GCSStore:          <span class="tok-com"># the boundary&#x27;s implementation; the service doesn&#x27;t know it</span>
+    ...</code></pre></figure>
+<p>The service signs the contract; the provider is one line in settings (27).</p>
+<ol><li>The 15-line translation: what changed between GCP and AWS: names (Cloud Run→Fargate, Cloud SQL→RDS, Memorystore→ElastiCache) and the manifests. What did NOT change: 40&#x27;s image (the same digest deploys on both), 27&#x27;s env vars (same structure), 41&#x27;s pipeline (build/push to another registry), 35&#x27;s smoke. The provider-change cost: ~1 day of manifests — that is the price of the avoided lock.</li></ol>
+<h2 id="exercise-2-the-compute">Exercise 2 — The compute</h2>
+<ol><li>36&#x27;s plateau (200 VUs, realistic mix): with 1 concurrency/instance and p95 380 ms → ~52 concurrent instances at the peak (200 VUs × 1 req each ~1 s with think time / 380 ms per req ≈ 76; with the 70/20/9/1 mix the cached browse (38) never reaches the app: ~52 real). Cloud Run pay-per-use cost: ~€45/month at that peak × 1 h/day + minimal baseline. The conclusion: PaaS usage-based autoscaling is the budget&#x27;s thermostat: the peak only gets paid when it happens.</li></ol>
+<ol><li>The edge timeout: the synchronous GDPR export took 8-12 s (23&#x27;s job moved it to async with 31, but the big export&#x27;s download endpoint: 14 s). With a 10 s edge timeout: the request dies AT the edge (the client sees a 504, the work continues and the download is lost). The fix: the export is ALWAYS async with a signed URL (§3) — the 60 s edge timeout covers the p99 × 2 of synchronous endpoints, and nothing synchronous takes &gt;5 s by design.</li></ol>
+<ol><li>The pod&#x27;s MTTR: with healthcheck + restart: ~25-30 s (the healthcheck detects in ~15 s with interval 5s×3, restart+bind in ~10). On PaaS: instance replacement ~20-60 s. The &quot;dead process&quot; MTTR is cheap; the &quot;zombie process&quot; one (answers 500 without dying) demands the healthcheck with DEPENDENCY (40&#x27;s /healthz touching the DB) — without it, the healthy-looking pod serves eternal 500s and 47 wonders why that incident&#x27;s MTTR was 40 min.</li></ol>
+<h2 id="exercise-3-the-data">Exercise 3 — The data</h2>
+<ol><li>The arithmetic against managed: Cloud SQL small = 100 max_connections (the basic tier). 39&#x27;s table (90 app connections) leaves 10: not enough for the 20% margin. Tuning in order: (a) pool max_size 10→6 per process (total 68: 32% margin); (b) if it doesn&#x27;t fit: 43&#x27;s PgBouncer transaction mode (the arithmetic becomes &quot;instances × bouncer_pool&quot; with ITS rules — advisory locks out). The exercise&#x27;s finding: the managed limit is the deployment&#x27;s FIRST real constraint, not the CPU.</li></ol>
+<ol><li>The restore drill: the runbook (5 steps): (1) identify the target backup (47&#x27;s incident moment&#x27;s PITR); (2) restore to a NEW instance (never over the live one: restoring over live deletes the only copy if it fails); (3) point the test app at the restored one and run the smoke (35): the data is as expected (the check is the BUSINESS&#x27;s: &quot;is the customer&#x27;s reservation there?&quot;); (4) time it (the small: 8-14 min restore + 5 min smoke); (5) the app&#x27;s DNS/config switchover. The drill runs 2×/year in 31&#x27;s calendar — the untested backup is a hypothesis.</li></ol>
+<ol><li>The bucket: the signed-link evidence: download OK at 5 min; <code>403 Forbidden</code> at 16. The retention: 23&#x27;s policy — expired exports get deleted at 30 days (lifecycle rule) and 56&#x27;s audit records who downloaded what. The bucket is not a disk: it is a contract with expiry and an owner.</li></ol>
+<h2 id="exercise-4-the-network-and-the-bill">Exercise 4 — The network and the bill</h2>
+<ol><li>The VPC (ASCII):</li></ol>
+<figure class="prose__code"><pre><code>VPC 10.0.0.0/16
+├── private-subnet 10.0.1.0/24        # NO public IP
+│   ├── Cloud SQL 10.0.1.10   ← only: web(5432), worker(5432)
+│   └── Memorystore 10.0.1.11 ← only: web, worker
+└── app-subnet 10.0.2.0/24
+    └── Cloud Run (NAT egress only if it talks to external APIs: gateway)</code></pre></figure>
+<p>The rules: Postgres accepts ONLY 5432 from the app-subnet&#x27;s range; Redis likewise; the app accepts 8080 from the edge/proxy. Nothing private has direct Internet egress: the export worker uses GCS&#x27;s private endpoint (Private Service Connect): NAT doesn&#x27;t exist in the architecture and its €35/month doesn&#x27;t either.</p>
+<ol><li>The egress: browse 70% of traffic ≈ 22 GB/month of JSON without CDN → egress ~€1.8 (cheap but grows with 55&#x27;s ×10 traffic: €18); WITH 38&#x27;s CDN: 90% leaves from the edge (~€0.6) and the origin only sees the misses. At this scale the CDN doesn&#x27;t &quot;pay for itself&quot; in euros: it pays in p95 (38 ms vs 210 ms) — the bill is the excuse, latency is the reason.</li></ol>
+<ol><li>The orphans and their tax: the 36 k6 experiment&#x27;s static IP (€3.6/month), 34&#x27;s test PG disk (€4/month), the restore drill&#x27;s snapshot (€2/month), last month&#x27;s provisional NAT (€35/month), 53&#x27;s K8s cluster spun up &quot;to try&quot; (€70/month). Total: ~€115/month = 70% of the system&#x27;s REAL bill. The monthly review (31) with the question &quot;does this serve any living environment?&quot; is the calendar&#x27;s most profitable task.</li></ol>
+<h2 id="exercise-5-the-iam">Exercise 5 — The IAM</h2>
+<ol><li>The export worker&#x27;s policy:</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">json</span><pre><code>{
+  <span class="tok-var">&quot;Version&quot;</span>: <span class="tok-str">&quot;2027-01-01&quot;</span>,
+  <span class="tok-var">&quot;Statement&quot;</span>: [
+    {<span class="tok-var">&quot;Effect&quot;</span>: <span class="tok-str">&quot;Allow&quot;</span>, <span class="tok-var">&quot;Action&quot;</span>: [<span class="tok-str">&quot;storage.objects.create&quot;</span>],
+     <span class="tok-var">&quot;Resource&quot;</span>: <span class="tok-str">&quot;projects/ticketflow/buckets/exports-rgpd/objects/*&quot;</span>},
+    {<span class="tok-var">&quot;Effect&quot;</span>: <span class="tok-str">&quot;Deny&quot;</span>,  <span class="tok-var">&quot;Action&quot;</span>: [<span class="tok-str">&quot;storage.objects.delete&quot;</span>, <span class="tok-str">&quot;storage.buckets.*&quot;</span>],
+     <span class="tok-var">&quot;Resource&quot;</span>: <span class="tok-str">&quot;*&quot;</span>}
+  ]
+}</code></pre></figure>
+<p>It can: create objects in the exports bucket. It CANNOT: delete them, touch another bucket, or anything IAM/DB. Blast radius if compromised (22): writing garbage into a bucket (sanitizable with lifecycle) — not reading another client&#x27;s bucket (the policy doesn&#x27;t allow it even by mistake), not touching the DB (it doesn&#x27;t hold the identity).</p>
+<ol><li>The anti-pattern found: in the repo&#x27;s early history (06), a <code>.env</code> with the sandbox gateway&#x27;s key committed for 4 months. The fix: (1) revoke NOW (27&#x27;s dual rotation in the secrets manager); (2) the key is in git history: <code>git filter-repo</code>/BFG is the treatment, BUT the operating assumption is &quot;every key in history is compromised&quot; — it gets rotated and that&#x27;s it, history cleanup is cosmetic; (3) 06&#x27;s pre-commit with the secret-scan (gitleaks) as the guard preventing the next one.</li></ol>
+<ol><li>The audit: Cloud Audit Logs on per project (data access logs for the export bucket). The bucket-deletion event records: actor (IAM identity, not IP), timestamp, source (console/API), and the request&#x27;s trace. Without the log: the postmortem&#x27;s (47) &quot;who deleted the bucket?&quot; is a conversation of faith — with the log: one line with a name and a time. The audit log is cheap (~free); the unaudited one is expensive the day the bill comes.</li></ol>
+<hr class="prose__hr">
+<h2 id="professor-s-summary">Professor&#x27;s summary</h2>
+<ul><li>The image + per-environment config make the provider reversible; the business speaks Protocols (24), the SDK lives at the boundary.</li><li>Managed for the data (the connection arithmetic stays yours), PaaS for compute, the object store with signed expiring URLs.</li><li>The wall is IAM: service role without eternal keys, least privilege per worker, audit log always — and the bill gets reviewed for orphans, not out of fear.</li></ul>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/41-ci-cd/"><span class="lesson-pager__dir">Previous</span>Lesson 41 — CI/CD</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/43-kubernetes-managed-services/"><span class="lesson-pager__dir">Next</span>Lesson 43 — Kubernetes and managed services</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

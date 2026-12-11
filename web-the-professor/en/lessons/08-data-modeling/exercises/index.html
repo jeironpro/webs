@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 08 — Exercises: Data modeling · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 08: Data modeling. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="08-data-modeling" data-doc="exercises">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/08-data-modeling/exercises/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/08-data-modeling/exercises/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Databases</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 08</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 2 · Databases</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 08 — Data modeling</h1>
+      <p class="doc__lede">Normalization, relationships and when to denormalize: design as a consequence of the invariants.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab" href="../../../../en/lessons/08-data-modeling/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab is-active" href="../../../../en/lessons/08-data-modeling/exercises/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab" href="../../../../en/lessons/08-data-modeling/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-exercise-1-normalization-audit" href="#exercise-1-normalization-audit">Exercise 1 — Normalization audit</a></li><li><a id="toc-exercise-2-snapshot-vs-derived" href="#exercise-2-snapshot-vs-derived">Exercise 2 — Snapshot vs derived</a></li><li><a id="toc-exercise-3-gift-card-new-entity" href="#exercise-3-gift-card-new-entity">Exercise 3 — Gift card (new entity)</a></li><li><a id="toc-exercise-4-polymorphic-on-trial" href="#exercise-4-polymorphic-on-trial">Exercise 4 — Polymorphic on trial</a></li><li><a id="toc-exercise-5-audit-on-your-real-db" href="#exercise-5-audit-on-your-real-db">Exercise 5 — Audit on your real DB</a></li><li><a id="toc-submit" href="#submit">Submit</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p>Paper and SQL; only the last exercise touches your real TicketFlow. Do not look at <a href="../../../../en/lessons/08-data-modeling/solutions/">solutions.md</a> before submitting.</p></blockquote>
+<h2 id="exercise-1-normalization-audit">Exercise 1 — Normalization audit</h2>
+<p>Review 00b&#x27;s v1 model field by field and answer:</p>
+<ol><li>Is there any transitive dependency (broken 3NF)? Justify each suspicion.</li><li><code>Payment.gateway_reference</code> (what the gateway returns): data, snapshot or derived? What if the gateway allows updating the reference later?</li><li>Where would you put <code>event.slug</code> (for URLs) and which constraint does it demand?</li></ol>
+<h2 id="exercise-2-snapshot-vs-derived">Exercise 2 — Snapshot vs derived</h2>
+<ol><li>Adding &quot;reservation total&quot; (<code>reservation.total</code>) — snapshot, derived, or computed on the fly? Decide and justify with TicketFlow&#x27;s read/write pattern.</li><li>Propose how to maintain it if you materialize it (trigger, the model&#x27;s <code>save()</code>, or never) and which invariant it protects.</li></ol>
+<h2 id="exercise-3-gift-card-new-entity">Exercise 3 — Gift card (new entity)</h2>
+<p>TicketFlow wants to sell <strong>gift cards</strong>: a redeemable code holding credit, applicable to a reservation as a partial payment method.</p>
+<ol><li>Model the entity (fields, keys, states) and its relationship with Payment.</li><li>Can one card pay for two reservations (partial credit)? Which constraint allows/forbids it?</li><li>Where do you record the credit movements, and why NOT in a single <code>balance</code> field?</li></ol>
+<h2 id="exercise-4-polymorphic-on-trial">Exercise 4 — Polymorphic on trial</h2>
+<p>A teammate proposes adding <strong>discounts</strong> with a table <code>discount(code, related_type, related_id, pct)</code>, where <code>related_*</code> points to an event, a user or &quot;global&quot;.</p>
+<ol><li>List the concrete problems of that design (integrity, queries, indexes).</li><li>Redesign: which tables would you create and how would you apply a discount to a reservation?</li><li>What if the discount applies to ONE specific reservation (single-use coupon)? Does the design change?</li></ol>
+<h2 id="exercise-5-audit-on-your-real-db">Exercise 5 — Audit on your real DB</h2>
+<p>On your TicketFlow:</p>
+<ol><li><code>\d+ events_seat</code> (or Django introspection): are the types consciously chosen or inherited?</li><li>Are there NULL columns that are actually never NULL? Any <code>is_*</code> flags that are hidden states?</li><li>Write a &quot;for the model review&quot; list of 3 concrete improvements (don&#x27;t apply them yet: Lesson 11 turns them into migrations).</li></ol>
+<hr class="prose__hr">
+<h2 id="submit">Submit</h2>
+<p>Paste the gift card design (SQL or description) and the improvements list. Next: <strong>Lesson 09 — Indexes and EXPLAIN</strong>.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/07-advanced-sql/"><span class="lesson-pager__dir">Previous</span>Lesson 07 — Advanced SQL</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/09-indexes-explain-plans/"><span class="lesson-pager__dir">Next</span>Lesson 09 — Indexes and query plans</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

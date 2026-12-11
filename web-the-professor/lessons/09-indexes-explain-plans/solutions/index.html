@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 09 — Soluciones: Índices y EXPLAIN · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 09: Índices y planes de ejecución. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="09-indexes-explain-plans" data-doc="solutions">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/09-indexes-explain-plans/solutions/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/09-indexes-explain-plans/solutions/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Bases de datos</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 09</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 2 · Bases de datos</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 09 — Índices y planes de ejecución</h1>
+      <p class="doc__lede">EXPLAIN, consultas lentas y el problema N+1: la lección que resuelve la disponibilidad de TicketFlow.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab" href="../../../lessons/09-indexes-explain-plans/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab" href="../../../lessons/09-indexes-explain-plans/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab is-active" href="../../../lessons/09-indexes-explain-plans/solutions/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-ejercicio-1" href="#ejercicio-1">Ejercicio 1</a></li><li><a id="toc-ejercicio-2" href="#ejercicio-2">Ejercicio 2</a></li><li><a id="toc-ejercicio-3" href="#ejercicio-3">Ejercicio 3</a></li><li><a id="toc-ejercicio-4" href="#ejercicio-4">Ejercicio 4</a></li><li><a id="toc-ejercicio-5" href="#ejercicio-5">Ejercicio 5</a></li><li><a id="toc-resumen-del-profesor" href="#resumen-del-profesor">Resumen del profesor</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<h2 id="ejercicio-1">Ejercicio 1</h2>
+<ol><li>Sin índice: Seq Scan con filtro, coste alto, y filas estimadas ≈ reales si las estadísticas están frescas.</li><li>Con índice: Index Scan (o Bitmap Heap Scan + Index), coste cae un orden de magnitud; si la tabla está en caché, <code>shared hit</code> domina en BUFFERS.</li><li>Con baja selectividad (status casi uniforme), el planificador puede preferir Seq Scan: leer el índice + saltar a la tabla por el 40% de las filas es más caro que leer todo una vez. El índice brilla con selectividad alta (pocos resultados).</li></ol>
+<h2 id="ejercicio-2">Ejercicio 2</h2>
+<ol><li>Esperado: Index Scan en seat por (event_id,...), subplan con Index Scan en reservation_item por seat_id (la UNIQUE condicional crea índice), y un Sort top-N (quicksort en memoria si son pocos). Filas reales vs estimadas con % de desviación razonable.</li><li>El planificador suele elegir planes equivalentes; NOT EXISTS gana en claridad y a veces en plan con anti-join. La conclusión honesta: <strong>mide, no adivines</strong> — y escribe la que se lee mejor.</li></ol>
+<h2 id="ejercicio-3">Ejercicio 3</h2>
+<ol><li>~51 queries (1 + 50). 2. Con select_related: 1 (JOIN). 3. Añadir event sin arreglar: 51 de nuevo (ahora por evento); con <code>select_related(&quot;user&quot;, &quot;event&quot;)</code>: 1. 4. Inversas: sin prefetch = N+1; con <code>prefetch_related(&quot;items&quot;)</code> = 2 queries. Regla: <strong>select_related para FK hacia adelante; prefetch para inversas y M2M</strong>.</li></ol>
+<h2 id="ejercicio-4">Ejercicio 4</h2>
+<ol><li><code>(event_id, state, starts_at)</code> — o <code>(state, starts_at)</code> si siempre filtras state primero; como event_id es igualdad y starts_at rango/orden: igualdades primero, orden último.</li><li><code>(gift_card_id, created_at)</code> — igualdad + orden: el índice devuelve el ledger ya ordenado sin Sort.</li><li><code>(user_id, created_at DESC)</code> — igualdad + rango reciente.</li><li><code>code UNIQUE</code> — además de índice, garantiza que el cupón no se duplique (regla de negocio).</li><li><code>(status, expires_at)</code> — ya existe de la 00b; es LA consulta caliente: igualdad + rango. Si el job solo procesa PENDING, valora parcial: <code>CREATE INDEX... WHERE status = &#x27;PENDING_PAYMENT&#x27;</code> (más pequeño aún).</li></ol>
+<h2 id="ejercicio-5">Ejercicio 5</h2>
+<ol><li>Los INSERTs bajan de velocidad (menos en tablas con muchos índices: cada árbol se inserta también). Números típicos: 10-30% más lento con un índice inútil de texto largo.</li><li>Regla propuesta: <strong>un índice se crea con la consulta que lo justifica en la mano</strong> (o el constraint de integridad). Sin consulta, sin índice — y con <code>pg_stat_user_indexes</code> se audita el uso (idx_scan = 0 → candidato a borrar).</li></ol>
+<hr class="prose__hr">
+<h2 id="resumen-del-profesor">Resumen del profesor</h2>
+<ul><li>B-tree para igualdad/rango/orden; compuestos: igualdades primero, rango/orden después; los prefijos importan.</li><li>EXPLAIN ANALYZE: scan tipo, estimación vs realidad, Sort en memoria/disco, buffers.</li><li>El N+1 se mata con select_related (JOIN) y prefetch_related (2 queries); se detecta contando queries.</li><li>Cada índice es una hipótesis: se crea con la consulta en la mano, se audita y se borra si nadie lo usa.</li></ul>
+<p>Después de la corrección: <strong>Lección 10 — Transacciones</strong>.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/08-data-modeling/"><span class="lesson-pager__dir">Anterior</span>Lección 08 — Modelado de datos</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/10-transactions/"><span class="lesson-pager__dir">Siguiente</span>Lección 10 — Transacciones</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

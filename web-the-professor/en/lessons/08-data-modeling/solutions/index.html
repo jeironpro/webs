@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 08 — Solutions: Data modeling · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 08: Data modeling. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="08-data-modeling" data-doc="solutions">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/08-data-modeling/solutions/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/08-data-modeling/solutions/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Databases</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 08</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 2 · Databases</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 08 — Data modeling</h1>
+      <p class="doc__lede">Normalization, relationships and when to denormalize: design as a consequence of the invariants.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab" href="../../../../en/lessons/08-data-modeling/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab" href="../../../../en/lessons/08-data-modeling/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab is-active" href="../../../../en/lessons/08-data-modeling/solutions/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-exercise-1-audit" href="#exercise-1-audit">Exercise 1 — Audit</a></li><li><a id="toc-exercise-2-snapshot-vs-derived" href="#exercise-2-snapshot-vs-derived">Exercise 2 — Snapshot vs derived</a></li><li><a id="toc-exercise-3-gift-card" href="#exercise-3-gift-card">Exercise 3 — Gift card</a></li><li><a id="toc-exercise-4-polymorphic" href="#exercise-4-polymorphic">Exercise 4 — Polymorphic</a></li><li><a id="toc-exercise-5-real-audit" href="#exercise-5-real-audit">Exercise 5 — Real audit</a></li><li><a id="toc-professor-s-summary" href="#professor-s-summary">Professor&amp;#x27;s summary</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<h2 id="exercise-1-audit">Exercise 1 — Audit</h2>
+<ol><li>There are no transitive dependencies: <code>event.title</code> depends on the id; <code>reservation_item.price</code> on the item. The classic suspicion would be an <code>event.organizer_name</code>, which doesn&#x27;t exist — good.</li><li><code>gateway_reference</code> is a <strong>snapshot</strong> of the external identifier at payment time. If the gateway updates references, the right fix is a <code>payment_event</code> (callback history) or a new payment row — never a silent UPDATE that destroys the audit trail.</li><li><code>event.slug</code> with <code>UNIQUE</code> — business identity apart from the PK. Generation: title + short id, and NEVER reusable (old slug → 410 in Lesson 13).</li></ol>
+<h2 id="exercise-2-snapshot-vs-derived">Exercise 2 — Snapshot vs derived</h2>
+<ol><li>Reservation <code>total</code>: <strong>materializable derived</strong>. Pattern: written once on confirmation (or when adding an item) and read many times. I would materialize it when confirming the reservation with the items&#x27; <code>SUM</code> inside the same transaction (one place: the <code>confirm()</code> method), not on every read.</li><li>If not materialized: on-the-fly <code>SUM</code> with Lesson 07&#x27;s CTE technique (correct and simple). If materialized: recompute in the same transaction and an optional CHECK <code>total &gt;= 0</code>. The unacceptable thing: three different places computing it differently.</li></ol>
+<h2 id="exercise-3-gift-card">Exercise 3 — Gift card</h2>
+<figure class="prose__code"><span class="prose__code-lang">sql</span><pre><code><span class="tok-kw">CREATE</span> <span class="tok-kw">TABLE</span> gift_card (
+  id BIGSERIAL PRIMARY KEY,
+  code TEXT <span class="tok-kw">UNIQUE</span> <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,          <span class="tok-com">-- business identity</span>
+  initial_amount DECIMAL(<span class="tok-num">10</span>,<span class="tok-num">2</span>) <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span> CHECK (initial_amount &gt; <span class="tok-num">0</span>),
+  state TEXT <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span> DEFAULT <span class="tok-str">&#x27;ACTIVE&#x27;</span>,  <span class="tok-com">-- ACTIVE | REDEEMED | DISABLED</span>
+  created_by BIGINT <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span> REFERENCES &quot;user&quot;(id)
+);
+
+<span class="tok-kw">CREATE</span> <span class="tok-kw">TABLE</span> gift_card_ledger (
+  id BIGSERIAL PRIMARY KEY,
+  gift_card_id BIGINT <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span> REFERENCES gift_card(id),
+  reservation_id BIGINT REFERENCES reservation(id),  <span class="tok-com">-- NULL if it&#x27;s the initial top-up</span>
+  amount DECIMAL(<span class="tok-num">10</span>,<span class="tok-num">2</span>) <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,      <span class="tok-com">-- +top-up, -spend</span>
+  created_at TIMESTAMPTZ <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span> DEFAULT now()
+);</code></pre></figure>
+<ol><li>States: ACTIVE (has credit), REDEEMED (exhausted), DISABLED (cancelled/stolen).</li><li>Yes, it can pay partially across several reservations: the <strong>ledger</strong> allows it; a mutable <code>balance</code> field gives no history and no safe concurrency.</li><li>The balance is <code>SUM(amount) FROM ledger</code> (or materialized with a recompute-in-the-transaction rule). A lone <code>balance</code> loses &quot;who spent what when&quot; — irreplaceable for support and audits. The spend is inserted into the ledger inside the reservation&#x27;s transaction (Lesson 10: with a lock on the card to prevent concurrent double-spending).</li></ol>
+<h2 id="exercise-4-polymorphic">Exercise 4 — Polymorphic</h2>
+<ol><li>Problems: (a) no real FK: you can delete the event and the discount is orphaned; (b) queries with per-type ORs that kill indexes; (c) different rules per type hidden in IFs; (d) &quot;global&quot; has no target table — the design no longer knows what it is.</li><li>Redesign: <code>discount(code, pct, scope)</code> with scope = &#x27;GLOBAL&#x27; | an optional direct nullable <code>event_id</code> (real FK). Applying to a reservation: nullable <code>reservation.discount_id</code> + a <code>discount_amount</code> snapshot on the item or the reservation. If discounts apply per user: <code>discount_user</code> (N:M) — an honest bridge table.</li><li>Single-use coupon per reservation: partial <code>UNIQUE</code> on <code>reservation.discount_id</code> (<code>WHERE discount_id IS NOT NULL</code>) — one coupon, one reservation — plus the coupon&#x27;s use counter on its own table if it allows N uses.</li></ol>
+<h2 id="exercise-5-real-audit">Exercise 5 — Real audit</h2>
+<p>Expected answer (varies by project): TIMESTAMPTZ everywhere (not naive), DECIMAL for money, <code>status</code> with bounded choices, 00b&#x27;s indexes present. Suspicious <code>is_*</code>: <code>is_featured</code> (ok, an attribute) vs <code>is_cancelled</code> (bad: state already exists). Typical improvements for Lesson 11: change some field to NOT NULL with a default, add a coherence CHECK (expires_at &gt; created_at), add a unique slug to the event.</p>
+<hr class="prose__hr">
+<h2 id="professor-s-summary">Professor&#x27;s summary</h2>
+<ul><li>Normalizing = one truth, one place; denormalizing = storing another truth (snapshot) or an expensive computation. Never store THE same truth twice.</li><li>Surrogate PK + unique business identity: both things, with different names.</li><li>Money: always DECIMAL; time: TIMESTAMPTZ; states: bounded choices.</li><li>Polymorphic and EAV: flexibility invoiced in integrity and performance. Honest tables &gt; tricks.</li></ul>
+<p>After the correction: <strong>Lesson 09 — Indexes and EXPLAIN</strong>.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/07-advanced-sql/"><span class="lesson-pager__dir">Previous</span>Lesson 07 — Advanced SQL</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/09-indexes-explain-plans/"><span class="lesson-pager__dir">Next</span>Lesson 09 — Indexes and query plans</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

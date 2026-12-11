@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 00b — Modelado inicial de TicketFlow · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 00b: Modelado inicial de TicketFlow. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="00b-ticketflow-initial-modeling" data-doc="lesson">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/00b-ticketflow-initial-modeling/lesson/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/00b-ticketflow-initial-modeling/lesson/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Puesta a punto</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 00b</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 0 · Puesta a punto</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 00b — Modelado inicial de TicketFlow</h1>
+      <p class="doc__lede">Del negocio a las invariantes y de ahí al esquema: constraints que impiden vender un asiento dos veces.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab is-active" href="../../../lessons/00b-ticketflow-initial-modeling/lesson/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab" href="../../../lessons/00b-ticketflow-initial-modeling/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab" href="../../../lessons/00b-ticketflow-initial-modeling/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-objetivos" href="#objetivos">Objetivos</a></li><li><a id="toc-1-el-proceso-senior-de-modelado-antes-del-codigo" href="#1-el-proceso-senior-de-modelado-antes-del-codigo">1. El proceso senior de modelado (antes del código)</a></li><li><a id="toc-2-entidades-y-relaciones-diagrama-mental" href="#2-entidades-y-relaciones-diagrama-mental">2. Entidades y relaciones (diagrama mental)</a></li><li><a id="toc-3-estados-las-maquinas-de-estado-del-dominio" href="#3-estados-las-maquinas-de-estado-del-dominio">3. Estados: las máquinas de estado del dominio</a></li><li><a id="toc-4-los-modelos-v1-en-django-con-decisiones-justificadas" href="#4-los-modelos-v1-en-django-con-decisiones-justificadas">4. Los modelos v1 en Django (con decisiones justificadas)</a></li><li><a id="toc-5-trade-offs-del-modelo-v1-se-esto-para-la-entrevista" href="#5-trade-offs-del-modelo-v1-se-esto-para-la-entrevista">5. Trade-offs del modelo v1 (sé esto para la entrevista)</a></li><li><a id="toc-6-que-no-resuelve-este-modelo-todavia-y-que-leccion-lo-resol" href="#6-que-no-resuelve-este-modelo-todavia-y-que-leccion-lo-resol">6. Qué NO resuelve este modelo todavía (y qué lección lo resolverá)</a></li><li><a id="toc-autoevaluacion-respondeme-en-el-chat" href="#autoevaluacion-respondeme-en-el-chat">Autoevaluación (respóndeme en el chat)</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p><strong>Objetivo:</strong> diseñar el modelo de datos v1 como lo diseñaría un senior: entender el negocio, identificar las invariantes del dominio, y solo entonces escribir modelos. <strong>Estado:</strong>  Impartida — implementación pendiente en los ejercicios <strong>Prerrequisito:</strong> <a href="../../../lessons/00-environment-first-endpoint/lesson/">Lección 00 — Entorno y primer endpoint</a></p></blockquote>
+<hr class="prose__hr">
+<h2 id="objetivos">Objetivos</h2>
+<ol><li>Aplicar un <strong>proceso de modelado</strong> (negocio → entidades → relaciones → invariantes → esquema).</li><li>Entender por qué el asiento es el centro del problema de TicketFlow.</li><li>Escribir los modelos Django v1 con decisiones justificadas.</li><li>Identificar los <strong>trade-offs</strong> de cada decisión (¡esto es lo que cuentan en las entrevistas!).</li></ol>
+<hr class="prose__hr">
+<h2 id="1-el-proceso-senior-de-modelado-antes-del-codigo">1. El proceso senior de modelado (antes del código)</h2>
+<p>Un principiante abre <code>models.py</code> y empieza a escribir clases. Un senior hace primero tres preguntas:</p>
+<h3 id="pregunta-a-que-hace-el-negocio-casos-de-uso">Pregunta A — ¿Qué hace el negocio? (casos de uso)</h3>
+<p>TicketFlow, versión inicial:</p>
+<ol><li>Un <strong>organizador</strong> publica un <strong>evento</strong> con fecha y aforo.</li><li>Un <strong>comprador</strong> ve la <strong>disponibilidad</strong> de asientos de un evento.</li><li>Un comprador <strong>reserva</strong> uno o varios asientos (se los &quot;quedo&quot; X minutos).</li><li>El comprador <strong>paga</strong> → la reserva se confirma → recibe sus entradas.</li><li>Si no paga a tiempo, la reserva <strong>expira</strong> y los asientos vuelven a estar libres.</li></ol>
+<h3 id="pregunta-b-que-invariantes-no-pueden-romperse-jamas">Pregunta B — ¿Qué invariantes NO pueden romperse jamás?</h3>
+<p>Las invariantes son las reglas que definen si tu sistema es correcto. En TicketFlow:</p>
+<ul><li><strong>I1:</strong> Dos reservas activas <strong>no pueden incluir el mismo asiento</strong>. <em>(La más importante: es el dinero y la reputación del negocio.)</em></li><li><strong>I2:</strong> Una reserva tiene un plazo de expiración; pasada la hora, no es confirmable.</li><li><strong>I3:</strong> Solo se puede pagar una vez una reserva (idempotencia de pago).</li><li><strong>I4:</strong> No se pueden reservar asientos de un evento pasado o cancelado.</li></ul>
+<blockquote class="prose__note"><p><strong>Por qué esto va primero:</strong> el esquema es la consecuencia de las invariantes, no al revés. Si el modelo no puede <em>expresar</em> que un asiento no puede tener dos reservas activas, ninguna cantidad de código en las vistas lo arreglará. Esta idea reaparece en la Lección 08 (modelado) y la Lección 10 (transacciones).</p></blockquote>
+<h3 id="pregunta-c-que-escala-y-que-no-que-sea-simple-por-ahora">Pregunta C — ¿Qué escala y qué no? (qué sea simple por ahora)</h3>
+<p>Un estadio real tiene mapa de asientos con filas/zonas. <strong>Decisiones de alcance para v1</strong> (y su porqué):</p>
+<ul><li>Incluir asientos como filas reales (necesarios para la invariante I1).</li><li>Mapa visual/gradas: lo dejamos para una v2; añade complejidad sin aportar al aprendizaje.</li><li>Un único tipo de entrada por asiento. Los tipos (VIP, general…) llegan cuando hagamos caché y búsqueda.</li><li>Pasarela de pago <strong>simulada</strong>: el valor está en los <em>webhooks</em> y la idempotencia, no en la integración real.</li></ul>
+<hr class="prose__hr">
+<h2 id="2-entidades-y-relaciones-diagrama-mental">2. Entidades y relaciones (diagrama mental)</h2>
+<figure class="prose__code"><pre><code>User 1───N Reservation N───N Seat N───1 Event
+                         │
+                         └──── N ───1 Payment</code></pre></figure>
+<ul><li><strong>User</strong> (el de Django): comprador u organizador, con <code>role</code>.</li><li><strong>Event</strong>: pertenece a un organizador; tiene lugar, fecha, aforo y estado.</li><li><strong>Seat</strong>: pertenece a un evento; tiene sector, fila y número → su identidad dentro del evento es <code>(event, sector, row, number)</code>.</li><li><strong>Reservation</strong>: pertenece a un comprador; agrupa asientos de <strong>un solo evento</strong>; tiene estado y expiración.</li><li><strong>Payment</strong>: pertenece a una reserva; registra intentos de pago con clave de idempotencia.</li></ul>
+<blockquote class="prose__note"><p><strong>Decisión deliberada:</strong> una reserva solo toca asientos de <strong>un evento</strong>. ¿Por qué? Porque expirar/cancelar/confirmar una reserva debe ser <strong>una transacción atómica y local</strong>. Permitir multi-evento complica bloqueos y el carro de la compra. Trade-off: el cliente que quiere asientos de dos conciertos hace dos reservas. Simple &gt; general.</p></blockquote>
+<hr class="prose__hr">
+<h2 id="3-estados-las-maquinas-de-estado-del-dominio">3. Estados: las máquinas de estado del dominio</h2>
+<p>Los estados son la otra mitad del modelo. Antes de que existan, hay que dibujarlos.</p>
+<h3 id="event">Event</h3>
+<figure class="prose__code"><pre><code>draft ──publish()──▶ published ──cancel()──▶ cancelled
+                        │
+                        └──start_date pasa──▶ completed</code></pre></figure>
+<h3 id="reservation-la-importante">Reservation (la importante)</h3>
+<figure class="prose__code"><pre><code>                 ┌───────── timeout / expire ─────────┐
+                 ▼                                    │
+PENDING_PAYMENT ──pay()──▶ CONFIRMED ──refund/cancel──▶ CANCELLED
+                 │                                    ▲
+                 └────── cancel() por el usuario ─────┘</code></pre></figure>
+<ul><li><code>PENDING_PAYMENT</code>: los asientos están <strong>retained</strong> (ocupados temporalmente).</li><li><code>CONFIRMED</code>: pago recibido; entradas emitidas.</li><li><code>CANCELLED</code>: terminal. Los asientos vuelven a estar disponibles.</li><li>La transición <code>PENDING_PAYMENT → CANCELLED</code> por <strong>timeout</strong> la hará Celery (Lección 29), no un <code>cron</code> humano.</li></ul>
+<h3 id="payment">Payment</h3>
+<figure class="prose__code"><pre><code>PENDING ──webhook ok──▶ SUCCEEDED
+   │──── webhook fail──▶ FAILED
+   └──── timeout ──────▶ EXPIRED</code></pre></figure>
+<blockquote class="prose__note"><p><strong>Regla senior:</strong> en cada máquina de estado, las transiciones legales se declaran en <strong>un único lugar</strong> del código (aquí, métodos del modelo). Si alguien puede hacer <code>reservation.status = &quot;CONFIRMED&quot;</code> a mano desde cualquier vista, no tienes máquina de estado, tienes una base de datos con estados decorativos.</p></blockquote>
+<hr class="prose__hr">
+<h2 id="4-los-modelos-v1-en-django-con-decisiones-justificadas">4. Los modelos v1 en Django (con decisiones justificadas)</h2>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-com"># events/models.py</span>
+<span class="tok-kw">import</span> uuid
+<span class="tok-kw">from</span> django.conf <span class="tok-kw">import</span> settings
+<span class="tok-kw">from</span> django.db <span class="tok-kw">import</span> models
+
+
+<span class="tok-kw">class</span> TimeStampedModel(models.Model):
+    <span class="tok-str">&quot;&quot;&quot;Mixin: created_at/updated_at. Auditar &quot;cuándo&quot; es barato ahora e invaluable después.&quot;&quot;&quot;</span>
+    created_at = models.DateTimeField(auto_now_add=<span class="tok-kw">True</span>)
+    updated_at = models.DateTimeField(auto_now=<span class="tok-kw">True</span>)
+
+    <span class="tok-kw">class</span> Meta:
+        abstract = <span class="tok-kw">True</span>
+
+
+<span class="tok-kw">class</span> UserRole(models.TextChoices):
+    BUYER = <span class="tok-str">&quot;BUYER&quot;</span>, <span class="tok-str">&quot;Buyer&quot;</span>
+    ORGANIZER = <span class="tok-str">&quot;ORGANIZER&quot;</span>, <span class="tok-str">&quot;Organizer&quot;</span>
+    ADMIN = <span class="tok-str">&quot;ADMIN&quot;</span>, <span class="tok-str">&quot;Admin&quot;</span>
+
+
+<span class="tok-kw">class</span> User(TimeStampedModel):
+    <span class="tok-str">&quot;&quot;&quot;Provisional: más adelante evaluamos usar el User de Django (auth nativa) vs este.
+    Decisión v1: modelo propio para no acoplar el dominio al mecanismo de auth aún.&quot;&quot;&quot;</span>
+    email = models.EmailField(unique=<span class="tok-kw">True</span>)
+    role = models.CharField(max_length=<span class="tok-num">16</span>, choices=UserRole.choices, default=UserRole.BUYER)
+
+
+<span class="tok-kw">class</span> EventState(models.TextChoices):
+    DRAFT = <span class="tok-str">&quot;DRAFT&quot;</span>, <span class="tok-str">&quot;Draft&quot;</span>
+    PUBLISHED = <span class="tok-str">&quot;PUBLISHED&quot;</span>, <span class="tok-str">&quot;Published&quot;</span>
+    CANCELLED = <span class="tok-str">&quot;CANCELLED&quot;</span>, <span class="tok-str">&quot;Cancelled&quot;</span>
+    COMPLETED = <span class="tok-str">&quot;COMPLETED&quot;</span>, <span class="tok-str">&quot;Completed&quot;</span>
+
+
+<span class="tok-kw">class</span> Event(TimeStampedModel):
+    title = models.CharField(max_length=<span class="tok-num">200</span>)
+    description = models.TextField(blank=<span class="tok-kw">True</span>)
+    venue = models.CharField(max_length=<span class="tok-num">200</span>)              <span class="tok-com"># lugar</span>
+    starts_at = models.DateTimeField()
+    state = models.CharField(max_length=<span class="tok-num">16</span>, choices=EventState.choices, default=EventState.DRAFT)
+    organizer = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name=<span class="tok-str">&quot;organized_events&quot;</span>,
+    )
+
+    <span class="tok-kw">class</span> Meta:
+        indexes = [
+            <span class="tok-com"># Consulta dominante: &quot;eventos publicados futuros, ordenados por fecha&quot;</span>
+            models.Index(fields=[<span class="tok-str">&quot;state&quot;</span>, <span class="tok-str">&quot;starts_at&quot;</span>]),
+        ]
+
+    <span class="tok-kw">def</span> __str__(<span class="tok-kw">self</span>):
+        <span class="tok-kw">return</span> f<span class="tok-str">&quot;{self.title} @ {self.venue}&quot;</span>
+
+
+<span class="tok-kw">class</span> Seat(TimeStampedModel):
+    event = models.ForeignKey(Event, on_delete=models.CASCADE, related_name=<span class="tok-str">&quot;seats&quot;</span>)
+    sector = models.CharField(max_length=<span class="tok-num">50</span>, default=<span class="tok-str">&quot;GENERAL&quot;</span>)
+    row = models.CharField(max_length=<span class="tok-num">10</span>)
+    number = models.PositiveIntegerField()
+
+    <span class="tok-kw">class</span> Meta:
+        constraints = [
+            <span class="tok-com"># Identidad física del asiento dentro del evento</span>
+            models.UniqueConstraint(fields=[<span class="tok-str">&quot;event&quot;</span>, <span class="tok-str">&quot;sector&quot;</span>, <span class="tok-str">&quot;row&quot;</span>, <span class="tok-str">&quot;number&quot;</span>], name=<span class="tok-str">&quot;uniq_seat_per_event&quot;</span>),
+        ]
+        indexes = [
+            <span class="tok-com"># &quot;¿Qué asientos del evento X están libres?&quot; → filtrar por evento es el 95% de las queries</span>
+            models.Index(fields=[<span class="tok-str">&quot;event&quot;</span>, <span class="tok-str">&quot;sector&quot;</span>, <span class="tok-str">&quot;row&quot;</span>, <span class="tok-str">&quot;number&quot;</span>]),
+        ]
+
+    <span class="tok-kw">def</span> __str__(<span class="tok-kw">self</span>):
+        <span class="tok-kw">return</span> f<span class="tok-str">&quot;{self.sector}·F{self.row}·{self.number} ({self.event_id})&quot;</span>
+
+
+<span class="tok-kw">class</span> ReservationState(models.TextChoices):
+    PENDING_PAYMENT = <span class="tok-str">&quot;PENDING_PAYMENT&quot;</span>, <span class="tok-str">&quot;Pending payment&quot;</span>
+    CONFIRMED = <span class="tok-str">&quot;CONFIRMED&quot;</span>, <span class="tok-str">&quot;Confirmed&quot;</span>
+    CANCELLED = <span class="tok-str">&quot;CANCELLED&quot;</span>, <span class="tok-str">&quot;Cancelled&quot;</span>
+
+
+<span class="tok-kw">class</span> Reservation(TimeStampedModel):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name=<span class="tok-str">&quot;reservations&quot;</span>)
+    event = models.ForeignKey(Event, on_delete=models.PROTECT, related_name=<span class="tok-str">&quot;reservations&quot;</span>)
+    status = models.CharField(max_length=<span class="tok-num">20</span>, choices=ReservationState.choices)
+    expires_at = models.DateTimeField()  <span class="tok-com"># PENDING_PAYMENT caduca aquí (invariante I2)</span>
+
+    <span class="tok-kw">class</span> Meta:
+        indexes = [
+            models.Index(fields=[<span class="tok-str">&quot;status&quot;</span>, <span class="tok-str">&quot;expires_at&quot;</span>]),
+        ]
+
+
+<span class="tok-kw">class</span> ReservationItem(models.Model):
+    <span class="tok-str">&quot;&quot;&quot;Cada asiento dentro de una reserva. Tabla puente N:M con información propia
+    (price_at_purchase: el precio se congela al reservar, no al pagar).&quot;&quot;&quot;</span>
+    reservation = models.ForeignKey(Reservation, on_delete=models.CASCADE, related_name=<span class="tok-str">&quot;items&quot;</span>)
+    seat = models.ForeignKey(Seat, on_delete=models.PROTECT, related_name=<span class="tok-str">&quot;reservation_items&quot;</span>)
+    price_at_purchase = models.DecimalField(max_digits=<span class="tok-num">10</span>, decimal_places=<span class="tok-num">2</span>)
+
+    <span class="tok-kw">class</span> Meta:
+        constraints = [
+            models.UniqueConstraint(fields=[<span class="tok-str">&quot;seat&quot;</span>], condition=models.Q(reservation__status=<span class="tok-str">&quot;PENDING_PAYMENT&quot;</span>),
+                                    name=<span class="tok-str">&quot;uniq_active_reservation_per_seat&quot;</span>),
+            models.UniqueConstraint(fields=[<span class="tok-str">&quot;seat&quot;</span>], condition=models.Q(reservation__status=<span class="tok-str">&quot;CONFIRMED&quot;</span>),
+                                    name=<span class="tok-str">&quot;uniq_confirmed_reservation_per_seat&quot;</span>),
+        ]</code></pre></figure>
+<blockquote class="prose__note"><p><strong>Antes de que copies esto:</strong> las dos <code>UniqueConstraint</code> condicionales de <code>ReservationItem</code> son <strong>el corazón del sistema</strong> (invariante I1): la base de datos hace imposible que un asiento esté en dos reservas activas o confirmadas a la vez, <strong>aunque el código tenga un bug</strong>. Es la diferencia entre &quot;esperemos que no pase&quot; y &quot;no puede pasar&quot;. Pero ojo: MySQL no soporta índices únicos parciales; en PostgreSQL sí (ADR-0003). Y para <code>status</code> usamos StringChoices en vez de IntEnum por legibilidad en BD y logs. Alternativa defendible: librería <code>django-fsm</code> para las transiciones — la evaluaremos en la Lección 25.</p></blockquote>
+<p>Y el pago:</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">class</span> PaymentState(models.TextChoices):
+    PENDING = <span class="tok-str">&quot;PENDING&quot;</span>, <span class="tok-str">&quot;Pending&quot;</span>
+    SUCCEEDED = <span class="tok-str">&quot;SUCCEEDED&quot;</span>, <span class="tok-str">&quot;Succeeded&quot;</span>
+    FAILED = <span class="tok-str">&quot;FAILED&quot;</span>, <span class="tok-str">&quot;Failed&quot;</span>
+
+
+<span class="tok-kw">class</span> Payment(TimeStampedModel):
+    reservation = models.ForeignKey(Reservation, on_delete=models.PROTECT, related_name=<span class="tok-str">&quot;payments&quot;</span>)
+    amount = models.DecimalField(max_digits=<span class="tok-num">10</span>, decimal_places=<span class="tok-num">2</span>)
+    status = models.CharField(max_length=<span class="tok-num">16</span>, choices=PaymentState.choices, default=PaymentState.PENDING)
+    idempotency_key = models.UUIDField(unique=<span class="tok-kw">True</span>)   <span class="tok-com"># I3: un pago, un intento</span>
+    gateway_reference = models.CharField(max_length=<span class="tok-num">100</span>, blank=<span class="tok-kw">True</span>)  <span class="tok-com"># lo que devuelve la pasarela</span></code></pre></figure>
+<hr class="prose__hr">
+<h2 id="5-trade-offs-del-modelo-v1-se-esto-para-la-entrevista">5. Trade-offs del modelo v1 (sé esto para la entrevista)</h2>
+<div class="prose__table-wrap"><table><thead><tr><th scope="col">Decisión</th><th scope="col">Alternativa</th><th scope="col">Por qué la nuestra (v1)</th></tr></thead><tbody><tr><td>Reserva de <strong>un solo evento</strong></td><td>Carro multi-evento</td><td>Atomicidad y bloqueos locales; menos estados imposibles. Simple &gt; general.</td></tr><tr><td>Asiento como <strong>fila física</strong></td><td>Contador de aforo (<code>capacity</code>)</td><td>La invariante I1 se puede expresar en la BD. Con contadores, &quot;quién tiene qué asiento&quot; se pierde y el timeout se vuelve arbitrario.</td></tr><tr><td><strong>UniqueConstraint parcial</strong> en <code>ReservationItem</code></td><td>Chequeo en la vista (<code>if seat.is_taken</code>)</td><td>La vista tiene <em>race condition</em> entre check y save; la BD no. (Lección 10 lo demuestra con código.)</td></tr><tr><td><code>price_at_purchase</code> congelado en el ítem</td><td>Precio solo en Event</td><td>El precio puede cambiar entre reserva y pago; facturar lo pactado.</td></tr><tr><td><code>on_delete=PROTECT</code> en organizador/reserva/evento de reserva</td><td>CASCADE</td><td>No quieres que borrar un usuario elimine el historial de pagos (auditoría).</td></tr><tr><td>Estados como <code>TextChoices</code></td><td>Integer choices, librería fsm</td><td>Legibilidad en BD/logs; transiciones se controlarán en métodos del modelo.</td></tr><tr><td><code>expires_at</code> en Reservation</td><td>Job que &quot;libera asientos&quot; borrando</td><td>La expiración es <strong>dato</strong>, no acción: consultable, auditable, y la cancelación por timeout es idempotente.</td></tr></tbody></table></div>
+<blockquote class="prose__note"><p><strong>Métrica de un buen modelo:</strong> las invariantes se violan menos con datos bien diseñados que con código bien escrito. Prefiere siempre que la BD <em>no permita</em> el estado incorrecto a que el código lo <em>corrija</em>.</p></blockquote>
+<h2 id="6-que-no-resuelve-este-modelo-todavia-y-que-leccion-lo-resol">6. Qué NO resuelve este modelo todavía (y qué lección lo resolverá)</h2>
+<div class="prose__table-wrap"><table><thead><tr><th scope="col">Carencia</th><th scope="col">Lección que lo resuelve</th></tr></thead><tbody><tr><td>Dos lecturas simultáneas pueden crear dos reservas del mismo asiento si la BD no aplica la constraint (MySQL, o si la quitamos)</td><td>L10 — transacciones y bloqueos</td></tr><tr><td>Consultar disponibilidad hace N queries de asientos → problema N+1</td><td>L09 — índices y EXPLAIN</td></tr><tr><td>No hay auth real (nuestro User es provisional)</td><td>L18-L21 — auth y autorización</td></tr><tr><td>Expiración por timeout necesita tareas en segundo plano</td><td>L29 — Celery</td></tr><tr><td>La pasarela de pago simulada necesita webhooks</td><td>L17 — webhooks</td></tr><tr><td>Caché de disponibilidad bajo carga</td><td>L38 — caché</td></tr></tbody></table></div>
+<h2 id="autoevaluacion-respondeme-en-el-chat">Autoevaluación (respóndeme en el chat)</h2>
+<ol><li>¿Por qué <code>UniqueConstraint</code> parcial y no un check en la vista? Explica la race condition.</li><li>¿Qué rompe en el negocio si <code>expires_at</code> se guarda en la sesión del usuario en vez de en la tabla?</li><li>Un organizador borra su cuenta. ¿Qué pasa con sus eventos y reservas con <code>PROTECT</code>? ¿Es deseable?</li><li>¿Por qué el asiento es fila y no un simple contador de aforo? ¿Qué funcionalidad futura se pierde con contador?</li><li>¿Por qué el precio se congela en <code>ReservationItem</code> y no se consulta al pagar?</li></ol>
+<p>Continúa con los <a href="../../../lessons/00b-ticketflow-initial-modeling/exercises/">ejercicios</a>  para implementar el modelo. Las <a href="../../../lessons/00b-ticketflow-initial-modeling/solutions/">soluciones</a> solo tras intentarlo.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/00-environment-first-endpoint/"><span class="lesson-pager__dir">Anterior</span>Lección 00 — Entorno y primer endpoint</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/01-http-in-depth/"><span class="lesson-pager__dir">Siguiente</span>Lección 01 — HTTP a fondo</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

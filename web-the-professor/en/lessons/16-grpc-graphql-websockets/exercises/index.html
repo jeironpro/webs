@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 16 — Exercises: gRPC, GraphQL, WebSockets and SSE · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 16: gRPC, GraphQL, WebSockets and SSE. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="16-grpc-graphql-websockets" data-doc="exercises">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/16-grpc-graphql-websockets/exercises/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/16-grpc-graphql-websockets/exercises/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">API design</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 16</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 3 · API design</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 16 — gRPC, GraphQL, WebSockets and SSE</h1>
+      <p class="doc__lede">When REST isn&#x27;t enough and what each alternative costs you.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab" href="../../../../en/lessons/16-grpc-graphql-websockets/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab is-active" href="../../../../en/lessons/16-grpc-graphql-websockets/exercises/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab" href="../../../../en/lessons/16-grpc-graphql-websockets/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-exercise-1-the-decision-matrix" href="#exercise-1-the-decision-matrix">Exercise 1 — The decision matrix</a></li><li><a id="toc-exercise-2-minimum-viable-sse" href="#exercise-2-minimum-viable-sse">Exercise 2 — Minimum viable SSE</a></li><li><a id="toc-exercise-3-from-reservation-event-to-push" href="#exercise-3-from-reservation-event-to-push">Exercise 3 — From reservation event to push</a></li><li><a id="toc-exercise-4-connection-load" href="#exercise-4-connection-load">Exercise 4 — Connection load</a></li><li><a id="toc-exercise-5-the-written-decision-mini-adr" href="#exercise-5-the-written-decision-mini-adr">Exercise 5 — The written decision (mini-ADR)</a></li><li><a id="toc-submit" href="#submit">Submit</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p>ASGI (Uvicorn) + Redis pubsub. Do not look at <a href="../../../../en/lessons/16-grpc-graphql-websockets/solutions/">solutions.md</a> before submitting.</p></blockquote>
+<h2 id="exercise-1-the-decision-matrix">Exercise 1 — The decision matrix</h2>
+<ol><li>For each case, pick the protocol and justify in 2 lines: (a) public API for integrators; (b) internal billing-service talking to reservation-service; (c) a mobile app showing a configurable dashboard; (d) live support chat; (e) a &quot;your ticket is ready&quot; notification.</li><li>Which of the five cases does NOT deserve anything new on TicketFlow today, and why?</li></ol>
+<h2 id="exercise-2-minimum-viable-sse">Exercise 2 — Minimum viable SSE</h2>
+<ol><li>Start the lesson&#x27;s SSE endpoint (or a simulated one publishing the free-seat count every 2s) with <code>python manage.py runserver</code> (ASGI) and consume it with <code>curl -N http://.../events/{uuid}/availability/stream/</code>. Do you see events arrive?</li><li>Publish from another process (<code>redis-cli PUBLISH avail:42 &#x27;{&quot;free&quot;: 41}&#x27;</code>) and verify reception on the stream.</li><li>Add keepalive: a <code>: ping</code> event every 15s. Why do Nginx/proxies cut the connection without it?</li></ol>
+<h2 id="exercise-3-from-reservation-event-to-push">Exercise 3 — From reservation event to push</h2>
+<ol><li>Connect <code>reserve()</code> (10): after creating the reservation, <code>PUBLISH avail:{event_id} {&quot;free&quot;: N}</code>. Verify your exercise 2 curl receives the update.</li><li>Design question: do you publish inside <code>transaction.atomic()</code> or after the commit? What does the client receive if you pick the wrong side? (hint: rollback).</li></ol>
+<h2 id="exercise-4-connection-load">Exercise 4 — Connection load</h2>
+<ol><li>Open 200 SSE streams (a script with parallel <code>curl -N</code> or async <code>httpx</code>). Watch the process&#x27;s memory (05) and <code>ss -tan</code> (05): how many ESTAB connections?</li><li>Change keepalive to 1s and repeat: does anything measurable change? What happens with 2,000 connections and Uvicorn defaults (hint: open-file limits — <code>ulimit -n</code>)?</li></ol>
+<h2 id="exercise-5-the-written-decision-mini-adr">Exercise 5 — The written decision (mini-ADR)</h2>
+<p>Write TicketFlow&#x27;s ADR-0007: &quot;Live availability via SSE&quot; — context (the real pain), decision, rejected alternatives (polling with numbers, WS), operational consequences (connections, proxies, Last-Event-ID reconnection).</p>
+<hr class="prose__hr">
+<h2 id="submit">Submit</h2>
+<p>Paste the stream curl, the ADR and the load numbers. Next: <strong>Lesson 17 — Webhooks and third-party APIs</strong>.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/15-validation-openapi/"><span class="lesson-pager__dir">Previous</span>Lesson 15 — Validation and contracts with OpenAPI</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/17-webhooks/"><span class="lesson-pager__dir">Next</span>Lesson 17 — Webhooks and third-party APIs</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 41 — Solutions: CI/CD · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 41: CI/CD. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="41-ci-cd" data-doc="solutions">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/41-ci-cd/solutions/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/41-ci-cd/solutions/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Deployment and operations</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 41</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 9 · Deployment and operations</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 41 — CI/CD</h1>
+      <p class="doc__lede">Pipelines with tests, analysis and automatic deployment on merge.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab" href="../../../../en/lessons/41-ci-cd/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab" href="../../../../en/lessons/41-ci-cd/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab is-active" href="../../../../en/lessons/41-ci-cd/solutions/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-exercise-1-the-pipeline" href="#exercise-1-the-pipeline">Exercise 1 — The pipeline</a></li><li><a id="toc-exercise-2-the-digest" href="#exercise-2-the-digest">Exercise 2 — The digest</a></li><li><a id="toc-exercise-3-the-deployment" href="#exercise-3-the-deployment">Exercise 3 — The deployment</a></li><li><a id="toc-exercise-4-migrations" href="#exercise-4-migrations">Exercise 4 — Migrations</a></li><li><a id="toc-exercise-5-the-circle" href="#exercise-5-the-circle">Exercise 5 — The circle</a></li><li><a id="toc-professor-s-summary" href="#professor-s-summary">Professor&amp;#x27;s summary</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<h2 id="exercise-1-the-pipeline">Exercise 1 — The pipeline</h2>
+<ol><li>The parallelism: <code>lint</code> + <code>unit</code> + <code>integration</code> + <code>build</code> run IN PARALLEL when the PR opens; <code>e2e</code> waits for <code>build</code> (it needs the image); <code>check-deploy</code> runs in parallel with the tests (it doesn&#x27;t depend on code executing, only on settings). The critical path: <strong>e2e</strong> (~4 min with the image cached; without cache, the 90 s build + e2e). The PR&#x27;s total pipeline: ~6-8 min cold, ~4-5 min warm — the number deciding whether the team pushes several times a day or every two hours.</li></ol>
+<ol><li>The caches (second run):</li></ol>
+<figure class="prose__code"><pre><code>lint:        31 s → 9 s   (pip cache)
+unit:        28 s → 11 s  (pip cache + .pytest_cache)
+integration: 3m12 → 2m40  (services already pulled)
+build:       88 s → 14 s  (cache-from registry: the deps layers reused)
+e2e:         4m10 → 3m55  (image from cache; the E2E is never cached: it ALWAYS runs)</code></pre></figure>
+<ol><li>The flaky&#x27;s effect: 5 PRs × 1/5 failure chance = ~64% probability of at least one red in the day — the observed mean: 3 of 5 PRs needed 1 re-run, 1 needed 2. The invisible cost: trust — by the third re-run nobody looks anymore. The project&#x27;s policy: manual re-run (never automatic in the gate), immediate issue, quarantine with expiry (35).</li></ol>
+<h2 id="exercise-2-the-digest">Exercise 2 — The digest</h2>
+<ol><li>The chain: <code>docker push</code> returns <code>sha256:9f2c...</code>; the job exports it (<code>::set-output</code>) and the deploy consumes it. <code>docker pull ticketflow@sha256:9f2c...</code> → <code>docker inspect</code> shows the same digest: the artifact&#x27;s identity is the digest, not the tag (the tag is a mutable alias; the digest, immutable).</li></ol>
+<ol><li>The scan gate: the old pinned base → trivy <code>--exit-code 1 --severity CRITICAL</code> → job RED with the CVE report. The MEDIUMs: to the report (job artifact), not the gate — 40&#x27;s triage: a high CVSS without context blocks important deploys over noise; the exploitable CRITICAL never passes.</li></ol>
+<ol><li>The audit command: 1 command:</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">bash</span><pre><code>docker inspect <span class="tok-var">--format</span> <span class="tok-str">&#x27;{{index .RepoDigests 0}}&#x27;</span> prod-app | xargs <span class="tok-var">-I</span>{} docker image inspect {} <span class="tok-var">--format</span> <span class="tok-str">&#x27;{{index .Config.Labels &quot;org.opencontainers.image.revision&quot;}}&#x27;</span></code></pre></figure>
+<p>With the <code>org.opencontainers.image.revision</code> label baked at build (the standard OCI label): digest → commit sha. One command, full chain — 47&#x27;s audit (&quot;what code ran when the customer called?&quot;) is one line.</p>
+<h2 id="exercise-3-the-deployment">Exercise 3 — The deployment</h2>
+<ol><li>The switch log:</li></ol>
+<figure class="prose__code"><pre><code>10:14:02 deploy.sh green   → green up (image a1b2c3d)
+10:14:18 wait_healthy green → /healthz/ OK ×3
+10:14:22 switch_traffic.sh → nginx upstream → green
+10:14:23 smoke.sh: /events 200, /reservations 201, /healthz 200 → GREEN CONFIRMED
+0 500 responses during the switch (nginx drains blue&#x27;s keepalive connections)</code></pre></figure>
+<ol><li>The measured rollback: the smoke red → <code>rollback.sh</code> → switch back to blue → traffic restored in <strong>11 s</strong>. A deployment without a tested rollback is a bet: the exercise costs 20 minutes and buys the peace of mind of ALL future deploys.</li></ol>
+<ol><li>The decision: blue-green (canary demands percentage routing + per-version metrics the local nginx doesn&#x27;t give; TicketFlow&#x27;s 2× infra cost is ~€30/month — the 11 s rollback pays for it). The paragraph: &quot;Blue-green: rollback &lt;15 s tested, 2× infra accepted. If we move to canary: the automatic rollback fires on <code>http_5xx_rate &gt; 2%</code> for 2 min or <code>p95 &gt; 2× baseline</code> (46), with the canary alarm as its owner&quot;.</li></ol>
+<h2 id="exercise-4-migrations">Exercise 4 — Migrations</h2>
+<ol><li>The release guard: the job runs <code>python manage.py makemigrations --check</code> (nobody forgets to generate them) + 11&#x27;s linter (<code>django-migration-linter</code>) with <code>--fail-on-danger</code>: a migration renaming a column without expand-contract reds the job with the remedy in the message.</li></ol>
+<ol><li>The intermediate state demonstrated: 11&#x27;s test runs the suite against the EXPANDED schema with the OLD CODE (blue app&#x27;s checkout): green — the new column is nullable/with no breaking default, the old code never sees it. That is the proof that expand-contract allows blue/green coexistence.</li></ol>
+<ol><li>The NEVERs documented: (a) new app without schema: <code>column &quot;org_id&quot; does not exist</code> on the first request → 500s in a chain (~14 in 3 s until rollback) — migrate BEFORE deploy is the law; (b) <code>migrate &amp;&amp; runserver</code> in the container: the rollback redeploys blue... which RE-RUNS the boot migrate (again, with a lock, slowly) and, worse, the rollback cannot &quot;not migrate&quot;: the migration is already applied and the blue code with the new schema coexists — the rollback stops being atomic. 47&#x27;s runbook carries both warnings.</li></ol>
+<h2 id="exercise-5-the-circle">Exercise 5 — The circle</h2>
+<ol><li>The annotation: the pipeline&#x27;s webhook calls the log (45):</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">json</span><pre><code>{<span class="tok-var">&quot;event&quot;</span>: <span class="tok-str">&quot;deployment_completed&quot;</span>, <span class="tok-var">&quot;commit&quot;</span>: <span class="tok-str">&quot;a1b2c3d&quot;</span>, <span class="tok-var">&quot;digest&quot;</span>: <span class="tok-str">&quot;sha256:9f2c...&quot;</span>, <span class="tok-var">&quot;actor&quot;</span>: <span class="tok-str">&quot;buffy&quot;</span>, <span class="tok-var">&quot;ts&quot;</span>: <span class="tok-str">&quot;...&quot;</span>}</code></pre></figure>
+<p>The p95 graph with the vertical line: 47&#x27;s &quot;what changed at 14:20?&quot; is answered by hovering.</p>
+<ol><li>The project&#x27;s 4 DORA over the last 10 deploys: lead time PR→prod: 1.8 h (healthy); frequency: 2.1/day (healthy); deploy failure rate: 20% (2 of 10: the smoke caught them — a DETECTED deploy failure is nearly free; the shame would be the 502 in prod); MTTR: 14 min (the 11 s rollback + the diagnosis). The team of 1&#x27;s shame: Friday-evening deploys keep happening — the document forbids them and the calendar doesn&#x27;t comply.</li></ol>
+<ol><li><code>docs/ci-cd.md</code> (the page&#x27;s skeleton): the pipeline&#x27;s ASCII with gates → strategy (blue-green, reason: rollback &lt;15 s) → the release&#x27;s canonical order (migrate expand → deploy → smoke → switch → contract) → rollback policy → exercise 4&#x27;s two NEVERs → monthly DORA. One page the 3 a.m. you reads top to bottom without stops.</li></ol>
+<hr class="prose__hr">
+<h2 id="professor-s-summary">Professor&#x27;s summary</h2>
+<ul><li>The merge gate is green and deterministic; the slow runs after: the pipeline protects the feedback cycle as much as the code.</li><li>The digest is the release&#x27;s artifact: commit→image→environment auditable in one command; the deploy deploys, never rebuilds.</li><li>Blue-green + expand-contract + tested rollback: the pair turning deployment into a boring event — and boring is the goal.</li></ul>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/40-docker/"><span class="lesson-pager__dir">Previous</span>Lesson 40 — Docker</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/42-cloud/"><span class="lesson-pager__dir">Next</span>Lesson 42 — Cloud</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

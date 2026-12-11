@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 06 — Soluciones: Git profesional · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 06: Git profesional. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="06-professional-git" data-doc="solutions">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/06-professional-git/solutions/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/06-professional-git/solutions/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Fundamentos que sostienen todo</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 06</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 1 · Fundamentos que sostienen todo</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 06 — Git profesional</h1>
+      <p class="doc__lede">Ramas, rebase, conflictos y flujos de equipo: la herramienta de colaboración del oficio.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab" href="../../../lessons/06-professional-git/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab" href="../../../lessons/06-professional-git/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab is-active" href="../../../lessons/06-professional-git/solutions/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-ejercicio-1-commits-con-intencion" href="#ejercicio-1-commits-con-intencion">Ejercicio 1 — Commits con intención</a></li><li><a id="toc-ejercicio-2-rebase-interactivo" href="#ejercicio-2-rebase-interactivo">Ejercicio 2 — Rebase interactivo</a></li><li><a id="toc-ejercicio-3-conflicto-simulado" href="#ejercicio-3-conflicto-simulado">Ejercicio 3 — Conflicto simulado</a></li><li><a id="toc-ejercicio-4-reflog" href="#ejercicio-4-reflog">Ejercicio 4 — Reflog</a></li><li><a id="toc-ejercicio-5-bisect-automatico" href="#ejercicio-5-bisect-automatico">Ejercicio 5 — Bisect automático</a></li><li><a id="toc-ejercicio-6-github-flow" href="#ejercicio-6-github-flow">Ejercicio 6 — GitHub Flow</a></li><li><a id="toc-resumen-del-profesor" href="#resumen-del-profesor">Resumen del profesor</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p>La mecánica se aprende rompiendo. Si algún ejercicio no &quot;falló&quot; como esperabas, repítelo leyendo cada mensaje de Git: casi siempre te está explicando la respuesta.</p></blockquote>
+<hr class="prose__hr">
+<h2 id="ejercicio-1-commits-con-intencion">Ejercicio 1 — Commits con intención</h2>
+<ol><li>Dos commits, cada uno con un tipo y un propósito: <code>fix: corrige mensaje de error</code> (el hunk del typo) y <code>feat: añade función X</code> (el hunk nuevo). Con hunks pegados, <code>e</code> (edit) permite borrar del hunk lo que no va en ese commit y <code>s</code> (split) divide hunks grandes.</li><li>Con <code>git add.</code> y un commit &quot;update&quot;: el historial dice &quot;cambió app.py&quot; — ni qué ni por qué. Consecuencias operativas: el <code>revert</code> de ese commit deshace también el fix (o la feature), el <code>bisect</code> no puede distinguir cuál introdujo un bug, y el reviewer lee dos temas mezclados (el 90% de las PRs gigantes nacen así).</li></ol>
+<h2 id="ejercicio-2-rebase-interactivo">Ejercicio 2 — Rebase interactivo</h2>
+<ol><li>Un único commit <code>feat: añade contadores a a.txt</code> con el contenido final. Los tres hashes viejos dejan de existir: el rebase <strong>reescribe commits</strong> (nuevos hashes, misma fecha de autor).</li><li>Es seguro aquí porque nadie más tiene esos commits (tu rama local, recién creada). Es peligroso en ramas compartidas porque los clones con los hashes viejos chocan con la historia nueva: cada compañero vería &quot;duplicados&quot; al hacer pull. La ley: rebase de lo tuyo no publicado; nunca lo publicado.</li></ol>
+<h2 id="ejercicio-3-conflicto-simulado">Ejercicio 3 — Conflicto simulado</h2>
+<ol><li>Git dice <code>CONFLICT (content): Merge conflict in README.md</code> y deja el merge en pausa (MERGE_HEAD existe). El fichero muestra ambos bloques con marcadores.</li><li>Tras resolver, <code>add</code> y commit, <code>git log --graph</code> muestra la bifurcación con un <strong>commit de merge</strong> uniendo las dos líneas: la historia es fiel a lo que pasó (dos trabajos paralelos, un punto de integración).</li><li>Con rebase, el grafo final es <strong>lineal</strong>: tu commit &quot;se reescribe&quot; encima de main, como si hubieras empezado después. Diferencia esencial: merge preserva la bifurcación real; rebase reescribe para contar una historia lineal. En PRs del curso: rebase tu rama para actualizarla; squash-merge al integrar (main lineal Y cada cambio como unidad).</li></ol>
+<h2 id="ejercicio-4-reflog">Ejercicio 4 — Reflog</h2>
+<ol><li>El commit ya no aparece en <code>git log</code> y el working tree volvió al estado anterior.</li><li><code>git reflog</code> muestra la entrada <code>reset: moving to HEAD~1</code> y, debajo, el <code>commit:</code> original. <code>git reset --hard HEAD@{1}</code> (o el hash) lo recupera con todo su contenido. Nada se borra de verdad en ~90 días.</li><li>Reflog: para recuperar <strong>tu</strong> trabajo local (reset, rebase accidentales). Revert: para deshacer un commit <strong>ya compartido</strong> — crea un commit nuevo inverso sin reescribir historia (seguro en main). Regla: local y no publicado → reflog/reset; publicado → revert.</li></ol>
+<h2 id="ejercicio-5-bisect-automatico">Ejercicio 5 — Bisect automático</h2>
+<ol><li>Git hace checkout del commit intermedio, <code>test.sh</code> corre, y en ~2-3 pasos señala el commit exacto que creó <code>bug.txt</code>. Output final: <code>&lt;hash&gt; is the first bad commit</code>.</li><li>Con 5 commits: 2-3 pruebas automáticas (log2(5) redondeado). A mano, en el peor caso, 4 (y con 300 commits: 9 vs 300). El valor real: <code>bisect run</code> con tus pruebas convierte &quot;esto se rompió la semana pasada&quot; en un commit culpable con nombre y autor en menos de un minuto.</li></ol>
+<h2 id="ejercicio-6-github-flow">Ejercicio 6 — GitHub Flow</h2>
+<p>2-3. El commit convencional con cuerpo del porqué; la PR con contexto y checklist; el self-review honesto (p. ej. &quot;este uptime vendría mejor de /proc/uptime que del tiempo del proceso&quot; y &quot;falta un test del endpoint&quot;) son exactamente lo que pedirás a un compañero: practicar en solitario construye el hábito.</p>
+<ol><li>Con squash, main muestra un único commit <code>feat(salud): endpoint de detalle... (#N)</code> — la historia de main queda como lista de intenciones, no como borradores. La rama borrada evita el cementerio de <code>feat/...</code> antiguos.</li></ol>
+<hr class="prose__hr">
+<h2 id="resumen-del-profesor">Resumen del profesor</h2>
+<ul><li>El commit es la unidad de intención: tipo + porqué; <code>add -p</code> para que el historial cuente pasos, no ruido.</li><li>Rebase lo tuyo no publicado; merge/squash al integrar; jamás reescribas historia ajena.</li><li>Conflictos: mecánica de 4 pasos; se previenen con ramas cortas y PRs pequeñas.</li><li>Reflog rescata tu trabajo local; revert deshace lo compartido; bisect (automatizado) encuentra al culpable.</li><li>GitHub Flow: main desplegable, PR pequeña, CI verde, squash, revert como primera respuesta a la rotura.</li></ul>
+<p>Con esto cierras el Módulo 1 entero (01-06): protocolo, redes, concurrencia, algoritmos, sistema y herramienta de equipo. Al entregar estos ejercicios corregimos, actualizo tu marcador y abrimos el <strong>Módulo 2 — Bases de datos</strong> con la <strong>Lección 07 — SQL avanzado</strong> sobre PostgreSQL.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/05-linux-terminal/"><span class="lesson-pager__dir">Anterior</span>Lección 05 — Linux y terminal</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/07-advanced-sql/"><span class="lesson-pager__dir">Siguiente</span>Lección 07 — SQL avanzado</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

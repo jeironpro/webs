@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 34 — Ejercicios: pruebas de integración · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 34: Pruebas de integración. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="34-integration-testing" data-doc="exercises">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/34-integration-testing/exercises/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/34-integration-testing/exercises/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Pruebas</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 34</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 7 · Pruebas</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 34 — Pruebas de integración</h1>
+      <p class="doc__lede">Bases de datos reales en contenedores: nada de SQLite fingiendo ser Postgres.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab" href="../../../lessons/34-integration-testing/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab is-active" href="../../../lessons/34-integration-testing/exercises/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab" href="../../../lessons/34-integration-testing/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-ejercicio-1-el-entorno-de-test" href="#ejercicio-1-el-entorno-de-test">Ejercicio 1 — El entorno de test</a></li><li><a id="toc-ejercicio-2-un-asiento-un-ganador" href="#ejercicio-2-un-asiento-un-ganador">Ejercicio 2 — Un asiento, un ganador</a></li><li><a id="toc-ejercicio-3-las-costuras-del-outbox-y-del-ledger" href="#ejercicio-3-las-costuras-del-outbox-y-del-ledger">Ejercicio 3 — Las costuras del outbox y del ledger</a></li><li><a id="toc-ejercicio-4-aislamiento" href="#ejercicio-4-aislamiento">Ejercicio 4 — Aislamiento</a></li><li><a id="toc-ejercicio-5-la-tabla-de-garantias" href="#ejercicio-5-la-tabla-de-garantias">Ejercicio 5 — La tabla de garantías</a></li><li><a id="toc-entrega" href="#entrega">Entrega</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p>Postgres real en contenedor. Sin <a href="../../../lessons/34-integration-testing/solutions/">solutions.md</a> hasta entregar.</p></blockquote>
+<h2 id="ejercicio-1-el-entorno-de-test">Ejercicio 1 — El entorno de test</h2>
+<ol><li>Levanta el <code>docker-compose.test.yml</code> (Postgres 16 en 5433 + Redis en 6380) y corre la suite de integración con <code>DATABASE_URL</code> apuntando ahí. Pega el comando completo (env var + pytest).</li><li>Miente a propósito: corre el test del índice parcial del outbox (25) contra SQLite (<code>override_settings</code> o BD de test SQLite). ¿Qué pasa y por qué? Documenta la mentira concretamente (¿el test pasa y miente, o falla honesto?).</li><li>Añade el check de versión al conftest: si la BD de test no es Postgres 16, <code>pytest.fail</code> al arrancar con mensaje claro (la 27: fail-fast).</li></ol>
+<h2 id="ejercicio-2-un-asiento-un-ganador">Ejercicio 2 — Un asiento, un ganador</h2>
+<ol><li>Implementa el test de concurrencia (ThreadPoolExecutor + <code>transaction=True</code>) con N=2, y luego N=10 threads sobre el MISMO asiento: exactamente 1 ganador, 9 <code>SeatUnavailable</code>.</li><li>Mide: ¿cuánto tarda el test con N=10? Anota el número como línea base (la 36 lo comparará bajo carga).</li><li>La variante con <code>nowait</code> (10): misma prueba con <code>select_for_update(nowait=True)</code> — los perdedores fallan INMEDIATAMENTE con LockNotAvailable. ¿Qué UX de checkout prefieres y por qué? (2 líneas: espera-block vs rechazo-reintento).</li></ol>
+<h2 id="ejercicio-3-las-costuras-del-outbox-y-del-ledger">Ejercicio 3 — Las costuras del outbox y del ledger</h2>
+<ol><li>El test de atomicidad del outbox con TX REAL: fuerza el fallo en la mitad de la transacción de <code>reservar()</code> (trigger/constraint que explote) y verifica cero eventos publicados. Sin mocks de transaction: la BD decide.</li><li>El test de la constraint del ledger (31): inserta duplicado <code>(org, mes)</code> y verifica <code>IntegrityError</code> — y que el código de <code>liquidar_mes</code> lo convierte en skip, no en crash (el <code>get_or_create</code>).</li><li>El test de la saga reanudable (32): crea saga PENDING con intent_id, &quot;mata&quot; el proceso (simula con excepción no capturada), reanuda, y verifica UN solo cargo en la pasarela fake con Idempotency-Key.</li></ol>
+<h2 id="ejercicio-4-aislamiento">Ejercicio 4 — Aislamiento</h2>
+<ol><li>Rompe el aislamiento a propósito: un test que escribe en Redis DB 0 (la del dev) y otro que depende de esa clave. Corre solo el segundo: ¿rojo? Corre la suite completa: ¿verde por orden? Documenta el pestilencia y arréglalo (prefijo + DB 15).</li><li>Corre la suite de integración con <code>pytest -p no:randomly</code> y luego con randomización (<code>pytest-randomly</code>): ¿algún test dependiente afloró? El test que solo pasa en orden: arréglalo o elícitalo.</li><li>La regla final del conftest: <code>autouse</code> fixture que verifica que NINGÚN test escribe en la BD de desarrollo (la URL debe contener <code>tf_test</code>). ¿Cómo lo implementarías con un guard en el fixture?</li></ol>
+<h2 id="ejercicio-5-la-tabla-de-garantias">Ejercicio 5 — La tabla de garantías</h2>
+<ol><li>Escribe la tabla de garantías (§5) para TU proyecto con el estado real: cada fila con su test (o &quot;falta&quot;). ¿Cuántas garantías vendidas al negocio no tienen póliza?</li><li>Implementa la que falta más crítica (elige: advisory lock, UniqueConstraint del ledger, o saga reanudable) y pégala.</li><li>Corre la suite completa y cronometra por capa: unitarias X s, integración Y s, e2e Z s. ¿Cumple el presupuesto (10s / 2min / 10min)? Si no: ¿qué test está en la capa equivocada?</li></ol>
+<hr class="prose__hr">
+<h2 id="entrega">Entrega</h2>
+<p>Pega el compose de test, el test N=10 con sus ms, el test de atomicidad del outbox y la tabla de garantías con huecos. Después: <strong>Lección 35 — Pruebas E2E y de contrato</strong>.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/33-unit-testing/"><span class="lesson-pager__dir">Anterior</span>Lección 33 — Pruebas unitarias bien hechas</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/35-e2e-contract-testing/"><span class="lesson-pager__dir">Siguiente</span>Lección 35 — Pruebas E2E y de contrato</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

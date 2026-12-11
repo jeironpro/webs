@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 25 — Solutions: service patterns · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 25: Service patterns. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="25-service-patterns" data-doc="solutions">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/25-service-patterns/solutions/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/25-service-patterns/solutions/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Architecture and maintainable code</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 25</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 5 · Architecture and maintainable code</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 25 — Service patterns</h1>
+      <p class="doc__lede">Repository, service, DTO, domain events and the outbox pattern.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab" href="../../../../en/lessons/25-service-patterns/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab" href="../../../../en/lessons/25-service-patterns/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab is-active" href="../../../../en/lessons/25-service-patterns/solutions/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-exercise-1-repository" href="#exercise-1-repository">Exercise 1 — Repository</a></li><li><a id="toc-exercise-2-outbox" href="#exercise-2-outbox">Exercise 2 — Outbox</a></li><li><a id="toc-exercise-3-dto" href="#exercise-3-dto">Exercise 3 — DTO</a></li><li><a id="toc-exercise-4-events" href="#exercise-4-events">Exercise 4 — Events</a></li><li><a id="toc-exercise-5-deduplication" href="#exercise-5-deduplication">Exercise 5 — Deduplication</a></li><li><a id="toc-professor-s-summary" href="#professor-s-summary">Professor&amp;#x27;s summary</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<h2 id="exercise-1-repository">Exercise 1 — Repository</h2>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">class</span> ReservationRepository(Protocol):
+    <span class="tok-kw">def</span> get(<span class="tok-kw">self</span>, ref: str) -&gt; Reservation: ...
+    <span class="tok-kw">def</span> save(<span class="tok-kw">self</span>, r: Reservation) -&gt; <span class="tok-kw">None</span>: ...
+    <span class="tok-kw">def</span> existe_reserva_activa(<span class="tok-kw">self</span>, event_id: int, user_id: int) -&gt; bool: ...
+
+<span class="tok-kw">class</span> InMemoryReservationRepository:
+    <span class="tok-kw">def</span> __init__(<span class="tok-kw">self</span>): <span class="tok-kw">self</span>._items: dict[str, Reservation] = {}
+    <span class="tok-kw">def</span> get(<span class="tok-kw">self</span>, ref): <span class="tok-kw">return</span> <span class="tok-kw">self</span>._items[ref]          <span class="tok-com"># KeyError if missing: same contract as the ORM&#x27;s .get()</span>
+    <span class="tok-kw">def</span> save(<span class="tok-kw">self</span>, r): <span class="tok-kw">self</span>._items[r.public_ref] = r
+    <span class="tok-kw">def</span> existe_reserva_activa(<span class="tok-kw">self</span>, event_id, user_id):
+        <span class="tok-kw">return</span> any(r.event_id == event_id <span class="tok-kw">and</span> r.user_id == user_id <span class="tok-kw">and</span> r.status == <span class="tok-str">&quot;ACTIVE&quot;</span>
+                   <span class="tok-kw">for</span> r <span class="tok-kw">in</span> <span class="tok-kw">self</span>._items.values())</code></pre></figure>
+<ol><li>For Venue/Seat: direct manager. A repository there is rewriting the ORM without gaining anything; the Reservation aggregate justifies its own because it concentrates the locked query, the invariants and the test fake.</li></ol>
+<h2 id="exercise-2-outbox">Exercise 2 — Outbox</h2>
+<p>Migration (excerpt):</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">class</span> OutboxEvent(models.Model):
+    aggregate_type = models.CharField(max_length=<span class="tok-num">50</span>)
+    aggregate_id = models.CharField(max_length=<span class="tok-num">64</span>)
+    event_type = models.CharField(max_length=<span class="tok-num">100</span>)
+    payload = models.JSONField()
+    created_at = models.DateTimeField(auto_now_add=<span class="tok-kw">True</span>)
+    publicado_at = models.DateTimeField(null=<span class="tok-kw">True</span>, blank=<span class="tok-kw">True</span>)
+
+    <span class="tok-kw">class</span> Meta:
+        indexes = [models.Index(
+            fields=[<span class="tok-str">&quot;created_at&quot;</span>],
+            condition=Q(publicado_at__isnull=<span class="tok-kw">True</span>),   <span class="tok-com"># partial index: pending only</span>
+            name=<span class="tok-str">&quot;outbox_pending_idx&quot;</span>,
+        )]</code></pre></figure>
+<p>Atomicity test: force the failure (seat already reserved) and verify <code>OutboxEvent.objects.count() == 0</code> after the <code>DomainError</code> — the rollback took the event with it: that is exactly the outbox&#x27;s point.</p>
+<p>Idempotent poller:</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">class</span> Command(BaseCommand):
+    <span class="tok-kw">def</span> handle(<span class="tok-kw">self</span>, *args, **opts):
+        <span class="tok-kw">while</span> <span class="tok-kw">True</span>:
+            <span class="tok-kw">with</span> transaction.atomic():
+                batch = list(OutboxEvent.objects.filter(publicado_at__isnull=<span class="tok-kw">True</span>).order_by(<span class="tok-str">&quot;id&quot;</span>)[:<span class="tok-num">50</span>])
+                <span class="tok-kw">if</span> <span class="tok-kw">not</span> batch:
+                    <span class="tok-kw">return</span>
+                <span class="tok-kw">for</span> ev <span class="tok-kw">in</span> batch:
+                    <span class="tok-kw">self</span>.publicar(ev)          <span class="tok-com"># broker/log; at-least-once</span>
+                    ev.publicado_at = timezone.now()
+                    ev.save(update_fields=[<span class="tok-str">&quot;publicado_at&quot;</span>])</code></pre></figure>
+<h2 id="exercise-3-dto">Exercise 3 — DTO</h2>
+<ol><li>The view:</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-dec">@api_view</span>([<span class="tok-str">&quot;GET&quot;</span>])
+<span class="tok-kw">def</span> reservation_detail(request, ref):
+    r = repos.reservas.get(ref)                    <span class="tok-com"># or servicio.leer(ref)</span>
+    <span class="tok-kw">return</span> Response(ReservationSummarySerializer(resumen(r)).data)</code></pre></figure>
+<ol><li>Serializing from Model: renaming <code>seat_refs</code> → <code>seats</code> touches the serializer and potentially every consumer of <code>model_to_dict</code>. With the DTO: it touches <code>resumen()</code> (one place) and the serializer that paints it. One translation point.</li><li><code>expires_in_seconds</code> is business rule (the reservation&#x27;s TTL, 10) — if it lives in the serializer, every client recomputes it and the CLI doesn&#x27;t have it. In the DTO with an injected Clock, the test pins it without freezegun.</li></ol>
+<h2 id="exercise-4-events">Exercise 4 — Events</h2>
+<p>Minimum events table (just-enough payload; the consumer makes no extra queries):</p>
+<div class="prose__table-wrap"><table><thead><tr><th scope="col">Event</th><th scope="col">Emitter</th><th scope="col">Consumer</th><th scope="col">Minimum payload</th></tr></thead><tbody><tr><td>ReservationConfirmed</td><td>reservar service</td><td>email, analytics</td><td>ref, user_id, event_id, seats, total, expires_at</td></tr><tr><td>ReservationExpired</td><td>expiration job (29)</td><td>email, release seats</td><td>ref, user_id</td></tr><tr><td>PaymentSucceeded</td><td>payments service</td><td>confirm reservation, receipt</td><td>intent_id, ref, amount</td></tr><tr><td>RefundIssued</td><td>refunds service</td><td>email, accounting</td><td>intent_id, ref, amount, reason</td></tr><tr><td>EventPublished</td><td>admin/organizer</td><td>push notifications</td><td>event_id, venue</td></tr><tr><td>PaymentFailed</td><td>payments service</td><td>&quot;try again&quot; email, metrics</td><td>intent_id, ref, reason</td></tr></tbody></table></div>
+<p>The classic minimum-payload mistake: the consumer &quot;only looks at the event_id and then queries&quot; — if the row changed (reservation expired and deleted), the email goes out with wrong data. Self-sufficient payload (idempotency + immutability of the fact).</p>
+<h2 id="exercise-5-deduplication">Exercise 5 — Deduplication</h2>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">def</span> consumir(ev: OutboxEvent):
+    key = f<span class="tok-str">&quot;event:{ev.id}&quot;</span>
+    <span class="tok-kw">if</span> <span class="tok-kw">not</span> cache.add(key, <span class="tok-str">&quot;1&quot;</span>, <span class="tok-num">60</span> * <span class="tok-num">60</span> * <span class="tok-num">24</span>):   <span class="tok-com"># SET NX: atomic</span>
+        <span class="tok-kw">return</span>                                   <span class="tok-com"># already processed: dedup</span>
+    <span class="tok-kw">self</span>.publicar(ev)</code></pre></figure>
+<p>Test: the &quot;publish&quot; fake is a list; process the same event twice and <code>len(published) == 1</code>. Deduplication lives in the CONSUMER because the poller only guarantees at-least-once from the outbox to the queue; the final effect (email sent, 17&#x27;s signed webhook) is what needs effective exactly-once, and only the effect&#x27;s owner knows its state. The poller may dedupe as an optimization, not as a guarantee.</p>
+<hr class="prose__hr">
+<h2 id="professor-s-summary">Professor&#x27;s summary</h2>
+<ul><li>Repository for aggregates with logic; direct manager for trivial CRUD. A layer duplicating the ORM without domain is noise.</li><li>Outbox = reliable events with a table and a poller; at-least-once + dedup in the consumer. The alternative (distributed transactions) doesn&#x27;t exist in your stack.</li><li>DTO outwards when the consumer isn&#x27;t the HTTP view or the shape differs from the model; Model inside.</li></ul>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/24-solid-dependency-injection/"><span class="lesson-pager__dir">Previous</span>Lesson 24 — SOLID and dependency injection</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/26-centralized-error-handling/"><span class="lesson-pager__dir">Next</span>Lesson 26 — Centralized error handling</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

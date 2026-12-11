@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 16 — gRPC, GraphQL, WebSockets and SSE · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 16: gRPC, GraphQL, WebSockets and SSE. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="16-grpc-graphql-websockets" data-doc="lesson">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/16-grpc-graphql-websockets/lesson/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/16-grpc-graphql-websockets/lesson/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">API design</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 16</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 3 · API design</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 16 — gRPC, GraphQL, WebSockets and SSE</h1>
+      <p class="doc__lede">When REST isn&#x27;t enough and what each alternative costs you.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab is-active" href="../../../../en/lessons/16-grpc-graphql-websockets/lesson/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab" href="../../../../en/lessons/16-grpc-graphql-websockets/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab" href="../../../../en/lessons/16-grpc-graphql-websockets/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-objectives" href="#objectives">Objectives</a></li><li><a id="toc-1-the-protocol-map" href="#1-the-protocol-map">1. The protocol map</a></li><li><a id="toc-2-the-ticketflow-case-live-availability" href="#2-the-ticketflow-case-live-availability">2. The TicketFlow case: live availability</a></li><li><a id="toc-3-sse-with-django-asgi-the-code-that-opens-the-door" href="#3-sse-with-django-asgi-the-code-that-opens-the-door">3. SSE with Django ASGI (the code that opens the door)</a></li><li><a id="toc-4-when-none-of-this-is-worth-it" href="#4-when-none-of-this-is-worth-it">4. When none of this is worth it</a></li><li><a id="toc-self-assessment" href="#self-assessment">Self-assessment</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p><strong>Stack:</strong> DRF + ASGI · <strong>Project:</strong> TicketFlow <strong>Status:</strong> Published <strong>Prerequisite:</strong> <a href="../../../../en/lessons/15-validation-openapi/lesson/">Lesson 15 — Validation and OpenAPI</a></p></blockquote>
+<hr class="prose__hr">
+<h2 id="objectives">Objectives</h2>
+<ol><li>Compare REST/gRPC/GraphQL with the judgement of who consumes what (and each one&#x27;s cost).</li><li>Choose between WebSockets and SSE for TicketFlow&#x27;s live availability.</li><li>Implement an SSE endpoint with Django ASGI and understand its concurrency implication (Lesson 03 returns).</li></ol>
+<hr class="prose__hr">
+<h2 id="1-the-protocol-map">1. The protocol map</h2>
+<div class="prose__table-wrap"><table><thead><tr><th scope="col"></th><th scope="col">REST/JSON</th><th scope="col">gRPC</th><th scope="col">GraphQL</th><th scope="col">WS/SSE</th></tr></thead><tbody><tr><td>Model</td><td>resources</td><td>typed RPC</td><td>queryable graph</td><td>server push</td></tr><tr><td>Contract</td><td>OpenAPI</td><td>.proto (binary)</td><td>schema SDL</td><td>event</td></tr><tr><td>Typical client</td><td>everyone</td><td>micro↔micro</td><td>rich frontend</td><td>real time</td></tr><tr><td>HTTP cache</td><td>yes (12)</td><td>no (HTTP/2 but binary bodies)</td><td>partial (POST)</td><td>no</td></tr><tr><td>Learning curve</td><td>low</td><td>medium (tooling)</td><td>medium-high (N+1, perms)</td><td>medium</td></tr></tbody></table></div>
+<p>Choice criterion: <strong>REST for the public API</strong> (a universe of clients, caching, curl debugging); <strong>gRPC internal</strong> (your own services: strict binary contracts, streaming, performance — when there are real microservices, Lesson 53); <strong>GraphQL only</strong> if the frontend needs to combine many resources with varying shapes and the team pays its complexity (N+1 in resolvers, per-field permissions); <strong>WS/SSE</strong> to push events.</p>
+<p>GraphQL&#x27;s trap: &quot;one single endpoint&quot; sounds like freedom and is moving the N+1 to the server (dataloader mandatory) and access control to every field (21). It&#x27;s not bad: it is a continuous cost, not a sprint.</p>
+<h2 id="2-the-ticketflow-case-live-availability">2. The TicketFlow case: live availability</h2>
+<p>The buyer stares at the seat map; seats sell under their feet. Options:</p>
+<ol><li><strong>Polling</strong>: <code>GET /availability</code> every 3s — simple, HTTP-cacheable (12), but 1000 users watching = 333 rps of identical queries (bearable with the Redis cache).</li><li><strong>SSE (Server-Sent Events)</strong>: the server pushes &quot;seat sold&quot; over a one-way HTTP stream — one open connection per user, push at the moment. Native browser reconnect (EventSource), plain text, proxy-friendly.</li><li><strong>WebSocket</strong>: a bidirectional channel — if the user also emits (support chat, auctions), yes; for &quot;the server notifies&quot;, it&#x27;s overkill.</li></ol>
+<p>TicketFlow&#x27;s decision: <strong>SSE for availability</strong> (one-way, simple, HTTP/2 friendly) + cached polling as fallback. WebSocket only if real bidirectionality appears (auctions).</p>
+<h2 id="3-sse-with-django-asgi-the-code-that-opens-the-door">3. SSE with Django ASGI (the code that opens the door)</h2>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-com"># events/sse.py (consumer on ASGI — Django with Uvicorn, Lesson 03)</span>
+<span class="tok-kw">async</span> <span class="tok-kw">def</span> availability_stream(request, event_uuid):
+    event = <span class="tok-kw">await</span> get_event(event_uuid)              <span class="tok-com"># sync_to_async</span>
+    channel = f<span class="tok-str">&quot;avail:{event.id}&quot;</span>
+    pubsub = redis_client.pubsub()
+    <span class="tok-kw">await</span> pubsub.subscribe(channel)
+    <span class="tok-kw">async</span> <span class="tok-kw">for</span> message <span class="tok-kw">in</span> pubsub.listen():
+        <span class="tok-kw">if</span> message[<span class="tok-str">&quot;type&quot;</span>] == <span class="tok-str">&quot;message&quot;</span>:
+            <span class="tok-kw">yield</span> {<span class="tok-str">&quot;event&quot;</span>: <span class="tok-str">&quot;availability&quot;</span>, <span class="tok-str">&quot;data&quot;</span>: message[<span class="tok-str">&quot;data&quot;</span>]}</code></pre></figure>
+<p>Costs you must manage: every stream is <strong>one open connection</strong> (1000 users = 1000 connections — Uvicorn/ASGI handles them because it&#x27;s I/O, Lesson 03); <strong>keepalive</strong> every ~15s to cross proxies (Nginx: <code>proxy_buffering off</code> on the SSE route); <strong>events and reconnection</strong> with <code>Last-Event-ID</code> so sales aren&#x27;t lost between reconnects; and the <strong>pub/sub</strong> (Redis publish from the service confirming the reservation → every stream of that event receives the push).</p>
+<h2 id="4-when-none-of-this-is-worth-it">4. When none of this is worth it</h2>
+<p>If availability changes 10 times per hour and the map refreshes on entry, cached polling is enough and costs zero new infrastructure. Every push technology adds: persistent connections (memory/LB limits), reconnects (duplicates), and a new failure mode. Push is justified when the <strong>business</strong> demands the instant (auctions, re-sell ticket markets, collaboration), not because &quot;real-time is nice to have&quot;.</p>
+<hr class="prose__hr">
+<h2 id="self-assessment">Self-assessment</h2>
+<ol><li>Why does REST remain the choice for a public API even though gRPC is &quot;faster&quot;?</li><li>What does GraphQL add as a continuous cost, and which case justifies it?</li><li>SSE vs WebSocket for availability: what decides the choice? When does WS win?</li><li>Why does SSE need <code>proxy_buffering off</code> on Nginx and keepalive? What happens without them?</li><li>1000 open SSE streams: which resource runs out first and how do you size for it (connect with 03/05)?</li></ol>
+<p>Continue with the <a href="../../../../en/lessons/16-grpc-graphql-websockets/exercises/">exercises</a>. The <a href="../../../../en/lessons/16-grpc-graphql-websockets/solutions/">solutions</a> only after trying it yourself.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/15-validation-openapi/"><span class="lesson-pager__dir">Previous</span>Lesson 15 — Validation and contracts with OpenAPI</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/17-webhooks/"><span class="lesson-pager__dir">Next</span>Lesson 17 — Webhooks and third-party APIs</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

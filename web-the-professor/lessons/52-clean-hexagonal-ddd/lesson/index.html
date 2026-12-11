@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 52 — Clean/Hexagonal y DDD aplicados · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 52: Clean/Hexagonal y DDD aplicados. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="52-clean-hexagonal-ddd" data-doc="lesson">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/52-clean-hexagonal-ddd/lesson/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/52-clean-hexagonal-ddd/lesson/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Nivel empresarial (integración)</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 52</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 12 · Nivel empresarial (integración)</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 52 — Clean/Hexagonal y DDD aplicados</h1>
+      <p class="doc__lede">El dominio de TicketFlow en el centro y la infraestructura en el borde.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab is-active" href="../../../lessons/52-clean-hexagonal-ddd/lesson/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab" href="../../../lessons/52-clean-hexagonal-ddd/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab" href="../../../lessons/52-clean-hexagonal-ddd/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-objetivos" href="#objetivos">Objetivos</a></li><li><a id="toc-1-hexagonal-lo-que-ya-tienes-y-el-nombre" href="#1-hexagonal-lo-que-ya-tienes-y-el-nombre">1. Hexagonal: lo que ya tienes (y el nombre)</a></li><li><a id="toc-2-value-objects-el-dinero-y-las-referencias-que-ya-querias" href="#2-value-objects-el-dinero-y-las-referencias-que-ya-querias">2. Value objects: el dinero y las referencias que ya querías</a></li><li><a id="toc-3-el-agregado-y-el-mapeo-la-extraccion-honesta" href="#3-el-agregado-y-el-mapeo-la-extraccion-honesta">3. El agregado y el mapeo: la extracción honesta</a></li><li><a id="toc-4-la-decision-ddd-completo-para-ticketflow" href="#4-la-decision-ddd-completo-para-ticketflow">4. La decisión: ¿DDD completo para TicketFlow?</a></li><li><a id="toc-5-el-lenguaje-ubicuo-la-habilidad-que-no-es-codigo" href="#5-el-lenguaje-ubicuo-la-habilidad-que-no-es-codigo">5. El lenguaje ubicuo: la habilidad que no es código</a></li><li><a id="toc-autoevaluacion" href="#autoevaluacion">Autoevaluación</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p><strong>Stack:</strong> Django/DRF · <strong>Proyecto:</strong> TicketFlow <strong>Estado:</strong> Publicada — apertura del módulo de nivel empresarial <strong>Prerrequisito:</strong> <a href="../../../lessons/51-understanding-the-business/lesson/">Lección 51 — Entender el negocio</a></p></blockquote>
+<hr class="prose__hr">
+<h2 id="objetivos">Objetivos</h2>
+<ol><li>Reconocer lo que el curso YA construyó: las capas de la 24/25 son hexagonal con otro nombre — y nombrar los conceptos DDD que faltan.</li><li>Extraer el dominio de TicketFlow a objetos de dominio puros (entidades, value objects, agregados) y ver el costo real de hacerlo.</li><li>Decidir cuándo DDD completo paga y cuándo es el sobre-diseño que el 51 identifica.</li></ol>
+<hr class="prose__hr">
+<h2 id="1-hexagonal-lo-que-ya-tienes-y-el-nombre">1. Hexagonal: lo que ya tienes (y el nombre)</h2>
+<p>La arquitectura hexagonal (puertos y adaptadores): el dominio en el centro, los detalles (HTTP, BD, Redis, pasarela) en el borde, las flechas de dependencia SOLO hacia adentro. La auditoría del curso: el dominio de TicketFlow ya está en <code>services/</code> (24) con los Protocols (<code>Clock</code>, <code>PaymentGateway</code>, <code>ReservationRepository</code> — los PUERTOS), las implementaciones en el borde (<code>ORMReservationRepository</code>, <code>SimulatedGateway</code> — los ADAPTADORES), los DTOs hacia fuera (25), el outbox como puerto de eventos (25). <strong>Ya es hexagonal</strong>: lo que faltaba era el nombre y una cosa: el dominio aún manipula Models de Django (<code>Reservation.objects</code> dentro del servicio). La lección de hoy cierra ese último hueco — CON la decisión de si vale (§4).</p>
+<figure class="prose__code"><pre><code>        ┌──────────────────────────────────────┐
+        │  Django (HTTP) · Celery · CLI        │  ← adaptadores de entrada
+        │  ┌────────────────────────────────┐  │
+        │  │  APLICACIÓN: casos de uso      │  │
+        │  │  ┌──────────────────────────┐  │  │
+        │  │  │ DOMINIO: Reservation,    │  │  │
+        │  │  │ Money, Checkout — puro   │  │  │
+        │  │  └──────────────────────────┘  │  │
+        │  │  Puertos: Repos, Clock, GW     │  │
+        │  └────────────────────────────────┘  │
+        │  Postgres · Redis · Pasarela         │  ← adaptadores de salida
+        └──────────────────────────────────────┘</code></pre></figure>
+<h2 id="2-value-objects-el-dinero-y-las-referencias-que-ya-querias">2. Value objects: el dinero y las referencias que ya querías</h2>
+<p>El value object (VO): sin identidad, inmutable, definido por su valor, con las invariantes en el constructor — el <code>Money</code> de la 08 ya era uno (por eso el 37 lo cazó en el perfilado: era el objeto más caliente). Los que faltan:</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-com"># domain/values.py — puro, cero Django</span>
+<span class="tok-dec">@dataclass</span>(frozen=<span class="tok-kw">True</span>)
+<span class="tok-kw">class</span> Money:
+    amount: Decimal
+    currency: str = <span class="tok-str">&quot;EUR&quot;</span>
+
+    <span class="tok-kw">def</span> __post_init__(<span class="tok-kw">self</span>):
+        <span class="tok-kw">if</span> <span class="tok-kw">self</span>.amount &lt; <span class="tok-num">0</span>:
+            <span class="tok-kw">raise</span> ValueError(<span class="tok-str">&quot;Money no admite negativos&quot;</span>)     <span class="tok-com"># la invariante viva</span>
+        <span class="tok-kw">if</span> len(<span class="tok-kw">self</span>.currency) != <span class="tok-num">3</span>:
+            <span class="tok-kw">raise</span> ValueError(<span class="tok-str">&quot;moneda ISO-4217&quot;</span>)
+
+    <span class="tok-kw">def</span> add(<span class="tok-kw">self</span>, other: <span class="tok-str">&quot;Money&quot;</span>) -&gt; <span class="tok-str">&quot;Money&quot;</span>:
+        <span class="tok-kw">if</span> other.currency != <span class="tok-kw">self</span>.currency:
+            <span class="tok-kw">raise</span> ValueError(<span class="tok-str">&quot;monedas distintas&quot;</span>)
+        <span class="tok-kw">return</span> Money(<span class="tok-kw">self</span>.amount + other.amount, <span class="tok-kw">self</span>.currency)
+
+<span class="tok-dec">@dataclass</span>(frozen=<span class="tok-kw">True</span>)
+<span class="tok-kw">class</span> SeatRef:
+    value: str
+    <span class="tok-kw">def</span> __post_init__(<span class="tok-kw">self</span>):
+        <span class="tok-kw">if</span> <span class="tok-kw">not</span> re.fullmatch(r<span class="tok-str">&quot;[A-Z]\d{1,3}&quot;</span>, <span class="tok-kw">self</span>.value):
+            <span class="tok-kw">raise</span> ValueError(f<span class="tok-str">&quot;asiento inválido: {self.value}&quot;</span>)   <span class="tok-com"># A12 sí, &quot;a-12?&quot; no</span></code></pre></figure>
+<p>El valor del VO: la invariante SE EJECUTA donde nace el dato (no en 12 sitios con <code>if</code>), el tipo documenta el dominio (<code>def total(self) -&gt; Money</code> vs <code>-&gt; Decimal</code>), y el test de la 33 los prueba sin Django. El costo: la conversión en el borde (el Model guarda <code>Decimal</code>, el dominio recibe <code>Money</code> — los mappers del §3).</p>
+<h2 id="3-el-agregado-y-el-mapeo-la-extraccion-honesta">3. El agregado y el mapeo: la extracción honesta</h2>
+<p>El agregado DDD: el clúster de objetos que se persisten como unidad con sus invariantes — <code>Reservation</code> (+ sus <code>Seat</code>s, su <code>Money</code>) es el agregado que la 25 ya aisló con repositorio. La extracción completa al dominio puro:</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-com"># domain/reservation.py — SIN Django</span>
+<span class="tok-kw">class</span> Reservation:
+    <span class="tok-kw">def</span> __init__(<span class="tok-kw">self</span>, ref: str, event_id: str, seats: list[SeatRef], money: Money, status: str):
+        ...
+    <span class="tok-kw">def</span> confirmar(<span class="tok-kw">self</span>) -&gt; <span class="tok-kw">None</span>:
+        <span class="tok-kw">if</span> <span class="tok-kw">self</span>.status != <span class="tok-str">&quot;PENDING&quot;</span>:
+            <span class="tok-kw">raise</span> DomainError(f<span class="tok-str">&quot;transición inválida {self.status} → CONFIRMED&quot;</span>)   <span class="tok-com"># la máquina de estados (00b)</span>
+        <span class="tok-kw">self</span>.status = <span class="tok-str">&quot;CONFIRMED&quot;</span>
+
+    <span class="tok-kw">def</span> expira_en(<span class="tok-kw">self</span>, clock: Clock, ttl: timedelta) -&gt; bool:
+        <span class="tok-kw">return</span> clock.now() &gt; <span class="tok-kw">self</span>.expires_at</code></pre></figure>
+<p>Y el mapper en el adaptador (el único que sabe Django):</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-com"># adapters/mappers.py</span>
+<span class="tok-kw">def</span> to_domain(row: ReservationModel) -&gt; Reservation:
+    <span class="tok-kw">return</span> Reservation(row.public_ref, row.event_id, [SeatRef(s) <span class="tok-kw">for</span> s <span class="tok-kw">in</span> row.seat_refs],
+                       Money(row.total_amount), row.status)
+
+<span class="tok-kw">def</span> to_persistence(r: Reservation) -&gt; dict:
+    <span class="tok-kw">return</span> {<span class="tok-str">&quot;public_ref&quot;</span>: r.ref, <span class="tok-str">&quot;seat_refs&quot;</span>: [s.value <span class="tok-kw">for</span> s <span class="tok-kw">in</span> r.seats], <span class="tok-str">&quot;status&quot;</span>: r.status, ...}</code></pre></figure>
+<p>El costo REAL medido: el servicio <code>reservar()</code> del 25 pasa de manipular el Model (el lock, el <code>select_for_update</code>, el save directo) a: obtener el estado (mapper), operar el dominio, escribir (mapper) — 2 mappers + el refactoreo de la máquina de estados. El beneficio: el dominio se testea en milisegundos SIN BD (la 33 lo pedía a gritos), las invariantes viven en UNA clase, y el transporte (Postgres→otro) es un mapper nuevo. El costo oculto: el lazy-loading desaparece (el agregado se carga COMPLETO: el diseño del repo del 25 debe cargar los seats con prefetch — el agregado grande es lento por diseño).</p>
+<h2 id="4-la-decision-ddd-completo-para-ticketflow">4. La decisión: ¿DDD completo para TicketFlow?</h2>
+<p>La matriz honesta del 51 (valor/esfuerzo/riesgo): DDD completo (dominio puro + mappers + repositorios para TODOS los modelos): esfuerzo ~3 semanas, beneficio: dominio testeable puro y fronteras explícitas. El dominio de TicketFlow: 6-8 entidades, 3 agregados con lógica real, 1 lenguaje de negocio estable — el cálculo del 51: <strong>partial</strong>: VOs (Money, SeatRef) + el agregado Reservation extraído + los puertos de la 24; el CRUD trivial (Venue, la config del 27) sigue con el ORM directo. La regla de decisión (el ADR del 48): &quot;DDD parcial: los VOs y los agregados con invariantes viven en dominio puro; el CRUD y las lecturas viven en Django. Se revisa cuando el segundo servicio (53) o la complejidad de las reglas lo exijan&quot;. El DDD completo para UNA app Django CRUD es el sobre-diseño que el mapa del 51 marca.</p>
+<h2 id="5-el-lenguaje-ubicuo-la-habilidad-que-no-es-codigo">5. El lenguaje ubicuo: la habilidad que no es código</h2>
+<p>El concepto DDD más valioso no es técnico: el <strong>lenguaje ubicuo</strong> — las palabras del negocio son las del código: el negocio dice &quot;reserva&quot;, &quot;expira&quot;, &quot;se confirma&quot;, &quot;tarjeta regalo&quot; — y el código se llama <code>reservar()</code>, <code>expirar()</code>, <code>confirmar()</code>, <code>GiftCard</code> (no <code>AppointmentModel</code>, no <code>GiftCardData</code>). La auditoría del curso: el lenguaje del 00b (la máquina de estados: PENDING/CONFIRMED/EXPIRED) ES el lenguaje del negocio; el Anti-corruption layer (ACL) es el traductor del borde: el payload de la pasarela (<code>charge_status: &quot;settled&quot;</code>) se traduce a <code>PaymentSucceeded</code> en UN lugar (el adaptador del 17) — el vocabulario ajeno no contamina el dominio. El beneficio medible: la conversación con el negocio (51) usa las MISMAS palabras que el código: el bug se reporta con el lenguaje del dominio y el traceback se lee en el mismo idioma.</p>
+<hr class="prose__hr">
+<h2 id="autoevaluacion">Autoevaluación</h2>
+<ol><li>¿Qué partes de la 24/25 ya eran hexagonal y cuál era el hueco que quedaba (el Model dentro del servicio)?</li><li>¿Qué garantiza un value object y qué dos invariantes ejecuta el <code>Money</code> del curso? ¿Dónde vive la invariante?</li><li>¿Qué es un agregado y qué costo oculto tiene el agregado grande (el lazy-loading)? ¿Qué exige del repositorio?</li><li>¿Qué decide &quot;DDD parcial&quot; para TicketFlow y cuál sería el trigger del DDD completo (el ADR)?</li><li>¿Qué es el lenguaje ubicuo y dónde se vio el Anti-corruption layer del curso (el payload de la pasarela)?</li></ol>
+<p>Continúa con los <a href="../../../lessons/52-clean-hexagonal-ddd/exercises/">ejercicios</a>. Las <a href="../../../lessons/52-clean-hexagonal-ddd/solutions/">solutions.md</a> solo tras intentarlo.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/51-understanding-the-business/"><span class="lesson-pager__dir">Anterior</span>Lección 51 — Entender el negocio</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/53-modular-monolith-microservices/"><span class="lesson-pager__dir">Siguiente</span>Lección 53 — Monolito modular frente a microservicios</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

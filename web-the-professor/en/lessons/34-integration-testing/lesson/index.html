@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 34 — Integration testing · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 34: Integration testing. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="34-integration-testing" data-doc="lesson">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/34-integration-testing/lesson/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/34-integration-testing/lesson/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Testing</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 34</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 7 · Testing</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 34 — Integration testing</h1>
+      <p class="doc__lede">Real databases in containers: no SQLite pretending to be Postgres.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab is-active" href="../../../../en/lessons/34-integration-testing/lesson/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab" href="../../../../en/lessons/34-integration-testing/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab" href="../../../../en/lessons/34-integration-testing/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-objectives" href="#objectives">Objectives</a></li><li><a id="toc-1-why-real-postgres-and-not-sqlite" href="#1-why-real-postgres-and-not-sqlite">1. Why real Postgres (and not SQLite)</a></li><li><a id="toc-2-what-gets-tested-here-and-what-doesn-t" href="#2-what-gets-tested-here-and-what-doesn-t">2. What gets tested here (and what doesn&amp;#x27;t)</a></li><li><a id="toc-3-isolation-every-test-its-own-world" href="#3-isolation-every-test-its-own-world">3. Isolation: every test its own world</a></li><li><a id="toc-4-the-practical-unit-integration-boundary" href="#4-the-practical-unit-integration-boundary">4. The practical unit/integration boundary</a></li><li><a id="toc-5-ticketflow-s-integration-list" href="#5-ticketflow-s-integration-list">5. TicketFlow&amp;#x27;s integration list</a></li><li><a id="toc-self-assessment" href="#self-assessment">Self-assessment</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p><strong>Stack:</strong> Django/DRF · <strong>Project:</strong> TicketFlow <strong>Status:</strong> Published — real Postgres, no SQLite pretending <strong>Prerequisite:</strong> <a href="../../../../en/lessons/33-unit-testing/lesson/">Lesson 33 — Unit testing done well</a></p></blockquote>
+<hr class="prose__hr">
+<h2 id="objectives">Objectives</h2>
+<ol><li>Set up real Postgres/Redis for tests with containers and test what unit tests can&#x27;t: transactions, locks, constraints and the outbox.</li><li>Isolate tests from each other (transactions, truncation) with no step ordering and no shared state.</li><li>Know when integration and when unit: the practical boundary that keeps the suite fast AND honest.</li></ol>
+<hr class="prose__hr">
+<h2 id="1-why-real-postgres-and-not-sqlite">1. Why real Postgres (and not SQLite)</h2>
+<p><code>manage.py test</code>&#x27;s SQLite lies about everything this part of the course built: <code>select_for_update</code> is a no-op on SQLite (the heart of 10!); partial indexes (<code>condition=Q(...)</code>, 25) don&#x27;t exist; the JSONField types are TEXT with parsed JSON (no <code>@&gt;</code> operators nor GIN, 12); the <code>UniqueConstraint(condition=...)</code> constraints are ignored. A suite green on SQLite and red on Postgres is staging&#x27;s surprise (47). The project&#x27;s rule: <strong>integration = the same engine, same major version</strong> (Postgres 16 in prod, 16 in test). The minor version may vary; the major, never.</p>
+<figure class="prose__code"><span class="prose__code-lang">yaml</span><pre><code># docker-compose.test.yml
+services:
+  db:
+    image: postgres:16-alpine
+    environment: {POSTGRES_USER: tf, POSTGRES_PASSWORD: tf, POSTGRES_DB: tf_test}
+    tmpfs: [/var/lib/postgresql/data]     # in RAM: tests wipe and create without disk I/O
+    ports: [&quot;5433:5432&quot;]
+  redis:
+    image: redis:7-alpine
+    ports: [&quot;6380:6379&quot;]</code></pre></figure>
+<p><code>tmpfs</code> for the test DB: the disk is not the suite&#x27;s bottleneck. The shifted port (5433) avoids stepping on your dev Postgres.</p>
+<h2 id="2-what-gets-tested-here-and-what-doesn-t">2. What gets tested here (and what doesn&#x27;t)</h2>
+<p>Integration tests the seams with real infrastructure: 10&#x27;s transaction with lock (two concurrent transactions, one waits), the outbox&#x27;s partial index and constraint (25), the advisory lock (31), JSONB with GIN (12), select_related/prefetch on real queries (09), the resumable saga (32). It does NOT test: pure logic (that&#x27;s unit, 33), nor the full HTTP flow (E2E, 35), nor performance (36). This layer&#x27;s signature test:</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-dec">@pytest.mark.django_db</span>(transaction=<span class="tok-kw">True</span>)     <span class="tok-com"># transaction=True: real TXs (not TestCase&#x27;s wrapper)</span>
+<span class="tok-kw">def</span> test_dos_reservas_concurrentes_un_ganador(evento, asientos, dos_conexiones):
+    <span class="tok-kw">with</span> ThreadPoolExecutor(max_workers=<span class="tok-num">2</span>) <span class="tok-kw">as</span> pool:
+        f1 = pool.submit(reservar, u1, evento, [<span class="tok-str">&quot;A1&quot;</span>], clock=clock_fijo)
+        f2 = pool.submit(reservar, u2, evento, [<span class="tok-str">&quot;A1&quot;</span>], clock=clock_fijo)
+    resultados = [f.result() <span class="tok-kw">for</span> f <span class="tok-kw">in</span> (f1, f2)]
+    exitosos = [r <span class="tok-kw">for</span> r <span class="tok-kw">in</span> resultados <span class="tok-kw">if</span> <span class="tok-kw">not</span> isinstance(r, Exception)]
+    <span class="tok-kw">assert</span> len(exitosos) == <span class="tok-num">1</span>                 <span class="tok-com"># the lock decides; the other: SeatUnavailable</span></code></pre></figure>
+<p>This test is IMPOSSIBLE on SQLite and on <code>TestCase</code> (which wraps everything in a TX): it needs <code>transaction=True</code> and real connections. It is the test validating TicketFlow&#x27;s entire inventory guarantee: one seat, one winner.</p>
+<h2 id="3-isolation-every-test-its-own-world">3. Isolation: every test its own world</h2>
+<p>The isolation hierarchy in pytest-django: <code>@pytest.mark.django_db</code> (a transaction per test, rollback at the end — fast, covers 90%), <code>transaction=True</code> (real TXs inside, truncation at the end — for the above), and <code>django_db_blocker</code> for the rare ones that create the DB. Rules: no test writes outside its fixture; migrations run ONCE per session (<code>--create-db</code> controls it); and test files/Redis carry a prefix (<code>test:cache:{...}</code> — the tests&#x27; Redis uses DB 15, NEVER the dev one).</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-com"># integration conftest.py</span>
+<span class="tok-dec">@pytest.fixture</span>(scope=<span class="tok-str">&quot;session&quot;</span>)
+<span class="tok-kw">def</span> db_url():
+    <span class="tok-kw">return</span> os.environ[<span class="tok-str">&quot;DATABASE_URL&quot;</span>]         <span class="tok-com"># from the test compose: 27 applies here too</span>
+
+<span class="tok-dec">@pytest.fixture</span>(autouse=<span class="tok-kw">True</span>)
+<span class="tok-kw">def</span> _redis_test_db(settings):
+    settings.CACHES[<span class="tok-str">&quot;default&quot;</span>][<span class="tok-str">&quot;LOCATION&quot;</span>] = <span class="tok-str">&quot;redis://localhost:6380/15&quot;</span></code></pre></figure>
+<p>Execution order does NOT exist as a concept: every test raises its world (baker/fixtures) and tears it down with rollback. If a test &quot;only works when it runs after another&quot;, that is a test bug, not an optimization.</p>
+<h2 id="4-the-practical-unit-integration-boundary">4. The practical unit/integration boundary</h2>
+<p>The assignment criterion: <strong>is the thing under test the infrastructure interaction itself?</strong> (locks, constraints, SQL: integration). Or is it logic with infrastructure as a side detail? (unit with fakes). The <code>reservar()</code> service yields TWO tests: the unit one (fakes: rules and state machine, 3 ms) and the integration one (real Postgres: lock and outbox, 150 ms). That is not duplication: they test DIFFERENT contracts — &quot;the rule works&quot; and &quot;the rule survives real concurrency&quot;. The whole suite: units &lt;10 s on every save; integration &lt;2 min on every push; E2E &lt;10 min on PR (35).</p>
+<p>The classic assignment mistake: EVERYTHING to integration &quot;because it&#x27;s more real&quot; (a 30-min suite nobody runs, the feedback loop dies) or EVERYTHING to unit with mocks (green in test, red in prod: nothing tested the locks). The project&#x27;s balance: 70/25/5 (unit/integration/e2e) with integrations concentrated on the guarantees that sell the product (concurrency, money, outbox).</p>
+<h2 id="5-ticketflow-s-integration-list">5. TicketFlow&#x27;s integration list</h2>
+<div class="prose__table-wrap"><table><thead><tr><th scope="col">Guarantee</th><th scope="col">Signature test</th><th scope="col">Why not unit</th></tr></thead><tbody><tr><td>One seat, one winner</td><td>2 threads + real TXs</td><td>the lock is the infrastructure</td></tr><tr><td>Outbox after commit</td><td>forced rollback → 0 events</td><td>atomicity belongs to the engine</td></tr><tr><td>UniqueConstraint (org, month)</td><td>duplicate insert → IntegrityError</td><td>the constraint belongs to the engine</td></tr><tr><td>Resumable saga</td><td>process &quot;dies&quot; halfway, resumes</td><td>state in DB, not in memory</td></tr><tr><td>Advisory run lock</td><td>2 processes, 1 gets in</td><td>pg_locks is infra</td></tr><tr><td>Dashboard query with GIN</td><td>10k dataset, EXPLAIN without seq scan</td><td>the index belongs to the engine</td></tr></tbody></table></div>
+<p>This table is the layer&#x27;s contract: each row is a guarantee the business buys (09-10-25-31-32 built them) and the integration test is its policy. When something breaks in production (47), first reflex: which row of this table failed? And add the test that would have caught it.</p>
+<hr class="prose__hr">
+<h2 id="self-assessment">Self-assessment</h2>
+<ol><li>Which four things does SQLite lie about regarding what lessons 10-25 built, and what would the staging consequence be?</li><li><code>@pytest.mark.django_db</code> vs <code>transaction=True</code>: what does each wrap, and when is the second mandatory?</li><li>Why is the &quot;one seat, one winner&quot; test not a duplication of <code>reservar()</code>&#x27;s unit test?</li><li>The unit/integration assignment criterion in one sentence, and the mistake of both extremes (all-integration / all-mocked).</li><li>How does §5&#x27;s guarantees table relate to a postmortem (47)?</li></ol>
+<p>Continue with the <a href="../../../../en/lessons/34-integration-testing/exercises/">exercises</a>. The <a href="../../../../en/lessons/34-integration-testing/solutions/">solutions</a> only after trying it yourself.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/33-unit-testing/"><span class="lesson-pager__dir">Previous</span>Lesson 33 — Unit testing done well</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/35-e2e-contract-testing/"><span class="lesson-pager__dir">Next</span>Lesson 35 — E2E and contract testing</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

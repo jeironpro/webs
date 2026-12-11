@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 28 — Refactoring without breaking anything · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 28: Refactoring without breaking anything. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="28-refactoring-with-tests" data-doc="lesson">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/28-refactoring-with-tests/lesson/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/28-refactoring-with-tests/lesson/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Architecture and maintainable code</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 28</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 5 · Architecture and maintainable code</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 28 — Refactoring without breaking anything</h1>
+      <p class="doc__lede">Test-backed refactoring: changing the inside without moving the contract.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab is-active" href="../../../../en/lessons/28-refactoring-with-tests/lesson/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab" href="../../../../en/lessons/28-refactoring-with-tests/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab" href="../../../../en/lessons/28-refactoring-with-tests/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-objectives" href="#objectives">Objectives</a></li><li><a id="toc-1-what-is-and-what-is-not-refactoring" href="#1-what-is-and-what-is-not-refactoring">1. What is and what is not refactoring</a></li><li><a id="toc-2-the-net-what-each-test-layer-covers" href="#2-the-net-what-each-test-layer-covers">2. The net: what each test layer covers</a></li><li><a id="toc-3-the-guided-refactor-step-by-step" href="#3-the-guided-refactor-step-by-step">3. The guided refactor, step by step</a></li><li><a id="toc-4-feigning-change-nothing-observable" href="#4-feigning-change-nothing-observable">4. Feigning: change NOTHING observable</a></li><li><a id="toc-5-the-bridge-to-module-6-extracting-the-job" href="#5-the-bridge-to-module-6-extracting-the-job">5. The bridge to module 6: extracting the job</a></li><li><a id="toc-self-assessment" href="#self-assessment">Self-assessment</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p><strong>Stack:</strong> Django/DRF · <strong>Project:</strong> TicketFlow <strong>Status:</strong> Published — closing the architecture module <strong>Prerequisite:</strong> <a href="../../../../en/lessons/27-twelve-factor-config/lesson/">Lesson 27 — 12-factor configuration</a></p></blockquote>
+<hr class="prose__hr">
+<h2 id="objectives">Objectives</h2>
+<ol><li>Execute a real refactor backed by the suite: change the inside without moving the observable contract.</li><li>Apply the &quot;characterization + feigning&quot; technique: pin the CURRENT behavior (bugs included) before touching anything.</li><li>Prepare the ground for module 6: extract the reservation expiration job towards Celery without changing anything.</li></ol>
+<hr class="prose__hr">
+<h2 id="1-what-is-and-what-is-not-refactoring">1. What is and what is not refactoring</h2>
+<p>Refactoring (Fowler): changing the internal structure without changing observable behavior. &quot;Observable&quot; here = the suite: 15/26&#x27;s contract tests, HTTP responses, 25&#x27;s outbox events, 45&#x27;s logs with trace_id. If a refactor changes a response, it wasn&#x27;t a refactor: it was a behavior change in disguise (and it needs its own task, its new test and its API version, 14).</p>
+<p>The junior anti-pattern: &quot;I&#x27;ll fix the bug while I&#x27;m at it in the refactor&quot;. No: the bug gets fixed in a commit with a regression test BEFORE, and the refactor goes afterwards over already-pinned behavior. Mixing both = when something breaks you don&#x27;t know whether it was the refactor or the fix.</p>
+<h2 id="2-the-net-what-each-test-layer-covers">2. The net: what each test layer covers</h2>
+<p>Before refactoring, audit your net (33 weaves it deliberately; here you only verify it exists):</p>
+<figure class="prose__code"><pre><code>Unit (33)               → pure logic: FakeClock, resumen(), state-machine rules
+Integration (34)        → service + real Postgres: reservar() with transactions and locks
+Contract (15/26)        → problem+json responses, the API&#x27;s shape: the refactor doesn&#x27;t touch them
+E2E (35)                → the full purchase flow (slow, few, the final insurance)</code></pre></figure>
+<p>If the code you are about to touch has no net, the technique is characterization (Feathers): write tests that PIN the current behavior, however ugly. <code>assertEqual(resumen(r).total, 4250)</code> — you don&#x27;t even know whether 4250 is correct; you only know it was that. These tests are temporary pins: the refactor must not move them; afterwards, with the code clean, you rewrite them with the right expectations.</p>
+<h2 id="3-the-guided-refactor-step-by-step">3. The guided refactor, step by step</h2>
+<p>Real case from the course: the reservation view (24&#x27;s fat one) is already thin, but <code>reservar()</code> accumulated 180 lines after 25 (outbox, gateway, clock, locks). Goal: split it into a <code>ReservacionService</code> with clear dependencies without changing a SINGLE response. The mechanics:</p>
+<figure class="prose__code"><span class="prose__code-lang">bash</span><pre><code><span class="tok-com"># 1. The whole suite green before touching ANYTHING (and time it: it&#x27;s your duration baseline)</span>
+<span class="tok-kw">python</span> manage.py test <span class="tok-var">--parallel</span> <span class="tok-num">4</span>
+
+<span class="tok-com"># 2. The refactor&#x27;s branch (even if the merge to trunk happens the same day)</span>
+<span class="tok-kw">git</span> checkout <span class="tok-var">-b</span> refactor/reservacion-service
+
+<span class="tok-com"># 3. Small commit = test green after each step. If red: revert the step, no debugging</span>
+<span class="tok-kw">git</span> commit <span class="tok-var">-m</span> <span class="tok-str">&quot;extract _validar_asientos() without behavior change&quot;</span></code></pre></figure>
+<p>This case&#x27;s atomic steps: (1) extract <code>_validar_asientos(event, seat_refs, repos)</code> — pure logic, new unit test; (2) extract <code>_cobrar(gateway, amount, intent)</code> — the infra boundary, 24 already defined the Protocol; (3) move the transaction and the outbox into <code>ReservacionService.reservar()</code>; (4) the view goes from calling the loose function to calling the service — the deprecation way: the old function delegates to the service for a sprint and dies with its deprecation test. Each step: suite green → commit. If a step requires &quot;fixing 12 tests&quot;, the step was two steps.</p>
+<h2 id="4-feigning-change-nothing-observable">4. Feigning: change NOTHING observable</h2>
+<p>The enemies of the honest refactor: the &quot;details&quot; that are actually contract. Checklist of untouchables: status codes and bodies (26), JSON field names (15), public IDs (UUID, 13) — a refactor that renumbers visible PKs is an API change. Also: config defaults (27), error messages the front parses (if the front does <code>if err.type === &quot;seat-unavailable&quot;</code>, that string is contract), and side effects: emails, webhooks, outbox. The classic trap: reordering the outbox and publishing BEFORE the commit — 25&#x27;s tests (event after transaction) catch it; if they didn&#x27;t exist, you would have broken the guarantee without knowing.</p>
+<p>Signal of a healthy refactor: the <code>git diff</code> of the tests in the PR is ~zero (characterization tests untouched); the code diff is large; the output diff (response snapshots in tests) is ZERO.</p>
+<h2 id="5-the-bridge-to-module-6-extracting-the-job">5. The bridge to module 6: extracting the job</h2>
+<p>The course&#x27;s closing proposes: reservation expiration today is a manual cron (<code>manage.py expirar_reservas</code> running in a terminal tab, 00&#x27;s embarrassment). The refactor opening module 6: extract the LOGIC (expirar_reservas(clock) in the service, pure, tested with FakeClock) from the TRIGGER (the manage.py command, later a Celery worker from 29). The general rule: extract the logic from the mechanism first — the refactor leaves the logic in the service with its stable signature, and module 6 only changes who calls it. This is also the pattern of every infrastructure migration: stable logic, replaceable transport.</p>
+<hr class="prose__hr">
+<h2 id="self-assessment">Self-assessment</h2>
+<ol><li>What distinguishes a refactor from a disguised behavior change, and which suite defines &quot;observable&quot; in this course?</li><li>What is a characterization test and why are &quot;ugly&quot; assertions (4250) allowed, to be rewritten later?</li><li>Why is &quot;fixing the bug in passing&quot; in the refactor&#x27;s PR the costliest decision?</li><li>List 5 &quot;observable&quot; things a refactor must NOT change even if the code diff is legitimate.</li><li>In the expiration job extraction: what gets extracted first (logic or transport), and what does it leave ready for 29?</li></ol>
+<p>Continue with the <a href="../../../../en/lessons/28-refactoring-with-tests/exercises/">exercises</a>. The <a href="../../../../en/lessons/28-refactoring-with-tests/solutions/">solutions</a> only after trying it yourself.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/27-twelve-factor-config/"><span class="lesson-pager__dir">Previous</span>Lesson 27 — Environment configuration (12-factor)</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/29-queues-celery/"><span class="lesson-pager__dir">Next</span>Lesson 29 — Queues and background jobs</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 46 — Exercises: metrics, traces and alerts · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 46: Metrics, traces and alerts. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="46-metrics-tracing-alerts" data-doc="exercises">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/46-metrics-tracing-alerts/exercises/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/46-metrics-tracing-alerts/exercises/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Observability and debugging</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 46</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 10 · Observability and debugging</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 46 — Metrics, traces and alerts</h1>
+      <p class="doc__lede">Prometheus, Grafana, OpenTelemetry and SLO-based alerts, not panic-based ones.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab" href="../../../../en/lessons/46-metrics-tracing-alerts/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab is-active" href="../../../../en/lessons/46-metrics-tracing-alerts/exercises/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab" href="../../../../en/lessons/46-metrics-tracing-alerts/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-exercise-1-the-red-metrics" href="#exercise-1-the-red-metrics">Exercise 1 — The RED metrics</a></li><li><a id="toc-exercise-2-the-traces" href="#exercise-2-the-traces">Exercise 2 — The traces</a></li><li><a id="toc-exercise-3-the-slos" href="#exercise-3-the-slos">Exercise 3 — The SLOs</a></li><li><a id="toc-exercise-4-the-alerts" href="#exercise-4-the-alerts">Exercise 4 — The alerts</a></li><li><a id="toc-exercise-5-the-game-day" href="#exercise-5-the-game-day">Exercise 5 — The game day</a></li><li><a id="toc-submit" href="#submit">Submit</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p>TicketFlow&#x27;s observability. No <a href="../../../../en/lessons/46-metrics-tracing-alerts/solutions/">solutions.md</a> before submitting.</p></blockquote>
+<h2 id="exercise-1-the-red-metrics">Exercise 1 — The RED metrics</h2>
+<ol><li>Implement the metrics middleware (§1) with the template <code>route</code> label and the latency histogram. Verify the <code>/metrics</code> endpoint and paste one endpoint&#x27;s series after 20 requests.</li><li>Cardinality: break the label on purpose (use the raw path with the UUID) and generate 50 requests: how many series does it create? Document the explosion and the fix.</li><li>The business metrics: add <code>reservations_created_total</code> (counter), <code>sagas_in_unknown</code> (gauge with 32&#x27;s query), <code>outbox_pending</code> (gauge), <code>seat_conflicts_total</code> (counter in 26&#x27;s handler). The dash: one panel per metric with the deploy&#x27;s vertical line (41).</li></ol>
+<h2 id="exercise-2-the-traces">Exercise 2 — The traces</h2>
+<ol><li>Instrument OTel (Django auto-instrumentation + manual on <code>gateway.charge</code> as in §2) and export to the local stack (Grafana Tempo/Jaeger or the JSON log with spans). Paste the checkout&#x27;s trace with its spans and durations.</li><li>The sampling: configure <code>traceidratio=0.1</code> and verify (50 requests): how many traces arrived? Does the ERROR request&#x27;s trace always arrive (tail/importance sampling: does the error force the keep)?</li><li>The full thread: the endpoint&#x27;s trace → the Celery task&#x27;s span (context propagation through the queue) → the poller&#x27;s SQL span. 45&#x27;s trace_id in the trace: does the incident query join log and trace with one id?</li></ol>
+<h2 id="exercise-3-the-slos">Exercise 3 — The SLOs</h2>
+<ol><li>Write §3&#x27;s SLO table as real PromQL queries: checkout p95 (<code>histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket{route=&quot;checkout&quot;}[5m])) by (le))</code>), availability, and saga convergence.</li><li>The error budget: with SLO 99.5% (30 d), compute: how many slow requests can you spend per month? If the current burn is 3.2, in how many days does the budget burn out? Write the math.</li><li>The honest SLI: measure your local environment (36&#x27;s k6) and fill the real table: does your system MEET the proposed SLOs? Which doesn&#x27;t, and which 37-39 improvement would move it?</li></ol>
+<h2 id="exercise-4-the-alerts">Exercise 4 — The alerts</h2>
+<ol><li>Implement §4&#x27;s alert rules (multi-window burn-rate PromQL for the checkout; the gauges for sagas/outbox/dlq; 29&#x27;s heartbeat). Paste 3 rules&#x27; YAML (one page, one ticket, the heartbeat).</li><li>The false positive hunted: simulate a 2-min p95 spike (a short k6) and verify the multi-window rule does NOT page (the 5-min window doesn&#x27;t confirm). Then: the sustained failure → page. The difference is the anti-noise policy.</li><li>The runbook: write the <code>sagas_in_unknown</code> alert&#x27;s runbook (the confirming dash, 32&#x27;s affected-saga query, the 3 likely causes with their fix, and the rollback link). How long does a new on-call take to reach the cause with your runbook? (have someone else read it: the real test).</li></ol>
+<h2 id="exercise-5-the-game-day">Exercise 5 — The game day</h2>
+<ol><li>The exercise: in staging, kill the Redis (cache and 29&#x27;s broker). Which alerts fire and when? Does the expiration heartbeat page when the worker dies? Document the game day&#x27;s chronology (minute by minute).</li><li>The gap found: which failure did NOT fire any alert (outbox_pending with the poller alive but no Redis? the browse p95 rising with the cold cache?)? Add the missing alert.</li><li>The final dashboard: assemble the one-screen dash (checkout RED, business, infra, the deploy annotations) and its URL in the runbook. The on-call test: with the dash + runbook, a third party diagnoses the game day without your help: did they make it in &lt;15 min?</li></ol>
+<hr class="prose__hr">
+<h2 id="submit">Submit</h2>
+<p>Paste the /metrics series, the checkout&#x27;s trace, the 3 alert rules and the game day&#x27;s chronology. Next: <strong>Lesson 47 — Debugging in production</strong>.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/45-structured-logging/"><span class="lesson-pager__dir">Previous</span>Lesson 45 — Structured logging</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/47-debugging-production/"><span class="lesson-pager__dir">Next</span>Lesson 47 — Debugging in production</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

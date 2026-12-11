@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 32 — Soluciones: consistencia eventual y saga · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 32: Consistencia eventual y saga. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="32-eventual-consistency-saga" data-doc="solutions">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/32-eventual-consistency-saga/solutions/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/32-eventual-consistency-saga/solutions/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Procesamiento asíncrono y mensajería</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 32</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 6 · Procesamiento asíncrono y mensajería</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 32 — Consistencia eventual y saga</h1>
+      <p class="doc__lede">El pago, la reserva y el correo: tres sistemas, una historia coherente.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab" href="../../../lessons/32-eventual-consistency-saga/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab" href="../../../lessons/32-eventual-consistency-saga/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab is-active" href="../../../lessons/32-eventual-consistency-saga/solutions/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-ejercicio-1-el-mapa" href="#ejercicio-1-el-mapa">Ejercicio 1 — El mapa</a></li><li><a id="toc-ejercicio-2-la-saga" href="#ejercicio-2-la-saga">Ejercicio 2 — La saga</a></li><li><a id="toc-ejercicio-3-el-unknown" href="#ejercicio-3-el-unknown">Ejercicio 3 — El UNKNOWN</a></li><li><a id="toc-ejercicio-4-compensaciones" href="#ejercicio-4-compensaciones">Ejercicio 4 — Compensaciones</a></li><li><a id="toc-ejercicio-5-coreografia-y-e2e" href="#ejercicio-5-coreografia-y-e2e">Ejercicio 5 — Coreografía y E2E</a></li><li><a id="toc-resumen-del-profesor" href="#resumen-del-profesor">Resumen del profesor</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<h2 id="ejercicio-1-el-mapa">Ejercicio 1 — El mapa</h2>
+<div class="prose__table-wrap"><table><thead><tr><th scope="col">Operación</th><th scope="col">Nivel</th><th scope="col">Convergencia</th></tr></thead><tbody><tr><td>Disponibilidad de asientos</td><td>FUERTE (lectura en TX con lock, 10)</td><td>—</td></tr><tr><td>Reserva + asientos + outbox</td><td>FUERTE (una TX, 10/25)</td><td>—</td></tr><tr><td>Cobro</td><td>FUERTE-en-su-sistema; saga local converge</td><td>reconciliación por intent (14)</td></tr><tr><td>Email confirmación</td><td>eventual</td><td>at-least-once + dedup, minutos (29)</td></tr><tr><td>Webhooks salientes</td><td>eventual</td><td>backoff + DLQ, horas (17/30)</td></tr><tr><td>Dashboard ventas</td><td>eventual</td><td>stream → consumidor, minutos</td></tr><tr><td>Informe RGPD</td><td>eventual</td><td>job diario (31), 24 h</td></tr></tbody></table></div>
+<p>El finding clásico: el email de confirmación en el request (el SMTP de 300 ms a 3 s en el p95 de la compra) y, peor, el webhook saliente síncrono (el timeout de 5 s del tercero en tu p99). Ambos a la cola con on_commit. El pecado inverso (eventual donde esperas): la disponibilidad cacheada (12) usada para DECIDIR la compra — el caché informa el listado, la TX con lock decide el asiento.</p>
+<h2 id="ejercicio-2-la-saga">Ejercicio 2 — La saga</h2>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">class</span> PurchaseSaga(models.Model):
+    <span class="tok-kw">class</span> Estado(models.TextChoices):
+        PENDING = <span class="tok-str">&quot;PENDING&quot;</span>; PAID = <span class="tok-str">&quot;PAID&quot;</span>; CONFIRMED = <span class="tok-str">&quot;CONFIRMED&quot;</span>
+        PAYMENT_FAILED = <span class="tok-str">&quot;PAYMENT_FAILED&quot;</span>; COMPENSATED = <span class="tok-str">&quot;COMPENSATED&quot;</span>
+
+    saga_id = models.UUIDField(default=uuid.uuid4, editable=<span class="tok-kw">False</span>, unique=<span class="tok-kw">True</span>)
+    reserva = models.ForeignKey(<span class="tok-str">&quot;Reservation&quot;</span>, on_delete=models.PROTECT)
+    intent_id = models.CharField(max_length=<span class="tok-num">64</span>)
+    estado = models.CharField(max_length=<span class="tok-num">20</span>, choices=Estado.choices, default=Estado.PENDING)
+    intentos = models.IntegerField(default=<span class="tok-num">0</span>)
+
+    <span class="tok-kw">def</span> transicionar(<span class="tok-kw">self</span>, nuevo):
+        <span class="tok-kw">if</span> nuevo <span class="tok-kw">not</span> <span class="tok-kw">in</span> <span class="tok-kw">self</span>.TRANSICIONES[<span class="tok-kw">self</span>.estado]:   <span class="tok-com"># dict: estado válido → estados destino</span>
+            <span class="tok-kw">raise</span> DomainError(f<span class="tok-str">&quot;transición inválida {self.estado} → {nuevo}&quot;</span>)
+        <span class="tok-kw">self</span>.estado = nuevo
+        <span class="tok-kw">self</span>.save(update_fields=[<span class="tok-str">&quot;estado&quot;</span>, <span class="tok-str">&quot;updated_at&quot;</span>])</code></pre></figure>
+<p>El orquestador:</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">def</span> iniciar_compra(user, event, seat_refs, *, clock, gateway):
+    <span class="tok-kw">with</span> transaction.atomic():
+        r = reservar(user, event, seat_refs, clock=clock)      <span class="tok-com"># TX fuerte (10)</span>
+        saga = PurchaseSaga.objects.create(reserva=r, intent_id=f<span class="tok-str">&quot;int_{r.public_ref}&quot;</span>)
+        transaction.on_commit(<span class="tok-kw">lambda</span>: cobrar.delay(saga.saga_id))  <span class="tok-com"># 29: nunca el email/cobro fantasma</span>
+    <span class="tok-kw">return</span> saga</code></pre></figure>
+<ol><li>El rollback antes de encolar: el test de la 29 (email fantasma) aplica al cobro — el <code>DomainError</code> de asiento duplicado deja cero filas saga y cero tareas. 3. La reanudación: <code>reanudar_sagas()</code> filtra <code>estado=PENDING, updated_at &lt; now - 5min</code>, y llama al paso de cobro con el <code>intent_id</code> EXISTENTE — la pasarela fake con Idempotency-Key devuelve el cargo original: cero doble cobro. La tabla es la verdad; el proceso, desechable.</li></ol>
+<h2 id="ejercicio-3-el-unknown">Ejercicio 3 — El UNKNOWN</h2>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">def</span> paso_cobrar(saga_id, *, gateway, clock, max_reconcilia=<span class="tok-num">6</span>):
+    saga = PurchaseSaga.objects.get(saga_id=saga_id)
+    <span class="tok-kw">try</span>:
+        out = gateway.cobrar(saga.intent_id, saga.reserva.total())
+    <span class="tok-kw">except</span> GatewayTimeout:
+        out = reconciliar(saga, gateway, clock, max_reconcilia)
+    <span class="tok-kw">if</span> out.status == <span class="tok-str">&quot;SUCCEEDED&quot;</span>:
+        saga.transicionar(PurchaseSaga.Estado.CONFIRMED); publicar(PaymentSucceeded(...))
+    <span class="tok-kw">elif</span> out.status == <span class="tok-str">&quot;DECLINED&quot;</span>:
+        saga.transicionar(PurchaseSaga.Estado.PAYMENT_FAILED); compensar(saga)
+    <span class="tok-com"># UNKNOWN sin resolver: la tarea relanza con backoff (29); al agotar, runbook</span></code></pre></figure>
+<ol><li>Los tres casos del test: la pasarela fake configurable (<code>fake.charge_succeeds_once_then_timeout</code>) produce cobró-declined-sigue-unknown. 2. El plazo: 6 reconciliaciones × backoff 1-2-4-8-16-32 min ≈ 1 h; al expirar: la saga queda <code>UNKNOWN_EXPIRED</code> y el runbook — (1) alerta al on-call con saga_id; (2) consultar la pasarela por panel/soporte; (3) si cobró: confirmar manualmente y anotar en el ledger; (4) si no: compensar y postmortem (47). El dinero en el limbo &gt; 1 h se paga con soporte: el plazo es la promesa interna.</li></ol>
+<ol><li>El test rojo del pecado:</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">def</span> test_compensar_en_ciego_pierde_dinero(<span class="tok-kw">self</span>):
+    gateway.que_timeout_pero_cobra()          <span class="tok-com"># el cargo REALMENTE entró</span>
+    <span class="tok-kw">with</span> <span class="tok-kw">self</span>.assertRaises(AssertionError):
+        compensar_sin_reconciliar(saga)        <span class="tok-com"># reembolsa y libera: el asiento se vendió 2×</span></code></pre></figure>
+<p>La advertencia documentada: compensar ante UNKNOWN asume &quot;no cobró&quot; sin evidencia — el caso peor (cobró Y liberaste) es el único que convierte un incidente técnico en pérdida neta.</p>
+<h2 id="ejercicio-4-compensaciones">Ejercicio 4 — Compensaciones</h2>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">def</span> compensar(saga):
+    <span class="tok-kw">if</span> saga.estado == PurchaseSaga.Estado.COMPENSATED:
+        <span class="tok-kw">return</span>                                  <span class="tok-com"># idempotente por estado (máquina de estados)</span>
+    saga.transicionar(PurchaseSaga.Estado.COMPENSATED)
+    <span class="tok-kw">with</span> transaction.atomic():
+        LedgerEntry.reembolsar(saga.reserva)    <span class="tok-com"># entrada inversa (08); única por (intent, kind)</span>
+        saga.reserva.cancelar(motivo=<span class="tok-str">&quot;saga_compensated&quot;</span>)   <span class="tok-com"># máquina de estados (00b)</span>
+        outbox.create(event_type=<span class="tok-str">&quot;ReservationCancelled&quot;</span>, payload={...})
+    transaction.on_commit(<span class="tok-kw">lambda</span>: email_fallo.delay(saga.reserva.public_ref))</code></pre></figure>
+<p>Dos llamadas → la segunda sale por el guard del estado: un reembolso. El orden inverso: reembolso → liberar asientos → email; la pila deshace lo último primero porque los pasos tardíos dependen de los tempranos (no puedes liberar el asiento de una reserva que el refund va a anular... o sí, pero el EMAIL de fallo debe salir cuando el estado ya es estable). Los efectos no compensables (el email de &quot;compra iniciada&quot; ya salió) no se desenvían: se sobre-corre con el email de fallo — el usuario ve la corrección, no el borrado. 3. El perseguidor: <code>filter(estado=COMPENSATION_PENDING, updated_at &lt; now-24h)</code> → métrica + alerta; con FakeClock el test avanza 25 h sin dormir.</p>
+<h2 id="ejercicio-5-coreografia-y-e2e">Ejercicio 5 — Coreografía y E2E</h2>
+<ol><li>El consumidor de analytics acumula <code>PaymentSucceeded</code> en su propia tabla (o even better: materializa desde el ledger): si analytics cae 2 h, al volver el XAUTOCLAIM (30) entrega el backlog y converge — el test: pausa el consumidor (no drena), publica 5 eventos, reactiva → las ventas del día terminan correctas. Nada del flujo de compra lo espera: por eso es coreografía.</li></ol>
+<ol><li>La E2E de la saga (tres escenarios, un test de historia):</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">def</span> test_historia_completa(<span class="tok-kw">self</span>):
+    saga = iniciar_compra(<span class="tok-kw">self</span>.user, <span class="tok-kw">self</span>.event, [<span class="tok-str">&quot;A1&quot;</span>], ...)     <span class="tok-com"># feliz</span>
+    procesar_colas()      <span class="tok-com"># eager + drena las tareas</span>
+    <span class="tok-kw">self</span>.assertEqual(saga.refresh.estado, CONFIRMED); <span class="tok-kw">self</span>.assertEqual(len(mailbox), <span class="tok-num">1</span>)
+
+<span class="tok-kw">def</span> test_historia_declinada(<span class="tok-kw">self</span>):
+    <span class="tok-kw">self</span>.gateway.declina_todo = <span class="tok-kw">True</span>
+    ... → PAYMENT_FAILED + compensada + email de fallo + asiento A1 libre
+
+<span class="tok-kw">def</span> test_historia_timeout_cobro(<span class="tok-kw">self</span>):
+    <span class="tok-kw">self</span>.gateway.timeout_pero_cobra = <span class="tok-kw">True</span>
+    ... → reconciliada → CONFIRMED + UN cargo (no dos) + asiento vendido</code></pre></figure>
+<p>El tercer escenario es el que valida el valor entero de la saga: el sistema se recupera del &quot;no sé&quot; sin humano y sin pérdida.</p>
+<hr class="prose__hr">
+<h2 id="resumen-del-profesor">Resumen del profesor</h2>
+<ul><li>Fuerte para dinero e inventario (TX local), eventual para lo notificable, con convergencia definida y vigilada.</li><li>La saga orquestada tiene su estado en una tabla (reanudable) y su borde remoto con tres salidas; ante UNKNOWN: reconciliar, jamás compensar en ciego.</li><li>La compensación es un hecho inverso, idempotente, en orden inverso y con plazo; los efectos no compensables se sobre-corren, no se borran.</li></ul>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/31-scheduled-jobs-batches/"><span class="lesson-pager__dir">Anterior</span>Lección 31 — Tareas programadas y lotes</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/33-unit-testing/"><span class="lesson-pager__dir">Siguiente</span>Lección 33 — Pruebas unitarias bien hechas</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

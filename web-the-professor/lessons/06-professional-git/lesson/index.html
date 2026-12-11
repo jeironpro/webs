@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 06 — Git profesional · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 06: Git profesional. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="06-professional-git" data-doc="lesson">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/06-professional-git/lesson/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/06-professional-git/lesson/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Fundamentos que sostienen todo</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 06</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 1 · Fundamentos que sostienen todo</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 06 — Git profesional</h1>
+      <p class="doc__lede">Ramas, rebase, conflictos y flujos de equipo: la herramienta de colaboración del oficio.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab is-active" href="../../../lessons/06-professional-git/lesson/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab" href="../../../lessons/06-professional-git/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab" href="../../../lessons/06-professional-git/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-objetivos" href="#objetivos">Objetivos</a></li><li><a id="toc-1-el-commit-es-la-unidad-de-intencion" href="#1-el-commit-es-la-unidad-de-intencion">1. El commit es la unidad de intención</a></li><li><a id="toc-2-ramas-baratas-desechables-con-proposito" href="#2-ramas-baratas-desechables-con-proposito">2. Ramas: baratas, desechables, con propósito</a></li><li><a id="toc-3-merge-vs-rebase-la-decision-con-criterio" href="#3-merge-vs-rebase-la-decision-con-criterio">3. Merge vs rebase: la decisión con criterio</a></li><li><a id="toc-4-conflictos-mecanica-no-drama" href="#4-conflictos-mecanica-no-drama">4. Conflictos: mecánica, no drama</a></li><li><a id="toc-5-reflog-la-red-de-seguridad-que-nadie-conoce" href="#5-reflog-la-red-de-seguridad-que-nadie-conoce">5. Reflog: la red de seguridad que nadie conoce</a></li><li><a id="toc-6-bisect-la-busqueda-binaria-de-bugs" href="#6-bisect-la-busqueda-binaria-de-bugs">6. Bisect: la búsqueda binaria de bugs</a></li><li><a id="toc-7-flujo-de-equipo-github-flow-el-que-usaremos-en-el-curso" href="#7-flujo-de-equipo-github-flow-el-que-usaremos-en-el-curso">7. Flujo de equipo: GitHub Flow (el que usaremos en el curso)</a></li><li><a id="toc-autoevaluacion-respondeme-en-el-chat" href="#autoevaluacion-respondeme-en-el-chat">Autoevaluación (respóndeme en el chat)</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p><strong>Stack:</strong> Git en Linux · <strong>Proyecto:</strong> TicketFlow <strong>Estado:</strong> Publicada — impartición tras corregir la 05 <strong>Prerrequisito:</strong> <a href="../../../lessons/05-linux-terminal/lesson/">Lección 05 — Linux y terminal</a></p></blockquote>
+<hr class="prose__hr">
+<h2 id="objetivos">Objetivos</h2>
+<p>Al terminar esta lección podrás:</p>
+<ol><li>Escribir commits que cuentan la intención (y usar <code>git add -p</code> para separarlos bien).</li><li>Elegir entre merge y rebase con criterio y resolver conflictos sin pánico.</li><li>Recuperar cualquier desastre con <code>reflog</code> (nada se pierde de verdad).</li><li>Encontrar el commit que rompió con <code>git bisect</code>.</li><li>Trabajar con un flujo de equipo (GitHub Flow / trunk-based) con PRs revisables.</li></ol>
+<hr class="prose__hr">
+<h2 id="1-el-commit-es-la-unidad-de-intencion">1. El commit es la unidad de intención</h2>
+<p>Un commit no es &quot;guardar&quot;: es contar un paso del proyecto. La regla del mensaje (conventional commits, la convención de facto):</p>
+<figure class="prose__code"><pre><code>&lt;tipo&gt;: descripción corta en imperativo
+
+cuerpo opcional: el porqué, no el qué (el qué lo muestra el diff)
+refs: #123</code></pre></figure>
+<p>Tipos que usarás: <code>feat</code>, <code>fix</code>, <code>refactor</code>, <code>test</code>, <code>docs</code>, <code>chore</code>, <code>perf</code>. Ejemplos reales de TicketFlow:</p>
+<figure class="prose__code"><pre><code>feat(reservations): bloquea asientos con select_for_update al reservar
+
+El check-then-act de la versión anterior permitía una carrera entre
+CHECK y ACT. Ahora la fila del asiento se bloquea dentro de la
+transacción, y la constraint única queda como red de seguridad.
+
+refs: #42</code></pre></figure>
+<figure class="prose__code"><pre><code>fix(payments): responde 409 cuando la pasarela reintenta un pago confirmado
+
+El webhook duplicado creaba un segundo Payment para la misma reserva.
+Con la idempotency_key como unique, el reintente devuelve el resultado
+original en vez de fallar.</code></pre></figure>
+<p>Y la herramienta que separa el &quot;todo junto&quot; en commits limpios: <code>git add -p</code> (patch mode) — decide hunk a hunk qué entra. Si un commit mezcla &quot;refactor + fix + feature&quot;, ninguno se puede revertir solo: el desastre llega en el revert.</p>
+<h2 id="2-ramas-baratas-desechables-con-proposito">2. Ramas: baratas, desechables, con propósito</h2>
+<figure class="prose__code"><span class="prose__code-lang">bash</span><pre><code><span class="tok-kw">git</span> switch <span class="tok-var">-c</span> feat/reserva-con-bloqueo     <span class="tok-com"># crear y cambiar (el checkout moderno)</span>
+<span class="tok-kw">git</span> branch <span class="tok-var">-m</span> viejo-nombre nuevo-nombre    <span class="tok-com"># renombrar</span>
+<span class="tok-kw">git</span> branch <span class="tok-var">-d</span> feature-terminada            <span class="tok-com"># borrar fusionada (-D si forceas)</span></code></pre></figure>
+<p>Un cambio = una rama = una PR. Si tu rama vive más de dos días sin PR, se está pudriendo: el merge se complica, el conflicto crece y el review nadie lo hace. Rama corta, PR pequeña, feedback rápido.</p>
+<h2 id="3-merge-vs-rebase-la-decision-con-criterio">3. Merge vs rebase: la decisión con criterio</h2>
+<p>Ambos integran cambios; difieren en la <strong>historia</strong> que dejan:</p>
+<div class="prose__table-wrap"><table><thead><tr><th scope="col"></th><th scope="col"><code>git merge</code></th><th scope="col"><code>git rebase</code></th></tr></thead><tbody><tr><td>Historia</td><td>fiel: bifurcación y unión</td><td>lineal: &quot;parece que siempre fue así&quot;</td></tr><tr><td>Commits</td><td>añade uno de merge</td><td>reescritos con nuevos hashes</td></tr><tr><td>Cuándo</td><td>integrar a la rama principal (historia honesta)</td><td>actualizar TU rama de trabajo (historia limpia)</td></tr></tbody></table></div>
+<p>La regla de oro de equipo: <strong>rebase tus propias ramas sobre main; merge (o squash) al integrar a main</strong>. Y la ley que no se rompe jamás: <strong>nunca rebase lo que ya está compartido</strong> (commits que otros ya tienen) — reescribes historia ajena y el equipo te lo factura.</p>
+<figure class="prose__code"><span class="prose__code-lang">bash</span><pre><code><span class="tok-com"># actualizar tu rama con lo nuevo de main (rebase correcto)</span>
+<span class="tok-kw">git</span> switch feat/reserva-con-bloqueo
+<span class="tok-kw">git</span> fetch origin
+<span class="tok-kw">git</span> rebase origin/main
+
+<span class="tok-com"># si el rebase se tuerce: abortar es gratis y seguro</span>
+<span class="tok-kw">git</span> rebase <span class="tok-var">--abort</span></code></pre></figure>
+<h2 id="4-conflictos-mecanica-no-drama">4. Conflictos: mecánica, no drama</h2>
+<p>Un conflicto dice &quot;dos ramas tocaron las mismas líneas y Git no puede adivinar&quot;. El proceso:</p>
+<figure class="prose__code"><span class="prose__code-lang">bash</span><pre><code><span class="tok-kw">git</span> status                        <span class="tok-com"># lista los ficheros en conflicto</span>
+<span class="tok-com"># editar: elegir entre &lt;&lt;&lt;&lt;&lt;&lt;&lt; tuyo / ======= / &gt;&gt;&gt;&gt;&gt;&gt;&gt; suyo</span>
+<span class="tok-kw">git</span> add fichero_resuelto
+<span class="tok-kw">git</span> rebase <span class="tok-var">--continue</span>             <span class="tok-com"># o git commit si era un merge</span></code></pre></figure>
+<p>Conflictos evitables: PRs pequeñas, ramas cortas, y <code>git fetch</code> + rebase frecuente (cuanto más fresca tu rama, menos conflicto acumulado). Conflictos estructurales (dos personas cambian la misma función): eso es una señal de comunicación del equipo, no un problema de Git.</p>
+<h2 id="5-reflog-la-red-de-seguridad-que-nadie-conoce">5. Reflog: la red de seguridad que nadie conoce</h2>
+<p><code>git reflog</code> registra <strong>todos los movimientos de HEAD</strong> (commits, resets, rebases) durante ~90 días. El commit &quot;borrado&quot; casi siempre vive aquí:</p>
+<figure class="prose__code"><span class="prose__code-lang">bash</span><pre><code><span class="tok-kw">git</span> reflog
+<span class="tok-com"># a1b2c3d HEAD@{0}: reset: moving to origin/main</span>
+<span class="tok-com"># e4f5g6h HEAD@{1}: commit: feat: bloquea asientos...</span>
+<span class="tok-kw">git</span> reset <span class="tok-var">--hard</span> HEAD@{<span class="tok-num">1</span>}         <span class="tok-com"># vuelve al commit &quot;perdido&quot;</span></code></pre></figure>
+<p>Antes de cualquier <code>reset --hard</code> destructivo: <code>git branch backup-antes</code> (una rama cuesta nada). El reflog convierte &quot;he perdido mi trabajo&quot; en &quot;he perdido 30 segundos&quot;.</p>
+<h2 id="6-bisect-la-busqueda-binaria-de-bugs">6. Bisect: la búsqueda binaria de bugs</h2>
+<p>&quot;Esto funcionaba la semana pasada.&quot; Git lo localiza solo:</p>
+<figure class="prose__code"><span class="prose__code-lang">bash</span><pre><code><span class="tok-kw">git</span> bisect start
+<span class="tok-kw">git</span> bisect bad                    <span class="tok-com"># el commit actual está roto</span>
+<span class="tok-kw">git</span> bisect good v1.<span class="tok-num">2.0</span>            <span class="tok-com"># este tag funcionaba</span>
+<span class="tok-com"># Git hace checkout del commit intermedio; pruebas:</span>
+<span class="tok-com">#   si falla: git bisect bad</span>
+<span class="tok-com">#   si funciona: git bisect good</span>
+<span class="tok-com"># ...en ~log2(n) pasos señala el commit culpable</span>
+<span class="tok-kw">git</span> bisect reset</code></pre></figure>
+<p>Con 1.000 commits son ~10 pruebas. Y se automatiza: <code>git bisect run make test</code> ejecuta tus pruebas por ti.</p>
+<h2 id="7-flujo-de-equipo-github-flow-el-que-usaremos-en-el-curso">7. Flujo de equipo: GitHub Flow (el que usaremos en el curso)</h2>
+<p>El más común en equipos pequeños/medianos:</p>
+<figure class="prose__code"><pre><code>main (siempre desplegable)
+  └── feat/rama-corta → PR → review → CI verde → merge (squash) → deploy</code></pre></figure>
+<p>Reglas que lo hacen funcionar:</p>
+<ol><li><strong>main siempre desplegable</strong>: si está rota, revertir es la primera herramienta (no &quot;arreglar en caliente&quot;).</li><li><strong>PR pequeña (&lt; 400 líneas)</strong>: el review real pasa por ahí; una PR de 3.000 líneas nadie la lee.</li><li><strong>CI obligatorio antes de merge</strong>: pruebas, lint (Lección 41 lo construye).</li><li><strong>Squash al fusionar</strong>: la rama puede tener &quot;wip, fix typo, otra vez&quot;; en main queda un commit con intención (sección 1).</li><li><strong>Delete branch tras merge</strong>: la historia vive en main; las ramas muertas confunden.</li></ol>
+<blockquote class="prose__note"><p>Clave: el flujo no es religión; es el acuerdo de cómo la historia del repositorio refleja el trabajo. El equipo decide (GitHub Flow, trunk-based con feature flags, GitFlow en versiones empaquetadas) y lo escribe — exactamente lo que hicimos con los ADRs del curso.</p></blockquote>
+<hr class="prose__hr">
+<h2 id="autoevaluacion-respondeme-en-el-chat">Autoevaluación (respóndeme en el chat)</h2>
+<ol><li>¿Por qué un commit que mezcla refactor y fix es un problema operativo (revert, bisect, review)? Sepáralo con <code>git add -p</code>: ¿qué hunk iría a cada commit?</li><li>Tu compañero rebasó una rama que ya habías clonado y ahora <code>pull</code> te da historia duplicada. ¿Qué pasó y cómo se evita en equipo?</li><li>¿Cuál es la diferencia real entre <code>git merge main</code> y <code>git rebase main</code> desde tu feature? ¿Cuál elegirías para PRs del proyecto y por qué?</li><li>Un bug aparece en producción; el último tag bueno es de hace 300 commits. Describe el flujo exacto de <code>bisect</code> para localizarlo.</li><li>¿Por qué &quot;main siempre desplegable&quot; exige revert como primera respuesta y no hotfix? ¿Qué política de squash/merge hace viable ese revert?</li></ol>
+<p>Continúa con los <a href="../../../lessons/06-professional-git/exercises/">ejercicios</a>. Las <a href="../../../lessons/06-professional-git/solutions/">soluciones</a> solo tras intentarlo.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/05-linux-terminal/"><span class="lesson-pager__dir">Anterior</span>Lección 05 — Linux y terminal</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/07-advanced-sql/"><span class="lesson-pager__dir">Siguiente</span>Lección 07 — SQL avanzado</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

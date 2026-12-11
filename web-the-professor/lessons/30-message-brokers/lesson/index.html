@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 30 — Brokers de mensajería · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 30: Brokers de mensajería. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="30-message-brokers" data-doc="lesson">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/30-message-brokers/lesson/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/30-message-brokers/lesson/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Procesamiento asíncrono y mensajería</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 30</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 6 · Procesamiento asíncrono y mensajería</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 30 — Brokers de mensajería</h1>
+      <p class="doc__lede">RabbitMQ, Kafka y SQS: entrega at-least-once, orden y dead-letter queues.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab is-active" href="../../../lessons/30-message-brokers/lesson/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab" href="../../../lessons/30-message-brokers/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab" href="../../../lessons/30-message-brokers/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-objetivos" href="#objetivos">Objetivos</a></li><li><a id="toc-1-los-cuatro-candidatos-sin-marketing" href="#1-los-cuatro-candidatos-sin-marketing">1. Los cuatro candidatos, sin marketing</a></li><li><a id="toc-2-las-garantias-nadie-da-exactly-once" href="#2-las-garantias-nadie-da-exactly-once">2. Las garantías: nadie da exactly-once</a></li><li><a id="toc-3-redis-streams-el-medio-campo-que-ya-tienes" href="#3-redis-streams-el-medio-campo-que-ya-tienes">3. Redis Streams: el medio campo que ya tienes</a></li><li><a id="toc-4-dead-letter-queues-con-politica" href="#4-dead-letter-queues-con-politica">4. Dead-letter queues con política</a></li><li><a id="toc-5-el-diseno-de-mensajeria-de-ticketflow" href="#5-el-diseno-de-mensajeria-de-ticketflow">5. El diseño de mensajería de TicketFlow</a></li><li><a id="toc-autoevaluacion" href="#autoevaluacion">Autoevaluación</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p><strong>Stack:</strong> Redis / RabbitMQ / Kafka / SQS · <strong>Proyecto:</strong> TicketFlow <strong>Estado:</strong> Publicada — las garantías de cada broker, sin marketing <strong>Prerrequisito:</strong> <a href="../../../lessons/29-queues-celery/lesson/">Lección 29 — Colas y jobs en segundo plano</a></p></blockquote>
+<hr class="prose__hr">
+<h2 id="objetivos">Objetivos</h2>
+<ol><li>Comparar Redis, RabbitMQ, Kafka y SQS con las garantías reales (entrega, orden, retención, precio de operación).</li><li>Manejar el at-least-once con deduplicación y el orden con claves de partición sin creer en exactly-once mágico.</li><li>Diseñar dead-letter queues con política de re-procesado humano, no un cementerio que nadie mira.</li></ol>
+<hr class="prose__hr">
+<h2 id="1-los-cuatro-candidatos-sin-marketing">1. Los cuatro candidatos, sin marketing</h2>
+<div class="prose__table-wrap"><table><thead><tr><th scope="col">Broker</th><th scope="col">Modelo</th><th scope="col">Entrega</th><th scope="col">Orden</th><th scope="col">Retención</th><th scope="col">Operación</th></tr></thead><tbody><tr><td>Redis (listas/streams)</td><td>push en memoria</td><td>at-least-once con ACKs</td><td>por cola</td><td>baja (memoria; persistencia AOF/RDB opcional)</td><td>trivial, ya lo tienes (12)</td></tr><tr><td>RabbitMQ</td><td>push, exchanges + routing</td><td>at-least-once con acks</td><td>FIFO por cola (con cuidado: consumidores compiten)</td><td>hasta ACK, TTLs, DLX</td><td>moderada; gestión de colas</td></tr><tr><td>Kafka</td><td>pull, log particionado</td><td>at-least-once (transactions: EOS por app)</td><td>por partición, con clave</td><td>días/semanas replay</td><td>alta (ZK/KRaft, rebalances)</td></tr><tr><td>SQS</td><td>pull gestionado</td><td>at-least-once (FIFO: dedup+orden por grupo)</td><td>estándar: no; FIFO: por MessageGroupId</td><td>hasta 14 días</td><td>nula (servicio), por mensaje</td></tr></tbody></table></div>
+<p>TicketFlow usa Redis como broker de Celery (29) porque ya corre para caché (12) y el volumen lo permite: ~50k mensajes/día. Los umbrales para migrar: cuando el AOF empiece a doler, o necesites replay (volver a consumir un día entero para reparar datos), o el orden por clave sea requisito (la saga de la 32 con eventos de la MISMA reserva debe procesarse en orden), Kafka/RabbitMQ entran en la conversación. Migrar broker no es fracasar: es el refactor del transporte (28) con la lógica en tareas estables.</p>
+<h2 id="2-las-garantias-nadie-da-exactly-once">2. Las garantías: nadie da exactly-once</h2>
+<p>Todos los brokers reales entregan at-least-once: si garantizan no-perder, a veces repiten (el ACK se perdió por red aunque el procesamiento fue exitoso). El exactly-once NO existe entre sistemas: existe exactamente-una-VEZ-EFECTO y lo construyes tú con deduplicación por clave de negocio (25: <code>event:{event_id}</code> con <code>cache.add</code>) o claves de idempotencia en el receptor (14: Idempotency-Key). Kafka ofrece &quot;exactly-once semantics&quot; — léase: transacciones Kafka-a-Kafka en una misma app; tu consumidor Django-Postgres sigue necesitando su dedup.</p>
+<p>El orden: Kafka/RabbitMQ (con un solo consumidor por cola) prometen orden de entrega, pero con consumidores competindo (prefetch, varias replicas) el orden de PROCESAMIENTO se rompe igual. El patrón que funciona: el mensaje lleva <code>sequence</code> o <code>updated_at</code>; el consumidor descarta el viejo (<code>UPDATE... WHERE updated_at &lt; mensaje.updated_at</code> — el optimistic concurrency de la 10) y las particiones/agrupaciones van por AGREGADO (reserva), no global (global = rendimiento 1, el cuello de la 55).</p>
+<h2 id="3-redis-streams-el-medio-campo-que-ya-tienes">3. Redis Streams: el medio campo que ya tienes</h2>
+<p>Entre pub/sub (fire-and-forget, no sirve para esto) y Kafka hay Redis Streams — XADD/XREADGROUP con consumer groups, ACK y PEL (pending entries list):</p>
+<figure class="prose__code"><span class="prose__code-lang">bash</span><pre><code>XADD ticketflow:events * event_id 01H... type ReservationConfirmed ref RF-8A21
+XGROUP CREATE ticketflow:events notificaciones $ <span class="tok-num">0</span>
+XREADGROUP GROUP notificaciones worker-<span class="tok-num">1</span> COUNT <span class="tok-num">10</span> BLOCK <span class="tok-num">5000</span> STREAMS ticketflow:events &gt;
+XACK ticketflow:events notificaciones &lt;id&gt;</code></pre></figure>
+<p>Consumer group: cada mensaje lo procesa UN consumidor del grupo (fan-out entre servicios = grupos distintos), el ACK explícito y el PEL permite reclamar (<code>XAUTOCLAIM</code>) los pendientes de un consumidor muerto. Es Kafka en miniatura con la operación de Redis; para TicketFlow hoy: el outbox poller (25) publica a un stream y los consumidores (email, analytics) son grupos. Cuando el replay o el volumen justifiquen, Kafka toma el relevo con el mismo contrato.</p>
+<h2 id="4-dead-letter-queues-con-politica">4. Dead-letter queues con política</h2>
+<p>Toda cola necesita destino de errores: tras N reintentos fallidos, el mensaje a la DLQ — no se descarta en silencio ni se reintenta hasta el infinito atascando la cola. Celery: el recauchutado del custom state o la cola con <code>task_reject_on_worker_lost</code> y una tarea <code>procesar_dlq</code> que inspecciona. Lo que distingue una DLQ operada de un cementerio:</p>
+<ul><li><strong>Clasificación</strong>: el mensaje a la DLQ se registra con causa (<code>task</code>, excepción, payload) — el evento entra a la métrica <code>dlq_depth_total</code> (46) y alerta si crece.</li><li><strong>Re-procesado con humano</strong>: un comando <code>manage.py dlq_replay --since 2h --dry-run</code> que lista, luego aplica. El re-procesado NO automático: si falló 5 veces con backoff, la sexta solita no va a arreglarlo — alguien arregla el bug o decide descartar.</li><li><strong>Causa raíz</strong>: la DLQ con profundidad &gt; 0 es un incidente de la 47: el postmortem la apaga de verdad.</li></ul>
+<h2 id="5-el-diseno-de-mensajeria-de-ticketflow">5. El diseño de mensajería de TicketFlow</h2>
+<figure class="prose__code"><pre><code>Postgres (outbox)  →  poller  →  Redis Stream &quot;events&quot;
+                                    ├── grupo &quot;notificaciones&quot;  → emails (29)
+                                    ├── grupo &quot;analytics&quot;       → dashboards
+                                    └── grupo &quot;sagas&quot;           → orquestador de la 32
+Celery broker (Redis)  →  workers: tareas retry con backoff + DLQ tras 5</code></pre></figure>
+<p>Reglas del proyecto: los eventos de dominio (25) salen del outbox al stream (garantía transaccional primero, broker después); las TAREAS (trabajo a hacer) van por el broker de Celery; los EVENTOS (hechos consumados) van por el stream. No mezclar: una tarea es un comando (&quot;haz esto&quot;), un evento es un hecho (&quot;pasó esto&quot;) — la 32 monta la saga sobre eventos para desacoplar el orquestador del detalle de quién hace qué.</p>
+<hr class="prose__hr">
+<h2 id="autoevaluacion">Autoevaluación</h2>
+<ol><li>¿Qué umbrales concretos justifican migrar de Redis a RabbitMQ/Kafka en TicketFlow y por qué no es fracaso?</li><li>¿Por qué &quot;exactly-once&quot; no existe entre sistemas y qué dos mecanismos lo sustituyen (con las lecciones donde ya los usaste)?</li><li>En Kafka, ¿qué rompe el orden con múltiples consumidores y qué patrón lo salva por agregado?</li><li>Diferencia entre comando (tarea) y evento: ¿qué canal lleva cada uno en TicketFlow y por qué no se mezclan?</li><li>¿Qué distingue una DLQ operada de un cementerio? ¿Quién decide el re-procesado y por qué no es automático?</li></ol>
+<p>Continúa con los <a href="../../../lessons/30-message-brokers/exercises/">ejercicios</a>. Las <a href="../../../lessons/30-message-brokers/solutions/">solutions.md</a> solo tras intentarlo.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/29-queues-celery/"><span class="lesson-pager__dir">Anterior</span>Lección 29 — Colas y jobs en segundo plano</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/31-scheduled-jobs-batches/"><span class="lesson-pager__dir">Siguiente</span>Lección 31 — Tareas programadas y lotes</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

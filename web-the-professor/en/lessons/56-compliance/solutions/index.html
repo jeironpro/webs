@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 56 — Solutions: compliance · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 56: Compliance. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="56-compliance" data-doc="solutions">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/56-compliance/solutions/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/56-compliance/solutions/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Enterprise level (capstone)</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 56</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 12 · Enterprise level (capstone)</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 56 — Compliance</h1>
+      <p class="doc__lede">GDPR, audit logs and SOC 2 / ISO 27001 at a glance.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab" href="../../../../en/lessons/56-compliance/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab" href="../../../../en/lessons/56-compliance/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab is-active" href="../../../../en/lessons/56-compliance/solutions/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-exercise-1-the-legal-bases" href="#exercise-1-the-legal-bases">Exercise 1 — The legal bases</a></li><li><a id="toc-exercise-2-the-art-30-map" href="#exercise-2-the-art-30-map">Exercise 2 — The Art. 30 map</a></li><li><a id="toc-exercise-3-the-soc-2-evidences" href="#exercise-3-the-soc-2-evidences">Exercise 3 — The SOC 2 evidences</a></li><li><a id="toc-exercise-4-the-audit-log-and-the-breach" href="#exercise-4-the-audit-log-and-the-breach">Exercise 4 — The audit log and the breach</a></li><li><a id="toc-exercise-5-the-internal-dpo" href="#exercise-5-the-internal-dpo">Exercise 5 — The internal DPO</a></li><li><a id="toc-professor-s-summary" href="#professor-s-summary">Professor&amp;#x27;s summary</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<h2 id="exercise-1-the-legal-bases">Exercise 1 — The legal bases</h2>
+<ol><li>The classification: email (contract: the sale), optional phone (consent: only if the org wants SMS notices), purchase history (contract + fiscal obligation: the retention), login IP (legitimate interest: security, 23), the analytics cookie (consent BEFORE loading it: the banner), the org&#x27;s photo (consent + the content&#x27;s lawfulness). The table with the basis per row: the datum without a basis does not get collected (minimization).</li><li>The opt-in&#x27;s evidence:</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">class</span> MarketingConsent(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    version_texto = models.CharField(max_length=<span class="tok-num">20</span>)     <span class="tok-com"># &quot;v2027-03&quot;</span>
+    concedido_en = models.DateTimeField()
+    revocado_en = models.DateTimeField(null=<span class="tok-kw">True</span>)
+
+<span class="tok-com"># marketing&#x27;s filter: ACTIVE consent (granted and not revoked) — the derived flag, not the loose boolean</span></code></pre></figure>
+<ol><li>The extended erasure flow: the profile and contacts get DELETED; the ticket/ledger&#x27;s email gets ANONYMIZED (<code>u-841@deleted.invalid</code> — the invoicing history&#x27;s integrity preserved) and the audit records &quot;erasure executed per request X, 3 tables, 2 anonymized&quot;. The test: the later export without PII + the ledger balancing (the month&#x27;s commission identical): the money&#x27;s legal exception works without breaking the invoicing.</li></ol>
+<h2 id="exercise-2-the-art-30-map">Exercise 2 — The Art. 30 map</h2>
+<ol><li>The map&#x27;s findings: 45&#x27;s log: technical identifiers without PII (basis: legitimate interest, 30-day retention); the profile cache (38): PII in Redis → contract basis + per-user purge (23) + 60 s TTL (the datum expiring by itself: retention in the cache); the event&#x27;s guests table (the free-text field of the companions&#x27; names): unclassified → classified (contract, retention event end + fiscal).</li><li>The PII guard: the test scanning active cache keys and sample log lines against the email/phone regexes: 0 matches. The typical finding: 26&#x27;s detail with the email the user mistyped (the error log carried the payload: fixed with the identifier).</li><li>The map&#x27;s doc with the quarterly review and the owner: the Art. 30 document with the link to each schema (48: doc-linked-to-code).</li></ol>
+<h2 id="exercise-3-the-soc-2-evidences">Exercise 3 — The SOC 2 evidences</h2>
+<ol><li>The 3 evidences (repo scripts):</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">bash</span><pre><code>manage.py reporte_accesos <span class="tok-var">--desde</span> <span class="tok-num">2027</span>-<span class="tok-num">07</span>   <span class="tok-com"># the role escalations of the audit (23/21)</span>
+manage.py reporte_secretos                  <span class="tok-com"># 27&#x27;s rotations with date and actor</span>
+manage.py reporte_cambios <span class="tok-var">--sin-review</span>      <span class="tok-com"># the deploys without a PR: expected 0 (41)</span></code></pre></figure>
+<ol><li>The change chain proven: direct push to main → blocked (branch protection: 41&#x27;s PR + CI); the <code>kubectl apply</code> outside the pipeline → 44&#x27;s drift diff catches it at the next plan; the emergency hotfix → emergency PR with the documented later review (47). The change controls with evidence: the CI + the IaC.</li><li>The honest gap: the quarterly access review (who has access they no longer need?) did not exist → the issue with owner/date (exercise 1&#x27;s script as its base). The declared gap: the control on its way.</li></ol>
+<h2 id="exercise-4-the-audit-log-and-the-breach">Exercise 4 — The audit log and the breach</h2>
+<ol><li>The auditor&#x27;s queries with their test:</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">def</span> test_consulta_de_datos_de_usuario_solo_admin(<span class="tok-kw">self</span>):
+    <span class="tok-kw">self</span>.client.force_authenticate(<span class="tok-kw">self</span>.soporte)          <span class="tok-com"># NOT an auditor</span>
+    r = <span class="tok-kw">self</span>.client.get(f<span class="tok-str">&quot;/admin/audit/dato/{self.user.id}&quot;</span>)
+    <span class="tok-kw">self</span>.assertEqual(r.status_code, <span class="tok-num">403</span>)                   <span class="tok-com"># 21: audit access is privileged</span>
+    <span class="tok-kw">self</span>.client.force_authenticate(<span class="tok-kw">self</span>.auditor)
+    <span class="tok-kw">self</span>.assertEqual(<span class="tok-kw">self</span>.client.get(...).status_code, <span class="tok-num">200</span>)  <span class="tok-com"># and the query got audited (the meta-audit!)</span></code></pre></figure>
+<ol><li>Retention as a job: with FakeClock 13 months: the audit row &gt; 12 months archives to cold (42&#x27;s bucket) and the purge&#x27;s record lands in audit. The revoked consent: the marketing datum purged in the next cycle with its row (&quot;purged by revocation&quot;).</li><li>The breach runbook (excerpt): T0 detect (46&#x27;s alert) → T+1h scope (47: protocol) → T+2h contain (41&#x27;s flag/rollback) → T+24h assess risk (high? → notify the affected) → T+72h notify the regulator (the doc&#x27;s template) → postmortem with the regulatory action. The written thresholds: &quot;sensitive data or &gt;100 affected: the affected always; the rest: the DPO&#x27;s assessment&quot; — the decision documented before the clock.</li></ol>
+<h2 id="exercise-5-the-internal-dpo">Exercise 5 — The internal DPO</h2>
+<ol><li>The schema&#x27;s linter:</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">def</span> test_toda_tabla_con_pii_clasificada(<span class="tok-kw">self</span>):
+    <span class="tok-kw">for</span> model <span class="tok-kw">in</span> MODELOS_CON_DATOS_PERSONALES:
+        <span class="tok-kw">assert</span> hasattr(model, <span class="tok-str">&quot;data_classification&quot;</span>), \
+            f<span class="tok-str">&quot;{model.__name__} without legal basis/retention: the Art. 30 map lies&quot;</span></code></pre></figure>
+<p>The <code>data_classification = {&quot;base&quot;: &quot;contrato&quot;, &quot;retencion&quot;: &quot;5y&quot;}</code> in the Meta: the schema annotates its compliance (§2&#x27;s map generated from code: 48&#x27;s living reference).</p>
+<ol><li>The internal DPO&#x27;s diagram:</li></ol>
+<figure class="prose__code"><pre><code>[Art.30 map generated from the schema] ← the classification linter (1)
+[export/erasure API]  → audit ← SLA minutes (23)
+[retention jobs 31]   → audit ← automatic purges (4)
+[SOC 2 evidences]     → cron reports (3)
+[breach runbook]      → doc with expiry (48)</code></pre></figure>
+<ol><li>The final checklist (10 items): legal bases, generated map, consent with evidence, erasure with the money&#x27;s exception, portability, PII in log/cache guarded, auditor queries, automated retention, breach runbook, SOC 2 evidences (3 of 5: the access review in issue). The real status: 9 of 10 — compliance as the course&#x27;s engineering consequence, with the remaining gap documented.</li></ol>
+<hr class="prose__hr">
+<h2 id="professor-s-summary">Professor&#x27;s summary</h2>
+<ul><li>GDPR gets implemented in the data&#x27;s cycle: legal basis per datum, minimization, retention by type, and the erasure respecting the money&#x27;s exception (anonymize, don&#x27;t delete the invoicing).</li><li>SOC 2 audits controls operating: the course already produces the evidences (PRs, rotations, drills, postmortems) — 80% of the certificate is organizing good engineering.</li><li>The append-only audit log + the auditor&#x27;s queries + the retention jobs + the classification linter = the internal DPO: compliance as the system&#x27;s observable consequence.</li></ul>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/55-scaling/"><span class="lesson-pager__dir">Previous</span>Lesson 55 — Scaling</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/57-capstone-project/"><span class="lesson-pager__dir">Next</span>Lesson 57 — Capstone project</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

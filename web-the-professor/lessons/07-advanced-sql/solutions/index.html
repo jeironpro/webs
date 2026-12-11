@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 07 — Soluciones: SQL avanzado · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 07: SQL avanzado. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="07-advanced-sql" data-doc="solutions">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/07-advanced-sql/solutions/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/07-advanced-sql/solutions/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Bases de datos</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 07</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 2 · Bases de datos</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 07 — SQL avanzado</h1>
+      <p class="doc__lede">Joins, subconsultas, CTEs, funciones de ventana y agregaciones sobre PostgreSQL.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab" href="../../../lessons/07-advanced-sql/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab" href="../../../lessons/07-advanced-sql/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab is-active" href="../../../lessons/07-advanced-sql/solutions/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-ejercicio-1-cte-de-compradores-repetidores" href="#ejercicio-1-cte-de-compradores-repetidores">Ejercicio 1 — CTE de compradores repetidores</a></li><li><a id="toc-ejercicio-2-ranking-con-ventana" href="#ejercicio-2-ranking-con-ventana">Ejercicio 2 — Ranking con ventana</a></li><li><a id="toc-ejercicio-3-el-duplicado-silencioso" href="#ejercicio-3-el-duplicado-silencioso">Ejercicio 3 — El duplicado silencioso</a></li><li><a id="toc-ejercicio-4-disponibilidad" href="#ejercicio-4-disponibilidad">Ejercicio 4 — Disponibilidad</a></li><li><a id="toc-ejercicio-5-serie-y-conversion" href="#ejercicio-5-serie-y-conversion">Ejercicio 5 — Serie y conversión</a></li><li><a id="toc-ejercicio-6-el-arbol" href="#ejercicio-6-el-arbol">Ejercicio 6 — El árbol</a></li><li><a id="toc-ejercicio-7-los-dos-granos" href="#ejercicio-7-los-dos-granos">Ejercicio 7 — Los dos granos</a></li><li><a id="toc-resumen-del-profesor" href="#resumen-del-profesor">Resumen del profesor</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<h2 id="ejercicio-1-cte-de-compradores-repetidores">Ejercicio 1 — CTE de compradores repetidores</h2>
+<figure class="prose__code"><span class="prose__code-lang">sql</span><pre><code><span class="tok-kw">WITH</span> confirmadas <span class="tok-kw">AS</span> (
+    <span class="tok-kw">SELECT</span> user_id, COUNT(*) <span class="tok-kw">AS</span> n
+    <span class="tok-kw">FROM</span> reservation <span class="tok-kw">WHERE</span> status = <span class="tok-str">&#x27;CONFIRMED&#x27;</span> <span class="tok-kw">GROUP</span> <span class="tok-kw">BY</span> user_id
+),
+gasto <span class="tok-kw">AS</span> (
+    <span class="tok-kw">SELECT</span> r.user_id, SUM(p.amount) <span class="tok-kw">AS</span> total
+    <span class="tok-kw">FROM</span> reservation r <span class="tok-kw">JOIN</span> payment p <span class="tok-kw">ON</span> p.reservation_id = r.id
+    <span class="tok-kw">WHERE</span> r.status = <span class="tok-str">&#x27;CONFIRMED&#x27;</span> <span class="tok-kw">AND</span> p.status = <span class="tok-str">&#x27;SUCCEEDED&#x27;</span>
+    <span class="tok-kw">GROUP</span> <span class="tok-kw">BY</span> r.user_id
+)
+<span class="tok-kw">SELECT</span> u.email, c.n, g.total
+<span class="tok-kw">FROM</span> confirmadas c
+<span class="tok-kw">JOIN</span> &quot;user&quot; u <span class="tok-kw">ON</span> u.id = c.user_id
+<span class="tok-kw">JOIN</span> gasto g  <span class="tok-kw">ON</span> g.user_id = c.user_id
+<span class="tok-kw">WHERE</span> c.n &gt;= <span class="tok-num">3</span>
+<span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> c.n DESC;</code></pre></figure>
+<ol><li>Sin <code>WITH</code> es la misma consulta con subconsultas anidadas: funciona, pero el ojo debe saltar dentro-fuera para entender. CTE gana en review. (La versión con <code>HAVING</code> también es válida para el filtro n&gt;=3.)</li></ol>
+<h2 id="ejercicio-2-ranking-con-ventana">Ejercicio 2 — Ranking con ventana</h2>
+<ol><li><code>RANK()</code> deja huecos con empates (1,1,3); <code>DENSE_RANK()</code> no (1,1,2). Para &quot;top ventas&quot; da igual; para &quot;posición en una lista paginada&quot; usa <code>ROW_NUMBER()</code>.</li><li><code>LAG(SUM(...)) OVER (ORDER BY e.starts_at)</code> y la diferencia con el valor actual; en el primer evento <code>LAG</code> da NULL → envuélvelo con <code>COALESCE(..., 0)</code>.</li><li>Patrón top-N por grupo:</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">sql</span><pre><code><span class="tok-kw">SELECT</span> * <span class="tok-kw">FROM</span> (
+  <span class="tok-kw">SELECT</span> r.*, ROW_NUMBER() OVER (PARTITION <span class="tok-kw">BY</span> event_id <span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> created_at) <span class="tok-kw">AS</span> rn
+  <span class="tok-kw">FROM</span> reservation r
+) t <span class="tok-kw">WHERE</span> rn &lt;= <span class="tok-num">2</span>;</code></pre></figure>
+<h2 id="ejercicio-3-el-duplicado-silencioso">Ejercicio 3 — El duplicado silencioso</h2>
+<ol><li>Con 1 reserva, 2 ítems y 1 pago: el JOIN produce 2 filas (cada ítem cruza con el pago), así que <code>SUM(p.amount)</code> = 2×el pago. Es el error de grano: agregas a nivel reserva pero el JOIN explotó a nivel ítem.</li><li>La versión con CTEs <code>pagos</code>/<code>items</code> agrega cada relación a grano <code>reservation_id</code> antes de unir: importes correctos. Moraleja: <strong>agrega primero, cruza después</strong>.</li></ol>
+<h2 id="ejercicio-4-disponibilidad">Ejercicio 4 — Disponibilidad</h2>
+<ol><li>Deben coincidir (misma semántica que la subconsulta de la 00b). Si no, revisa los estados filtrados.</li><li><code>LEFT JOIN reservation_item ri... LEFT JOIN reservation r... WHERE r.id IS NULL</code>: válida y a veces más rápida; <code>NOT EXISTS</code> expresa la intención (&quot;no existe reserva activa&quot;) y es la que recomendaría en review.</li><li><code>ORDER BY s.sector, s.row, s.number LIMIT 50</code> — paginación en la BD, no en Python.</li></ol>
+<h2 id="ejercicio-5-serie-y-conversion">Ejercicio 5 — Serie y conversión</h2>
+<ol><li>Con el pago de ayer, el día aparece con importe; sin él, 0.00. El truco es que la <strong>serie es la tabla base</strong> y el LEFT JOIN solo decora: así no desaparecen días vacíos.</li><li>Expiración: <code>COUNT(<em>) FILTER (WHERE r.status = &#x27;CANCELLED&#x27; AND r.expires_at &lt; now())::float / NULLIF(COUNT(</em>), 0)</code> sobre reservas; si quieres precisión semántica distingue canceladas-por-usuario de expiradas por timeout (el job de la 29 marcará la causa).</li></ol>
+<h2 id="ejercicio-6-el-arbol">Ejercicio 6 — El árbol</h2>
+<ol><li>La CTE con guardia:</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">sql</span><pre><code><span class="tok-kw">WITH</span> RECURSIVE org_tree <span class="tok-kw">AS</span> (
+    <span class="tok-kw">SELECT</span> id, parent_id, name, <span class="tok-num">0</span> <span class="tok-kw">AS</span> depth <span class="tok-kw">FROM</span> org <span class="tok-kw">WHERE</span> id = :root_id
+    <span class="tok-kw">UNION</span> ALL
+    <span class="tok-kw">SELECT</span> o.id, o.parent_id, o.name, t.depth + <span class="tok-num">1</span>
+    <span class="tok-kw">FROM</span> org o <span class="tok-kw">JOIN</span> org_tree t <span class="tok-kw">ON</span> o.parent_id = t.id
+    <span class="tok-kw">WHERE</span> t.depth &lt; <span class="tok-num">20</span>                 <span class="tok-com">-- la guardia anti-ciclo</span>
+)
+...</code></pre></figure>
+<ol><li>El ciclo A→B→A sin guardia: el paso recursivo re-encuentra A indefinidamente hasta que Postgres aborta (&quot;statement recursion depth exceeded&quot; en versiones nuevas, o memoria/timeout en las viejas: el desastre es real, no teórico). Con guardia: termina a depth 20 con filas repetidas del ciclo — el dato corrupto necesita fix, la query solo contuvo el daño.</li><li>Sin índice en parent_id: cada hop = seq scan de org (el árbol de 10k orgs: 10k filas leídas × 3 hops). Con índice: index scan por hop (~3-5 filas). El costo total baja de decenas de ms a µs: el 09 aplicado al recursivo.</li></ol>
+<h2 id="ejercicio-7-los-dos-granos">Ejercicio 7 — Los dos granos</h2>
+<ol><li>Los GROUPING SETS:</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">sql</span><pre><code><span class="tok-kw">SELECT</span> e.name,
+       DATE(r.created_at)                        <span class="tok-kw">AS</span> dia,
+       SUM(r.total_amount)                       <span class="tok-kw">AS</span> total,
+       GROUPING(e.id, DATE(r.created_at))        <span class="tok-kw">AS</span> nivel  <span class="tok-com">-- 0=fila evento×día, 1=fila evento</span>
+<span class="tok-kw">FROM</span> events e <span class="tok-kw">JOIN</span> reservations r <span class="tok-kw">ON</span> r.event_id = e.id <span class="tok-kw">AND</span> r.status=<span class="tok-str">&#x27;CONFIRMED&#x27;</span>
+<span class="tok-kw">GROUP</span> <span class="tok-kw">BY</span> GROUPING SETS ((e.id), (e.id, DATE(r.created_at)));</code></pre></figure>
+<p>El cuadre: la fila nivel evento = la SUMA de sus filas nivel evento×día (el assert del test de la 08). Si no cuadra: hay datos con fecha NULL (GROUPING los agrupa aparte) — el hallazgo típico.</p>
+<ol><li>El plan: GROUPING SETS = UNA pasada de agregación (más rápido en datasets grandes: una lectura); el subquery = 2 pasadas pero el plan puede ser más simple con índices selectivos por evento. Con 10k eventos × 90 días: GROUPING SETS gana ~2×; con consultas dirigidas a UN evento, el subquery basta. La regla: informe completo → sets; detalle dirigido → subquery.</li><li>El &quot;grano&quot; de cada informe: ventas de la portada = fila por EVENTO; el dashboard del 31 = fila por evento×día; el ledger = fila por TRANSACCIÓN (el más fino, la fuente de todos). Tres granos, una misma verdad contable: el chequeo es que los más finos sumen los más gruesos.</li></ol>
+<hr class="prose__hr">
+<h2 id="resumen-del-profesor">Resumen del profesor</h2>
+<ul><li>CTE para legibilidad; agrega a grano correcto antes de cruzar; ventanas para rankings/series sin colapsar filas.</li><li><code>NOT EXISTS</code> expresa intención; <code>generate_series</code> + LEFT JOIN para series completas; <code>FILTER</code> para métricas condicionales.</li><li>SQL es una habilidad de lectura tanto como de escritura: la query de review se agradece como el código.</li></ul>
+<p>Después de la corrección: <strong>Lección 08 — Modelado de datos</strong>.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/06-professional-git/"><span class="lesson-pager__dir">Anterior</span>Lección 06 — Git profesional</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/08-data-modeling/"><span class="lesson-pager__dir">Siguiente</span>Lección 08 — Modelado de datos</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 27 — Exercises: 12-factor configuration · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 27: Environment configuration (12-factor). Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="27-twelve-factor-config" data-doc="exercises">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/27-twelve-factor-config/exercises/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/27-twelve-factor-config/exercises/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Architecture and maintainable code</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 27</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 5 · Architecture and maintainable code</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 27 — Environment configuration (12-factor)</h1>
+      <p class="doc__lede">Secrets and settings per environment: the same image, three deployments.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab" href="../../../../en/lessons/27-twelve-factor-config/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab is-active" href="../../../../en/lessons/27-twelve-factor-config/exercises/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab" href="../../../../en/lessons/27-twelve-factor-config/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-exercise-1-configuration-audit" href="#exercise-1-configuration-audit">Exercise 1 — Configuration audit</a></li><li><a id="toc-exercise-2-12-factor-settings-py" href="#exercise-2-12-factor-settings-py">Exercise 2 — 12-factor settings.py</a></li><li><a id="toc-exercise-3-dual-rotation" href="#exercise-3-dual-rotation">Exercise 3 — Dual rotation</a></li><li><a id="toc-exercise-4-fail-fast" href="#exercise-4-fail-fast">Exercise 4 — Fail-fast</a></li><li><a id="toc-exercise-5-config-as-feature-flags" href="#exercise-5-config-as-feature-flags">Exercise 5 — Config as feature flags</a></li><li><a id="toc-submit" href="#submit">Submit</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p>Migrate TicketFlow&#x27;s settings to the environment. No <a href="../../../../en/lessons/27-twelve-factor-config/solutions/">solutions.md</a> before submitting.</p></blockquote>
+<h2 id="exercise-1-configuration-audit">Exercise 1 — Configuration audit</h2>
+<ol><li>List ALL your project&#x27;s config: what sits in settings.py as literals, what reads from env vars, what lives in view/service code (a <code>requests.get(&quot;https://...&quot;)</code> with a hardcoded URL is hidden config).</li><li>Classify each: code (doesn&#x27;t vary), sensitive config (a secret), non-sensitive config (varies but isn&#x27;t secret), and bad config (a literal that MUST vary and is nailed down).</li><li>Move the bad config to the environment with safe defaults. The test: <code>git grep -n &quot;https://&quot; -- &#x27;*.py&#x27;</code> returns only documentation URLs.</li></ol>
+<h2 id="exercise-2-12-factor-settings-py">Exercise 2 — 12-factor settings.py</h2>
+<ol><li>Convert your settings.py into a single module with django-environ (or pydantic-settings): SECRET_KEY/DEBUG/ALLOWED_HOSTS/DATABASE_URL/REDIS_URL from the environment, safe defaults.</li><li>Write the <code>.env.example</code> (no real values) and the dev <code>.env</code> (gitignored). A teammate must be able to clone and boot with just <code>cp.env.example.env</code> + local values.</li><li>The same-image proof: write the Dockerfile (40 goes deeper) with ONE image and boot 3 containers with 3.env files. Same image hash, three configs.</li></ol>
+<h2 id="exercise-3-dual-rotation">Exercise 3 — Dual rotation</h2>
+<ol><li>Implement <code>SECRET_KEYS</code> (a list with new + optional old) and make the token/simplejwt validator accept any key in the list.</li><li>Write the rotation sequence as a 5-step checklist with the time window between step 2 (dual deploy) and 5 (retiring the old one). What happens to tokens issued with the old key during the window?</li><li>Do the same for 17&#x27;s <code>WEBHOOK_SECRET</code> (HMAC verification accepts the new and the old key).</li></ol>
+<h2 id="exercise-4-fail-fast">Exercise 4 — Fail-fast</h2>
+<ol><li>Add the boot validations (SECRET_KEY, ALLOWED_HOSTS, DATABASE_URL mandatory outside DEBUG) with <code>ImproperlyConfigured</code> and messages saying WHICH variable is missing and WHERE it is documented.</li><li>Smoke test: <code>manage.py check --deploy</code> with a fake prod environment (vars set in the test) passes; with DJANGO_DEBUG=true in fake prod, it fails with a clear error.</li><li>Document in the README the &quot;boot triage&quot;: the 3 most commonly missing variables and their exact symptom at boot.</li></ol>
+<h2 id="exercise-5-config-as-feature-flags">Exercise 5 — Config as feature flags</h2>
+<ol><li>Add <code>FEATURE_WEBHOOKS</code> (bool) and <code>FEATURE_SAGA_V2</code> (bool) as config flags (not code flags): read from the environment, default false, used with <code>if settings.FEATURE_WEBHOOKS:</code> in the service.</li><li>Write the test that runs the same test with the flag on and off. What does this gain over a git branch per environment?</li></ol>
+<hr class="prose__hr">
+<h2 id="submit">Submit</h2>
+<p>Paste the settings.py, the.env.example, the rotation checklist and the smoke test. Next: <strong>Lesson 28 — Refactoring without breaking anything</strong>.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/26-centralized-error-handling/"><span class="lesson-pager__dir">Previous</span>Lesson 26 — Centralized error handling</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/28-refactoring-with-tests/"><span class="lesson-pager__dir">Next</span>Lesson 28 — Refactoring without breaking anything</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

@@ -1,0 +1,1685 @@
+/* Hallmark · pre-emit critique: P5 H4 E5 S4 R5 V5
+ * Hallmark · macrostructure: Long Document · tone: editorial-cálido · anchor hue: 248 (azul marino)
+ * theme: studied-DNA (source: https://littleplains.com/) · nav: N9 · footer: Ft5 · studied: yes · DNA-source: url
+ * Acentos multi-cera por categoría (herencia studied-DNA)
+ * Mobile-first · sin !important · todos los valores vía var() de tokens.css — gate 48
+ * Diversificación (build 2026-09-28b, pages/lesson): diversificación de la presión del tema de partida
+ * mediante títulos por módulo con jerarquía desplazada y vínculos de prosa con subrayado de cera.
+ */
+
+/* ── Reset mínimo ─────────────────────────────────────────── */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    overflow-x: clip;
+}
+
+body {
+    overflow-x: clip;
+    margin: 0;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    font-weight: 400;
+    font-size: var(--text-base);
+    line-height: 1.6;
+    font-variant-numeric: oldstyle-nums;
+}
+
+img {
+    max-width: 100%;
+    display: block;
+}
+
+/* ── Tipografía base ──────────────────────────────────────── */
+h1,
+h2,
+h3 {
+    font-family: var(--font-display);
+    font-style: normal; /* headings siempre romanos — gate 38a */
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    margin: 0;
+}
+
+p {
+    margin: 0;
+}
+
+.u-label {
+    font-family: var(--font-outlier);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.u-mono {
+    font-family: var(--font-outlier);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Conmutador de tema del header (mismo lenguaje que el CTA) */
+.nav-edge__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+}
+
+/* Conmutador ES/EN: par de enlaces compactos, el activo en tinta plena. */
+.nav-edge__lang {
+    display: flex;
+    gap: 2px;
+    align-items: center;
+    background-color: var(--color-paper-2);
+    border: var(--rule-hair) solid var(--color-rule);
+    border-radius: var(--radius-pill);
+    padding: 2px;
+}
+
+.nav-edge__lang a {
+    font-family: var(--font-outlier);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--color-muted);
+    text-decoration: none;
+    padding: 0.3rem 0.5rem;
+    border-radius: var(--radius-pill);
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+}
+
+.nav-edge__lang a[aria-current="true"] {
+    background-color: var(--color-ink);
+    color: var(--color-paper);
+}
+
+.nav-edge__lang a:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+}
+
+.nav-edge__theme {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    border: var(--rule-hair) solid var(--color-rule);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    cursor: pointer;
+    transition: background-color var(--dur-short) var(--ease-out);
+}
+
+.nav-edge__theme:hover {
+    background-color: var(--color-paper-2);
+}
+
+/* ── Nav N9 · edge-aligned minimal ────────────────────────── */
+.nav-edge {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-sticky);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-md);
+    padding: var(--space-md) var(--page-gutter);
+    background-color: var(--color-paper);
+    border-bottom: var(--rule-hair) solid var(--color-rule);
+}
+
+.nav-edge__wordmark {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    font-family: var(--font-outlier);
+    font-size: var(--text-md);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--color-ink);
+    text-decoration: none;
+    white-space: nowrap;
+    flex-shrink: 0; /* el wordmark nunca se comprime ni se recorta (movil estrecho) */
+    min-width: max-content;
+}
+
+.nav-edge__logo {
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+    display: inline-block;
+}
+
+.nav-edge__cta {
+    font-size: var(--text-base);
+    color: var(--color-ink);
+    text-decoration: none;
+    border: 1px solid var(--color-ink);
+    border-radius: var(--radius-pill);
+    padding: var(--space-2xs) var(--space-md);
+    white-space: nowrap;
+    transition: background-color var(--dur-short) var(--ease-out);
+}
+
+/* En móvil el CTA queda solo con el icono; la etiqueta completa aparece desde
+ * 48rem (nunca se parte en dos líneas). */
+.nav-edge__cta-full,
+.nav-edge__cta-short {
+    display: none;
+}
+
+@media (min-width: 48rem) {
+    .nav-edge__cta-full {
+        display: inline;
+    }
+
+    .nav-edge__cta-short {
+        display: none;
+    }
+}
+
+.nav-edge__cta:hover {
+    background-color: var(--color-paper-2);
+}
+
+.nav-edge__cta:active {
+    transform: translateY(1px);
+}
+
+/* Móvil: el wordmark reduce un paso para que quepa entero en 320–414px.
+ * Desde 48rem vuelve el tamaño completo. */
+.nav-edge__wordmark {
+    font-size: var(--text-base);
+}
+
+.nav-edge__logo {
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+}
+
+@media (width >= 48rem) {
+    .nav-edge__wordmark {
+        font-size: var(--text-md);
+    }
+
+    .nav-edge__logo {
+        inline-size: 1.75rem;
+        block-size: 1.75rem;
+    }
+}
+
+/* Por debajo de 416px el header se pasa del ancho: el nombre y el logo
+ * reducen un paso (medido: a 360px sobraban 12px). */
+@media (width < 26rem) {
+    .nav-edge__wordmark {
+        font-size: var(--text-sm);
+    }
+
+    .nav-edge__logo {
+        inline-size: 1.25rem;
+        block-size: 1.25rem;
+    }
+}
+
+/* Extremo estrecho (≤340px, p. ej. 320): se aprietan padding y gaps, y el
+ * nombre se oculta (solo el logo) porque no cabe junto a ES/EN y el CTA. */
+@media (width < 21.25rem) {
+    .nav-edge {
+        padding-inline: var(--space-md);
+    }
+
+    .nav-edge__actions {
+        gap: var(--space-xs);
+    }
+
+    .nav-edge__cta {
+        font-size: var(--text-sm);
+    }
+
+    .nav-edge__wordmark {
+        font-size: 0;
+    }
+}
+
+/* ── Cuerpo del documento largo ───────────────────────────── */
+.doc {
+    display: grid;
+    gap: var(--space-xl);
+    /* Ancho fijo al viewport: con margin auto es un ítem flex y se encogía a su
+     * ancho mínimo, dejando el texto pegado al borde derecho. */
+    width: 100%;
+    min-width: 0;
+    /* Una sola columna que nunca pasa del ancho disponible: sin esto la pista
+     * crecía hasta el min-content y el texto se comía el padding derecho. */
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--space-xl) var(--page-gutter) var(--space-3xl);
+    max-width: 72rem;
+    margin-inline: auto;
+}
+
+/* Página corta (404, memoria): el footer se ancla al fondo del viewport aunque
+ * el contenido no llegue, y su sección central se centra en la pantalla. La
+ * forma "safe center" evita el clásico recorte superior cuando el documento
+ * es más alto que el viewport (curriculum). */
+.doc--fill {
+    flex: 1;
+    align-content: center;
+    align-content: safe center;
+    padding-block: var(--space-xl) var(--space-3xl);
+}
+
+.doc__section {
+    display: grid;
+    gap: var(--space-lg);
+    padding-top: var(--space-xl);
+}
+
+.doc__section--first {
+    padding-top: 0;
+}
+
+.doc__section--manifesto {
+    padding-top: var(--space-4xl);
+}
+
+/* Hero: manifiesto con guion colgando que rompe la retícula */
+.manifesto {
+    font-family: var(--font-display);
+    font-size: var(--text-display);
+    line-height: 1.08;
+    letter-spacing: -0.01em;
+    overflow-wrap: anywhere;
+}
+
+.manifesto .manifesto__break {
+    display: inline-block;
+    padding-inline-start: 1.5em;
+    text-indent: -1.5em;
+}
+
+/* Subrayados de cera por categoría */
+.uw {
+    text-decoration-line: underline;
+    text-decoration-thickness: 2px;
+    text-decoration-skip-ink: none;
+    text-underline-offset: 0.18em;
+}
+
+.uw--blue {
+    text-decoration-color: var(--color-accent);
+}
+
+.uw--green {
+    text-decoration-color: var(--color-green-strong);
+}
+
+.uw--orange {
+    text-decoration-color: var(--color-orange-strong);
+}
+
+.uw--crimson {
+    text-decoration-color: var(--color-crimson-strong);
+}
+
+.doc__lede {
+    font-size: var(--text-md);
+    line-height: 1.6;
+    max-width: 58ch;
+    color: var(--color-ink);
+}
+
+.doc__body {
+    max-width: 62ch;
+    color: var(--color-muted);
+}
+
+/* ── Índice del curso (rejilla asimétrica) ────────────────── */
+/* El catálogo es una lista real (ul.modules > li) para que los lectores de
+ * pantalla anuncien el recuento de lecciones de cada módulo. */
+.modules {
+    display: grid;
+    gap: var(--space-md);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+@media (min-width: 48rem) {
+    .modules {
+        grid-template-columns: 1.1fr 1fr;
+        gap: var(--space-md) var(--space-lg);
+    }
+}
+
+/* Catálogo por módulos (ADN Aave): cabecera con contador en píldora y
+ * rejilla de tarjetas blancas con anillo hairline. */
+.catalog__module {
+    display: grid;
+    gap: var(--space-md);
+}
+
+.catalog__module + .catalog__module {
+    margin-top: var(--space-2xl);
+}
+
+.catalog__module-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-md);
+    flex-wrap: wrap;
+    border-bottom: var(--rule-hair) solid var(--color-rule);
+    padding-bottom: var(--space-sm);
+}
+
+.catalog__module-title {
+    font-size: var(--text-md);
+    color: var(--color-ink);
+}
+
+.catalog__module-count {
+    font-family: var(--font-outlier);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--color-accent-strong);
+    background-color: var(--color-accent-soft);
+    border-radius: var(--radius-pill);
+    padding: 2px var(--space-sm);
+    white-space: nowrap;
+}
+
+/* Tarjeta que enlaza a la lección publicada (es un <a>) */
+.card-lesson--link {
+    color: inherit;
+    text-decoration: none;
+}
+
+.card-lesson {
+    display: grid;
+    gap: var(--space-xs);
+    background-color: var(--color-paper-2); /* fondo de tarjeta: gris papel Aave sobre blanco */
+    box-shadow: var(--color-ring) 0 0 0 1px; /* anillo hairline Aave, sin borde duro */
+    border-radius: var(--radius-card);
+    padding: var(--space-lg) var(--space-lg) var(--space-md);
+    min-width: 0;
+    height: 100%;
+}
+
+.card-lesson__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-sm);
+}
+
+.card-lesson__index {
+    font-family: var(--font-outlier);
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-muted);
+}
+
+.card-lesson__title {
+    font-size: var(--text-lg);
+    line-height: 1.15;
+}
+
+.card-lesson__desc {
+    color: var(--color-muted);
+    font-size: var(--text-base);
+    max-width: 52ch;
+}
+
+.card-lesson__meta {
+    font-family: var(--font-outlier);
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+}
+
+.card-lesson:hover {
+    transform: translateY(-2px);
+    box-shadow:
+        var(--color-ring) 0 0 0 1px,
+        var(--shadow-whisper);
+}
+
+/* El foco de teclado se ve a través de toda la tarjeta (no solo el borde):
+ * además del outline del enlace, la tarjeta entera respira. */
+.card-lesson--link:focus-visible {
+    outline: 2px solid var(--color-accent-strong);
+    outline-offset: 3px;
+}
+
+.card-lesson {
+    transition:
+        transform var(--dur-short) var(--ease-out),
+        box-shadow var(--dur-short) var(--ease-out);
+}
+
+/* ── Hero centrado (ADN Aave: badge + título + acciones apiladas) ── */
+.hero-center {
+    justify-items: center;
+    text-align: center;
+}
+
+.hero-center .doc__lede,
+.hero-center .doc__body {
+    margin-inline: auto;
+}
+
+.hero-center__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    background-color: var(--color-accent-soft);
+    color: var(--color-accent-strong);
+    border-radius: var(--radius-pill);
+    padding: var(--space-2xs) var(--space-md);
+    font-family: var(--font-outlier);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+.hero-center__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-sm);
+}
+
+.btn--soft {
+    background-color: var(--color-accent-soft);
+    color: var(--color-accent-strong);
+}
+
+.btn--soft:hover {
+    background-color: rgba(151, 142, 255, 0.18);
+    color: var(--color-accent-strong);
+}
+
+/* ── Cabecera de sección centrada (patrón Aave: kicker + título + lede).
+ * El centrado SOLO aplica a la cabecera: el catálogo que sigue queda alineado. */
+.section-center > .section-center__kicker,
+.section-center > .section-center__title,
+.section-center > .section-center__lede {
+    justify-self: center;
+    text-align: center;
+}
+
+.section-center__kicker {
+    font-family: var(--font-outlier);
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+}
+
+.section-center__title {
+    font-size: clamp(var(--text-xl), 3vw + 1rem, var(--text-3xl));
+    max-width: 22ch;
+}
+
+.section-center__lede {
+    font-size: var(--text-md);
+    line-height: 1.55;
+    color: var(--color-muted);
+    max-width: 56ch;
+}
+
+/* Contadores del hero (estado real del curso, cero decoración) */
+.doc__stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm) var(--space-lg);
+    font-family: var(--font-outlier);
+    font-size: var(--text-sm);
+    letter-spacing: 0.04em;
+}
+
+.doc__stat strong {
+    font-weight: 700;
+    color: var(--color-ink);
+    font-variant-numeric: tabular-nums;
+    margin-inline-end: 0.35em;
+}
+
+/* ── Split: academia / proyecto (dos tarjetas blancas, ADN Aave) ── */
+.section-split {
+    display: grid;
+    gap: var(--space-md);
+}
+
+@media (min-width: 48rem) {
+    .section-split {
+        grid-template-columns: 1.15fr 1fr;
+        gap: var(--space-lg);
+        align-items: stretch;
+    }
+}
+
+.split-card {
+    display: grid;
+    gap: var(--space-md);
+    align-content: start;
+    background-color: var(--color-paper);
+    box-shadow: var(--color-ring) 0 0 0 1px;
+    border-radius: var(--radius-card);
+    padding: var(--space-xl) var(--space-xl) var(--space-lg);
+}
+
+.split-card h2 {
+    font-size: var(--text-lg);
+}
+
+.split-card .doc__body {
+    max-width: none;
+}
+
+.split-card__link {
+    margin-top: var(--space-2xs);
+}
+
+.split-card__link .btn {
+    min-height: 2.75rem; /* target táctil 44px (WCAG 2.5.8) */
+}
+
+/* ── Filtro del catálogo por estado (píldoras estilo Aave) ── */
+.catalog-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    justify-content: center;
+}
+
+.catalog-filter__btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: var(--space-2xs) var(--space-md);
+    font-family: var(--font-outlier);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--color-muted);
+    background-color: var(--color-paper);
+    border: var(--rule-hair) solid var(--color-rule);
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+    transition:
+        background-color var(--dur-short) var(--ease-out),
+        color var(--dur-short) var(--ease-out);
+}
+
+.catalog-filter__btn:hover {
+    border-color: var(--color-accent);
+    color: var(--color-ink);
+}
+
+.catalog-filter__btn.is-active {
+    background-color: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-on-accent);
+}
+
+/* ── Buscador del curso (portada) ─────────────────────────── */
+.search {
+    display: grid;
+    gap: var(--space-sm);
+    max-width: 62rem;
+}
+
+.search__box {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    background-color: var(--color-paper-2);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-pill);
+    padding: 0 var(--space-md);
+    transition: border-color var(--dur-short) var(--ease-out);
+}
+
+.search__box:focus-within {
+    border-color: var(--color-accent);
+}
+
+.search__icon {
+    color: var(--color-muted);
+}
+
+.search__input {
+    flex: 1;
+    min-width: 0; /* permite encoger junto al kbd en 360px */
+    min-height: 2.75rem;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    color: var(--color-ink);
+}
+
+.search__input:focus {
+    outline: none;
+}
+
+.search__kbd {
+    flex-shrink: 0;
+    font-family: var(--font-outlier);
+    font-size: var(--text-sm);
+    line-height: 1.4;
+    color: var(--color-muted);
+    border: var(--rule-hair) solid var(--color-rule);
+    border-radius: var(--radius-2xs, 6px);
+    padding: 0 var(--space-2xs);
+}
+
+.search__hint {
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+}
+
+.search__results {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: var(--space-xs);
+}
+
+.search__result a {
+    display: grid;
+    gap: var(--space-3xs);
+    padding: var(--space-sm) var(--space-md);
+    background-color: var(--color-paper-2);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-2xs, 6px);
+    color: inherit;
+    text-decoration: none;
+}
+
+.search__result a:hover {
+    border-color: var(--color-accent);
+}
+
+.search__result a:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+}
+
+.search__result-title {
+    font-weight: 600;
+}
+
+.search__result-doc {
+    font-family: var(--font-outlier);
+    font-size: var(--text-sm);
+    font-weight: 400;
+    color: var(--color-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.search__result-context {
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+    line-height: 1.5;
+}
+
+.search__result-context mark {
+    background-color: var(--color-accent-soft);
+    color: var(--color-ink);
+    font-weight: 600;
+    padding: 0 0.15em;
+    border-radius: 4px;
+}
+
+.search__result-module {
+    font-family: var(--font-outlier);
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+}
+
+.search__empty {
+    color: var(--color-muted);
+    padding: var(--space-sm) var(--space-md);
+}
+
+/* ── Skeleton de carga (patrón global del sitio) ─────────── */
+/* Filas fantasma con shimmer mientras carga contenido asíncrono: comunican
+   progreso sin saltos de layout (CLS) y sin texto falso. Los colores salen de
+   tokens (paper-2 / rule / accent-soft), así que funciona en claro y oscuro.
+   Hoy lo usa el buscador de la portada; reusable en cualquier superficie futura. */
+
+.skeleton {
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-2xs, 6px);
+    background-color: var(--color-paper-2);
+    padding: var(--space-sm) var(--space-md);
+    display: grid;
+    gap: var(--space-2xs);
+}
+
+.skeleton__line {
+    height: 0.85rem;
+    border-radius: var(--radius-2xs, 6px);
+    background: linear-gradient(
+        90deg,
+        var(--color-rule) 25%,
+        var(--color-accent-soft) 50%,
+        var(--color-rule) 75%
+    );
+    background-size: 200% 100%;
+    animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+.skeleton__line--w60 {
+    width: 60%;
+}
+
+.skeleton__line--w40 {
+    width: 40%;
+}
+
+@keyframes skeleton-shimmer {
+    from {
+        background-position: 200% 0;
+    }
+
+    to {
+        background-position: -200% 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .skeleton__line {
+        animation: none;
+    }
+}
+
+/* ── Chips de estado ──────────────────────────────────────── */
+.chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    font-family: var(--font-outlier);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ink);
+    border: var(--rule-hair) solid var(--color-rule);
+    border-radius: var(--radius-pill);
+    padding: 2px var(--space-sm);
+    white-space: nowrap;
+}
+
+.chip::before {
+    content: "";
+    inline-size: 8px;
+    block-size: 8px;
+    border-radius: 50%;
+    background-color: var(--color-ink);
+}
+
+.chip--done::before {
+    background-color: var(--color-green-strong);
+}
+
+.chip--active::before {
+    background-color: var(--color-accent);
+}
+
+/* ── Código en línea y bloques ───────────────────────────── */
+
+/* ── Página de lección ─────────────────────────────────────── */
+
+/* Cabecera de la lección: módulo, título, estado y pestañas de documentos */
+.lesson-hero {
+    display: grid;
+    gap: var(--space-md);
+    max-width: 62rem;
+}
+
+.lesson-hero .u-label {
+    color: var(--color-muted);
+}
+
+.lesson-hero__title {
+    font-size: var(--text-2xl);
+    overflow-wrap: anywhere;
+}
+
+@media (min-width: 48rem) {
+    .lesson-hero__title {
+        font-size: var(--text-3xl);
+    }
+}
+
+.lesson-hero__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-sm);
+}
+
+/* Pestañas Lección / Ejercicios / Soluciones */
+.lesson-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    margin-top: var(--space-xs);
+}
+
+.lesson-tabs__tab {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    font-family: var(--font-outlier);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--color-ink);
+    text-decoration: none;
+    border: var(--rule-hair) solid var(--color-rule);
+    border-radius: var(--radius-pill);
+    padding: var(--space-2xs) var(--space-sm);
+    white-space: nowrap;
+    background-color: var(--color-paper);
+    transition: background-color var(--dur-short) var(--ease-out);
+}
+
+.lesson-tabs__tab:hover {
+    background-color: var(--color-paper-2);
+}
+
+.lesson-tabs__tab.is-active {
+    background-color: var(--color-accent);
+    color: var(--color-on-accent);
+    border-color: var(--color-accent);
+    font-weight: 700;
+}
+
+.lesson-tabs__tab.is-disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+/* Prosa pre-renderizada del Markdown */
+.prose {
+    display: grid;
+    gap: var(--space-md);
+    max-width: 62rem;
+}
+
+.prose h2 {
+    font-size: var(--text-xl);
+    margin-top: var(--space-lg);
+}
+
+.prose h3 {
+    font-size: var(--text-lg);
+    margin-top: var(--space-md);
+}
+
+.prose h4 {
+    font-size: var(--text-md);
+    margin-top: var(--space-md);
+}
+
+.prose a {
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-decoration-color: var(--color-accent);
+    text-decoration-thickness: 2px;
+    text-decoration-skip-ink: none;
+    text-underline-offset: 0.2em;
+}
+
+.prose a:hover {
+    text-decoration-thickness: 3px;
+}
+
+.prose ul,
+.prose ol {
+    display: grid;
+    gap: var(--space-2xs);
+    padding-inline-start: var(--space-lg);
+    color: var(--color-muted);
+}
+
+.prose .prose__note {
+    border-inline-start: 3px solid var(--color-accent);
+    background-color: var(--color-paper-2);
+    border-radius: 0 var(--space-2xs) var(--space-2xs) 0;
+    padding: var(--space-sm) var(--space-md);
+    color: var(--color-muted);
+}
+
+.prose hr.prose__hr {
+    border: 0;
+    border-top: var(--rule-hair) solid var(--color-rule);
+    margin-block: var(--space-xs);
+}
+
+.prose :not(pre) > code {
+    font-family: var(--font-outlier);
+    font-size: var(--text-sm);
+    color: var(--color-ink);
+    background-color: var(--color-paper-2);
+    border: var(--rule-hair) solid var(--color-rule);
+    border-radius: var(--space-2xs);
+    padding: 0 var(--space-2xs);
+}
+
+/* Bloque de código: isla oscura Monokai sobre el papel */
+.prose__code {
+    position: relative;
+    margin: 0;
+    border: var(--rule-hair) solid var(--tok-bg);
+    border-radius: var(--radius-card);
+    background-color: var(--tok-bg);
+    padding: var(--space-lg) var(--space-md) var(--space-md);
+    overflow-x: auto;
+}
+
+.prose__code pre {
+    margin: 0;
+}
+
+.prose__code code {
+    font-family: var(--font-outlier);
+    font-size: var(--text-sm);
+    line-height: 1.6;
+    color: var(--tok-fg);
+}
+
+.prose__code-lang {
+    position: absolute;
+    top: var(--space-2xs);
+    right: var(--space-sm);
+    font-family: var(--font-outlier);
+    font-size: var(--text-sm);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--tok-com);
+}
+
+/* Resaltado Monokai: valores vía tokens (gate 48), sin itálicas */
+.tok-kw {
+    color: var(--tok-kw);
+}
+
+.tok-str {
+    color: var(--tok-str);
+}
+
+.tok-com {
+    color: var(--tok-com);
+    font-style: normal;
+}
+
+.tok-num {
+    color: var(--tok-num);
+}
+
+.tok-var {
+    color: var(--tok-var);
+}
+
+.tok-dec {
+    color: var(--tok-dec);
+    font-weight: 600;
+}
+
+/* Tablas de datos (trade-offs, códigos HTTP) */
+.prose__table-wrap {
+    overflow-x: auto;
+    border: var(--rule-hair) solid var(--color-rule);
+    border-radius: var(--radius-card);
+}
+
+.prose table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-sm);
+}
+
+.prose th {
+    font-family: var(--font-outlier);
+    font-weight: 600;
+    text-align: left;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    background-color: var(--color-paper-2);
+}
+
+.prose th,
+.prose td {
+    padding: var(--space-sm) var(--space-md);
+    border-bottom: var(--rule-hair) solid var(--color-rule);
+    vertical-align: top;
+    min-inline-size: 6rem;
+}
+
+.prose tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+/* Pager anterior/siguiente entre lecciones */
+.lesson-pager {
+    display: grid;
+    gap: var(--space-sm);
+    max-width: 62rem;
+}
+
+@media (min-width: 48rem) {
+    .lesson-pager {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+.lesson-pager__link {
+    display: grid;
+    gap: var(--space-2xs);
+    padding: var(--space-md) var(--space-lg);
+    border: var(--rule-hair) solid var(--color-rule);
+    border-radius: var(--radius-card);
+    background-color: var(--color-paper-2);
+    color: var(--color-ink);
+    text-decoration: none;
+    transition:
+        transform var(--dur-short) var(--ease-out),
+        box-shadow var(--dur-short) var(--ease-out);
+}
+
+.lesson-pager__link:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-whisper);
+}
+
+.lesson-pager__link--next {
+    text-align: end;
+    justify-items: end;
+}
+
+.lesson-pager__dir {
+    font-family: var(--font-outlier);
+    font-size: var(--text-sm);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+}
+
+.lesson-pager__link.is-ghost {
+    opacity: 0.45;
+}
+
+.code-line {
+    font-family: var(--font-outlier);
+    font-size: var(--text-sm);
+    color: var(--color-ink);
+    background-color: var(--color-paper-2);
+    border: var(--rule-hair) solid var(--color-rule);
+    border-radius: var(--space-2xs);
+    padding: 0 var(--space-2xs);
+    white-space: nowrap;
+}
+
+/* ── Footer marino Ft5 ────────────────────────────────────── */
+.ocean {
+    background-color: var(--color-ocean);
+    color: var(--color-ocean-muted);
+    padding: var(--space-3xl) var(--page-gutter) var(--space-xl);
+    display: grid;
+    gap: var(--space-xl);
+    overflow: hidden;
+}
+
+.ocean__statement {
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 4.5vw, 3.25rem);
+    line-height: 1.05;
+    letter-spacing: -0.015em;
+    max-width: 24ch;
+    color: var(--color-on-ocean); /* AAA sobre ocean en ambos temas */
+}
+
+.ocean__statement .uw--blue {
+    text-decoration-color: var(--color-accent);
+}
+
+.ocean__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-md) var(--space-lg);
+}
+
+.ocean__link {
+    color: var(--color-on-ocean);
+    text-decoration: none;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: border-color var(--dur-short) var(--ease-out);
+}
+
+.ocean__link:hover {
+    border-bottom-color: var(--color-accent);
+}
+
+.ocean__meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-xs) var(--space-md);
+    border-top: var(--rule-hair) solid var(--color-ocean-rule);
+    padding-top: var(--space-sm);
+    font-family: var(--font-outlier);
+    font-size: var(--text-sm);
+    color: var(--color-ocean-muted);
+}
+
+.ocean__meta-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    white-space: nowrap;
+    color: var(--color-on-ocean);
+}
+
+.ocean__meta-brand img {
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+}
+
+/* Fila dos columnas del footer, espejo del header:
+   izquierda statement + enlaces (como el wordmark + CTA del nav)
+   derecha memoria (bloque denso, contrapeso visual) */
+.ocean__row {
+    display: grid;
+    gap: var(--space-xl);
+}
+
+.ocean__col {
+    display: grid;
+    gap: var(--space-lg);
+    align-content: start;
+}
+
+@media (min-width: 48rem) {
+    .ocean__row {
+        grid-template-columns: 1.1fr 1fr;
+        gap: var(--space-2xl);
+        align-items: start;
+    }
+
+    /* La columna izquierda respira verticalmente hasta igualar la memoria */
+    .ocean__col .ocean__statement {
+        min-block-size: clamp(7rem, 18vw, 11rem);
+    }
+}
+
+.ocean__memory {
+    display: grid;
+    gap: var(--space-sm);
+}
+
+.ocean__memory-title {
+    font-family: var(--font-display);
+    font-size: var(--text-md);
+    line-height: 1.2;
+}
+
+.ocean__memory-body {
+    font-size: var(--text-sm);
+    line-height: 1.7;
+    color: var(--color-ocean-muted);
+    /* Sin tope: el bloque llega hasta el borde derecho del contenedor,
+     alineado con el CTA del header (simetría horizontal). */
+    max-width: none;
+}
+
+/* Código en línea dentro de la banda marina: tarjeta clara legible */
+.ocean__memory-body .code-line {
+    background-color: oklch(97.5% 0.008 250 / 0.12);
+    border-color: var(--color-ocean-rule);
+    color: var(--color-on-ocean);
+    white-space: normal;
+}
+
+/* Marquee de la banda (primitiva 3) */
+.ocean__marquee {
+    display: flex;
+    overflow: hidden;
+    user-select: none;
+    gap: var(--space-xl);
+}
+
+.ocean__marquee-track {
+    flex-shrink: 0;
+    display: flex;
+    gap: var(--space-xl);
+    min-width: 100%;
+    animation: marquee 48s linear infinite;
+}
+
+.ocean__marquee:hover .ocean__marquee-track {
+    animation-play-state: paused;
+}
+
+.ocean__marquee-text {
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    white-space: nowrap;
+}
+
+@keyframes marquee {
+    to {
+        transform: translateX(calc(-100% - var(--space-xl)));
+    }
+}
+
+/* ── Botones ─────────────────────────────────────────────── */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    background-color: var(--color-accent);
+    color: var(--color-on-accent);
+    border: 0;
+    border-radius: var(--radius-pill);
+    padding: var(--space-sm) var(--space-xl);
+    font-size: var(--text-base);
+    font-weight: 550;
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+    transition:
+        background-color var(--dur-micro) var(--ease-out),
+        transform var(--dur-micro) var(--ease-out);
+}
+
+.btn:hover {
+    background-color: var(--color-accent-strong);
+    color: var(--color-on-ocean);
+}
+
+.btn:active {
+    transform: translateY(1px);
+}
+
+.btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+/* ── Estados y accesibilidad ─────────────────────────────── */
+:focus-visible {
+    outline: 2px solid var(--color-accent-strong);
+    outline-offset: 3px;
+}
+
+/* Skip-link: invisible hasta que recibe foco (navegación por teclado).
+ * Se esconde con translateY(-100%), no con top negativo: su altura real
+ * (padding + línea) asomaba 1–2px por el borde superior en móvil. */
+.skip-link {
+    position: absolute;
+    inset-inline-start: var(--space-md);
+    top: 0;
+    z-index: calc(var(--z-sticky) + 1);
+    transform: translateY(calc(-100% - var(--space-2xs)));
+    background-color: var(--color-ink);
+    color: var(--color-paper);
+    padding: var(--space-xs) var(--space-md);
+    border-radius: 0 0 var(--space-2xs) var(--space-2xs);
+    text-decoration: none;
+    transition: transform var(--dur-short) var(--ease-out);
+}
+
+.skip-link:focus-visible {
+    transform: translateY(0);
+}
+
+/* Tabla de contenidos: acordeón en móvil, abierto en escritorio */
+.toc {
+    margin-top: var(--space-xs);
+    border: var(--rule-hair) solid var(--color-rule);
+    border-radius: var(--radius-card);
+    background-color: var(--color-paper-2);
+    max-width: 62rem;
+}
+
+.toc__summary {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    cursor: pointer;
+    font-family: var(--font-outlier);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: var(--space-sm) var(--space-md);
+    list-style: none;
+}
+
+.toc__summary::-webkit-details-marker {
+    display: none;
+}
+
+.toc__summary::after {
+    content: "▾";
+    margin-inline-start: auto;
+    color: var(--color-muted);
+    transition: transform var(--dur-short) var(--ease-out);
+}
+
+.toc[open] .toc__summary::after {
+    transform: rotate(180deg);
+}
+
+.toc__list {
+    margin: 0;
+    padding: 0 var(--space-md) var(--space-md) calc(var(--space-md) + 1.5rem);
+    display: grid;
+    gap: var(--space-2xs);
+    color: var(--color-muted);
+}
+
+.toc__list a {
+    color: var(--color-ink);
+    text-decoration: none;
+}
+
+.toc__list a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--color-accent);
+    text-decoration-thickness: 2px;
+}
+
+@media (min-width: 64rem) {
+    /* En escritorio el índice vive abierto: la lección se lee con mapa en mano */
+    .toc__summary::after {
+        display: none;
+    }
+}
+
+/* Volver arriba al final de la lección */
+.top-link {
+    margin-top: var(--space-md);
+    font-family: var(--font-outlier);
+    font-size: var(--text-sm);
+}
+
+.top-link a {
+    color: var(--color-muted);
+    text-decoration: none;
+}
+
+.top-link a:hover {
+    color: var(--color-ink);
+}
+
+/* ── Sesión 6: migas de pan (breadcrumb accesible) ─────────── */
+.crumbs {
+    padding-top: var(--space-sm);
+}
+
+.crumbs__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2xs) var(--space-xs);
+    font-family: var(--font-outlier);
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+}
+
+/* La barra va detrás de cada elemento (no delante): si la fila parte en dos
+ * líneas no aparece una barra suelta al principio. */
+.crumbs__item {
+    display: inline-flex;
+    align-items: center;
+}
+
+.crumbs__item:not(:last-child)::after {
+    content: "/";
+    color: var(--color-rule);
+}
+
+.crumbs__link {
+    color: var(--color-muted);
+    text-decoration: none;
+}
+
+.crumbs__link:hover {
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-decoration-color: var(--color-accent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.18em;
+}
+
+.crumbs__current {
+    color: var(--color-ink);
+    font-weight: 600;
+}
+
+/* ── Scrollspy del TOC: el apartado visible se marca con tinta y cera ── */
+.toc__list a.is-current {
+    color: var(--color-ink);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--color-accent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.18em;
+}
+
+/* ── Sesión 6: título del bloque de enlaces del footer (visually-hidden:
+   estructura para lectores de pantalla sin peso visual) ────────── */
+.ocean__links-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* ── Sesión 6: a11y — foco visible reforzado y anclas sin nav encima ── */
+.prose :target {
+    scroll-margin-top: 5.5rem; /* el nav-edge es sticky: la ancla respira */
+    background-color: var(--color-accent-soft);
+    outline: 2px solid var(--color-accent-strong);
+    outline-offset: 4px;
+    border-radius: var(--radius-2xs, 4px);
+}
+
+.toc__list :target,
+.crumbs :target {
+    background-color: transparent;
+    outline: none;
+}
+
+/* Chips de estado: mínimo 3:1 sobre papel (AA para elementos gráficos) */
+.chip {
+    min-height: 1.625rem; /* táctil-friendly junto al texto */
+}
+
+.chip--done::before,
+.chip--active::before {
+    box-shadow: 0 0 0 1px var(--color-paper); /* contorno: el punto no desaparece */
+}
+
+@media (prefers-reduced-motion: reduce) {
+}
+
+/* Botón "Configuración de cookies" del footer (presente en toda la web). */
+.cookie-settings {
+    border: 0;
+    background: none;
+    color: var(--color-ocean-muted);
+    font: inherit;
+    font-size: var(--text-sm);
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+    cursor: pointer;
+    min-height: 2.75rem;
+}
+
+.cookie-settings:hover {
+    color: var(--color-paper);
+}
+
+/* Utilidad para mensajes de estado (role=status) sin peso visual */
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* Área táctil mínima 44×44 en todo objetivo interactivo (WCAG 2.5.8 AAA) */
+.toc__list a,
+.top-link a,
+.crumbs__link,
+.ocean__link,
+.lesson-tabs__tab,
+.lesson-pager__link,
+.search__result a {
+    display: inline-block;
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+    padding-block: var(--space-2xs);
+    box-sizing: border-box;
+}
+
+.lesson-tabs__tab,
+.lesson-pager__link,
+.search__result a {
+    display: inline-flex;
+    align-items: center;
+}
+
+/* Pestañas y pager: pilares del flujo de lectura, se hacen grandes siempre */
+.lesson-tabs__tab {
+    padding: var(--space-xs) var(--space-md);
+}
+
+.material-symbols-outlined {
+    /* font-family también aquí: el CSS de iconos carga async (media=print → all)
+     y sin esta declaración el nombre de la ligadura ("school", "dark_mode")
+     se vería como texto del cuerpo hasta que llegue la fuente. */
+    font-family: "Material Symbols Outlined", monospace;
+    font-variation-settings:
+        "FILL" 0,
+        "wght" 400,
+        "GRAD" 0,
+        "opsz" 24;
+    inline-size: 1em;
+    line-height: 1;
+    display: inline-block;
+    vertical-align: -0.12em;
+}
+
+/* Reveal de carga: una sola orquestación con stagger */
+.reveal {
+    opacity: 0;
+    transform: translateY(8px);
+    animation: reveal var(--dur-long) var(--ease-out) forwards;
+    animation-delay: calc(var(--i, 0) * 60ms);
+}
+
+@keyframes reveal {
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* Reduced motion: todo colapsa a crossfade y el marquee se detiene */
+@media (prefers-reduced-motion: reduce) {
+    .card-lesson,
+    .nav-edge__cta,
+    .btn,
+    .ocean__link,
+    .lesson-tabs__tab,
+    .lesson-pager__link {
+        transition-duration: 150ms;
+    }
+
+    .card-lesson:hover,
+    .lesson-pager__link:hover {
+        transform: none;
+    }
+
+    .reveal {
+        animation-duration: 150ms;
+        animation-delay: 0ms;
+    }
+
+    .ocean__marquee-track {
+        animation: none;
+    }
+
+    .crumbs__item + .crumbs__item::before {
+        content: "\2192"; /* menos movimiento: flecha en vez de transición */
+    }
+}
+
+/* Enlaces de prosa: lavanda profundo AA sobre blanco (la voz de color de la marca) */
+.prose a {
+    color: var(--color-accent-strong);
+    text-decoration: underline;
+    text-decoration-color: var(--color-accent);
+    text-decoration-thickness: 2px;
+    text-decoration-skip-ink: none;
+    text-underline-offset: 0.2em;
+}
+
+.prose a:hover {
+    color: var(--color-ink);
+}
+
+/* Sesión 6 · a11y: contraste reforzado voluntario (prefers-contrast: more) */
+@media (prefers-contrast: more) {
+    .prose p,
+    .prose li {
+        color: var(--color-ink);
+    }
+
+    .crumbs__link,
+    .top-link a,
+    .toc__list {
+        color: var(--color-ink);
+    }
+
+    .chip {
+        border-color: var(--color-ink);
+        color: var(--color-ink);
+    }
+}
+
+/* El atributo hidden gana a cualquier display de componente: va al final. */
+[hidden] {
+    display: none;
+}

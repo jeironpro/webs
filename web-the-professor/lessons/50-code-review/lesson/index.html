@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 50 — Revisión de código · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 50: Revisión de código. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="50-code-review" data-doc="lesson">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/50-code-review/lesson/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/50-code-review/lesson/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Habilidades no técnicas</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 50</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 11 · Habilidades no técnicas</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 50 — Revisión de código</h1>
+      <p class="doc__lede">Dar y recibir feedback sin que se rompa el equipo.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab is-active" href="../../../lessons/50-code-review/lesson/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab" href="../../../lessons/50-code-review/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab" href="../../../lessons/50-code-review/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-objetivos" href="#objetivos">Objetivos</a></li><li><a id="toc-1-que-se-revisa-y-en-que-orden" href="#1-que-se-revisa-y-en-que-orden">1. Qué se revisa (y en qué orden)</a></li><li><a id="toc-2-el-comentario-que-ensena-criterio-tono-pregunta" href="#2-el-comentario-que-ensena-criterio-tono-pregunta">2. El comentario que enseña: criterio, tono, pregunta</a></li><li><a id="toc-3-la-escala-del-bloqueante-la-jerarquia-que-el-proyecto-defi" href="#3-la-escala-del-bloqueante-la-jerarquia-que-el-proyecto-defi">3. La escala del bloqueante: la jerarquía que el proyecto define</a></li><li><a id="toc-4-recibir-la-revision-el-ego-fuera-del-loop" href="#4-recibir-la-revision-el-ego-fuera-del-loop">4. Recibir la revisión: el ego fuera del loop</a></li><li><a id="toc-5-la-checklist-del-pr-la-del-proyecto" href="#5-la-checklist-del-pr-la-del-proyecto">5. La checklist del PR (la del proyecto)</a></li><li><a id="toc-autoevaluacion" href="#autoevaluacion">Autoevaluación</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p><strong>Stack:</strong> Habilidades · <strong>Proyecto:</strong> TicketFlow <strong>Estado:</strong> Publicada — dar y recibir feedback sin que se rompa el equipo <strong>Prerrequisito:</strong> <a href="../../../lessons/49-estimation-decomposition/lesson/">Lección 49 — Estimar y dividir problemas</a></p></blockquote>
+<hr class="prose__hr">
+<h2 id="objetivos">Objetivos</h2>
+<ol><li>Ejecutar la revisión con método: qué se revisa (y en qué orden), qué es bloqueante y qué es sugerencia.</li><li>Escribir comentarios de review que enseñan y no atacan: el criterio, el tono y la pregunta que vence a la orden.</li><li>Recibir la revisión sin ego: la respuesta al feedback, el desacuerdo con datos, y el checklist del PR del autor.</li></ol>
+<hr class="prose__hr">
+<h2 id="1-que-se-revisa-y-en-que-orden">1. Qué se revisa (y en qué orden)</h2>
+<p>El review efectivo lee en orden de impacto: (1) <strong>el QUÉ</strong> (la descripción del PR: ¿la intención está clara? ¿el test demuestra la intención? — la 49: el alcance explícito); (2) <strong>el contrato</strong> (¿la API/DB/eventos cambian? — los tests de contrato de la 35 y el ADR del 48: el cambio de contrato exige su doc y su versión del 14); (3) <strong>la seguridad</strong> (la 22: el input del usuario, el authz del 21, el secreto del 23); (4) <strong>la corrección</strong> (la lógica, los bordes, la concurrencia del 10); (5) <strong>los tests</strong> (¿prueban el QUÉ? ¿la red tiene agujeros? — la 34); (6) la legibilidad al final (nombres, duplicación — lo que un IDE/linter ya caza no consume tiempo humano: el ruff/black/mypy del 41 automático, el humano en lo humano). El error del review invertido: 40 comentarios de estilo y cero sobre la carrera de datos del ORM (el 09) — el orden protege el impacto.</p>
+<p>La lente del proyecto (lo que TicketFlow revisa SIEMPRE): ¿el servicio sigue sin conocer HTTP/infra (24)? ¿el outbox va tras el commit (25)? ¿el lock protege el inventario (10)? ¿el error sale por el handler (26)? ¿el test es de comportamiento (33)? — cinco preguntas que son el ADN del repo: el review que las hace es el que mantiene el sistema.</p>
+<h2 id="2-el-comentario-que-ensena-criterio-tono-pregunta">2. El comentario que enseña: criterio, tono, pregunta</h2>
+<p>El comentario de review tiene tres formas útiles: el <strong>bloqueante</strong> (con razón técnica y referencia: &quot;esto rompe el contrato del 26: si el front parsea <code>type</code>, el 409 sin type rompe el checkout — ver test_contract_guard; propongo el handler central&quot;), la <strong>sugerencia</strong> (nit marcada como tal: <code>nit:</code> el nombre <code>x</code> → <code>seat_refs</code>; el revisor clasifica el peso: el autor sabe qué debe atender), y la <strong>pregunta</strong> (la forma más poderosa: &quot;¿qué pasa si dos requests llegan a la vez aquí?&quot; — la pregunta que enseña el riesgo SIN la orden; el autor descubre el lock que faltaba y aprende el porqué, no la regla). Y el tono: se comenta el CÓDIGO, no la persona (&quot;este bucle hace N queries&quot; ≠ &quot;tú no sabes SQL&quot;) — la regla del 47 (blameless) aplicada al texto del PR.</p>
+<figure class="prose__code"><span class="prose__code-lang">markdown</span><pre><code>❌ &quot;Esto está mal, nunca haces queries en un loop.&quot;
+✅ &quot;Esto lanza 1 query por reserva (el N+1 del 09): con 40 reservas son 83 queries.
+    Con prefetch_related son 3 y el test de rendimiento del listado queda en verde.
+    ¿Lo hablamos si el caso de uso exige otra forma?&quot;</code></pre></figure>
+<p>Las tres piezas del comentario adulto: el hecho (la evidencia), el impacto (qué cuesta), y el camino (o la pregunta que lo abre). El comentario sin camino es juicio; el con camino es ingeniería.</p>
+<h2 id="3-la-escala-del-bloqueante-la-jerarquia-que-el-proyecto-defi">3. La escala del bloqueante: la jerarquía que el proyecto define</h2>
+<p>No todo comentario iguala. La escala del proyecto (acordada, no inventada por cada review): <strong>bloqueante</strong> (rompe contrato, seguridad, invariantes de dinero/inventario, o el test de la red), <strong>debería</strong> (el N+1, el test que falta en la zona crítica: se resuelve en el PR o issue inmediato), <strong>nit</strong> (estilo/nombre: el autor decide), <strong>pregunta</strong> (sin posición: abre diálogo). El revisor clasifica y el autor prioriza: el PR con 12 nits y 1 bloqueante no es &quot;12 problemas&quot;. Y el review del desacuerdo: si el autor responde con datos y el revisor mantiene: la escalada es al ADR (48) — el review no lo decide el volumen de la voz, lo decide el documento de la decisión (o se crea el ADR nuevo si la discusión lo merece).</p>
+<h2 id="4-recibir-la-revision-el-ego-fuera-del-loop">4. Recibir la revisión: el ego fuera del loop</h2>
+<p>El review es del CÓDIGO y para el SISTEMA: el feedback que duele (&quot;esto mezcla capas&quot;) es el feedback que enseña. Las reglas del autor: (1) <strong>responder TODO</strong> (el comentario sin respuesta es el bloqueo silencioso: &quot;hecho&quot;, &quot;ok con nit, no lo cambio&quot;, o el desacuerdo argumentado); (2) el desacuerdo con <strong>datos</strong> (&quot;mantengo el loop: son 5 filas fijas y el prefetch complica; el test de rendimiento está en el PR — ¿revisamos el número?&quot;) vence al desacuerdo con sentimiento; (3) el PR del autor viene LIMPIO: self-review antes (el diff propio leído con ojos de extraño), los tests en verde (41), el PR pequeño (49: el trozo vertical — el PR de 2000 líneas se revisa con &quot;LGTM&quot; de pánico); (4) el re-review rápido (el revisor que pide cambios responde en horas: el review lento es el impuesto que mata la cadencia del 41).</p>
+<p>Y el caso del equipo de 1 (el curso): el self-review estructurado — la checklist del §5 como el revisor virtual, el bot del linter (41) como el revisor mecánico, y el review cruzado del ADR (48: la decisión del PR documentada antes del merge): la revisión de sí mismo es imperfecta pero el MÉTODO la aproxima.</p>
+<h2 id="5-la-checklist-del-pr-la-del-proyecto">5. La checklist del PR (la del proyecto)</h2>
+<figure class="prose__code"><span class="prose__code-lang">markdown</span><pre><code>## Checklist del autor (antes de pedir review)
+- [ ] El QUÉ está en la descripción con el alcance dentro/fuera (49)
+- [ ] Tests de comportamiento nuevos/ajustados (33) y la suite verde (41)
+- [ ] El contrato no cambió (35) — o cambió CON su versión (14) y doc (48)
+- [ ] Los 5 ADNs del repo: capas (24) · outbox tras commit (25) · lock (10)
+      · handler de errores (26) · config del entorno (27)
+- [ ] Sin secretos ni PII en fixtures/logs (23)
+- [ ] Self-review hecho: leería este diff en un incidente (47) sin preguntar
+
+## Checklist del revisor (en orden de impacto)
+- [ ] El QUÉ y el test que lo demuestra
+- [ ] Contrato/seguridad/corrección (en ese orden, §1)
+- [ ] La clasificación del comentario: bloqueante/debería/nit/pregunta (§3)</code></pre></figure>
+<p>La checklist es el contrato social del repo: el review deja de ser personalidad y se vuelve proceso — lo que el PR de un extraño y el self-review del equipo de 1 comparten.</p>
+<hr class="prose__hr">
+<h2 id="autoevaluacion">Autoevaluación</h2>
+<ol><li>¿En qué orden se revisa y por qué el estilo va al FINAL? ¿Cuáles son los 5 ADNs del repo de TicketFlow?</li><li>¿Qué tres formas tiene el comentario útil y por qué la pregunta es la más poderosa?</li><li>La escala bloqueante/debería/nit/pregunta: ¿qué resuelve (el PR de 12 nits) y cómo se escalan los desacuerdos?</li><li>¿Qué 4 reglas gobiernan al autor y qué hace el self-review en un equipo de 1?</li><li>¿Por qué el PR pequeño (49) es una condición del review y qué cuesta el PR de 2000 líneas?</li></ol>
+<p>Continúa con los <a href="../../../lessons/50-code-review/exercises/">ejercicios</a>. Las <a href="../../../lessons/50-code-review/solutions/">solutions.md</a> solo tras intentarlo.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/49-estimation-decomposition/"><span class="lesson-pager__dir">Anterior</span>Lección 49 — Estimar y dividir problemas</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/51-understanding-the-business/"><span class="lesson-pager__dir">Siguiente</span>Lección 51 — Entender el negocio</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

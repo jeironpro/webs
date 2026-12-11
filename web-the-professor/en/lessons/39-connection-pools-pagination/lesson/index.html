@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 39 — Pools, pagination and compression · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 39: Pools, pagination and compression. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="39-connection-pools-pagination" data-doc="lesson">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/39-connection-pools-pagination/lesson/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/39-connection-pools-pagination/lesson/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Performance and caching</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 39</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 8 · Performance and caching</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 39 — Pools, pagination and compression</h1>
+      <p class="doc__lede">Connections, listings and lighter responses without cutting content.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab is-active" href="../../../../en/lessons/39-connection-pools-pagination/lesson/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab" href="../../../../en/lessons/39-connection-pools-pagination/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab" href="../../../../en/lessons/39-connection-pools-pagination/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-objectives" href="#objectives">Objectives</a></li><li><a id="toc-1-the-connection-pool-the-arithmetic-that-avoids-collapse" href="#1-the-connection-pool-the-arithmetic-that-avoids-collapse">1. The connection pool: the arithmetic that avoids collapse</a></li><li><a id="toc-2-the-redis-pool-and-the-two-collapses" href="#2-the-redis-pool-and-the-two-collapses">2. The Redis pool and the two collapses</a></li><li><a id="toc-3-pagination-offset-vs-cursor" href="#3-pagination-offset-vs-cursor">3. Pagination: offset vs cursor</a></li><li><a id="toc-4-the-pagination-contract-13-and-the-limits" href="#4-the-pagination-contract-13-and-the-limits">4. The pagination contract (13) and the limits</a></li><li><a id="toc-5-compression-the-measured-trade-off" href="#5-compression-the-measured-trade-off">5. Compression: the measured trade-off</a></li><li><a id="toc-self-assessment" href="#self-assessment">Self-assessment</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p><strong>Stack:</strong> Django/DRF · <strong>Project:</strong> TicketFlow <strong>Status:</strong> Published — closing the performance module <strong>Prerequisite:</strong> <a href="../../../../en/lessons/38-caching-strategies/lesson/">Lesson 38 — Caching strategies</a></p></blockquote>
+<hr class="prose__hr">
+<h2 id="objectives">Objectives</h2>
+<ol><li>Size the connection pool (DB and Redis) with the arithmetic of gunicorn workers × threads and CONN_MAX_AGE.</li><li>Paginate listings with a cursor (keyset) instead of offset, and negotiate the page size without breaking the contract (13).</li><li>Compress responses (gzip/brotli) measuring the CPU vs bandwidth trade-off that 36 already measured.</li></ol>
+<hr class="prose__hr">
+<h2 id="1-the-connection-pool-the-arithmetic-that-avoids-collapse">1. The connection pool: the arithmetic that avoids collapse</h2>
+<p>Postgres has a hard connection limit (<code>max_connections</code>, default 100) and each connection costs ~2-10 MB of RAM. The disaster&#x27;s arithmetic: 4 gunicorn workers × 8 threads × 3 replicas = 96 potential connections — plus the Celery worker (same arithmetic), plus beat, plus management commands: you exceed the limit and the <code>too many clients</code> error is the symptom (47). TicketFlow&#x27;s design: <strong>CONN_MAX_AGE + pool per process</strong>:</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-com"># settings.py</span>
+DATABASES = {<span class="tok-str">&quot;default&quot;</span>: {
+    ...env.db(<span class="tok-str">&quot;DATABASE_URL&quot;</span>),
+    <span class="tok-str">&quot;CONN_MAX_AGE&quot;</span>: <span class="tok-num">60</span>,               <span class="tok-com"># reuse the connection for 60 s (avoids the per-request handshake)</span>
+    <span class="tok-str">&quot;OPTIONS&quot;</span>: {<span class="tok-str">&quot;pool&quot;</span>: {<span class="tok-str">&quot;min_size&quot;</span>: <span class="tok-num">2</span>, <span class="tok-str">&quot;max_size&quot;</span>: <span class="tok-num">10</span>}},   <span class="tok-com"># psycopg 3: a real pool per process</span>
+}}</code></pre></figure>
+<p>With psycopg 3 the pool lives inside each process (each gunicorn worker: its pool of 2-10 connections). The final budget: <code>Σ (processes × max_size) &lt; max_connections × 0.8</code> — the remaining 20% is for emergency psql and migrations. The managed alternative: PgBouncer in transaction pooling mode (43) when the process count scales, with ITS rules (prepared statements disabled, no advisory locks in transaction mode — 31 uses advisory: a documented decision).</p>
+<h2 id="2-the-redis-pool-and-the-two-collapses">2. The Redis pool and the two collapses</h2>
+<p>Redis is single-threaded: the collapse is not about connections but slow commands. The project&#x27;s rules (already applied in 12/38): NO <code>KEYS <em></code> (use SCAN or namespaces), large values (&gt;100 KB) get compressed or split, and the client pool (<code>CONNECTION_POOL_KWARGS = {&quot;max_connections&quot;: 50}</code> per process) with the same arithmetic as above. The second collapse: <code>delete_pattern</code> without a namespace (38): a SCAN over 1M keys blocks Redis&#x27;s event loop — always with a bounded prefix (<code>profile:{user_id}:</em></code>), never a naked <code>*</code>. Monitoring: <code>redis-cli --latency</code> and <code>slowlog get</code> (46) — a slowlog with entries &gt; 10 ms is the finding before the disaster.</p>
+<h2 id="3-pagination-offset-vs-cursor">3. Pagination: offset vs cursor</h2>
+<p>Offset (<code>?page=3</code>) is the comfortable default and the classic problem: <code>LIMIT 20 OFFSET 6000</code> makes Postgres READ AND DISCARD 6000 rows (09), the p95 worsens linearly with depth, and with concurrent inserts page 3 repeats or skips rows (the moving window). The cursor (keyset) paginates by a stable key:</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-com"># GET /api/v1/events?limit=20&amp;cursor=01H...  (the ordered uuid, 13)</span>
+<span class="tok-kw">def</span> listar_publicados(cursor: str | <span class="tok-kw">None</span>, limit: int = <span class="tok-num">20</span>):
+    qs = Event.objects.publicados().order_by(<span class="tok-str">&quot;uuid&quot;</span>)
+    <span class="tok-kw">if</span> cursor:
+        qs = qs.filter(uuid__gt=decode_cursor(cursor))     <span class="tok-com"># WHERE uuid &gt; $cursor → pure index</span>
+    page = list(qs[: limit + <span class="tok-num">1</span>])                            <span class="tok-com"># ask for N+1 to know if there is a next</span>
+    has_more = len(page) &gt; limit
+    items = page[:limit]
+    next_cursor = encode_cursor(items[-<span class="tok-num">1</span>].uuid) <span class="tok-kw">if</span> has_more <span class="tok-kw">else</span> <span class="tok-kw">None</span>
+    <span class="tok-kw">return</span> {<span class="tok-str">&quot;items&quot;</span>: items, <span class="tok-str">&quot;next_cursor&quot;</span>: next_cursor}      <span class="tok-com"># no &quot;total&quot;: don&#x27;t ask for it</span></code></pre></figure>
+<p>The <code>(uuid)</code> index makes the cursor O(log n) at any depth; the order does NOT change with inserts (the cursor is &quot;I&#x27;ve seen up to here&quot;, not &quot;page 3&quot;). The <code>total</code> (COUNT) gets removed from big listings: a COUNT over 2M rows for every page is pagination&#x27;s N+1 — &quot;next_cursor&quot; is enough for the front&#x27;s infinite scroll; if the business demands a total, it gets counted cached (38) or approximated.</p>
+<h2 id="4-the-pagination-contract-13-and-the-limits">4. The pagination contract (13) and the limits</h2>
+<p>13&#x27;s public shape: <code>{&quot;items&quot;: [...], &quot;next_cursor&quot;: &quot;...|null&quot;}</code> with negotiated limits: <code>limit</code> default 20, maximum 100 (<code>min(limit, 100)</code> — the client asking <code>?limit=100000</code> is a bandwidth attack, 23 limits it the same way). Compatibility (14): the old listings with <code>?page=</code> stay, with DRF&#x27;s CursorPagination configured as default and <code>PageNumberPagination</code> marked deprecated with a header (14) until the front migrates:</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code>REST_FRAMEWORK = {
+    <span class="tok-str">&quot;DEFAULT_PAGINATION_CLASS&quot;</span>: <span class="tok-str">&quot;core.pagination.CursorPagination&quot;</span>,
+    <span class="tok-str">&quot;PAGE_SIZE&quot;</span>: <span class="tok-num">20</span>,
+}</code></pre></figure>
+<p>The contract test (35): page 1 and 2 share no items, page 2&#x27;s <code>next_cursor</code> is null at the end, and the items keep the uuid order — three asserts the front programs against without reading your code.</p>
+<h2 id="5-compression-the-measured-trade-off">5. Compression: the measured trade-off</h2>
+<p>gzip/brotli shrinks the JSON 5-10× at a CPU cost. The decision is NOT doctrinal: 36/37 measured it — the 400-event listing uncompressed: 240 KB, 38 ms of app; with gzip level 4: 28 KB, +6 ms of CPU. In the global p95: the network (from the datacenter to the user&#x27;s phone) spends 180 ms on 240 KB vs 25 ms on 28 KB: <strong>compression wins for EVERYTHING leaving for the Internet</strong>; only massive intra-VPC traffic (31&#x27;s job reading 2M rows from app to PG) pays CPU without gaining bandwidth. Implementation: at the gunicorn/nginx level (43) — never in Django middleware if there is a reverse proxy:</p>
+<figure class="prose__code"><span class="prose__code-lang">nginx</span><pre><code><span class="tok-com"># nginx.conf (43): the layer you already have</span>
+gzip on;
+gzip_types application/json;
+gzip_comp_level 4;            <span class="tok-com"># 4-6: the trade-off zone; 9 is vanity CPU</span>
+gzip_min_length 1024;         <span class="tok-com"># compressing 200 bytes wins nothing</span></code></pre></figure>
+<p>The final trade-off: <code>Vary: Accept-Encoding</code> (38&#x27;s/CDN cache must differ by encoding or it serves compressed to whoever can&#x27;t read it), and payloads already large by design (23&#x27;s GDPR export) leave compressed by the job, not by the request.</p>
+<hr class="prose__hr">
+<h2 id="self-assessment">Self-assessment</h2>
+<ol><li>Do your deployment&#x27;s full connection arithmetic (workers × threads × replicas + Celery workers), and why is the 20% margin not negotiable?</li><li>CONN_MAX_AGE vs psycopg 3&#x27;s pool vs PgBouncer: which problem does each solve, and which one breaks advisory locks?</li><li>Why does offset degrade linearly and the cursor not? Which moving window does offset break with concurrent inserts?</li><li>Why is <code>total</code> removed from big listings, and what is offered to the front instead?</li><li>When does compression WIN and when does it pay CPU for nothing? What role does <code>Vary: Accept-Encoding</code> play with the cache?</li></ol>
+<p>Continue with the <a href="../../../../en/lessons/39-connection-pools-pagination/exercises/">exercises</a>. The <a href="../../../../en/lessons/39-connection-pools-pagination/solutions/">solutions</a> only after trying it yourself.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/38-caching-strategies/"><span class="lesson-pager__dir">Previous</span>Lesson 38 — Caching strategies</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/40-docker/"><span class="lesson-pager__dir">Next</span>Lesson 40 — Docker</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

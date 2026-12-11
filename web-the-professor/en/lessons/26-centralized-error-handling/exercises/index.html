@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 26 — Exercises: centralized errors · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 26: Centralized error handling. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="26-centralized-error-handling" data-doc="exercises">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/26-centralized-error-handling/exercises/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/26-centralized-error-handling/exercises/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Architecture and maintainable code</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 26</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 5 · Architecture and maintainable code</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 26 — Centralized error handling</h1>
+      <p class="doc__lede">One consistent error format for the whole API, not 40 different responses.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab" href="../../../../en/lessons/26-centralized-error-handling/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab is-active" href="../../../../en/lessons/26-centralized-error-handling/exercises/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab" href="../../../../en/lessons/26-centralized-error-handling/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-exercise-1-the-taxonomy" href="#exercise-1-the-taxonomy">Exercise 1 — The taxonomy</a></li><li><a id="toc-exercise-2-the-handler" href="#exercise-2-the-handler">Exercise 2 — The handler</a></li><li><a id="toc-exercise-3-actionable-extra" href="#exercise-3-actionable-extra">Exercise 3 — Actionable extra</a></li><li><a id="toc-exercise-4-the-healthy-500" href="#exercise-4-the-healthy-500">Exercise 4 — The healthy 500</a></li><li><a id="toc-exercise-5-the-client-that-programs-against-the-contract" href="#exercise-5-the-client-that-programs-against-the-contract">Exercise 5 — The client that programs against the contract</a></li><li><a id="toc-submit" href="#submit">Submit</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p>Implement TicketFlow&#x27;s error contract. No <a href="../../../../en/lessons/26-centralized-error-handling/solutions/">solutions.md</a> before submitting.</p></blockquote>
+<h2 id="exercise-1-the-taxonomy">Exercise 1 — The taxonomy</h2>
+<ol><li>List TicketFlow&#x27;s domain exceptions with their status: seat taken (409), reservation expired (410), event sold out (409), payment declined (402 or 409 — decide and justify), gift card balance insufficient (409 or 422 — decide), not authenticated (401, DRF handles it).</li><li>For each one write the complete problem+json (type, title, status, detail) exactly as the frontend&#x27;s client would see it.</li></ol>
+<h2 id="exercise-2-the-handler">Exercise 2 — The handler</h2>
+<ol><li>Implement <code>problem_handler</code> with <code>to_problem()</code> and <code>problem_response()</code>, wire it in settings and make DRF&#x27;s validation errors come out as problem+json (status 400, type <code>.../validation-error</code>, and <code>errors</code> with the field → messages dict).</li><li>Write the contract test: POST to reservations with an invalid body → 400 with Content-Type <code>application/problem+json</code> and a <code>type</code> ending in <code>validation-error</code>.</li><li>Migrate an OLDER view (the one still returning <code>Response({&quot;error&quot;:...})</code>): delete its try/except, raise the domain exception, and verify with the test that the response didn&#x27;t change (the test is 28&#x27;s safety net).</li></ol>
+<h2 id="exercise-3-actionable-extra">Exercise 3 — Actionable extra</h2>
+<ol><li>Add <code>extra</code> to <code>SeatUnavailable(conflicting_seats)</code> and to <code>ReservationExpired(retry_after)</code> — in the latter case also the <code>Retry-After</code> header. Where does the handler inject them?</li><li>Test: expired reservation → 410 with header <code>Retry-After: 30</code> and body with <code>retry_after: 30</code>.</li></ol>
+<h2 id="exercise-4-the-healthy-500">Exercise 4 — The healthy 500</h2>
+<ol><li>Force a 500 (a view raising <code>ZeroDivisionError</code> on a test endpoint). Verify: generic problem+json body WITHOUT stack, log with <code>logger.exception</code> and the trace_id present.</li><li>Add the <code>http_5xx_total{path}</code> metric (in-memory or Redis counter, 46 formalizes it) incremented in the handler. Why in the handler and not in a separate middleware? (hint: one single place).</li><li>Decide and write: should a 429 (23&#x27;s rate limit) be logged with warning or is it noise? And a 401?</li></ol>
+<h2 id="exercise-5-the-client-that-programs-against-the-contract">Exercise 5 — The client that programs against the contract</h2>
+<ol><li>Write a test that consumes the API with a fake HTTP client and applies ALL the rules: every 4xx/5xx error has an absolute URI <code>type</code>, a non-empty <code>title</code>, a <code>status</code> matching the HTTP status, <code>trace_id</code> present on 5xx. A single <code>assert_problem(response)</code> function.</li><li>Paste it into 3 different tests (validation, domain, 500). How many lines did it save you versus writing the assertions by hand in each one?</li></ol>
+<hr class="prose__hr">
+<h2 id="submit">Submit</h2>
+<p>Paste the taxonomy, the complete handler, the contract test and the 500 test. Next: <strong>Lesson 27 — 12-factor configuration</strong>.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/25-service-patterns/"><span class="lesson-pager__dir">Previous</span>Lesson 25 — Service patterns</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/27-twelve-factor-config/"><span class="lesson-pager__dir">Next</span>Lesson 27 — Environment configuration (12-factor)</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

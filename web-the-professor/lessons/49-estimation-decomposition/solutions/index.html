@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 49 — Soluciones: estimar y dividir · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 49: Estimar y dividir problemas. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="49-estimation-decomposition" data-doc="solutions">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/49-estimation-decomposition/solutions/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/49-estimation-decomposition/solutions/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Habilidades no técnicas</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 49</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 11 · Habilidades no técnicas</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 49 — Estimar y dividir problemas</h1>
+      <p class="doc__lede">Partir tareas grandes y comunicar trade-offs con honestidad.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab" href="../../../lessons/49-estimation-decomposition/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab" href="../../../lessons/49-estimation-decomposition/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab is-active" href="../../../lessons/49-estimation-decomposition/solutions/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-ejercicio-1-la-estimacion-honesta" href="#ejercicio-1-la-estimacion-honesta">Ejercicio 1 — La estimación honesta</a></li><li><a id="toc-ejercicio-2-el-troceado-vertical" href="#ejercicio-2-el-troceado-vertical">Ejercicio 2 — El troceado vertical</a></li><li><a id="toc-ejercicio-3-el-alcance-explicito" href="#ejercicio-3-el-alcance-explicito">Ejercicio 3 — El alcance explícito</a></li><li><a id="toc-ejercicio-4-el-plan-visible" href="#ejercicio-4-el-plan-visible">Ejercicio 4 — El plan visible</a></li><li><a id="toc-ejercicio-5-la-habilidad-aplicada" href="#ejercicio-5-la-habilidad-aplicada">Ejercicio 5 — La habilidad aplicada</a></li><li><a id="toc-resumen-del-profesor" href="#resumen-del-profesor">Resumen del profesor</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<h2 id="ejercicio-1-la-estimacion-honesta">Ejercicio 1 — La estimación honesta</h2>
+<ol><li>La estimación de la asignación automática:</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">markdown</span><pre><code>Conocido bien: el modelo de asientos + la query de libres (09/10) → 1-2 d (alta)
+Conocido medio: el servicio de sugerencia (proximidad/precio, reglas del 08)
+               + el endpoint + tests → 2-3 d (media)
+Desconocido:   la política de &quot;mejores asientos&quot; con el negocio (¿qué es mejor?
+               ¿fila central? ¿juntos? ¿el precio?) → 1-3 d (incertidumbre REAL)
+Total: 4-8 días, confianza media. Gatillo: si la política no está definida el día 1,
+       re-estimo y aviso (el §4: la política es del negocio, no mía).</code></pre></figure>
+<ol><li>El desvío típico: la &quot;2 h&quot; de &quot;añadir el campo expires_in_seconds al DTO&quot; (25) tomó medio día: el cálculo en el DTO necesitó el Clock inyectado (el alcance creció al hacer el cálculo testeable) — el desvío fue de ALCANCE, no de velocidad: la lección del histórico: el desvío se clasifica (¿alcance? ¿desconocido? ¿interrupciones?) antes de corregir el multiplicador.</li></ol>
+<ol><li>El patrón del histórico: las tareas de infra (Celery, compose) subestimadas ×1.5-2 (el entorno muerde); las de datos (export RGPD) ×2 (la anonimización era el 70%); las de lógica pura con la lógica ya extraída (28) -30% (el refactor previo SE PAGA). La calibración: ×1.5 en infra, descomponer más las de datos.</li></ol>
+<h2 id="ejercicio-2-el-troceado-vertical">Ejercicio 2 — El troceado vertical</h2>
+<ol><li>El troceado (4 días):</li></ol>
+<figure class="prose__code"><pre><code>1. (1 d)  Sugerencia con pasarela fake: endpoint /suggest asientos para N personas,
+          con la política v1 simple (contiguos, menor precio) + tests + admin demo.
+          El negocio VE sugerencias reales el día 1.
+2. (1 d)  Reservar DESDE la sugerencia (el flujo completo con la sugerencia prefijada):
+          el E2E del flujo existe.
+3. (1 d)  Concurrency-safe (10): dos sugerencias simultáneas, el lock del asiento;
+          el test de la disputa.
+4. (1 d)  La política v2 con el negocio (los &quot;mejores&quot; según SU regla) + los bordes
+          (evento casi lleno → sugerir alternativas) + smoke final.</code></pre></figure>
+<ol><li>El trozo 1 vertical: modelo + query + endpoint + tests + demo al admin — el &quot;solo el modelo&quot; del error clásico se reescribe: el día 1 entrega la decisión que el negocio debe confirmar (la política v1) ANTES de que el coste de cambiarla sea alto (el feedback temprano ES el propósito del vertical).</li></ol>
+<ol><li>El trozo 3 podría crecer (la concurrencia es el terreno del 10): si supera 3 días, se divide: (3a) el lock básico de la disputa; (3b) el test de carga de la meseta (36). Cada mitad con su test.</li></ol>
+<h2 id="ejercicio-3-el-alcance-explicito">Ejercicio 3 — El alcance explícito</h2>
+<ol><li>El &quot;sí, pero&quot; (extracto): &quot;La asignación automática sale el día 5 SI: (a) la política de &#x27;mejores&#x27; está definida el día 1 (es decisión del negocio, no técnica); (b) el alcance v1 excluye reembolsos de asignaciones erróneas (la semana siguiente) y la sugerencia por accesibilidad (backlog). Opciones: (1) el scope (a) entra el día 5; (2) si el reembolso es bloqueante, desplazamos la preventa del 36 una semana; (3) nadie más toca el checkout estos días (el merge del 40).&quot;</li></ol>
+<ol><li>El deadline de 3 días: las opciones: (a) scope mínimo: el trozo 1-2 (sugerencia + flujo) en 3 días SIN la concurrencia blindada (riesgo: la disputa del asiento en preventa — NO recomendado para preventa); (b) la preventa del 36 se desplaza (costo: el negocio pierde la fecha); (c) recursos: nadie más toca el checkout (mitiga el merge, no el alcance). La recomendación: (b) — la asignación automática SIN concurrencia blindada en una preventa es el bug del año: mejor la fecha que el incidente (el 47 cuenta las consecuencias).</li></ol>
+<ol><li>El mensaje del día 2: &quot;El componente de política está demorando (el negocio define qué es &#x27;mejor&#x27;): la feature sale en 5 días como el plan, no en 4. Pido: la definición de la política para el jueves. Alternativa si no llega: salgo el día 4 con la política v1 (contiguos + precio) y la v2 entra la semana siguiente. Propongo la alternativa B si el jueves no hay definición.&quot;</li></ol>
+<h2 id="ejercicio-4-el-plan-visible">Ejercicio 4 — El plan visible</h2>
+<ol><li>El plan del sprint:</li></ol>
+<div class="prose__table-wrap"><table><thead><tr><th scope="col">Trozo</th><th scope="col">Días</th><th scope="col">Entregable</th><th scope="col">Demo</th></tr></thead><tbody><tr><td>1. Sugerencia v1</td><td>1</td><td>/suggest + admin</td><td>Día 1 EOD: el admin sugiere</td></tr><tr><td>2. Flujo completo</td><td>1</td><td>reservar-desde-sugerencia E2E</td><td>Día 2: la compra con sugerencia</td></tr><tr><td>3. Concurrencia</td><td>1</td><td>test de disputa + lock</td><td>Día 3: 2 compradores, 1 ganador</td></tr><tr><td>4. Política v2 + bordes</td><td>1</td><td>la regla del negocio + alternativas</td><td>Día 4: demo de negocio</td></tr></tbody></table></div>
+<ol><li>Los riesgos: (sandbox/proveedores: n/a aquí) (a) la política no definida → el gatillo del día 1 + la alternativa B; (b) la concurrencia sorprende (el lock contiende más de lo esperado) → el test del 34 el día 3, no al final; (c) el UX de alternativas crece → scope-fuera explícito (el backlog).</li></ol>
+<h2 id="ejercicio-5-la-habilidad-aplicada">Ejercicio 5 — La habilidad aplicada</h2>
+<ol><li>La migración del checkout al servicio separado: estimación: conocido (el código a mover: la saga ya desacoplada del 32: 5-8 d), medio (el contrato entre servicios + red: 5-8 d), desconocido (la operativa dual, la migración de datos en caliente, el rollback: 5-10 d) → <strong>15-26 días en fases</strong>: (1) el servicio nuevo DUPLICA el flujo (strangle: el monolito sigue siendo la verdad, 53); (2) el switch por feature flag al servicio para el 5% de tráfico (canary del 46); (3) el 100% + el monolito destrona el código; (4) la limpieza (el contract del 11). Cada fase entrega valor medible.</li></ol>
+<ol><li>El &quot;sí, pero&quot; del problema grande: &quot;La migración es 15-26 días en 4 fases; la alternativa: NO separar (el monolito modular del 53 aguanta ×10 el volumen actual con 0 días) o comprar la pasarela gestionada (5 d, +200 €/mes, lock del proveedor). Presento las tres con costo/riesgo: la decisión del scope-fuera es del negocio.&quot;</li></ol>
+<ol><li>La regla personal (extracto): &quot;Estimo en rangos con gatillo; los trozos son verticales con demo; lo desconocido se separa y se comunica el día que se conoce (no el deadline); el desvío se clasifica (alcance/desconocido/interrupción) antes de corregir el método.&quot;</li></ol>
+<hr class="prose__hr">
+<h2 id="resumen-del-profesor">Resumen del profesor</h2>
+<ul><li>Rango + descomposición + gatillo de re-estimación: la estimación honesta es un contrato con revisión; el histórico calibra y se clasifica el desvío antes de corregir.</li><li>Trozos verticales con demo (el feedback temprano compra decisiones baratas); el alcance-fuera explícito vence al sí mudo.</li><li>El trade-off lo presenta el técnico y lo decide el negocio: el problema comunicado a tiempo es un plan.</li></ul>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/48-documentation-adrs/"><span class="lesson-pager__dir">Anterior</span>Lección 48 — Documentación y ADRs</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/50-code-review/"><span class="lesson-pager__dir">Siguiente</span>Lección 50 — Revisión de código</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Memoria · Decisions · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/fonts.css">
+  <link rel="stylesheet" href="../../css/main.css">
+  <link rel="stylesheet" href="../../css/consent.css">
+  <link rel="stylesheet" href="../../css/progreso.css">
+  <script type="module" src="../../js/main.js?v=8" defer></script>
+  <script src="../../js/consent.js" defer></script>
+  <script type="module" src="../../js/progreso.js"></script>
+  </head>
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../"><img class="nav-edge__logo" src="../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../memory/decisions/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../en/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc doc--fill" id="principal">
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="page-title">
+      <p class="u-label">memory del curso</p>
+      <h1 class="lesson-hero__title" id="page-title">Memoria · Decisions</h1>
+    </section>
+        <section class="doc__section lesson-body" aria-label="Contenido" id="contenido"><article class="prose" tabindex="-1"><!--TITLE:decisions.md — Registro de decisiones (ADRs)--><h2 id="decisions-md-registro-de-decisiones-adrs">decisions.md — Registro de decisiones (ADRs)</h2>
+<blockquote class="prose__note"><p>Decisiones pedagógicas y técnicas del curso, con su porqué. Formato ligero de ADR. Se añaden solo decisiones con impacto; nunca se borran.</p></blockquote>
+<hr class="prose__hr">
+<h2 id="adr-0001-estructura-y-metodologia-del-curso">ADR-0001 — Estructura y metodología del curso</h2>
+<ul><li><strong>Fecha:</strong> 2026-09-28</li><li><strong>Estado:</strong> aceptada</li><li><strong>Contexto:</strong> El alumno quiere un curso documentado en MD que también sirva a otros desarrolladores, con memoria para que cualquier agente retome el hilo. Existen muchas formas de estructurarlo (una sola wiki, un repo por lección, chat puro…).</li><li><strong>Decisión:</strong> Estructura <code>README.md</code> + <code>CURRICULUM.md</code> + <code>memory/</code> + <code>lessons/NN-nombre/{lesson.md,exercises.md,solutions.md}</code>. Metodología por lección: objetivos → teoría → ejercicios → corrección → autoevaluación → aplicación al proyecto.</li><li><strong>Consecuencias:</strong> El curso es autocontenido, navegable y continuable por cualquier agente. Coste: mantener la memoria actualizada en cada sesión (obligatorio según protocolo).</li></ul>
+<h2 id="adr-0002-el-stack-lo-elige-el-alumno-no-el-profesor">ADR-0002 — El stack lo elige el alumno, no el profesor</h2>
+<ul><li><strong>Fecha:</strong> 2026-09-28</li><li><strong>Estado:</strong> aceptada</li><li><strong>Contexto:</strong> El requisito dice explícitamente que el desarrollador (alumno) elige lenguaje y framework, y el profesor enseña a partir de eso. Antes de la elección no se puede impartir código concreto.</li><li><strong>Decisión:</strong> Las lecciones 00 y 01 se redactan genéricas (teoría universal, código de ejemplo con nota de adaptación). Al confirmarse el stack, el profesor personaliza las instrucciones de instalación y los ejemplos, y lo registra en <code>student-profile.md</code>.</li><li><strong>Consecuencias:</strong> Respetamos la autonomía del alumno; la lección 01 ya es útil aunque tarde en elegir. Coste: primera sesión de personalización tras la elección.</li></ul>
+<h2 id="adr-0004-modelo-de-datos-v1-de-ticketflow-decisiones-de-dise">ADR-0004 — Modelo de datos v1 de TicketFlow (decisiones de diseño del proyecto)</h2>
+<ul><li><strong>Fecha:</strong> 2026-09-28</li><li><strong>Estado:</strong> aceptada (v1; se revisará en Lección 10 con transacciones reales)</li><li><strong>Contexto:</strong> Al empezar el proyecto hilo conductor se decidió modelar antes de seguir teoría. Había varias opciones para garantizar la invariante I1 (un asiento no se vende dos veces): checks en vistas, contadores de aforo, constraints de BD.</li><li><strong>Decisión:</strong> Invariantes estructurales en la <strong>base de datos</strong> mediante <code>UniqueConstraint</code> condicionales en <code>ReservationItem</code> (PostgreSQL las soporta; MySQL no, ver ADR-0003). Reservas de <strong>un solo evento</strong> para transacciones atómicas locales. Asiento como <strong>fila física</strong> (no contador) para poder expresar I1. Máquinas de estado como <strong>métodos del modelo</strong> con excepciones de dominio; <code>cancel()</code> idempotente. <code>AUTH_USER_MODEL</code> a app propia declarado antes de la primera migración.</li><li><strong>Consecuencias:</strong> El modelo es correcto por construcción y auditable. Coste: PostgreSQL requerido (o adaptar constraints), y el job de expiración (L29) deberá consultarse <code>status+expires_at</code> eficientemente (índice ya creado).</li></ul>
+<h2 id="adr-0006-todo-el-contenido-en-markdown-la-web-es-un-renderiz">ADR-0006 — Todo el contenido en Markdown; la web es un renderizador</h2>
+<ul><li><strong>Fecha:</strong> 2026-09-28</li><li><strong>Estado:</strong> aceptada (sustituye parcialmente al ADR-0005)</li><li><strong>Contexto:</strong> El ADR-0005 versionaba el HTML de las lecciones generado por el build. El alumno pidió explícitamente mantener <strong>todo en Markdown</strong> y tener un <strong>renderizador</strong> que lo muestre en la web — el Markdown como única fuente de verdad, sin artefactos derivados en el repo.</li><li><strong>Decisión:</strong> El repo no versiona HTML de lecciones (<code>site/lessons/</code> en <code>.gitignore</code>). El servidor <code>site/tools/serve.py</code> (Python puro, stdlib) renderiza en <strong>cada petición</strong> los <code>.md</code> con el parser del curso: portada (catálogo generado desde los <code>.md</code> presentes), lecciones, memoria, temario y docs. Sirve con <code>Cache-Control: no-store</code> para que editar un <code>.md</code> y recargar baste. <code>build.py</code> conserva las funciones puras de render y un modo build opcional para CI/despliegue estático.</li><li><strong>Consecuencias:</strong> Editar = recargar; cero pasos de build para publicar; el agente (o el alumno) trabaja siempre en Markdown. Coste: el sitio requiere el renderizador corriendo (para estático puro queda el modo build); el render por petición es barato (ficheros locales, documentos pequeños).</li></ul>
+<h2 id="adr-0005-lecciones-publicadas-como-html-pre-renderizado-gene">ADR-0005 — Lecciones publicadas como HTML pre-renderizado (generador propio)</h2>
+<ul><li><strong>Fecha:</strong> 2026-09-28</li><li><strong>Estado:</strong> aceptada</li><li><strong>Contexto:</strong> El alumno pidió las lecciones y ejercicios «1 x 1» visibles en la web sin abrir ficheros locales. Opciones: renderizar Markdown en el navegador con JS (dependencia + prohibición de innerHTML de las reglas dicresoft), usar un generador externo (Hugo/ Eleventy: dependencia nueva), o pre-renderizar en build.</li><li><strong>Decisión:</strong> Generador propio en Python puro (<code>site/tools/build.py</code>, sin dependencias) que convierte <code>lessons/&lt;slug&gt;/{lesson,exercises,solutions}.md</code> a <code>site/lessons/&lt;slug&gt;/&lt;doc&gt;/index.html</code> con el sistema de diseño del sitio. El Markdown fuente conserva los emojis (convención del repo); el build los elimina o traduce — la UI publicada no lleva ninguno. El catálogo de la portada se regenera desde un catálogo declarativo único entre marcadores. Cobertura: 25 tests unitarios (<code>site/tools/test_build.py</code>).</li><li><strong>Consecuencias:</strong> El sitio sigue siendo estático y funciona sin JS (gate de accesibilidad); el código de las lecciones se sirve escapado (sin riesgo de inyección); añadir una lección nueva = escribir el MD y ejecutar <code>python3 site/tools/build.py</code>. Coste: el parser cubre el subconjunto Markdown del curso (no Markdown arbitrario); los tests lo protegen contra regresiones.</li></ul>
+<h2 id="adr-0003-postgresql-como-base-de-datos-por-defecto">ADR-0003 — PostgreSQL como base de datos por defecto</h2>
+<ul><li><strong>Fecha:</strong> 2026-09-28</li><li><strong>Estado:</strong> aceptada</li><li><strong>Contexto:</strong> El temario exige SQL avanzado, EXPLAIN, transacciones y funciones de ventana; PostgreSQL es el motor que mejor las soporta y el más usado en la industria.</li><li><strong>Decisión:</strong> Salvo preferencia contraria del alumno, todo el módulo de bases de datos se imparte sobre PostgreSQL. La Lección 01 usa SQL estándar portable para los ejemplos.</li><li><strong>Consecuencias:</strong> Coherencia durante todo el módulo 2; si el alumno prefiere otro motor, se registra aquí la excepción.</li></ul></article></section>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../">Portada</a>
+      <a class="ocean__link" href="../../#curso">Índice</a>
+      <a class="ocean__link" href="../../curriculum/">Temario</a>
+      <a class="ocean__link" href="../../docs/requisitos/">Requisitos</a>
+      <a class="ocean__link" href="../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

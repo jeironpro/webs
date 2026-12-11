@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 14 — Idempotency and versioning · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 14: Idempotency and versioning. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="14-idempotency-versioning" data-doc="lesson">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/14-idempotency-versioning/lesson/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/14-idempotency-versioning/lesson/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">API design</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 14</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 3 · API design</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 14 — Idempotency and versioning</h1>
+      <p class="doc__lede">Backwards compatibility and the Idempotency-Key that avoids charging twice.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab is-active" href="../../../../en/lessons/14-idempotency-versioning/lesson/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab" href="../../../../en/lessons/14-idempotency-versioning/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab" href="../../../../en/lessons/14-idempotency-versioning/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-objectives" href="#objectives">Objectives</a></li><li><a id="toc-1-the-problem-the-retry-that-charges-twice" href="#1-the-problem-the-retry-that-charges-twice">1. The problem: the retry that charges twice</a></li><li><a id="toc-2-idempotency-by-design-free-no-table" href="#2-idempotency-by-design-free-no-table">2. Idempotency by design (free, no table)</a></li><li><a id="toc-3-backward-compatibility-what-you-can-change-without-breakin" href="#3-backward-compatibility-what-you-can-change-without-breakin">3. Backward compatibility: what you can change without breaking</a></li><li><a id="toc-4-idempotency-on-the-webhook-its-twin" href="#4-idempotency-on-the-webhook-its-twin">4. Idempotency on the webhook (its twin)</a></li><li><a id="toc-self-assessment" href="#self-assessment">Self-assessment</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p><strong>Stack:</strong> DRF · <strong>Project:</strong> TicketFlow <strong>Status:</strong> Published <strong>Prerequisite:</strong> <a href="../../../../en/lessons/13-rest-done-right/lesson/">Lesson 13 — REST done right</a></p></blockquote>
+<hr class="prose__hr">
+<h2 id="objectives">Objectives</h2>
+<ol><li>Implement <code>Idempotency-Key</code> for real: store the response, replay the same one, expire keys.</li><li>Design naturally idempotent endpoints (PUT, DELETE) and protect the ones that can&#x27;t be (the payment POST).</li><li>Evolve the API without breaking clients (backward compatibility and versioning).</li></ol>
+<hr class="prose__hr">
+<h2 id="1-the-problem-the-retry-that-charges-twice">1. The problem: the retry that charges twice</h2>
+<p>The client sends <code>POST /reservations/{id}/payments/</code>, the network times out, it retries — and the server already processed the first one: <strong>two payments</strong>. Neither your code nor the queue prevents it: the client retries legitimately (networks fail). The answer is the idempotency contract:</p>
+<figure class="prose__code"><pre><code>POST /api/reservations/{uuid}/payments/
+Idempotency-Key: 7f3c9a2e-...     ← generated by the CLIENT, unique per intent</code></pre></figure>
+<p>Server side:</p>
+<ol><li>The key didn&#x27;t exist → process it, <strong>store the response</strong> associated with the key (with its status code).</li><li>The key exists with the same request body → return the stored response (without reprocessing).</li><li>The key exists with a <strong>different body</strong> → <code>422 Unprocessable</code> (misuse: the key belongs to one intent).</li><li>Old keys expire (24h TTL) — they are a cache of intents, not a forever log.</li></ol>
+<p>Storage: a <code>idempotency_key(key PK, request_hash, response_status, response_body, created_at)</code> table — transactional with the processing (Lesson 10): the key and the effect land in the same commit.</p>
+<h2 id="2-idempotency-by-design-free-no-table">2. Idempotency by design (free, no table)</h2>
+<div class="prose__table-wrap"><table><thead><tr><th scope="col">Operation</th><th scope="col">Idempotent?</th><th scope="col">Why</th></tr></thead><tbody><tr><td><code>PUT /events/{uuid}</code> (full replacement)</td><td>yes</td><td>the same PUT twice leaves the same state</td></tr><tr><td><code>DELETE /reservations/{uuid}</code> (cancel)</td><td>yes if repeating is a no-op</td><td>00b&#x27;s <code>cancel()</code> already returned False</td></tr><tr><td><code>GET</code></td><td>yes</td><td>mutates nothing</td></tr><tr><td><code>POST /reservations/</code></td><td>NOT by design (creates a new resource)</td><td>the intent-key protects it</td></tr><tr><td><code>POST /payments/</code></td><td>NO (it charges)</td><td>the intent-key is MANDATORY</td></tr></tbody></table></div>
+<p>The project&#x27;s I3 (&quot;paid exactly once&quot;) holds through two layers: <code>idempotency_key</code> UNIQUE on Payment (DB) + this lesson&#x27;s mechanism (API). Defense in depth again.</p>
+<h2 id="3-backward-compatibility-what-you-can-change-without-breakin">3. Backward compatibility: what you can change without breaking</h2>
+<p><strong>Safe</strong> (old clients keep working): adding fields to responses; adding endpoints; adding optional parameters with defaults; adding new values the old client ignores.</p>
+<p><strong>Breaking</strong> (requires a version): removing or renaming fields; changing types (string→int); changing an error code&#x27;s semantics; making a parameter required; changing the pagination format.</p>
+<p>Operational rule: clients don&#x27;t upgrade when you want them to (installed mobile apps, integrators&#x27; scripts). Every breaking change = a new major version coexisting:</p>
+<figure class="prose__code"><pre><code>/api/v1/events/   (frozen, security bugfixes)
+/api/v2/events/   (alive)</code></pre></figure>
+<p>Versioning in the path (not in a header: it is easier to share and debug). Announced deprecation: a <code>Deprecation</code> header + a documented cutoff date, and per-version usage metrics before shutting v1 down (Lesson 46).</p>
+<h2 id="4-idempotency-on-the-webhook-its-twin">4. Idempotency on the webhook (its twin)</h2>
+<p>The gateway <strong>retries its webhooks</strong> (at-least-once, Lesson 30): the same payment event may arrive 3 times. Your handler: verify the signature → look up <code>payment.idempotency_key = the gateway&#x27;s event_id</code> → if it exists, answer 200 and do nothing (the successful retry is expected, not an error). This client/gateway symmetry is the reason I3 exists.</p>
+<hr class="prose__hr">
+<h2 id="self-assessment">Self-assessment</h2>
+<ol><li>Why is the idempotency key generated by the CLIENT and not the server?</li><li>What does the server store exactly to answer idempotently, and why is the request_hash mandatory?</li><li>Why does the key table live in the same transaction as the effect (Lesson 10)? Which bug does separating them produce?</li><li>List 3 &quot;safe&quot; and 3 &quot;breaking&quot; changes to your current API.</li><li>How would you shut down v1 with data in hand and without breaking anyone abruptly?</li></ol>
+<p>Continue with the <a href="../../../../en/lessons/14-idempotency-versioning/exercises/">exercises</a>. The <a href="../../../../en/lessons/14-idempotency-versioning/solutions/">solutions</a> only after trying it yourself.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/13-rest-done-right/"><span class="lesson-pager__dir">Previous</span>Lesson 13 — REST done right</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/15-validation-openapi/"><span class="lesson-pager__dir">Next</span>Lesson 15 — Validation and contracts with OpenAPI</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 00b — Ejercicios: Modelado inicial de TicketFlow · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 00b: Modelado inicial de TicketFlow. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="00b-ticketflow-initial-modeling" data-doc="exercises">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/00b-ticketflow-initial-modeling/exercises/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/00b-ticketflow-initial-modeling/exercises/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Puesta a punto</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 00b</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 0 · Puesta a punto</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 00b — Modelado inicial de TicketFlow</h1>
+      <p class="doc__lede">Del negocio a las invariantes y de ahí al esquema: constraints que impiden vender un asiento dos veces.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab" href="../../../lessons/00b-ticketflow-initial-modeling/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab is-active" href="../../../lessons/00b-ticketflow-initial-modeling/exercises/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab" href="../../../lessons/00b-ticketflow-initial-modeling/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-ejercicio-1-implementa-el-modelo-v1" href="#ejercicio-1-implementa-el-modelo-v1">Ejercicio 1 — Implementa el modelo v1</a></li><li><a id="toc-ejercicio-2-demuestra-la-invariante-i1-en-la-consola" href="#ejercicio-2-demuestra-la-invariante-i1-en-la-consola">Ejercicio 2 — Demuestra la invariante I1 en la consola</a></li><li><a id="toc-ejercicio-3-consulta-de-disponibilidad" href="#ejercicio-3-consulta-de-disponibilidad">Ejercicio 3 — Consulta de disponibilidad</a></li><li><a id="toc-ejercicio-4-maquina-de-estado-en-el-modelo" href="#ejercicio-4-maquina-de-estado-en-el-modelo">Ejercicio 4 — Máquina de estado en el modelo</a></li><li><a id="toc-ejercicio-5-disena-lo-que-la-v1-dejo-fuera-discusion" href="#ejercicio-5-disena-lo-que-la-v1-dejo-fuera-discusion">Ejercicio 5 — Diseña lo que la v1 dejó fuera (discusión)</a></li><li><a id="toc-ejercicio-6-reflexion-senior-minutos-5" href="#ejercicio-6-reflexion-senior-minutos-5">Ejercicio 6 — Reflexión senior (minutos 5)</a></li><li><a id="toc-entrega" href="#entrega">Entrega</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p>La única forma de aprender a modelar es <strong>modelando</strong>. Implementa el modelo v1 y luego responde los retos. No mires <a href="../../../lessons/00b-ticketflow-initial-modeling/solutions/">solutions.md</a> hasta entregar.</p></blockquote>
+<p><strong>Preparación:</strong></p>
+<figure class="prose__code"><span class="prose__code-lang">bash</span><pre><code><span class="tok-kw">cd</span> ~/dev/ticketflow &amp;&amp; <span class="tok-kw">source</span> .venv/bin/activate</code></pre></figure>
+<hr class="prose__hr">
+<h2 id="ejercicio-1-implementa-el-modelo-v1">Ejercicio 1 — Implementa el modelo v1</h2>
+<p>Crea en <code>events/models.py</code> las clases de la lección: <code>TimeStampedModel</code>, <code>User</code>, <code>Event</code>, <code>Seat</code>, <code>Reservation</code>, <code>ReservationItem</code> y <code>Payment</code> (con sus <code>TextChoices</code>).</p>
+<p>Registra la app en <code>settings.py</code> (<code>INSTALLED_APPS</code>), y declara en <code>settings.py</code>:</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code>AUTH_USER_MODEL = <span class="tok-str">&quot;events.User&quot;</span></code></pre></figure>
+<blockquote class="prose__note"><p>Hazlo <strong>antes</strong> de la primera migración. Cambiar <code>AUTH_USER_MODEL</code> a mitad de proyecto es una de las migraciones más dolorosas de Django; por eso lo decidimos ahora (Lección 11 adelantada: las decisiones de esquema se toman antes de que existan datos).</p></blockquote>
+<p>Aplica:</p>
+<figure class="prose__code"><span class="prose__code-lang">bash</span><pre><code><span class="tok-kw">python</span> manage.py makemigrations
+<span class="tok-kw">python</span> manage.py migrate</code></pre></figure>
+<p><strong>Entrega:</strong> el listado de modelos que te imprime <code>python manage.py makemigrations --dry-run -v2</code> (o simplemente confirma que migró sin errores y pega el resumen).</p>
+<h2 id="ejercicio-2-demuestra-la-invariante-i1-en-la-consola">Ejercicio 2 — Demuestra la invariante I1 en la consola</h2>
+<p>Abre <code>python manage.py shell</code> y <strong>intenta romper</strong> la invariante: dos reservas activas con el mismo asiento.</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">from</span> events.models <span class="tok-kw">import</span> *
+
+u1 = User.objects.create(email=<span class="tok-str">&quot;ana@example.com&quot;</span>)
+u2 = User.objects.create(email=<span class="tok-str">&quot;beto@example.com&quot;</span>)
+ev = Event.objects.create(title=<span class="tok-str">&quot;Concierto&quot;</span>, venue=<span class="tok-str">&quot;Sala X&quot;</span>, starts_at=<span class="tok-str">&quot;2027-03-01T21:00:00Z&quot;</span>, state=EventState.PUBLISHED, organizer=u1)
+s1 = Seat.objects.create(event=ev, row=<span class="tok-str">&quot;A&quot;</span>, number=<span class="tok-num">1</span>)
+s2 = Seat.objects.create(event=ev, row=<span class="tok-str">&quot;A&quot;</span>, number=<span class="tok-num">2</span>)
+
+r1 = Reservation.objects.create(user=u1, event=ev, status=ReservationState.PENDING_PAYMENT, expires_at=<span class="tok-str">&quot;2026-10-01T12:00:00Z&quot;</span>)
+ReservationItem.objects.create(reservation=r1, seat=s1, price_at_purchase=<span class="tok-str">&quot;50.00&quot;</span>)
+
+r2 = Reservation.objects.create(user=u2, event=ev, status=ReservationState.PENDING_PAYMENT, expires_at=<span class="tok-str">&quot;2026-10-01T12:00:00Z&quot;</span>)
+ReservationItem.objects.create(reservation=r2, seat=s1, price_at_purchase=<span class="tok-str">&quot;50.00&quot;</span>)   <span class="tok-com"># ← ¿debe explotar?</span></code></pre></figure>
+<ol><li>¿Qué excepción te lanza la última línea y con qué mensaje?</li><li><strong>Borra</strong> temporalmente las dos <code>UniqueConstraint</code> condicionales del modelo, rehaz migración y repite el experimento. ¿Se crea la segunda reserva? ¿Qué significa eso para el negocio?</li><li>Restaura las constraints. Anota en 2 líneas qué acabas de demostrar (esto es la prueba que contarás en una entrevista).</li></ol>
+<h2 id="ejercicio-3-consulta-de-disponibilidad">Ejercicio 3 — Consulta de disponibilidad</h2>
+<p>Escribe (en shell, o en <code>events/services.py</code> si te atreves) una función <code>available_seats(event_id)</code> que devuelva los asientos del evento <strong>sin</strong> reserva activa ni confirmada.</p>
+<ol><li>Escríbela <strong>sin</strong> usar SQL crudo (pista: subconsulta o <code>exclude</code> sobre relación inversa).</li><li>Imprime el número de queries que ejecuta con <code>django.db.connection.queries</code> o <code>django-debug-toolbar</code>... o simplemente con <code>len(connection.queries)</code> tras llamarla dos veces.</li><li>¿Ejecuta 1 query o N? (Guarda tu respuesta: la retomaremos en la Lección 09 con <code>EXPLAIN</code>.)</li></ol>
+<h2 id="ejercicio-4-maquina-de-estado-en-el-modelo">Ejercicio 4 — Máquina de estado en el modelo</h2>
+<p>Añade a <code>Reservation</code> los métodos con transiciones legales:</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">def</span> confirm(<span class="tok-kw">self</span>, when):
+    ...
+<span class="tok-kw">def</span> cancel(<span class="tok-kw">self</span>, when):
+    ...</code></pre></figure>
+<p>Reglas: solo se confirma una reserva <code>PENDING_PAYMENT</code> con <code>expires_at</code> no vencido y un pago <code>SUCCEEDED</code>; solo se cancela si no está ya cancelada (cancelar algo cancelado debe ser <em>idempotente</em>: no falla, no cambia nada).</p>
+<ol><li>Implementa ambos métodos lanzando <code>ValueError</code> (o una excepción de dominio propia) en transiciones ilegales.</li><li>En shell: crea una reserva vencida (<code>expires_at</code> en el pasado) e intenta <code>confirm()</code>. ¿Qué ocurre?</li><li>Ejecuta <code>cancel()</code> dos veces. ¿La segunda es un no-op silencioso o lanza? Justifica tu elección.</li></ol>
+<h2 id="ejercicio-5-disena-lo-que-la-v1-dejo-fuera-discusion">Ejercicio 5 — Diseña lo que la v1 dejó fuera (discusión)</h2>
+<p>Responde razonando trade-offs (2-3 frases por pregunta, no hace falta código):</p>
+<ol><li>El organizador quiere &quot;fila VIP A completa&quot; como producto aparte con precio distinto. ¿Qué cambiarías en el modelo? ¿Merece la pena para v1?</li><li>TicketFlow quiere permitir &quot;hasta 4 asientos por usuario por evento&quot;. ¿Dónde vives esa regla: constraint de BD, validación de serializer, o método del modelo? ¿Por qué?</li><li>Un competidor vende &quot;entradas generales sin asiento asignado&quot; (solo aforo). ¿Reutilizarías <code>Seat</code> o modelarías otro tipo de ticket? ¿Qué rompe cada opción?</li></ol>
+<h2 id="ejercicio-6-reflexion-senior-minutos-5">Ejercicio 6 — Reflexión senior (minutos 5)</h2>
+<p>Imagina que en 6 meses TicketFlow tiene 500 eventos y 2M de asientos. Con el modelo v1:</p>
+<ol><li>¿Qué consulta te preocupa más? (pista: la que hace todo el mundo cada segundo)</li><li>¿Qué índice o qué tabla sientes que va a doler primero?</li><li>¿Qué harías <em>hoy</em> —barato de hacer ahora, carísimo después— para prepararte?</li></ol>
+<hr class="prose__hr">
+<h2 id="entrega">Entrega</h2>
+<p>Pega en el chat tus resultados (código, excepciones y respuestas). Te corrijo uno a uno, y con esto cerramos la 00b y la marcamos dominada. Después: <strong>Lección 01 — HTTP a fondo</strong> si no la hiciste, o <strong>Lección 02 — Redes</strong> si ya entregaste la 01.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/00-environment-first-endpoint/"><span class="lesson-pager__dir">Anterior</span>Lección 00 — Entorno y primer endpoint</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/01-http-in-depth/"><span class="lesson-pager__dir">Siguiente</span>Lección 01 — HTTP a fondo</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

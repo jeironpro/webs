@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 36 — Exercises: load testing (k6) · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 36: Load testing (k6). Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="36-load-testing" data-doc="exercises">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/36-load-testing/exercises/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/36-load-testing/exercises/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Testing</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 36</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 7 · Testing</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 36 — Load testing (k6)</h1>
+      <p class="doc__lede">Find the bottleneck before the concert queue does.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab" href="../../../../en/lessons/36-load-testing/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab is-active" href="../../../../en/lessons/36-load-testing/exercises/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab" href="../../../../en/lessons/36-load-testing/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-exercise-1-the-script" href="#exercise-1-the-script">Exercise 1 — The script</a></li><li><a id="toc-exercise-2-the-checkout-under-pressure" href="#exercise-2-the-checkout-under-pressure">Exercise 2 — The checkout under pressure</a></li><li><a id="toc-exercise-3-the-bottleneck-localized" href="#exercise-3-the-bottleneck-localized">Exercise 3 — The bottleneck, localized</a></li><li><a id="toc-exercise-4-the-full-curve" href="#exercise-4-the-full-curve">Exercise 4 — The full curve</a></li><li><a id="toc-exercise-5-the-measured-improvement" href="#exercise-5-the-measured-improvement">Exercise 5 — The measured improvement</a></li><li><a id="toc-submit" href="#submit">Submit</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p>The presale peak under control. No <a href="../../../../en/lessons/36-load-testing/solutions/">solutions.md</a> before submitting.</p></blockquote>
+<h2 id="exercise-1-the-script">Exercise 1 — The script</h2>
+<ol><li>Install k6 and write <code>load/browse.js</code>: 50 VUs, ramp 1m/3m/1m, GET /events and /events/:id with 0.5-2 s think time. Thresholds: p95&lt;300 ms, error rate&lt;0.1%.</li><li>Run it against <code>manage.py runserver</code> and then against gunicorn (4 workers): paste both p95s. The difference IS the lesson (what were you measuring the first time?).</li><li>Add the correctness check: the detail returns <code>seats_available &gt;= 0</code> and the listing&#x27;s schema satisfies the contract (35). Load without correctness only measures the speed of chaos.</li></ol>
+<h2 id="exercise-2-the-checkout-under-pressure">Exercise 2 — The checkout under pressure</h2>
+<ol><li>Write <code>load/checkout.js</code> (the lesson&#x27;s one): 70/20/9/1 mix, p95/p99 thresholds, and authentication with a test user (18). Run the 200 × 5 min plateau against the honest environment (gunicorn+real PG+2M-seat seed).</li><li>The 409 as success: add <code>rate_409</code> as your own metric (<code>Counter</code>) and verify that on the plateau the 409s do NOT count as failures but DO get recorded (how many? what percentage of total attempts?).</li><li>The realistic seed: 50k events, 2M seats with distributions (small events with 500 seats vs arenas with 20k). Run the checkout ONLY against arenas and ONLY against small events: does the p95 differ? Why (the big event&#x27;s lock, 10?)?</li></ol>
+<h2 id="exercise-3-the-bottleneck-localized">Exercise 3 — The bottleneck, localized</h2>
+<ol><li>With <code>pg_stat_statements</code>: on the 200 plateau, list the top 5 queries by total time. Which is it and how much of the p95 does it explain?</li><li>The connection pool (39): measure with <code>SELECT * FROM pg_stat_activity</code> during the run: how many connections <code>idle in transaction</code>? Does the slow endpoint&#x27;s p95 coincide with &quot;waiting for connection&quot;? Document the finding.</li><li>The remote latency: the fake gateway with configurable delay (0/200/500 ms). Run 3 plateaus: how much of the checkout&#x27;s p99 is the gateway? Which capacity conclusions CAN you draw without controlling the real network? (54 will cover timeout/breaker).</li></ol>
+<h2 id="exercise-4-the-full-curve">Exercise 4 — The full curve</h2>
+<ol><li>Run the complete scenario (ramp/plateau/peak 400/ramp-down) and graph it (or read the JSON): does the peak degrade gracefully (409/429 grow, latency stable) or collapse (chained timeouts)? Paste the figures.</li><li>The ramp-down: after the peak, how many seconds until the p95 returns to baseline? If it takes &gt;60 s: what accumulated (a pending Celery queue, invalidated cache, zombie connections)? Document the finding.</li><li>The capacity number: with a clean plateau, write <code>load/results/2027-09-28.md</code> with hardware, seed, scenario, results and conclusions in ≤15 lines. It is the document the business understands.</li></ol>
+<h2 id="exercise-5-the-measured-improvement">Exercise 5 — The measured improvement</h2>
+<ol><li>Take exercise 3&#x27;s bottleneck (the bulk seats UPDATE) and apply the improvement: a single UPDATE with <code>CASE</code>/<code>bulk_update</code> in batches (09). Re-run the SAME plateau: paste the p95 and <code>pg_stat_statements</code> before/after.</li><li>Did capacity rise? How many VUs does the clean plateau hold now? Which improvement would you apply NEXT and why (partition by event, 55, or read replicas)?</li><li>The presale plan: with the measured capacity number, write the product decision: do I admit N users per turn to the checkout (23/32) or scale horizontally (55)? Justify with the run&#x27;s numbers.</li></ol>
+<hr class="prose__hr">
+<h2 id="submit">Submit</h2>
+<p>Paste the runserver vs gunicorn p95s, the plateau&#x27;s result with 409s, the bottleneck finding with pg_stat_statements and the improvement&#x27;s before/after. Next: <strong>Lesson 37 — Profiling</strong> (module 8).</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/35-e2e-contract-testing/"><span class="lesson-pager__dir">Previous</span>Lesson 35 — E2E and contract testing</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/37-profiling/"><span class="lesson-pager__dir">Next</span>Lesson 37 — Profiling</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 45 — Structured logging · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 45: Structured logging. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="45-structured-logging" data-doc="lesson">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/45-structured-logging/lesson/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/45-structured-logging/lesson/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Observability and debugging</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 45</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 10 · Observability and debugging</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 45 — Structured logging</h1>
+      <p class="doc__lede">Correlation identifiers to follow a request across the whole system.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab is-active" href="../../../../en/lessons/45-structured-logging/lesson/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab" href="../../../../en/lessons/45-structured-logging/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab" href="../../../../en/lessons/45-structured-logging/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-objectives" href="#objectives">Objectives</a></li><li><a id="toc-1-from-text-to-json-why-structure-wins" href="#1-from-text-to-json-why-structure-wins">1. From text to JSON: why structure wins</a></li><li><a id="toc-2-the-trace-id-the-backbone" href="#2-the-trace-id-the-backbone">2. The trace_id: the backbone</a></li><li><a id="toc-3-django-s-logging-configured-grown-up" href="#3-django-s-logging-configured-grown-up">3. Django&amp;#x27;s logging, configured grown-up</a></li><li><a id="toc-4-what-gets-logged-and-what-doesn-t-the-event-catalog" href="#4-what-gets-logged-and-what-doesn-t-the-event-catalog">4. What gets logged (and what doesn&amp;#x27;t): the event catalog</a></li><li><a id="toc-5-correlation-in-async-and-the-pipeline-s-test" href="#5-correlation-in-async-and-the-pipeline-s-test">5. Correlation in async and the pipeline&amp;#x27;s test</a></li><li><a id="toc-self-assessment" href="#self-assessment">Self-assessment</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p><strong>Stack:</strong> Django + JSON logging · <strong>Project:</strong> TicketFlow <strong>Status:</strong> Published — opening the observability module <strong>Prerequisite:</strong> <a href="../../../../en/lessons/44-infrastructure-as-code/lesson/">Lesson 44 — Infrastructure as code (Terraform)</a></p></blockquote>
+<hr class="prose__hr">
+<h2 id="objectives">Objectives</h2>
+<ol><li>Replace text logs with structured logs (JSON) with levels, context and the trace_id that follows a request end to end.</li><li>Configure Django/DRF logging with per-request context (middleware) without leaking PII (23).</li><li>Decide what gets logged and at which level, using the principle: the log is for diagnosing, not narrating.</li></ol>
+<hr class="prose__hr">
+<h2 id="1-from-text-to-json-why-structure-wins">1. From text to JSON: why structure wins</h2>
+<p>The text log (<code>ERROR 2027-09-28... reservation failed for user juan</code>) is for human eyes on a terminal; at scale (10k requests/hour, 47&#x27;s desperate grep) it is unqueryable noise. JSON with stable keys gets filtered, grouped and correlated: <code>{&quot;level&quot;: &quot;error&quot;, &quot;event&quot;: &quot;reservation_failed&quot;, &quot;trace_id&quot;: &quot;7c9e...&quot;, &quot;user_id&quot;: &quot;u-841&quot;, &quot;reason&quot;: &quot;seat-unavailable&quot;}</code>. The format rule: every line is ONE valid JSON event (one log per line: the provider&#x27;s collector cuts by line); keys stable and in English (<code>event</code>, <code>level</code>, <code>trace_id</code>) because the one filtering is not you — it is the log stack&#x27;s index.</p>
+<figure class="prose__code"><span class="prose__code-lang">json</span><pre><code>{<span class="tok-var">&quot;ts&quot;</span>: <span class="tok-str">&quot;2027-09-28T14:22:03.114Z&quot;</span>, <span class="tok-var">&quot;level&quot;</span>: <span class="tok-str">&quot;info&quot;</span>, <span class="tok-var">&quot;logger&quot;</span>: <span class="tok-str">&quot;reservations.service&quot;</span>,
+ <span class="tok-var">&quot;event&quot;</span>: <span class="tok-str">&quot;reservation_confirmed&quot;</span>, <span class="tok-var">&quot;trace_id&quot;</span>: <span class="tok-str">&quot;7c9e6679-...&quot;</span>, <span class="tok-var">&quot;user_id&quot;</span>: <span class="tok-str">&quot;u-841&quot;</span>,
+ <span class="tok-var">&quot;ref&quot;</span>: <span class="tok-str">&quot;RF-8A21&quot;</span>, <span class="tok-var">&quot;duration_ms&quot;</span>: <span class="tok-num">183</span>, <span class="tok-var">&quot;env&quot;</span>: <span class="tok-str">&quot;prod&quot;</span>, <span class="tok-var">&quot;version&quot;</span>: <span class="tok-str">&quot;a1b2c3d&quot;</span>}</code></pre></figure>
+<p>The contract keys: <code>ts</code> (ISO8601 UTC ALWAYS — 31&#x27;s classic is the server&#x27;s local TZ), <code>level</code>, <code>event</code> (a domain verb-in-past, not the function&#x27;s name), <code>trace_id</code> (§2), and the business context (ref, user_id, event_id). And the release ones: <code>env</code> and <code>version</code> (41&#x27;s commit) in ALL lines — a mixed deployment&#x27;s log (blue/green coexisting, 41) separates by version without guessing.</p>
+<h2 id="2-the-trace-id-the-backbone">2. The trace_id: the backbone</h2>
+<p>The trace_id is a UUID generated when the request ENTERS (at the edge/middleware) and propagated: into THAT request&#x27;s logs, into the Celery tasks it enqueues (the id travels in the task&#x27;s kwargs), into the outbox events (25), into the errors&#x27; problem+json (26: the client can report it) and into the outgoing headers (<code>X-Request-ID</code>). The diagnostic query: &quot;trace_id=7c9e... &quot; returns the ENTIRE life of the customer&#x27;s order: the request, the saga, the emails, the webhook — the thread 47 pulls. The context middleware:</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-com"># core/logging.py</span>
+<span class="tok-kw">import</span> contextvars, uuid
+
+trace_id_var = contextvars.ContextVar(<span class="tok-str">&quot;trace_id&quot;</span>, default=<span class="tok-kw">None</span>)
+
+<span class="tok-kw">class</span> TraceIdMiddleware:
+    <span class="tok-kw">def</span> __init__(<span class="tok-kw">self</span>, get_response): <span class="tok-kw">self</span>.get_response = get_response
+    <span class="tok-kw">def</span> __call__(<span class="tok-kw">self</span>, request):
+        tid = request.headers.get(<span class="tok-str">&quot;X-Request-ID&quot;</span>) <span class="tok-kw">or</span> str(uuid.uuid4())
+        trace_id_var.set(tid)
+        response = <span class="tok-kw">self</span>.get_response(request)
+        response[<span class="tok-str">&quot;X-Request-ID&quot;</span>] = tid
+        <span class="tok-kw">return</span> response
+
+<span class="tok-kw">class</span> ContextFilter(logging.Filter):
+    <span class="tok-kw">def</span> filter(<span class="tok-kw">self</span>, record):
+        record.trace_id = trace_id_var.get() <span class="tok-kw">or</span> <span class="tok-str">&quot;-&quot;</span>
+        record.version = os.environ.get(<span class="tok-str">&quot;APP_VERSION&quot;</span>, <span class="tok-str">&quot;dev&quot;</span>)
+        <span class="tok-kw">return</span> <span class="tok-kw">True</span></code></pre></figure>
+<p><code>contextvars</code> (not <code>threading.local</code>): correct under async (16) and per-thread — the detail preventing two requests from mixing trace_ids under gunicorn with threads.</p>
+<h2 id="3-django-s-logging-configured-grown-up">3. Django&#x27;s logging, configured grown-up</h2>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-com"># settings.py</span>
+LOGGING = {
+    <span class="tok-str">&quot;version&quot;</span>: <span class="tok-num">1</span>,
+    <span class="tok-str">&quot;disable_existing_loggers&quot;</span>: <span class="tok-kw">False</span>,
+    <span class="tok-str">&quot;filters&quot;</span>: {<span class="tok-str">&quot;context&quot;</span>: {<span class="tok-str">&quot;()&quot;</span>: <span class="tok-str">&quot;core.logging.ContextFilter&quot;</span>}},
+    <span class="tok-str">&quot;formatters&quot;</span>: {<span class="tok-str">&quot;json&quot;</span>: {<span class="tok-str">&quot;()&quot;</span>: <span class="tok-str">&quot;pythonjsonlogger.jsonlogger.JsonFormatter&quot;</span>,
+                            <span class="tok-str">&quot;format&quot;</span>: <span class="tok-str">&quot;%(asctime)s %(levelname)s %(name)s %(message)s&quot;</span>}},
+    <span class="tok-str">&quot;handlers&quot;</span>: {<span class="tok-str">&quot;stdout&quot;</span>: {<span class="tok-str">&quot;class&quot;</span>: <span class="tok-str">&quot;logging.StreamHandler&quot;</span>,
+                            <span class="tok-str">&quot;filters&quot;</span>: [<span class="tok-str">&quot;context&quot;</span>], <span class="tok-str">&quot;formatter&quot;</span>: <span class="tok-str">&quot;json&quot;</span>, <span class="tok-str">&quot;stream&quot;</span>: <span class="tok-str">&quot;ext://sys.stdout&quot;</span>}},
+    <span class="tok-str">&quot;root&quot;</span>: {<span class="tok-str">&quot;handlers&quot;</span>: [<span class="tok-str">&quot;stdout&quot;</span>], <span class="tok-str">&quot;level&quot;</span>: <span class="tok-str">&quot;INFO&quot;</span>},
+    <span class="tok-str">&quot;loggers&quot;</span>: {
+        <span class="tok-str">&quot;reservations&quot;</span>: {<span class="tok-str">&quot;level&quot;</span>: <span class="tok-str">&quot;INFO&quot;</span>},
+        <span class="tok-str">&quot;django.request&quot;</span>: {<span class="tok-str">&quot;level&quot;</span>: <span class="tok-str">&quot;WARNING&quot;</span>},   <span class="tok-com"># request 4xxs: WARNING, not ERROR spam</span>
+        <span class="tok-str">&quot;django.db.backends&quot;</span>: {<span class="tok-str">&quot;level&quot;</span>: <span class="tok-str">&quot;WARNING&quot;</span>},  <span class="tok-com"># never DEBUG in prod: SQL carries parameters (PII, 23)</span>
+    },
+}</code></pre></figure>
+<p>The contract&#x27;s decisions: logs go to STDOUT (40&#x27;s container writes no files: the platform&#x27;s collector picks them up — the local file is the one that rotates badly and fills 47&#x27;s disk); <code>django.request</code> at WARNING (every 404/401 as ERROR floods the index: 26 already decided the 401 is noise); <code>django.db.backends</code> never at DEBUG in prod (SQL with parameters prints the user&#x27;s payload: PII into the log, 23). The per-logger level is config (27) defaulting to INFO — the global DEBUG is the incident&#x27;s emergency button (47) with a short window.</p>
+<h2 id="4-what-gets-logged-and-what-doesn-t-the-event-catalog">4. What gets logged (and what doesn&#x27;t): the event catalog</h2>
+<p>TicketFlow&#x27;s minimal catalog with levels: <strong>INFO</strong> (consummated domain events: <code>reservation_confirmed</code>, <code>payment_succeeded</code>, <code>saga_compensated</code>, <code>outbox_published</code> — what the business would write in its ledger, 08&#x27;s ledger as a log); <strong>WARNING</strong> (the anomalous-recoverable: gateway retry, 29&#x27;s dedup firing, 31&#x27;s lock skip, 23&#x27;s rate limit); <strong>ERROR</strong> (requiring action: expired saga UNKNOWN, DLQ &gt; 0, task_failed); <strong>CRITICAL</strong> (reserved: confirmed money loss). And what does NOT go in: full request/response payloads (PII, 23 — the body field the user typed: NEVER), auth tokens/headers, SQL at DEBUG. The &quot;log everything&quot; alias: 56/23&#x27;s audit log is a different append-only TABLE (regulatory, with who/when/what) — don&#x27;t mix it with the diagnostic log.</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code>logger.info(<span class="tok-str">&quot;reservation_confirmed&quot;</span>, extra={<span class="tok-str">&quot;ref&quot;</span>: r.public_ref, <span class="tok-str">&quot;user_id&quot;</span>: r.user_id,
+                                            <span class="tok-str">&quot;duration_ms&quot;</span>: <span class="tok-num">183</span>})   <span class="tok-com"># extra: the contract&#x27;s keys</span></code></pre></figure>
+<p><code>logger.info(msg, extra=...)</code> with flat keys (the JsonFormatter serializes them): the habit is <code>extra</code> ALWAYS (never f-strings with data: <code>f&quot;reserva {ref}&quot;</code> produces logs unfilterable by ref).</p>
+<h2 id="5-correlation-in-async-and-the-pipeline-s-test">5. Correlation in async and the pipeline&#x27;s test</h2>
+<p>Celery tasks (29) receive the trace_id in their kwargs (<code>enviar_email.delay(ref, trace_id=tid)</code>) and re-set it when the task starts (<code>trace_id_var.set(kwargs[&quot;trace_id&quot;])</code>): the customer&#x27;s email is traceable from the endpoint to the worker. The outbox (25) carries the trace_id in the event&#x27;s payload: the consumer restores it. The pipeline&#x27;s test (34/35 integrates it):</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">def</span> test_trace_id_sobrevive_a_la_cola(<span class="tok-kw">self</span>):
+    <span class="tok-kw">with</span> captureOnCommitCallbacks(execute=<span class="tok-kw">True</span>):
+        reservar(...)                      <span class="tok-com"># the test&#x27;s middleware set a known tid</span>
+    logs = [r <span class="tok-kw">for</span> r <span class="tok-kw">in</span> <span class="tok-kw">self</span>.caplog.records <span class="tok-kw">if</span> r.trace_id == TID]
+    <span class="tok-kw">assert</span> any(r.event == <span class="tok-str">&quot;reservation_confirmed&quot;</span> <span class="tok-kw">for</span> r <span class="tok-kw">in</span> logs)</code></pre></figure>
+<p>And the stack&#x27;s retention: 30 days hot + 1 year cold (or whatever 56 demands): &quot;three weeks ago there was a double charge&quot; gets investigated with the log available, not with the on-call&#x27;s memory summary.</p>
+<hr class="prose__hr">
+<h2 id="self-assessment">Self-assessment</h2>
+<ol><li>Why does JSON beat text at scale, and what are the minimum contract keys of every line?</li><li>Where is the trace_id born, how does it propagate in TicketFlow (endpoint→queue→outbox), and what does the trace_id query enable?</li><li>Why <code>contextvars</code> and not <code>threading.local</code>? What does mixing trace_ids break?</li><li>What goes to INFO/WARNING/ERROR in TicketFlow&#x27;s catalog, and what NEVER enters the log (23)?</li><li>Why do logs go to STDOUT, and which two LOGGING decisions avoid both spam and PII leaks?</li></ol>
+<p>Continue with the <a href="../../../../en/lessons/45-structured-logging/exercises/">exercises</a>. The <a href="../../../../en/lessons/45-structured-logging/solutions/">solutions</a> only after trying it yourself.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/44-infrastructure-as-code/"><span class="lesson-pager__dir">Previous</span>Lesson 44 — Infrastructure as code (Terraform)</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/46-metrics-tracing-alerts/"><span class="lesson-pager__dir">Next</span>Lesson 46 — Metrics, traces and alerts</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

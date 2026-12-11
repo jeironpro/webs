@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 01 — Ejercicios: HTTP a fondo · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 01: HTTP a fondo. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="01-http-in-depth" data-doc="exercises">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/01-http-in-depth/exercises/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/01-http-in-depth/exercises/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Fundamentos que sostienen todo</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 01</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 1 · Fundamentos que sostienen todo</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 01 — HTTP a fondo</h1>
+      <p class="doc__lede">Métodos, códigos de estado con criterio, CORS, cookies seguras, caché y TLS — verificado con curl.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab" href="../../../lessons/01-http-in-depth/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab is-active" href="../../../lessons/01-http-in-depth/exercises/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab" href="../../../lessons/01-http-in-depth/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-ejercicio-1-anatomia-con-curl-v-calentamiento" href="#ejercicio-1-anatomia-con-curl-v-calentamiento">Ejercicio 1 — Anatomía con</a></li><li><a id="toc-ejercicio-2-disena-el-contrato-de-un-endpoint" href="#ejercicio-2-disena-el-contrato-de-un-endpoint">Ejercicio 2 — Diseña el contrato de un endpoint</a></li><li><a id="toc-ejercicio-3-codigos-correctos-en-drf" href="#ejercicio-3-codigos-correctos-en-drf">Ejercicio 3 — Códigos correctos en DRF</a></li><li><a id="toc-ejercicio-4-cors-en-la-practica" href="#ejercicio-4-cors-en-la-practica">Ejercicio 4 — CORS en la práctica</a></li><li><a id="toc-ejercicio-5-cookies-de-sesion-seguras" href="#ejercicio-5-cookies-de-sesion-seguras">Ejercicio 5 — Cookies de sesión seguras</a></li><li><a id="toc-ejercicio-6-cache-http-y-304" href="#ejercicio-6-cache-http-y-304">Ejercicio 6 — Caché HTTP y 304</a></li><li><a id="toc-ejercicio-7-razona-como-disenador-de-api-discusion" href="#ejercicio-7-razona-como-disenador-de-api-discusion">Ejercicio 7 — Razona como diseñador de API (discusión)</a></li><li><a id="toc-ejercicio-8-https-y-tls-teorico-sin-codigo" href="#ejercicio-8-https-y-tls-teorico-sin-codigo">Ejercicio 8 — HTTPS y TLS (teórico, sin código)</a></li><li><a id="toc-entrega" href="#entrega">Entrega</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p>Hazlos en orden. Entrega tus respuestas en el chat (pegando comandos y outputs recortados). No mires <a href="../../../lessons/01-http-in-depth/solutions/">solutions.md</a> hasta entregar. La corrección es parte del aprendizaje.</p></blockquote>
+<p><strong>Preparación</strong> (2 min):</p>
+<figure class="prose__code"><span class="prose__code-lang">bash</span><pre><code><span class="tok-kw">cd</span> ~/dev/ticketflow &amp;&amp; <span class="tok-kw">source</span> .venv/bin/activate
+<span class="tok-kw">pip</span> install django-cors-headers &amp;&amp; <span class="tok-kw">pip</span> freeze &gt; requirements.txt</code></pre></figure>
+<p>Añade a <code>config/settings.py</code>:</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code>INSTALLED_APPS = [ ..., <span class="tok-str">&quot;corsheaders&quot;</span>, ]
+MIDDLEWARE = [ <span class="tok-str">&quot;corsheaders.middleware.CorsMiddleware&quot;</span>, ... ]  <span class="tok-com"># lo primero possible</span>
+CORS_ALLOWED_ORIGINS = [<span class="tok-str">&quot;http://localhost:5173&quot;</span>]   <span class="tok-com"># supuesta app web del alumno</span></code></pre></figure>
+<hr class="prose__hr">
+<h2 id="ejercicio-1-anatomia-con-curl-v-calentamiento">Ejercicio 1 — Anatomía con <code>curl -v</code> (calentamiento)</h2>
+<p>Con el servidor corriendo (<code>python manage.py runserver</code>):</p>
+<ol><li>Ejecuta <code>curl -v http://127.0.0.1:8000/api/health/</code> e identifica en la salida: línea de petición, línea de estado, <strong>tres</strong> cabeceras de respuesta y el cuerpo.</li><li>Repite con <code>curl -v -H &quot;Accept: text/html&quot; http://127.0.0.1:8000/api/health/</code>. ¿Qué cambia y por qué?</li></ol>
+<p><strong>Entrega:</strong> las 4 respuestas en una línea cada una.</p>
+<h2 id="ejercicio-2-disena-el-contrato-de-un-endpoint">Ejercicio 2 — Diseña el contrato de un endpoint</h2>
+<p>Diseña (solo en papel/chat, sin código) la petición y respuesta completas para <strong>reservar asientos del evento 42</strong>:</p>
+<ul><li>Petición: método, ruta, 3 cabeceras que consideres imprescindibles y cuerpo JSON.</li><li>Respuesta en el caso feliz: código + 2 cabeceras + cuerpo.</li><li>Respuesta cuando el asiento 1051 ya está ocupado: código + cuerpo.</li></ul>
+<p><strong>Pista:</strong> hay un código diseñado exactamente para el caso &quot;choque de estado&quot;.</p>
+<h2 id="ejercicio-3-codigos-correctos-en-drf">Ejercicio 3 — Códigos correctos en DRF</h2>
+<p>Este código está mal en dos cosas (código de estado y semántica del método). Corrígelo y explica cada fallo:</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-dec">@api_view</span>([<span class="tok-str">&quot;POST&quot;</span>])
+<span class="tok-kw">def</span> cancel_reservation(request, pk):
+    reservation = Reservation.objects.get(pk=pk)
+    reservation.status = <span class="tok-str">&quot;cancelled&quot;</span>
+    reservation.save()
+    <span class="tok-kw">return</span> Response({<span class="tok-str">&quot;status&quot;</span>: <span class="tok-str">&quot;cancelled&quot;</span>})   <span class="tok-com"># ← sin status= explícito</span></code></pre></figure>
+<p><strong>Pista:</strong> ¿qué código espera alguien que acaba de cancelar? ¿Y si la reserva no existe (lo verás al probarlo)?</p>
+<h2 id="ejercicio-4-cors-en-la-practica">Ejercicio 4 — CORS en la práctica</h2>
+<p>Con la configuración de la preparación y el servidor levantado:</p>
+<figure class="prose__code"><span class="prose__code-lang">bash</span><pre><code><span class="tok-kw">curl</span> <span class="tok-var">-i</span> <span class="tok-var">-X</span> OPTIONS http://<span class="tok-num">127.0</span>.<span class="tok-num">0.1</span>:<span class="tok-num">8000</span>/api/health/ \
+  <span class="tok-var">-H</span> <span class="tok-str">&quot;Origin: http://localhost:5173&quot;</span> \
+  <span class="tok-var">-H</span> <span class="tok-str">&quot;Access-Control-Request-Method: POST&quot;</span> \
+  <span class="tok-var">-H</span> <span class="tok-str">&quot;Access-Control-Request-Headers: authorization,content-type&quot;</span></code></pre></figure>
+<ol><li>¿Qué códigos y cabeceras <code>Access-Control-*</code> ves en la respuesta?</li><li>Repite con <code>Origin: http://evil.example</code>. ¿Qué cambia?</li><li>Añade <code>&quot;Idempotency-Key&quot;</code> a <code>CORS_ALLOWED_ORIGINS</code>... perdona, al listado de cabeceras permitidas (<code>CORS_ALLOW_HEADERS</code>), reinicia y repite 1. ¿Qué cambió en las cabeceras de respuesta?</li></ol>
+<p><strong>Entrega:</strong> salidas recortadas + tu explicación de qué acabas de probar (es exactamente lo que hace un navegador antes de un POST desde otro origen).</p>
+<h2 id="ejercicio-5-cookies-de-sesion-seguras">Ejercicio 5 — Cookies de sesión seguras</h2>
+<ol><li>Con <code>django.contrib.sessions</code> activo (viene por defecto), haz login por el admin o crea una sesión manual, y observa la cabecera <code>Set-Cookie</code> del <code>sessionid</code> con <code>curl -i</code>.</li><li>En <code>settings.py</code> pon <code>SESSION_COOKIE_SECURE = True</code> y <code>SESSION_COOKIE_SAMESITE = &quot;Strict&quot;</code>. Reinicia y repite con <code>curl http://...</code> (<strong>ojo: sin https</strong>). ¿Llega la cookie? ¿Por qué?</li><li>Escribe en una frase qué protectores aporta cada atributo (<code>HttpOnly</code>, <code>Secure</code>, <code>SameSite</code>).</li></ol>
+<h2 id="ejercicio-6-cache-http-y-304">Ejercicio 6 — Caché HTTP y 304</h2>
+<p>Añade a un endpoint GET (p. ej. health o un listado futuro) soporte de validación con ETag:</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">from</span> django.utils.cache <span class="tok-kw">import</span> patch_response_headers
+
+<span class="tok-dec">@api_view</span>([<span class="tok-str">&quot;GET&quot;</span>])
+<span class="tok-kw">def</span> events_list(request):
+    data = [{<span class="tok-str">&quot;id&quot;</span>: <span class="tok-num">1</span>, <span class="tok-str">&quot;name&quot;</span>: <span class="tok-str">&quot;Concierto&quot;</span>}, {<span class="tok-str">&quot;id&quot;</span>: <span class="tok-num">2</span>, <span class="tok-str">&quot;name&quot;</span>: <span class="tok-str">&quot;Obra&quot;</span>}]
+    resp = Response(data)
+    patch_response_headers(resp, cache_timeout=<span class="tok-num">60</span>)   <span class="tok-com"># Cache-Control, ETag...</span>
+    <span class="tok-kw">return</span> resp</code></pre></figure>
+<ol><li>Pruébalo: <code>curl -i http://127.0.0.1:8000/api/events/</code> y anota el <code>ETag</code>.</li><li>Repite con <code>curl -i -H &#x27;If-None-Match: &lt;tu-etag&gt;&#x27; http://127.0.0.1:8000/api/events/</code>. ¿Qué código recibes y qué cuerpo?</li><li>¿Qué se ha ahorrado exactamente el servidor y el cliente respecto a la primera respuesta?</li></ol>
+<h2 id="ejercicio-7-razona-como-disenador-de-api-discusion">Ejercicio 7 — Razona como diseñador de API (discusión)</h2>
+<p>Para cada caso elige método + código y <strong>justifica en 1-2 frases</strong> (esto es lo que se pregunta en entrevistas):</p>
+<ol><li>Ampliar el tiempo de expiración de una reserva de 1051 (operación &quot;renovar 10 minutos&quot;).</li><li>Marcar como &quot;cancelado&quot; un evento completo (reemplazo de su estado).</li><li>Consultar disponibilidad del evento 42.</li><li>Enviar la confirmación de compra (dispara un proceso de cola, no devuelve aún las entradas).</li></ol>
+<h2 id="ejercicio-8-https-y-tls-teorico-sin-codigo">Ejercicio 8 — HTTPS y TLS (teórico, sin código)</h2>
+<p>Responde con tus palabras:</p>
+<ol><li>¿Qué tres garantías da TLS y qué atacante real anula cada una?</li><li>¿Qué cambia en el handshake con TLS 1.3 respecto al 1.2 y por qué importa en latencia?</li><li>Tu API está detrás de Nginx. ¿Dónde termina el TLS y por qué a esto se le llama &quot;terminación TLS&quot;? ¿Qué implica para el tráfico interno?</li></ol>
+<hr class="prose__hr">
+<h2 id="entrega">Entrega</h2>
+<p>Pega en el chat tus respuestas (con outputs recortados). Te las corrijo una a una, marcamos los fallos y actualizo el estado del curso. Después tienes <a href="../../../lessons/01-http-in-depth/lesson/#autoevaluacion-respondeme-en-el-chat">autoevaluación final</a> y pasamos a redes.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/00b-ticketflow-initial-modeling/"><span class="lesson-pager__dir">Anterior</span>Lección 00b — Modelado inicial de TicketFlow</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/02-networking-fundamentals/"><span class="lesson-pager__dir">Siguiente</span>Lección 02 — Redes básicas</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

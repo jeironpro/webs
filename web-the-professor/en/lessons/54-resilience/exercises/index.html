@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 54 — Exercises: resilience · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 54: Resilience. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="54-resilience" data-doc="exercises">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/54-resilience/exercises/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/54-resilience/exercises/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Enterprise level (capstone)</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 54</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 12 · Enterprise level (capstone)</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 54 — Resilience</h1>
+      <p class="doc__lede">Timeouts, retries with backoff and circuit breakers between services.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab" href="../../../../en/lessons/54-resilience/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab is-active" href="../../../../en/lessons/54-resilience/exercises/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab" href="../../../../en/lessons/54-resilience/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-exercise-1-the-timeouts" href="#exercise-1-the-timeouts">Exercise 1 — The timeouts</a></li><li><a id="toc-exercise-2-the-retries" href="#exercise-2-the-retries">Exercise 2 — The retries</a></li><li><a id="toc-exercise-3-the-breaker" href="#exercise-3-the-breaker">Exercise 3 — The breaker</a></li><li><a id="toc-exercise-4-the-degradation" href="#exercise-4-the-degradation">Exercise 4 — The degradation</a></li><li><a id="toc-exercise-5-the-resilience-game-day" href="#exercise-5-the-resilience-game-day">Exercise 5 — The resilience game day</a></li><li><a id="toc-submit" href="#submit">Submit</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p>TicketFlow&#x27;s fuses, tested. No <a href="../../../../en/lessons/54-resilience/solutions/">solutions.md</a> before submitting.</p></blockquote>
+<h2 id="exercise-1-the-timeouts">Exercise 1 — The timeouts</h2>
+<ol><li>Invent the no-timeout: an HTTP client without a timeout against an endpoint taking 60 s (simulated): fire 20 concurrent requests and watch 39&#x27;s pool (how many connections wait? the p95 of the REST of the system?). Document the chain collapse.</li><li>The per-operation timeouts: the table of EVERY remote call of TicketFlow (gateway, SMTP, Redis, the DB) with its connect/read/write and §1&#x27;s criterion (p99 ×20, less than the edge). Paste the table.</li><li>The directed UNKNOWN: the charge&#x27;s timeout fires 32&#x27;s protocol (reconciliation): write the test: charge with read-timeout → saga UNKNOWN → reconciliation → CONFIRMED (32&#x27;s exercise 3 with the REAL timeout, not a simulated one).</li></ol>
+<h2 id="exercise-2-the-retries">Exercise 2 — The retries</h2>
+<ol><li>Implement <code>with_retry</code> (§2) with backoff+jitter and apply it to the gateway&#x27;s availability GET and the email sending (29&#x27;s dedup already makes it idempotent). Tests: the flaky that fails twice and passes on the third → how many attempts and which delays (is the jitter visible in the logs?).</li><li>The 4xx does not retry: the test: the card&#x27;s decline (26&#x27;s 402) does NOT fire a retry (the mock counts the calls: 1, not 3) — and the connect-error DOES (3). The distinction documented in the client.</li><li>The retry&#x27;s thundering herd: 50 clients with backoff WITHOUT jitter when the service returns: which peak does it generate? Repeat with jitter: does the peak flatten? (36&#x27;s test in miniature or the delays&#x27; histogram).</li></ol>
+<h2 id="exercise-3-the-breaker">Exercise 3 — The breaker</h2>
+<ol><li>Implement the <code>CircuitBreaker</code> (§3) with CLOSED/OPEN/HALF-OPEN states and the tests of the 3 states: 5 failures → OPEN; after 30 s the probe (half-open) succeeds → CLOSED; the probe fails → back to OPEN.</li><li>The measured benefit: with the simulated fallen gateway, 50 VUs of 36 against the checkout WITHOUT breaker vs WITH breaker: paste both numbers (does the browse&#x27;s p95 survive in the second? does 39&#x27;s pool breathe?). The breaker that localizes the fall.</li><li>The observable breaker: the metric <code>breaker_state{servicio}</code> (46) with the alert on OPEN &gt; 2 min. Test: the breaker opens → the metric says it → the page alert (46&#x27;s exercise applied to the breaker).</li></ol>
+<h2 id="exercise-4-the-degradation">Exercise 4 — The degradation</h2>
+<ol><li>The checkout&#x27;s degraded mode: the gateway down → the endpoint returns 503+Retry-After (26) and the saga holds the seat (32: &quot;we&#x27;ll notify you&quot;) — the full test: fall → 503 → the gateway returns → the saga resumes → CONFIRMED. Did the user lose the seat? (the answer is NO and why).</li><li>The degradable feature: 52&#x27;s suggestions down → the flag in reverse (turn off the nice): the manual picker continues. The degraded mode&#x27;s test: the suggestions endpoint 503 → the checkout works WITHOUT suggestions (what does 35&#x27;s E2E prove in this mode?).</li><li>The documented hierarchy: the endpoint→degradation→what NEVER degrades table (10&#x27;s invariant: the duplicated seat is not degradation) in <code>docs/reference/degradacion.md</code> (48). Max 15 lines: the fall&#x27;s runbook.</li></ol>
+<h2 id="exercise-5-the-resilience-game-day">Exercise 5 — The resilience game day</h2>
+<ol><li>Game 1 (gateway down): turn off the sandbox, time it: does the breaker open? how fast? does the checkout degrade? does the saga resume when it returns? The minute-by-minute chronology (47&#x27;s format).</li><li>Game 2 (the malignant latency): the proxy with a 5 s delay on the gateway: does the timeout cut? where (42&#x27;s edge before yours? — 42&#x27;s finding applied)? Adjust the timeouts if the game contradicts them.</li><li>The game day&#x27;s report: the 2 games with chronology, gaps (the alert? the fallback? the runbook?) and the actions (issue/owner/date). The resilience test: what SURVIVED the chaos and what did NOT.</li></ol>
+<hr class="prose__hr">
+<h2 id="submit">Submit</h2>
+<p>Paste the timeouts&#x27; table, the breaker&#x27;s tests with the metrics, the checkout&#x27;s degraded mode and the game day&#x27;s report. Next: <strong>Lesson 55 — Scaling</strong>.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/53-modular-monolith-microservices/"><span class="lesson-pager__dir">Previous</span>Lesson 53 — Modular monolith vs microservices</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/55-scaling/"><span class="lesson-pager__dir">Next</span>Lesson 55 — Scaling</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

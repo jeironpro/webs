@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 33 — Unit testing done well · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 33: Unit testing done well. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="33-unit-testing" data-doc="lesson">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/33-unit-testing/lesson/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/33-unit-testing/lesson/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Testing</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 33</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 7 · Testing</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 33 — Unit testing done well</h1>
+      <p class="doc__lede">pytest, mocks without abusing them and tests that survive refactors.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab is-active" href="../../../../en/lessons/33-unit-testing/lesson/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab" href="../../../../en/lessons/33-unit-testing/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab" href="../../../../en/lessons/33-unit-testing/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-objectives" href="#objectives">Objectives</a></li><li><a id="toc-1-what-makes-a-unit-test-good" href="#1-what-makes-a-unit-test-good">1. What makes a unit test good</a></li><li><a id="toc-2-pytest-in-django-the-minimal-setup" href="#2-pytest-in-django-the-minimal-setup">2. pytest in Django: the minimal setup</a></li><li><a id="toc-3-test-doubles-the-taxonomy-and-the-rule" href="#3-test-doubles-the-taxonomy-and-the-rule">3. Test doubles: the taxonomy and the rule</a></li><li><a id="toc-4-the-anti-patterns-that-kill-suites" href="#4-the-anti-patterns-that-kill-suites">4. The anti-patterns that kill suites</a></li><li><a id="toc-5-ticketflow-s-suite-structure" href="#5-ticketflow-s-suite-structure">5. TicketFlow&amp;#x27;s suite structure</a></li><li><a id="toc-self-assessment" href="#self-assessment">Self-assessment</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p><strong>Stack:</strong> Django/DRF · <strong>Project:</strong> TicketFlow <strong>Status:</strong> Published — opening the testing module <strong>Prerequisite:</strong> <a href="../../../../en/lessons/32-eventual-consistency-saga/lesson/">Lesson 32 — Eventual consistency and sagas</a></p></blockquote>
+<hr class="prose__hr">
+<h2 id="objectives">Objectives</h2>
+<ol><li>Write unit tests that survive refactoring: test the WHAT (contract), not the HOW (internal structure).</li><li>Master pytest with fixtures and parametrization in Django without giving up the DRF ecosystem.</li><li>Use test doubles (fake/mock/stub) with judgment: when a fake is available, don&#x27;t mock what already exists.</li></ol>
+<hr class="prose__hr">
+<h2 id="1-what-makes-a-unit-test-good">1. What makes a unit test good</h2>
+<p>Three properties (reduced F.I.R.S.T.): <strong>fast</strong> (milliseconds: no DB, no network, no real clock), <strong>deterministic</strong> (same input, same output — that is why 24&#x27;s injected Clock) and <strong>testing observable behavior</strong> (&quot;reserving a taken seat raises SeatUnavailable&quot;), not structure (&quot;it calls <code>Seat.objects.filter</code> twice&quot; — that test dies with the first legitimate refactor). TicketFlow&#x27;s suite runs in &lt;10 s: if your unit test takes 500 ms, it is an integration test in disguise and goes to the slow-tests pit.</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-com"># tests/unit/test_resumen.py — pytest, pure, no Django</span>
+<span class="tok-kw">def</span> test_resumen_incluye_expiracion(reserva, clock_fijo):
+    r = resumen(reserva, clock=clock_fijo)
+    <span class="tok-kw">assert</span> r.expires_in_seconds == <span class="tok-num">600</span></code></pre></figure>
+<p>A unit test&#x27;s quality test: does it fail when you break the behavior and pass when you refactor? If it fails when renaming a private method (with no behavior change), you were testing the HOW.</p>
+<h2 id="2-pytest-in-django-the-minimal-setup">2. pytest in Django: the minimal setup</h2>
+<p><code>pytest</code> + <code>pytest-django</code>: settings via env var, fixtures instead of setUp, and the real power in parametrization:</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-com"># pytest.ini / pyproject</span>
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = <span class="tok-str">&quot;ticketflow.settings&quot;</span>
+python_files = [<span class="tok-str">&quot;test_*.py&quot;</span>]
+
+<span class="tok-com"># conftest.py — shared fixtures, the suite&#x27;s backbone</span>
+<span class="tok-kw">import</span> pytest
+<span class="tok-kw">from</span> model_bakery <span class="tok-kw">import</span> baker
+
+<span class="tok-dec">@pytest.fixture</span>
+<span class="tok-kw">def</span> clock_fijo():
+    <span class="tok-kw">return</span> FakeClock(datetime(<span class="tok-num">2027</span>, <span class="tok-num">3</span>, <span class="tok-num">1</span>, <span class="tok-num">12</span>, <span class="tok-num">0</span>, tzinfo=dt.UTC))
+
+<span class="tok-dec">@pytest.fixture</span>
+<span class="tok-kw">def</span> evento(db):                       <span class="tok-com"># db: enables DB access (test transactions)</span>
+    <span class="tok-kw">return</span> baker.make(<span class="tok-str">&quot;events.Event&quot;</span>, starts_at=..., capacity=<span class="tok-num">100</span>)
+
+<span class="tok-dec">@pytest.mark.parametrize</span>(<span class="tok-str">&quot;seats,total&quot;</span>, [(<span class="tok-num">1</span>, <span class="tok-num">5000</span>), (<span class="tok-num">3</span>, <span class="tok-num">13500</span>), (<span class="tok-num">10</span>, <span class="tok-num">40000</span>)])
+<span class="tok-kw">def</span> test_total_con_descuento_por_volumen(seats, total, evento, comprador):
+    <span class="tok-kw">assert</span> calcular_total(evento, seats) == total</code></pre></figure>
+<p>Parametrization turns a case table into one test: 3 cases = 3 runs with individual reporting — the report tells you WHICH row failed, not &quot;the function failed&quot;. <code>model_bakery</code> for the data bulk (the verbose <code>Event.objects.create(venue=...,...)</code> fixtures) with the fields that DO matter explicit and the rest defaulted.</p>
+<h2 id="3-test-doubles-the-taxonomy-and-the-rule">3. Test doubles: the taxonomy and the rule</h2>
+<p>The hierarchy (best to worst): <strong>real in-memory object</strong> (a list) &gt; <strong>fake</strong> (a simple Protocol implementation: 24&#x27;s <code>InMemoryReservationRepository</code>, <code>FakeClock</code>, <code>FakeGateway</code>) &gt; <strong>stub</strong> (returns fixed values) &gt; <strong>mock</strong> (verifies INTERACTIONS: &quot;X was called with Y&quot;). The course&#x27;s rule: <strong>mock boundaries, fake states</strong> — the gateway (network, money) is ALWAYS mocked or faked; the repository already HAS a fake (25), use it instead of <code>patch(&quot;...Reservation.objects&quot;)</code>; and the interaction mock only for external effects with no return value you want to verify (the email was sent: an assertion over the SMTP fake, not over &quot;send_mail was called with...&quot;).</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">def</span> test_pago_rechazado_compensa(gateway_rechaza, mailbox):
+    <span class="tok-kw">with</span> pytest.raises(PaymentDeclined):
+        confirmar_compra(reserva, gateway=gateway_rechaza, clock=clock_fijo)
+    <span class="tok-kw">assert</span> reserva.refresh_from_db() <span class="tok-kw">or</span> reserva.estado == <span class="tok-str">&quot;CANCELLED&quot;</span>    <span class="tok-com"># behavior</span>
+    <span class="tok-com"># NO: gateway.cobrar.assert_called_once_with(...)                    # interaction: only if the effect IS the contract</span></code></pre></figure>
+<p>Mock excess is smell #1 (Sullivan): a suite with 30 mocks per test tests YOUR IMAGINATION about internal calls, not the system. 28&#x27;s test that catches the outbox-after-commit is possible because we do NOT mock the transaction: we use the real one.</p>
+<h2 id="4-the-anti-patterns-that-kill-suites">4. The anti-patterns that kill suites</h2>
+<p>The four horsemen: (1) <strong>the refactor test</strong>: an assertion about internal calls (above); (2) <strong>the dependent test</strong>: <code>test_02_expira</code> assumes <code>test_01_reserva</code> ran and left data — every test builds ITS world (fixtures) and runs alone (<code>pytest test_x.py::test_02</code> green); (3) <strong>the guesser test</strong>: assertions on complete literal error messages (<code>assert &quot;El asiento A12 fue reservado por otra persona mientras&quot; in str(err)</code>) — assert on <code>err.code</code>/type, the text is for humans and changes; (4) <strong>the real-time test</strong>: <code>time.sleep(1)</code> waiting for a worker — time is injected (Clock/29), never slept.</p>
+<p>And the fifth: <strong>mental snapshot</strong>: updating assertions &quot;just because&quot; when a test fails after a legitimate change (blind update). Every assertion you change by hand must pass through your head: was it the old behavior or the new one? If you don&#x27;t know, it wasn&#x27;t a behavior test.</p>
+<h2 id="5-ticketflow-s-suite-structure">5. TicketFlow&#x27;s suite structure</h2>
+<figure class="prose__code"><pre><code>tests/
+  unit/        # pure services with fakes: &lt;10 s, runs on every save (33)
+  integration/ # real Postgres in a container, transactions/locks/outbox (34)
+  e2e/         # full HTTP, &lt;20 tests, the safety net (35)
+  contract/    # shapes and problem+json (15/26/28)</code></pre></figure>
+<p>Conventions: name <code>test_&lt;subject&gt;_&lt;scenario&gt;_&lt;result&gt;</code> (<code>test_reservar_asiento_ocupado_lanza_conflict</code>); one composite assert per concept; no conditional logic inside the test (an <code>if</code> in a test is two unnamed tests — use parametrization). Coverage: the metric that MATTERS is the domain services&#x27; (&gt;90%), not the vanity total: the &quot;covered&quot; <code>settings.py</code> at import proves nothing.</p>
+<hr class="prose__hr">
+<h2 id="self-assessment">Self-assessment</h2>
+<ol><li>The three properties of a unit test: which test in your suite breaks them today and how do you mend it?</li><li>What turns a test into a &quot;refactor test&quot;, and what is the golden rule of WHAT vs HOW?</li><li>Doubles taxonomy: when fake, when stub, when mock? Why NOT mock <code>Reservation.objects</code> when <code>InMemoryReservationRepository</code> already exists?</li><li>The dependent test: what does it break (parallelization, ordering, CI) and which convention eliminates it?</li><li>Why does domain-services coverage &gt;90% matter and total coverage not?</li></ol>
+<p>Continue with the <a href="../../../../en/lessons/33-unit-testing/exercises/">exercises</a>. The <a href="../../../../en/lessons/33-unit-testing/solutions/">solutions</a> only after trying it yourself.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/32-eventual-consistency-saga/"><span class="lesson-pager__dir">Previous</span>Lesson 32 — Eventual consistency and sagas</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/34-integration-testing/"><span class="lesson-pager__dir">Next</span>Lesson 34 — Integration testing</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 17 — Ejercicios: Webhooks · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 17: Webhooks y APIs de terceros. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="17-webhooks" data-doc="exercises">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/17-webhooks/exercises/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/17-webhooks/exercises/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Diseño de APIs</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 17</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 3 · Diseño de APIs</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 17 — Webhooks y APIs de terceros</h1>
+      <p class="doc__lede">Reintentos, timeouts y firmas: el webhook de la pasarela de pago que confirma tu entrada.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab" href="../../../lessons/17-webhooks/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab is-active" href="../../../lessons/17-webhooks/exercises/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab" href="../../../lessons/17-webhooks/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-ejercicio-1-el-webhook-sin-defensas-roto-a-proposito" href="#ejercicio-1-el-webhook-sin-defensas-roto-a-proposito">Ejercicio 1 — El webhook sin defensas (roto a propósito)</a></li><li><a id="toc-ejercicio-2-ack-rapido-procesamiento-diferido" href="#ejercicio-2-ack-rapido-procesamiento-diferido">Ejercicio 2 — ACK rápido + procesamiento diferido</a></li><li><a id="toc-ejercicio-3-fuera-de-orden" href="#ejercicio-3-fuera-de-orden">Ejercicio 3 — Fuera de orden</a></li><li><a id="toc-ejercicio-4-tu-webhook-saliente" href="#ejercicio-4-tu-webhook-saliente">Ejercicio 4 — Tu webhook saliente</a></li><li><a id="toc-ejercicio-6-la-fortaleza-del-webhook-entrante" href="#ejercicio-6-la-fortaleza-del-webhook-entrante">Ejercicio 6 — La fortaleza del webhook entrante</a></li><li><a id="toc-entrega" href="#entrega">Entrega</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p>Simulador de pasarela incluido (tu propio script firma y envía). No mires <a href="../../../lessons/17-webhooks/solutions/">solutions.md</a> hasta entregar.</p></blockquote>
+<h2 id="ejercicio-1-el-webhook-sin-defensas-roto-a-proposito">Ejercicio 1 — El webhook sin defensas (roto a propósito)</h2>
+<ol><li>Implementa <code>POST /api/payments/webhook/</code> que confíe en el cuerpo (<code>{&quot;event_id&quot;, &quot;payment_id&quot;, &quot;status&quot;, &quot;timestamp&quot;}</code>) y marque el pago como SUCCEEDED. Pruébalo con curl. ¿Cuánto tardaste en hackearte? (cualquiera con tu URL ya cobró).</li><li>Añade firma HMAC-SHA256: <code>X-Signature = hex(hmac(secret, timestamp + &quot;.&quot; + raw_body))</code>. Verifica con <code>hmac.compare_digest</code> (¿por qué no <code>==</code>?).</li><li>Ataques a probar: cuerpo válido sin firma → 401; firma de OTRO cuerpo → 401; mismo cuerpo+firm<strong>a</strong> con timestamp de hace 1 hora → 400 (replay). Añade la ventana de 5 min.</li></ol>
+<h2 id="ejercicio-2-ack-rapido-procesamiento-diferido">Ejercicio 2 — ACK rápido + procesamiento diferido</h2>
+<ol><li>Simula la cola: <code>process_gateway_event(payload)</code> que tarda 3s (sleep) + crea la entrada. Primero síncrono: mide el tiempo de respuesta del webhook con curl (¿cuánto? ¿qué haría la pasarela con 5s de timeout?).</li><li>Envuelve en <code>transaction.on_commit</code> + cola simulada (thread de fondo o <code>delay()</code> si ya montaste Celery). Responde 200 en &lt;100ms y procesa igual.</li><li>Demuestra idempotencia: mismo event_id 3 veces → 1 entrada creada, 2 respuestas 200.</li></ol>
+<h2 id="ejercicio-3-fuera-de-orden">Ejercicio 3 — Fuera de orden</h2>
+<ol><li>Envía <code>payment.succeeded</code> y DESPUÉS <code>payment.pending</code> del mismo pago. ¿Tu handler regresa el pago a PENDING? (si sí: bug de máquina de estados — el <code>confirm()</code>/transiciones de la 00b deben rechazar la transición ilegal).</li><li>¿Qué status respondes a cada uno? (el ilegal: ¿400/409/200-ignorado? Justifica contra la política de reintentos del proveedor).</li></ol>
+<h2 id="ejercicio-4-tu-webhook-saliente">Ejercicio 4 — Tu webhook saliente</h2>
+<ol><li>Crea <code>notify_organizer(event_id, payload)</code>: firma igual que recibes, POST a una URL de test (requestbin o tu propio endpoint de prueba), reintentos con backoff 1m/5m/30m/2h/6h (tabla <code>outgoing_webhook_delivery(attempts, next_retry, status)</code>).</li><li>Simula la URL caída (503): verifica que reintenta según el schedule y que tras 5 intentos queda marcado FAILED para revisión manual.</li><li>¿Qué haces con una URL que responde 410 Gone permanentemente? (pista: no reintentes para siempre — desactiva suscripción y notifica).</li></ol>
+<h2 id="ejercicio-6-la-fortaleza-del-webhook-entrante">Ejercicio 6 — La fortaleza del webhook entrante</h2>
+<ol><li>Implementa la checklist del §6 sobre tu endpoint de la pasarela fake: las 7 piezas, cada una con su test (verificación, ventana, dedup, ACK+cola, rate limit, filtrado del secret en logs, métrica de firma inválida).</li><li>El ataque de replay: captura un webhook válido y reenvíalo tal cual a los 10 min: ¿lo rechaza la ventana? Y a los 2 min con otro <code>event_id</code>: ¿lo acepta el dedup o lo duplica? Documenta los dos límites.</li><li>El outbox de salientes: migra los webhooks salientes del 17 al mecanismo outbox→poller (25): test de atomicidad (transacción fallida → cero webhooks encolados) y del reintentante (pasarela ajena caída → backoff → convergencia).</li></ol>
+<hr class="prose__hr">
+<h2 id="entrega">Entrega</h2>
+<p>Pega código, curl outputs y la tabla de reintentos. Cierra el módulo 3; después <strong>Lección 18 — Sesiones vs tokens</strong>.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/16-grpc-graphql-websockets/"><span class="lesson-pager__dir">Anterior</span>Lección 16 — gRPC, GraphQL, WebSockets y SSE</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/18-sessions-vs-tokens/"><span class="lesson-pager__dir">Siguiente</span>Lección 18 — Sesiones frente a tokens</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

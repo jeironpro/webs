@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 42 — Ejercicios: nube · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 42: Nube. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="42-cloud" data-doc="exercises">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/42-cloud/exercises/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/42-cloud/exercises/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Despliegue y operaciones</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 42</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 9 · Despliegue y operaciones</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 42 — Nube</h1>
+      <p class="doc__lede">Cómputo, almacenamiento, redes e IAM en AWS/GCP/Azure.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab" href="../../../lessons/42-cloud/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab is-active" href="../../../lessons/42-cloud/exercises/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab" href="../../../lessons/42-cloud/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-ejercicio-1-el-mapa-sin-lock" href="#ejercicio-1-el-mapa-sin-lock">Ejercicio 1 — El mapa sin lock</a></li><li><a id="toc-ejercicio-2-el-computo" href="#ejercicio-2-el-computo">Ejercicio 2 — El cómputo</a></li><li><a id="toc-ejercicio-3-los-datos" href="#ejercicio-3-los-datos">Ejercicio 3 — Los datos</a></li><li><a id="toc-ejercicio-4-la-red-y-la-factura" href="#ejercicio-4-la-red-y-la-factura">Ejercicio 4 — La red y la factura</a></li><li><a id="toc-ejercicio-5-el-iam" href="#ejercicio-5-el-iam">Ejercicio 5 — El IAM</a></li><li><a id="toc-entrega" href="#entrega">Entrega</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p>El despliegue de TicketFlow en la nube, sin vendor-lock. Sin <a href="../../../lessons/42-cloud/solutions/">solutions.md</a> hasta entregar.</p></blockquote>
+<h2 id="ejercicio-1-el-mapa-sin-lock">Ejercicio 1 — El mapa sin lock</h2>
+<ol><li>Completa la tabla del §1 para TU proveedor elegido (o el que tengas a mano) con los nombres EXACTOS de los servicios y su tier/free tier. ¿Cuántas piezas del mapa quedan cubiertas por el free tier de arranque?</li><li>El anti-lock del código: busca en tu proyecto los puntos donde tocas el proveedor (el storage del export RGPD, el envío de email, el rate limiter). ¿Cuántos tienen Protocol/interfaz (24) y cuántos importan el SDK directo? Migra el peor.</li><li>El exercise de traducción: escribe el despliegue de TicketFlow para DOS proveedores (el elegido + uno alternativo) en 15 líneas cada uno (solo los servicios y configs, no los manifests completos). ¿Qué cambió? ¿Qué NO cambió (la imagen, la config por entorno)?</li></ol>
+<h2 id="ejercicio-2-el-computo">Ejercicio 2 — El cómputo</h2>
+<ol><li>Despliega (o simula con el compose + env vars) el app en modo PaaS: concurrencia 1 por instancia, timeout del edge 120 s, healthcheck del 40. ¿Cuántas instancias consume la meseta del 36 (200 VUs)? Calcula el costo mensual con el simulador del proveedor.</li><li>El timeout del edge vs tu p99: con los números del 36 (p99 checkout 720 ms post-mejoras), ¿qué timeout configura el proveedor y qué pasa si lo dejas en 10 s? (¿algún endpoint de tu proyecto tarda &gt;10 s? ¿el export RGPD síncrono? — el finding del 23).</li><li>El healthcheck como señal de vida: mata el proceso del app en el entorno y mide cuánto tarda el PaaS/healthcheck en reemplazarlo (o en compose: <code>restart: unless-stopped</code> + el healthcheck). Documenta el MTTR del pod (41: la métrica).</li></ol>
+<h2 id="ejercicio-3-los-datos">Ejercicio 3 — Los datos</h2>
+<ol><li>El Postgres gestionado: revisa el tier que usarías y anota su <code>max_connections</code> real. Recalcula la aritmética del 39 con ese límite: ¿cabe? ¿Qué toca ajustar (pool por proceso, PgBouncer del 43)?</li><li>El restore drill: crea el backup del entorno de test, BORRA la BD de test, restaura. Cronometra. ¿Cuánto tarda? ¿El restore va a un entorno distinto (el drill honesto) o sobre el vivo? Escribe el runbook del restore en 5 pasos.</li><li>El bucket del export RGPD: crea (o simula) el bucket con Block Public Access + URLs firmadas de 15 min. Test: el link firmado descarga; a los 16 min, 403. ¿Qué hay en el bucket a los 30 días? (¿la política de lifecycle/retención de la 23?)</li></ol>
+<h2 id="ejercicio-4-la-red-y-la-factura">Ejercicio 4 — La red y la factura</h2>
+<ol><li>Dibuja (ASCII) la VPC de TicketFlow: subnets, security groups, quién habla con quién. Verifica: ¿el Postgres acepta conexiones de ALGO distinto al app/workers? ¿De Internet? Documenta cada regla de firewall con su razón.</li><li>La factura de la salida: estima el egreso mensual de TicketFlow con las métricas del 36 (ancho de browse × visitas) y calcula cuánto ahorra el CDN (38) si absorbe el 90% del browse. ¿Paga el CDN su propio costo?</li><li>El hunting de huérfanos: lista (o imagina) 5 recursos huérfanos típicos del proyecto (IP elástica de un experimento del 36, disco del staging del 34, snapshot del restore drill, el NAT del 42, el cluster del 53 que nunca desplegó). Asigna a cada uno su costo mensual y la tarea de limpieza.</li></ol>
+<h2 id="ejercicio-5-el-iam">Ejercicio 5 — El IAM</h2>
+<ol><li>El rol del worker: escribe la política de mínimo privilegio para el export worker (23): qué puede, qué NO puede, y el radio de daño si el contenedor es comprometido. ¿Puede borrar el bucket? ¿Puede leer el bucket de otro cliente?</li><li>El anti-patrón de la Access Key: busca en tu entorno (o en tu historia de git, 06) alguna credencial de larga vida en código/.env versionado. Documenta el hallazgo y el fix (rotación dual del 27 + gestor de secretos).</li><li>La auditoría: enciende (o documenta cómo encender) el audit log del proveedor (CloudTrail/Audit Logs). ¿Qué evento registró (o registraría) la eliminación accidental del bucket del ejercicio 3 y quién lo hizo?</li></ol>
+<hr class="prose__hr">
+<h2 id="entrega">Entrega</h2>
+<p>Pega la tabla del mapa, la política IAM del worker, el runbook del restore y la VPC con sus reglas. Después: <strong>Lección 43 — Kubernetes y servicios gestionados</strong>.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/41-ci-cd/"><span class="lesson-pager__dir">Anterior</span>Lección 41 — CI/CD</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/43-kubernetes-managed-services/"><span class="lesson-pager__dir">Siguiente</span>Lección 43 — Kubernetes y servicios gestionados</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

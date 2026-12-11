@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 30 — Soluciones: brokers de mensajería · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 30: Brokers de mensajería. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="30-message-brokers" data-doc="solutions">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/30-message-brokers/solutions/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/30-message-brokers/solutions/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Procesamiento asíncrono y mensajería</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 30</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 6 · Procesamiento asíncrono y mensajería</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 30 — Brokers de mensajería</h1>
+      <p class="doc__lede">RabbitMQ, Kafka y SQS: entrega at-least-once, orden y dead-letter queues.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab" href="../../../lessons/30-message-brokers/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab" href="../../../lessons/30-message-brokers/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab is-active" href="../../../lessons/30-message-brokers/solutions/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-ejercicio-1-consumer-groups" href="#ejercicio-1-consumer-groups">Ejercicio 1 — Consumer groups</a></li><li><a id="toc-ejercicio-2-dedup-y-orden" href="#ejercicio-2-dedup-y-orden">Ejercicio 2 — Dedup y orden</a></li><li><a id="toc-ejercicio-3-dlq-operada" href="#ejercicio-3-dlq-operada">Ejercicio 3 — DLQ operada</a></li><li><a id="toc-ejercicio-4-matriz-de-decision" href="#ejercicio-4-matriz-de-decision">Ejercicio 4 — Matriz de decisión</a></li><li><a id="toc-ejercicio-5-comando-vs-evento" href="#ejercicio-5-comando-vs-evento">Ejercicio 5 — Comando vs evento</a></li><li><a id="toc-resumen-del-profesor" href="#resumen-del-profesor">Resumen del profesor</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<h2 id="ejercicio-1-consumer-groups">Ejercicio 1 — Consumer groups</h2>
+<ol><li>La evidencia:</li></ol>
+<figure class="prose__code"><pre><code>&gt; XADD ticketflow:events * event_id e1 type ReservationConfirmed ref RF-8A21
+1695800000000-0
+&gt; XGROUP CREATE ticketflow:events notificaciones $ 0
+OK
+(worker-1) XREADGROUP GROUP notificaciones worker-1 COUNT 10 STREAMS ticketflow:events &quot;&gt;&quot;
+  → recibe e1, e3     (worker-2 recibió e2: reparto, no duplicación)</code></pre></figure>
+<ol><li>Sin ACK, el mensaje queda en el PEL del consumidor muerto; <code>XAUTOCLAIM ticketflow:events notificaciones worker-2 60000 0-0</code> lo transfiere (idle &gt; 60 s) y el nuevo consumidor lo procesa y acka. El PEL es la &quot;cola de vergüenza&quot; que evita la pérdida silenciosa.</li></ol>
+<ol><li>El poller con skip_locked:</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">with</span> transaction.atomic():
+    batch = list(OutboxEvent.objects.select_for_update(skip_locked=<span class="tok-kw">True</span>)
+                 .filter(publicado_at__isnull=<span class="tok-kw">True</span>).order_by(<span class="tok-str">&quot;id&quot;</span>)[:<span class="tok-num">50</span>])
+    <span class="tok-kw">for</span> ev <span class="tok-kw">in</span> batch:
+        xadd(<span class="tok-str">&quot;ticketflow:events&quot;</span>, {<span class="tok-str">&quot;event_id&quot;</span>: str(ev.id), ...})
+        ev.publicado_at = timezone.now()</code></pre></figure>
+<p>Dos pollers en paralelo: <code>skip_locked</code> hace que el segundo no vea las filas del primero (10) — sin duplicar ni pisar. Es el mismo lock del job de expiración (28): el patrón &quot;batch con lock + marca&quot; es la base de todo procesamiento en fondo sobre Postgres.</p>
+<h2 id="ejercicio-2-dedup-y-orden">Ejercicio 2 — Dedup y orden</h2>
+<ol><li>El test (el mismo de la 25, ahora en el consumidor del stream):</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">def</span> test_duplicado_un_efecto(<span class="tok-kw">self</span>):
+    publicar(ev)      <span class="tok-com"># email fake: mailbox 1</span>
+    publicar(ev)      <span class="tok-com"># at-least-once del broker: llega otra vez</span>
+    <span class="tok-kw">self</span>.assertEqual(len(mailbox), <span class="tok-num">1</span>)</code></pre></figure>
+<ol><li>El guard de orden:</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">def</span> aplicar(msg, estado):
+    <span class="tok-kw">if</span> msg.updated_at &lt; estado.updated_at:
+        <span class="tok-kw">return</span> <span class="tok-str">&quot;obsoleto&quot;</span>          <span class="tok-com"># llegó tarde: el estado ya es más nuevo</span>
+    estado.update(msg)</code></pre></figure>
+<p>Con eventos 10:00 → 10:05 → 10:02: el 10:02 se descarta (obsoleto) aunque llegó último. Es optimistic concurrency (10) aplicado a mensajería: el dato lleva su versión.</p>
+<ol><li>Por reserva y no global: el orden SOLO importa entre eventos de la misma reserva; particionar por <code>ref</code> paralleliza (cada partición con su consumidor), particionar global serializa todo el sistema a 1 consumidor. Con 1M de reservas concurrentes y partición global: throughput = 1 consumidor = el cuello de la 55; por ref: throughput = nº de particiones.</li></ol>
+<h2 id="ejercicio-3-dlq-operada">Ejercicio 3 — DLQ operada</h2>
+<ol><li>La política en el worker (Celery):</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-dec">@shared_task</span>(bind=<span class="tok-kw">True</span>, max_retries=<span class="tok-num">5</span>, retry_backoff=<span class="tok-kw">True</span>, retry_jitter=<span class="tok-kw">True</span>)
+<span class="tok-kw">def</span> procesar(<span class="tok-kw">self</span>, payload):
+    <span class="tok-kw">try</span>:
+        ...
+    <span class="tok-kw">except</span> PermanentError:
+        dlq_push({<span class="tok-str">&quot;task&quot;</span>: <span class="tok-str">&quot;procesar&quot;</span>, <span class="tok-str">&quot;payload&quot;</span>: payload,
+                  <span class="tok-str">&quot;cause&quot;</span>: repr(<span class="tok-kw">self</span>.request.last_exception <span class="tok-kw">or</span> exc),
+                  <span class="tok-str">&quot;trace_id&quot;</span>: get_trace_id(), <span class="tok-str">&quot;attempts&quot;</span>: <span class="tok-kw">self</span>.request.retries})</code></pre></figure>
+<p>El test: tarea siempre fallida → el mock de <code>dlq_push</code> recibe 1 llamada con <code>attempts=5</code>; la cola principal queda vacía (no se atasca). El detalle: la excepción PERMANENTE (payload inválido) va directo a DLQ sin quemar 5 reintentos — el backoff es para fallos TRANSITORIOS (red, BD), no para &quot;esto nunca va a funcionar&quot;.</p>
+<ol><li>El runbook de alerta &gt; 50:</li></ol>
+<ol><li>Congelar: no re-encolar masivamente (repite el mismo fallo × 50).</li><li>Agrupar por <code>cause</code>: la DLQ con 50 mensajes casi nunca son 50 problemas — son 1 problema × 50 mensajes.</li><li>Identificar el deploy/cambio de hace ~2 h (el mensaje más viejo data la causa).</li><li>Fix + test de regresión; deploy.</li><li><code>dlq_replay --since 2h</code> (sin dry-run) y vigilar <code>dlq_depth → 0</code> y <code>task_failed_total</code> (46).</li></ol>
+<p>El dry-run primero SIEMPRE: el re-procesado masivo sin fix es la definición de tsunami repetido.</p>
+<h2 id="ejercicio-4-matriz-de-decision">Ejercicio 4 — Matriz de decisión</h2>
+<p>Volúmenes estimados de TicketFlow (~2 eventos de dominio por reserva, 50k reservas/día pico → 150k eventos/día; emails ~60k; webhooks salientes ~40k):</p>
+<div class="prose__table-wrap"><table><thead><tr><th scope="col">Broker</th><th scope="col">Garantía</th><th scope="col">Orden</th><th scope="col">Replay</th><th scope="col">Operación</th><th scope="col">Coste mensual estimado</th></tr></thead><tbody><tr><td>Redis listas</td><td>at-least-once</td><td>FIFO por lista</td><td>no</td><td>trivial</td><td>~0 (ya lo pagas)</td></tr><tr><td>Redis streams</td><td>at-least-once + PEL</td><td>por stream</td><td>sí (con XREAD desde id)</td><td>trivial-moderada</td><td>~0</td></tr><tr><td>RabbitMQ</td><td>at-least-once</td><td>FIFO por cola</td><td>no (dead-letter sí)</td><td>moderada</td><td>VPS ~20 €</td></tr><tr><td>Kafka</td><td>at-least-once (EOS intra-app)</td><td>por partición</td><td>sí (retención configurable)</td><td>alta</td><td>3 nodos ~90-150 €</td></tr><tr><td>SQS</td><td>at-least-once (FIFO opc.)</td><td>por MessageGroupId (FIFO)</td><td>no</td><td>nula</td><td>~5-20 € a este volumen</td></tr></tbody></table></div>
+<p>El ADR (extracto):</p>
+<blockquote class="prose__note"><p><strong>ADR-0011 — Broker de eventos: Redis Streams.</strong> Estado: aceptado. Contexto: ~150k eventos/día, equipo backend de 1, Redis ya operado para caché. Decisión: outbox → stream con consumer groups; Celery-Redis para tareas. Razones: replay básico, PEL para reclamos, cero infra nueva. Alternativa descartada: Kafka (replay superior, pero operación 3× y el volumen no lo exige). Revisión: si el volumen ×10 o la saga (32) exige retención semanal para reparaciones, reevaluar.</p></blockquote>
+<p>El patrón del ADR: decisión + razones + alternativa + umbral de revisión — el umbral convierte el ADR en documento vivo, no en lápida.</p>
+<h2 id="ejercicio-5-comando-vs-evento">Ejercicio 5 — Comando vs evento</h2>
+<ol><li>Broker de tareas (comandos): <code>enviar_email</code>, <code>cobrar_intent</code>, <code>expirar_reservas</code>. Stream de eventos: <code>ReservationConfirmed</code>, <code>PaymentFailed</code>, <code>EventPublished</code>.</li></ol>
+<ol><li>Lo que se rompe conceptualmente: <code>enviar_email</code> como evento dice &quot;pasó que hay que enviar un email&quot; — un hecho que no pasó, emitido por quien NO es la fuente del hecho: nadie puede auditar ni re-procesar con confianza (¿el email ya salió? ¿quién lo ordenó?). Y <code>ReservationConfirmed</code> como tarea asigna el conocimiento del consumidor al productor: el servicio de reservas tendría que saber que existe &quot;el que procesa confirmaciones&quot; — el acoplamiento que los eventos eliminan (la 32 lo explota). El comando tiene UN destinatario que espera el efecto; el evento tiene N suscriptores que reaccionan sin permiso del emisor.</li></ol>
+<hr class="prose__hr">
+<h2 id="resumen-del-profesor">Resumen del profesor</h2>
+<ul><li>El broker se elige por garantías + operación, no por README: streams de Redis cubren el volumen de TicketFlow con la operación que ya pagas.</li><li>At-least-once + dedup por clave de negocio = exactly-once-efecto; el orden por agregado con guard de versión.</li><li>DLQ operada: causa + trace_id + dry-run + runbook; una DLQ creciente es un incidente con un solo problema multiplicado.</li></ul>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/29-queues-celery/"><span class="lesson-pager__dir">Anterior</span>Lección 29 — Colas y jobs en segundo plano</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/31-scheduled-jobs-batches/"><span class="lesson-pager__dir">Siguiente</span>Lección 31 — Tareas programadas y lotes</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

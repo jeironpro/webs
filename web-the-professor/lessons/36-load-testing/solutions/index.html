@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 36 — Soluciones: pruebas de carga (k6) · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 36: Pruebas de carga (k6). Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="36-load-testing" data-doc="solutions">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/36-load-testing/solutions/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/36-load-testing/solutions/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Pruebas</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 36</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 7 · Pruebas</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 36 — Pruebas de carga (k6)</h1>
+      <p class="doc__lede">Encontrar el cuello de botella antes que la cola del concierto.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab" href="../../../lessons/36-load-testing/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab" href="../../../lessons/36-load-testing/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab is-active" href="../../../lessons/36-load-testing/solutions/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-ejercicio-1-el-script" href="#ejercicio-1-el-script">Ejercicio 1 — El script</a></li><li><a id="toc-ejercicio-2-el-checkout" href="#ejercicio-2-el-checkout">Ejercicio 2 — El checkout</a></li><li><a id="toc-ejercicio-3-el-cuello" href="#ejercicio-3-el-cuello">Ejercicio 3 — El cuello</a></li><li><a id="toc-ejercicio-4-la-curva" href="#ejercicio-4-la-curva">Ejercicio 4 — La curva</a></li><li><a id="toc-ejercicio-5-la-mejora-medida" href="#ejercicio-5-la-mejora-medida">Ejercicio 5 — La mejora medida</a></li><li><a id="toc-resumen-del-profesor" href="#resumen-del-profesor">Resumen del profesor</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<h2 id="ejercicio-1-el-script">Ejercicio 1 — El script</h2>
+<ol><li>Los dos p95 (cifras de referencia del entorno del curso): runserver ~850 ms (un proceso síncrono, sin pooling, modo debug-ish: mide el servidor de desarrollo), gunicorn 4 workers ~210 ms. La primera medición no era del sistema: era del juguete de desarrollo. El runserver existe para iterar HTML, no para sostener tráfico — la prueba de carga contra él es un dato de nada.</li></ol>
+<ol><li>El check de corrección:</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">javascript</span><pre><code>check(detalle, { &quot;schema del detalle&quot;: (r) =&gt; r.status === 200
+    &amp;&amp; typeof r.json().seats_available === &quot;number&quot; });</code></pre></figure>
+<p>Sin corrección, un endpoint que responde 500 rápido &quot;gana&quot; la prueba de carga: los thresholds mezclan velocidad y corrección, y <code>checks&gt;0.999</code> obliga a que el sistema conteste BIEN bajo presión.</p>
+<h2 id="ejercicio-2-el-checkout">Ejercicio 2 — El checkout</h2>
+<p>1-2. La meseta (200 VUs, 5 min, gunicorn+PG):</p>
+<figure class="prose__code"><pre><code>http_req_duration: p95=380ms  p99=720ms  ✓ thresholds
+http_req_failed: 0.02%         ✓
+rate_409: 1.8% de los intentos de reserva      ← contención normal (dos clickers, mismo asiento)
+checks: 99.98%                 ✓</code></pre></figure>
+<p>Los 409 (3.6 de cada 200 intentos) son el sistema decidiendo limpiamente; el check de k6 los acepta y el Counter los registra — la tasa de 409 es DATO de contención (si se dispara al 30%, la mezcla es irreal o hay un bug de disponibilidad: los asientos que se muestran libres ya no lo están, la 12/32).</p>
+<ol><li>Arena vs evento pequeño: p95 reserva en arenas 2.1 s vs 290 ms en pequeños. La causa: el UPDATE de los asientos del mismo evento contiende (el lock de la 10 serializa las filas del mismo evento) y el planificador (09) recorre 20k filas de asiento. Conclusión: la capacidad NO es un número único — es por evento. La partición por evento (55) y el índice <code>(event_id, status)</code> son la respuesta; el &quot;N concurrentes global&quot; es la suma de las capacidades por evento con la mezcla.</li></ol>
+<h2 id="ejercicio-3-el-cuello">Ejercicio 3 — El cuello</h2>
+<ol><li>El top de pg_stat_statements en la meseta:</li></ol>
+<figure class="prose__code"><pre><code>total_time   calls    query
+1.8e6 ms     4200     UPDATE seats SET status=$1 WHERE id IN (...) AND status=&#x27;FREE&#x27;
+4.2e5 ms     91000    SELECT ... FROM events WHERE uuid=$1
+...</code></pre></figure>
+<p>El UPDATE explica el 74% del tiempo de BD: es el cuello. Las queries del listado (cacheadas, 12) ni aparecen: la intuición &quot;el listado es lo lento&quot; era marketing interno.</p>
+<ol><li>El pool: <code>pg_stat_activity</code> muestra 38 conexiones <code>idle in transaction</code> en el pico (el patrón &quot;abrir transacción, llamar a la pasarela, commitear&quot; de la 10/32 mantiene el lock Y la conexión durante 1.2 s de latencia remota) — el p95 del checkout coincide con los momentos de espera de conexión. El finding: separar la TX local del remoto (la saga ya lo hace: cobrar fuera de la TX, 32) y ajustar CONN_MAX_AGE/pool (39). Dos hallazgos por el precio de un SELECT.</li></ol>
+<ol><li>Las 3 mesetas con delay de pasarela: 0/200/500 ms → p99 checkout 720/1100/1600 ms. El incremento es ~1:1 con el delay: la pasarela añade su latencia SIN saturar tu CPU. Conclusión honesta: puedes comprometer p95 de tu PARTE (BD+app), no de la cadena completa — por eso el SLO se escribe por componente y el breaker de la 54 protege al usuario del tercero lento.</li></ol>
+<h2 id="ejercicio-4-la-curva">Ejercicio 4 — La curva</h2>
+<ol><li>El pico de 400: degradación elegante si: p95 sube a 610 ms (no a 5 s), rate_409 sube al 4.2%, errores reales &lt;0.3%, CPU &lt;85%. Colapso sería: timeouts en cadena (el pool agotado bloquea todo), OOM del contenedor, errores 500 crecientes. El umbral de diseño del 55: la pendiente de la curva de latencia — degradación elegante tiene pendiente suave; el cuello duro (pool/lock) la tiene vertical.</li></ol>
+<ol><li>La descarga: la línea base volvió en 40 s, pero el log del worker mostró 1.2k tareas Celery acumuladas en el pico (los emails/webhooks de las reservas del pico) drenando 6 min más. El finding: la cola ABSORBE el pico (bien) pero el job de expiración (31) corriendo durante el drenaje contiende con las reservas nuevas (el skip_locked (10) lo resolvió sin corrupción). La capacidad de la cola y del worker es PARTE del número de capacidad: &quot;soporta 200&quot; incluye que los emails salgan en &lt;5 min post-pico.</li></ol>
+<ol><li>El documento de capacidad (<code>load/results/2027-09-28.md</code>):</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">markdown</span><pre><code># Capacidad TicketFlow — 2027-09-28 (commit a1b2c3d)
+Hardware: staging 2 vCPU/4GB app, PG 16 2 vCPU, Redis compartido dev.
+Seed: 50k eventos (200 arenas 20k asientos), 100k usuarios.
+Escenario: mezcla 70/20/9/1, think 0.5-2s, meseta 200 VUs × 5m.
+Resultados: p95 380ms / p99 720ms global; reserva p95 2.1s en arenas.
+Capacidad declarada: 200 concurrentes mixtos ≈ 12k reservas/min.
+Pico 400: degradación elegante (409 4.2%, sin 500s). Recuperación: 40s.
+Hallazgos: UPDATE masivo de asientos (74% del tiempo BD); idle-in-tx con pasarela.
+Mejoras medidas: bulk UPDATE → p95 reserva arenas 1.4s. Siguiente: partición por evento.</code></pre></figure>
+<p>15 líneas que valen más que una hora de reunión: hardware, seed, escenario, números, hallazgos, siguiente paso.</p>
+<h2 id="ejercicio-5-la-mejora-medida">Ejercicio 5 — La mejora medida</h2>
+<ol><li>El before/after:</li></ol>
+<figure class="prose__code"><pre><code>ANTES: UPDATE ... WHERE id IN (12 ids) × 4200 llamadas → 1.8e6 ms total
+DESPUÉS: bulk_update en un solo statements + índice (event_id, status) → 5.4e5 ms
+p95 reserva arenas: 2.1s → 1.4s (meseta 200)     p95 global: 380 → 290 ms</code></pre></figure>
+<ol><li>La capacidad post-mejora: la meseta limpia sube a ~280 VUs (+40%): la mejora tocó el cuello EXACTO (medido, no adivinado). Siguiente: partición por evento (55) porque el cuello remanente es la contención POR EVENTO (las arenas), no global — el dato del ejercicio 2 lo señala.</li></ol>
+<ol><li>La decisión de producto: con 280 concurrentes medidos y el pico previsto de 400, dos caminos: (a) admitir por turnos al checkout (23: el rate limiter por evento como &quot;puerta&quot; de pre-venta) — costo de producto: UX de espera; costo de infra: ~0; (b) escalar a 3 réplicas (55): costo ~3× infra, PERO el lock por evento NO se reparte (la contención es por filas del mismo evento): escalar réplica ayuda al browse, NO al checkout de la arena llena. La respuesta correcta: (a) para la arena (el cuello es la fila), réplicas para el browse — la mezcla de decisión sale de los números, no del miedo.</li></ol>
+<hr class="prose__hr">
+<h2 id="resumen-del-profesor">Resumen del profesor</h2>
+<ul><li>Define los SLOs antes (p95/p99/errores/corrección) y cuenta el 409 como éxito: sin criterio previo, la carga es teatro.</li><li>El cuello se localiza con pg_stat_statements + pg_stat_activity + desglose por endpoint; la latencia remota se mide aparte y no se arregla con servidores.</li><li>La capacidad es un documento con fecha (hardware, seed, escenario) que alimenta decisiones de producto e infra — y cada mejora se re-mide con la misma corrida.</li></ul>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/35-e2e-contract-testing/"><span class="lesson-pager__dir">Anterior</span>Lección 35 — Pruebas E2E y de contrato</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/37-profiling/"><span class="lesson-pager__dir">Siguiente</span>Lección 37 — Perfilado</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

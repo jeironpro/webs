@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 29 — Colas y jobs en segundo plano · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 29: Colas y jobs en segundo plano. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="29-queues-celery" data-doc="lesson">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/29-queues-celery/lesson/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/29-queues-celery/lesson/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Procesamiento asíncrono y mensajería</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 29</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 6 · Procesamiento asíncrono y mensajería</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 29 — Colas y jobs en segundo plano</h1>
+      <p class="doc__lede">Celery en TicketFlow: la expiración de reservas deja de ser un cron humano.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab is-active" href="../../../lessons/29-queues-celery/lesson/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab" href="../../../lessons/29-queues-celery/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab" href="../../../lessons/29-queues-celery/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-objetivos" href="#objetivos">Objetivos</a></li><li><a id="toc-1-por-que-una-cola" href="#1-por-que-una-cola">1. Por qué una cola</a></li><li><a id="toc-2-celery-en-ticketflow-la-configuracion-minima-honesta" href="#2-celery-en-ticketflow-la-configuracion-minima-honesta">2. Celery en TicketFlow: la configuración mínima honesta</a></li><li><a id="toc-3-la-tarea-de-expiracion-la-logica-de-la-28-el-transporte-nu" href="#3-la-tarea-de-expiracion-la-logica-de-la-28-el-transporte-nu">3. La tarea de expiración (la lógica de la 28, el transporte nuevo)</a></li><li><a id="toc-4-tareas-idempotentes-y-on-commit" href="#4-tareas-idempotentes-y-on-commit">4. Tareas idempotentes y on_commit</a></li><li><a id="toc-5-que-va-en-la-cola-y-que-no" href="#5-que-va-en-la-cola-y-que-no">5. Qué va en la cola y qué no</a></li><li><a id="toc-autoevaluacion" href="#autoevaluacion">Autoevaluación</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p><strong>Stack:</strong> Django/DRF · <strong>Proyecto:</strong> TicketFlow <strong>Estado:</strong> Publicada — apertura del módulo de procesamiento asíncrono <strong>Prerrequisito:</strong> <a href="../../../lessons/28-refactoring-with-tests/lesson/">Lección 28 — Refactorizar sin romper nada</a></p></blockquote>
+<hr class="prose__hr">
+<h2 id="objetivos">Objetivos</h2>
+<ol><li>Migrar el job de expiración a Celery: la lógica ya extraída (28) gana un transporte con reintentos y supervisión.</li><li>Escribir tareas idempotentes y seguras frente a la transacción: <code>on_commit</code> para no publicar fantasmas.</li><li>Configurar reintentos con backoff y decidir qué tarea es crítica (retry hasta el infinito) y cuál es desechable.</li></ol>
+<hr class="prose__hr">
+<h2 id="1-por-que-una-cola">1. Por qué una cola</h2>
+<p>El checkout sincrónico paga en el request: gateway (2 s) + confirmación (50 ms) + email (300 ms, si SMTP va bien) + webhooks salientes (1–3 s). El usuario espera todo eso, y si el email falla, ¿el checkout falla? No: el email no es parte del contrato de la compra. La cola separa &quot;lo que el usuario espera&quot; de &quot;lo que debe pasar después&quot;: el request hace transacción + outbox (25) y responde; los workers hacen el resto. Y las tareas periódicas (expirar reservas cada minuto) dejan de ser un cron humano.</p>
+<p>El coste (siempre lo hay): las tareas fallan y se repiten — tu código asíncrono debe ser idempotente y tolerar orden raro (la 30 profundiza en las garantías del broker).</p>
+<h2 id="2-celery-en-ticketflow-la-configuracion-minima-honesta">2. Celery en TicketFlow: la configuración mínima honesta</h2>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-com"># core/celery.py</span>
+<span class="tok-kw">import</span> os
+<span class="tok-kw">from</span> celery <span class="tok-kw">import</span> Celery
+
+os.environ.setdefault(<span class="tok-str">&quot;DJANGO_SETTINGS_MODULE&quot;</span>, <span class="tok-str">&quot;ticketflow.settings&quot;</span>)
+app = Celery(<span class="tok-str">&quot;ticketflow&quot;</span>)
+app.config_from_object(<span class="tok-str">&quot;django.conf:settings&quot;</span>, namespace=<span class="tok-str">&quot;CELERY&quot;</span>)
+app.autodiscover_tasks()
+
+<span class="tok-com"># settings.py (todo 12-factor, la 27)</span>
+CELERY_BROKER_URL = env(<span class="tok-str">&quot;CELERY_BROKER_URL&quot;</span>)            <span class="tok-com"># redis:// o amqp://</span>
+CELERY_TASK_ACKS_LATE = <span class="tok-kw">True</span>                            <span class="tok-com"># ack tras procesar, no al recibir</span>
+CELERY_TASK_REJECT_ON_WORKER_LOST = <span class="tok-kw">True</span>                <span class="tok-com"># si el worker muere, la tarea vuelve a la cola</span>
+CELERY_TASK_TIME_LIMIT = <span class="tok-num">120</span>                            <span class="tok-com"># ninguna tarea vive más de 2 minutos</span>
+CELERY_WORKER_PREFETCH_MULTIPLIER = <span class="tok-num">1</span>                   <span class="tok-com"># reparto justo, no acaparamiento</span></code></pre></figure>
+<p><code>acks_late</code> + <code>reject_on_worker_lost</code> = at-least-once de verdad (la tarea se re-ejecuta si el worker muere a mitad). Consecuencia inmediata: toda tarea debe tolerar ejecutarse dos veces. <code>prefetch_multiplier=1</code> con tareas de duración variable evita que un worker acapare 20 tareas lentas mientras otro se aburre.</p>
+<h2 id="3-la-tarea-de-expiracion-la-logica-de-la-28-el-transporte-nu">3. La tarea de expiración (la lógica de la 28, el transporte nuevo)</h2>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-com"># reservations/tasks.py</span>
+<span class="tok-dec">@shared_task</span>(bind=<span class="tok-kw">True</span>, max_retries=<span class="tok-num">5</span>, default_retry_delay=<span class="tok-num">10</span>, autoretry_for=(OperationalError,),
+             retry_backoff=<span class="tok-kw">True</span>, retry_jitter=<span class="tok-kw">True</span>)
+<span class="tok-kw">def</span> expirar_reservas(<span class="tok-kw">self</span>):
+    <span class="tok-kw">return</span> expirar_reservas_service(SystemClock())      <span class="tok-com"># la lógica estable de la 28</span></code></pre></figure>
+<p>La lógica no se movió: el task es transporte. El backoff con jitter (10, 20, 40 s ± aleatorio) evita que 50 tareas fallidas por un reinicio de Postgres reintenten todas a la vez y lo tumben al volver (el stampede de la 12). <code>autoretry_for</code> para los fallos transitorios conocidos; lo desconocido explota y va a la visibilidad del fallo (46).</p>
+<p>La tarea periódica con <code>celery beat</code> (el scheduler):</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code>app.conf.beat_schedule = {
+    <span class="tok-str">&quot;expirar-reservas-cada-minuto&quot;</span>: {
+        <span class="tok-str">&quot;task&quot;</span>: <span class="tok-str">&quot;reservations.tasks.expirar_reservas&quot;</span>,
+        <span class="tok-str">&quot;schedule&quot;</span>: crontab(minute=<span class="tok-str">&quot;*/*1&quot;</span>),
+    },
+}</code></pre></figure>
+<p>Dos workers corriendo el beat solo UNO (beat es single-writer); y la tarea en sí lleva el <code>skip_locked</code> de la 10/28: si dos se solapan por un lag, no se pisan.</p>
+<h2 id="4-tareas-idempotentes-y-on-commit">4. Tareas idempotentes y on_commit</h2>
+<p>La trampa clásica: lanzar una tarea DENTRO de una transacción:</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">with</span> transaction.atomic():
+    r.confirm()
+    enviar_email_confirmacion.delay(r.public_ref)   <span class="tok-com"># BUG: puede ejecutarse ANTES del commit</span></code></pre></figure>
+<p>Si la transacción hace rollback después de encolar, el email sale de una reserva que no existe. La regla: <strong>toda tarea se encola en <code>transaction.on_commit</code></strong> (la 16 ya lo usó para SSE):</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">with</span> transaction.atomic():
+    r.confirm()
+    transaction.on_commit(<span class="tok-kw">lambda</span>: enviar_email_confirmacion.delay(r.public_ref))</code></pre></figure>
+<p>Y la idempotencia del lado de la tarea (el worker es at-least-once, la 25/30): la tarea de email guarda <code>email:{ref}:{kind}</code> en Redis con <code>cache.add</code> (25) y salta si ya existe; la de cobro usa el <code>intent.id</code> como clave de idempotencia de la pasarela (14). Idempotencia en dos niveles: encolar-once (on_commit) y procesar-once (dedup por clave de negocio).</p>
+<h2 id="5-que-va-en-la-cola-y-que-no">5. Qué va en la cola y qué no</h2>
+<p>Criterio de admisión en la cola: (1) no es parte de la respuesta que el usuario espera; (2) puede repetirse sin desastre (o tiene dedup); (3) es latencia-tolerante (un email 30 s tarde no rompe nada). Sí: emails, webhooks salientes (17), expiraciones, generación de PDFs, liquidaciones. No: leer disponibilidad (el usuario espera), cobrar (el usuario espera y exige respuesta en el momento — la saga de la 32 orquesta lo demás), auth.</p>
+<p>Y el monitoreo mínimo desde el día uno: <code>celery -A ticketflow inspect active</code>, el contador <code>task_failed_total{task}</code> (46) y una alerta si <code>expirar_reservas</code> no corre en 5 minutos (el heartbeat de la 46). Una cola sin observabilidad es un buzón negro.</p>
+<hr class="prose__hr">
+<h2 id="autoevaluacion">Autoevaluación</h2>
+<ol><li>¿Qué criterio separa &quot;esto va en el request&quot; de &quot;esto va en la cola&quot;? Da los 3 tests del criterio de admisión.</li><li>¿Qué hacen <code>acks_late</code> y <code>reject_on_worker_lost</code>, y qué obligación imponen sobre el código de tus tareas?</li><li>El bug de encolar dentro de la transacción: ¿qué secuencia lo dispara y cómo lo elimina <code>on_commit</code>?</li><li>¿Por qué el backoff lleva jitter y qué desastre concreto evita en un reinicio de Postgres?</li><li>El beat corre en un solo worker: ¿qué otros dos mecanismos protegen la tarea periódica de ejecuciones solapadas?</li></ol>
+<p>Continúa con los <a href="../../../lessons/29-queues-celery/exercises/">ejercicios</a>. Las <a href="../../../lessons/29-queues-celery/solutions/">solutions.md</a> solo tras intentarlo.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/28-refactoring-with-tests/"><span class="lesson-pager__dir">Anterior</span>Lección 28 — Refactorizar sin romper nada</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/30-message-brokers/"><span class="lesson-pager__dir">Siguiente</span>Lección 30 — Brokers de mensajería</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 06 — Exercises: Professional Git · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 06: Professional Git. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="06-professional-git" data-doc="exercises">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/06-professional-git/exercises/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/06-professional-git/exercises/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Foundations that hold everything up</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 06</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 1 · Foundations that hold everything up</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 06 — Professional Git</h1>
+      <p class="doc__lede">Branches, rebase, conflicts and team workflows: the trade&#x27;s collaboration tool.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab" href="../../../../en/lessons/06-professional-git/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab is-active" href="../../../../en/lessons/06-professional-git/exercises/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab" href="../../../../en/lessons/06-professional-git/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-exercise-1-commits-with-intention-add-p" href="#exercise-1-commits-with-intention-add-p">Exercise 1 — Commits with intention (</a></li><li><a id="toc-exercise-2-interactive-rebase-the-history-you-will-tell-your" href="#exercise-2-interactive-rebase-the-history-you-will-tell-your">Exercise 2 — Interactive rebase: the history you will tell yourself</a></li><li><a id="toc-exercise-3-simulated-and-solved-conflict" href="#exercise-3-simulated-and-solved-conflict">Exercise 3 — Simulated and solved conflict</a></li><li><a id="toc-exercise-4-rescue-with-reflog" href="#exercise-4-rescue-with-reflog">Exercise 4 — Rescue with reflog</a></li><li><a id="toc-exercise-5-bisect-with-an-automatic-suite" href="#exercise-5-bisect-with-an-automatic-suite">Exercise 5 — Bisect with an automatic suite</a></li><li><a id="toc-exercise-6-github-flow-on-your-ticketflow-solo-simulation" href="#exercise-6-github-flow-on-your-ticketflow-solo-simulation">Exercise 6 — GitHub Flow on your TicketFlow (solo simulation)</a></li><li><a id="toc-submit" href="#submit">Submit</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p>Exercises 1-5 run in a lab repo (<code>~/dev/git-lab</code>) so you can break things fearlessly. Exercise 6 goes on your real TicketFlow. Do not look at <a href="../../../../en/lessons/06-professional-git/solutions/">solutions.md</a> before submitting.</p></blockquote>
+<p><strong>Setup:</strong></p>
+<figure class="prose__code"><span class="prose__code-lang">bash</span><pre><code><span class="tok-kw">mkdir</span> <span class="tok-var">-p</span> ~/dev/<span class="tok-kw">git</span>-lab &amp;&amp; <span class="tok-kw">cd</span> ~/dev/<span class="tok-kw">git</span>-lab
+<span class="tok-kw">git</span> init &amp;&amp; <span class="tok-kw">echo</span> <span class="tok-str">&quot;# Git Lab&quot;</span> &gt; README.md
+<span class="tok-kw">git</span> add . &amp;&amp; <span class="tok-kw">git</span> commit <span class="tok-var">-m</span> <span class="tok-str">&quot;chore: lab starts&quot;</span></code></pre></figure>
+<hr class="prose__hr">
+<h2 id="exercise-1-commits-with-intention-add-p">Exercise 1 — Commits with intention (<code>add -p</code>)</h2>
+<ol><li>Edit a file <code>app.py</code> adding TWO independent changes: a fix (typo in an error message) and a feature (a new function). All in the same file.</li><li>With <code>git add -p</code>, split into two commits: <code>fix: correct error message</code> and <code>feat: add function X</code>. (use <code>s</code> to split hunks if needed; if the changes share a hunk, separate them by editing with <code>e</code>).</li><li><code>git log --oneline</code>: did you end up with two clean commits? What would have happened with <code>git add.</code> and a single &quot;update&quot; commit?</li></ol>
+<h2 id="exercise-2-interactive-rebase-the-history-you-will-tell-your">Exercise 2 — Interactive rebase: the history you will tell yourself</h2>
+<ol><li>Make three careless commits: <code>echo 1 &gt; a.txt; git add.; git commit -m &quot;wip&quot;</code>, then <code>echo 2 &gt;&gt; a.txt;... -m &quot;fix&quot;</code> and <code>echo 3 &gt;&gt; a.txt;... -m &quot;wip2&quot;</code>.</li><li><code>git rebase -i HEAD~3</code> and with <code>squash</code>/<code>reword</code> turn them into a single <code>feat: add counters to a.txt</code>.</li><li><code>git log --oneline</code>: compare before and after. Which commits disappear (old hashes)? Why is it safe here and dangerous on a shared branch?</li></ol>
+<h2 id="exercise-3-simulated-and-solved-conflict">Exercise 3 — Simulated and solved conflict</h2>
+<ol><li>Create branch <code>feature-a</code>: change line 1 of <code>README.md</code> to &quot;Version A&quot; and commit. Back on <code>main</code>, change the same line to &quot;Version B&quot; and commit.</li><li><code>git merge feature-a</code>: what does Git say exactly? Open the file and examine the <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; ======= &gt;&gt;&gt;&gt;&gt;&gt;&gt;</code> markers.</li><li>Resolve (pick A, B or a third wording), <code>git add</code> and finish the merge. Delete the branch. <code>git log --graph --oneline --all</code>: describe the resulting graph.</li><li>Repeat the scenario with rebase instead of merge (new branch, same conflict): how does the final graph differ?</li></ol>
+<h2 id="exercise-4-rescue-with-reflog">Exercise 4 — Rescue with reflog</h2>
+<ol><li>In the lab, make any commit and note its hash: <code>git log --oneline -1</code>.</li><li>&quot;Shoot yourself in the foot&quot;: <code>git reset --hard HEAD~1</code>.</li><li>Find the &quot;lost&quot; commit with <code>git reflog</code> and recover it with <code>git reset --hard HEAD@{n}</code> (or create a branch pointing at it). Verify with <code>git log</code>.</li><li>Write in one line when you would use <code>reflog</code> vs <code>git revert</code> (hint: did the commit already reach the shared main?).</li></ol>
+<h2 id="exercise-5-bisect-with-an-automatic-suite">Exercise 5 — Bisect with an automatic suite</h2>
+<ol><li>Create a <code>test.sh</code> script that fails if the file <code>bug.txt</code> exists:</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">bash</span><pre><code><span class="tok-com">#!/usr/bin/env bash</span>
+<span class="tok-kw">if</span> [[ <span class="tok-var">-f</span> bug.txt ]]; <span class="tok-kw">then</span> <span class="tok-kw">echo</span> <span class="tok-str">&quot;FAIL&quot;</span>; exit <span class="tok-num">1</span>; <span class="tok-kw">fi</span>
+<span class="tok-kw">echo</span> <span class="tok-str">&quot;OK&quot;</span>; exit <span class="tok-num">0</span></code></pre></figure>
+<ol><li>Make 5 commits; on the 4th create <code>bug.txt</code> (and on the 5th add a different file).</li><li>Run: <code>git bisect start HEAD HEAD~4</code> (bad = HEAD, good = 4 back) and then <code>git bisect run./test.sh</code>. Which commit does it point at? Does it match the one that created the bug?</li><li><code>git bisect reset</code>. How many tests did Git run to locate it? How many would you have done by hand?</li></ol>
+<h2 id="exercise-6-github-flow-on-your-ticketflow-solo-simulation">Exercise 6 — GitHub Flow on your TicketFlow (solo simulation)</h2>
+<ol><li>On your real repo: create <code>feat/detailed-health</code> and add a <code>/api/health/detail/</code> endpoint returning the process version and uptime (2 fields, little code).</li><li>Commit with the full conventional message (feat + body with the why) and push the branch to GitHub (<code>git push -u origin feat/detailed-health</code>).</li><li>Open the PR: conventional title, description with context and a checklist. Review yourself with two honest observations.</li><li>Merge with squash. <code>git log --oneline</code>: how did history end up? Was the branch deleted (the button&#x27;s option)?</li></ol>
+<hr class="prose__hr">
+<h2 id="submit">Submit</h2>
+<p>Paste the outputs (<code>log --graph</code>, reflog, bisect result) and the link/content of your PR. Lesson 06 closes and with it the whole <strong>Module 1</strong>: we move to <strong>Lesson 07 — Advanced SQL</strong> (module 2, the craft&#x27;s most decisive skill).</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/05-linux-terminal/"><span class="lesson-pager__dir">Previous</span>Lesson 05 — Linux and the terminal</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/07-advanced-sql/"><span class="lesson-pager__dir">Next</span>Lesson 07 — Advanced SQL</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

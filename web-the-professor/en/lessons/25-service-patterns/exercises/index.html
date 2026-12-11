@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 25 — Exercises: service patterns · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 25: Service patterns. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="25-service-patterns" data-doc="exercises">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/25-service-patterns/exercises/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/25-service-patterns/exercises/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Architecture and maintainable code</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 25</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 5 · Architecture and maintainable code</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 25 — Service patterns</h1>
+      <p class="doc__lede">Repository, service, DTO, domain events and the outbox pattern.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab" href="../../../../en/lessons/25-service-patterns/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab is-active" href="../../../../en/lessons/25-service-patterns/exercises/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab" href="../../../../en/lessons/25-service-patterns/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-exercise-1-the-reservation-aggregate-s-repository" href="#exercise-1-the-reservation-aggregate-s-repository">Exercise 1 — The Reservation aggregate&amp;#x27;s repository</a></li><li><a id="toc-exercise-2-application-service-with-outbox" href="#exercise-2-application-service-with-outbox">Exercise 2 — Application service with outbox</a></li><li><a id="toc-exercise-3-the-output-dto" href="#exercise-3-the-output-dto">Exercise 3 — The output DTO</a></li><li><a id="toc-exercise-4-domain-events-minimum-viable" href="#exercise-4-domain-events-minimum-viable">Exercise 4 — Domain events, minimum viable</a></li><li><a id="toc-exercise-5-consumer-deduplication" href="#exercise-5-consumer-deduplication">Exercise 5 — Consumer deduplication</a></li><li><a id="toc-submit" href="#submit">Submit</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p>Refactors on TicketFlow. No <a href="../../../../en/lessons/25-service-patterns/solutions/">solutions.md</a> before submitting.</p></blockquote>
+<h2 id="exercise-1-the-reservation-aggregate-s-repository">Exercise 1 — The Reservation aggregate&#x27;s repository</h2>
+<ol><li>Define the Protocol <code>ReservationRepository</code> with <code>get</code>, <code>save</code> and <code>existe_reserva_activa(event_id, user_id)</code>. Implement <code>ORMReservationRepository</code> with lesson 10&#x27;s <code>select_for_update</code> query.</li><li>Write <code>InMemoryReservationRepository</code> for tests: an in-memory dict, same contract. Move the duplicate-reservation test (10) to this fake.</li><li>Written decision: for <code>Venue</code> and <code>Seat</code> (simple CRUD), do you keep the direct manager or a repository? Justify in 3 lines.</li></ol>
+<h2 id="exercise-2-application-service-with-outbox">Exercise 2 — Application service with outbox</h2>
+<ol><li>Create the <code>OutboxEvent</code> table (aggregate_type, aggregate_id, event_type, payload JSONB, created_at, nullable publicado_at) with a partial index over <code>publicado_at IS NULL</code>.</li><li>Modify <code>reservar()</code> to write <code>ReservationConfirmed</code> into the outbox INSIDE the transaction. Verify: if the transaction fails (seat taken), there is no outbox row.</li><li>Write the poller: a <code>management command</code> that reads up to 50 pending events ordered by id, &quot;publishes&quot; them (for now, print/log) and marks <code>publicado_at</code>. Idempotent when relaunched.</li></ol>
+<h2 id="exercise-3-the-output-dto">Exercise 3 — The output DTO</h2>
+<ol><li>Implement <code>ReservationSummary</code> (frozen dataclass) and the <code>resumen()</code> function. Change the reservation detail view to serialize from the DTO, not from the Model.</li><li>Break the coupling all the way: what happens if tomorrow you rename a Model field? How many places does it touch if you serialize from Model vs from DTO?</li><li>Bonus: add <code>expires_in_seconds</code> computed in the DTO (with an injected Clock), not in the serializer — why is that computation domain?</li></ol>
+<h2 id="exercise-4-domain-events-minimum-viable">Exercise 4 — Domain events, minimum viable</h2>
+<ol><li>List 5 TicketFlow domain events (<code>ReservationConfirmed</code>, <code>ReservationExpired</code>, <code>PaymentSucceeded</code>, <code>RefundIssued</code>, <code>EventPublished</code>) and for each: who emits it, who consumes it, minimum payload.</li><li>Add <code>PaymentFailed</code> to the outbox from the payments service. Write the test: rejected payment → transaction commit + outbox row with <code>event_type=&quot;PaymentFailed&quot;</code> and a payload with <code>reason</code>.</li></ol>
+<h2 id="exercise-5-consumer-deduplication">Exercise 5 — Consumer deduplication</h2>
+<ol><li>In the events consumer (the &quot;publishing&quot; poller), store <code>event:{event_id}</code> in Redis with a 24h TTL when processing; if it already exists, skip. Write the test that publishes the same event twice and checks the effect (log/email fake) happens ONCE.</li><li>Why does deduplication belong in the consumer and not in the poller? Write the answer in 2 lines.</li></ol>
+<hr class="prose__hr">
+<h2 id="submit">Submit</h2>
+<p>Paste the repository interface, the outbox migration, the poller and the DTO. Next: <strong>Lesson 26 — Centralized error handling</strong>.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/24-solid-dependency-injection/"><span class="lesson-pager__dir">Previous</span>Lesson 24 — SOLID and dependency injection</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/26-centralized-error-handling/"><span class="lesson-pager__dir">Next</span>Lesson 26 — Centralized error handling</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

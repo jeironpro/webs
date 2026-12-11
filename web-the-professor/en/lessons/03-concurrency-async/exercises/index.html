@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 03 — Exercises: Concurrency and asynchrony · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 03: Concurrency and asynchrony. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="03-concurrency-async" data-doc="exercises">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/03-concurrency-async/exercises/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/03-concurrency-async/exercises/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Foundations that hold everything up</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 03</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 1 · Foundations that hold everything up</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 03 — Concurrency and asynchrony</h1>
+      <p class="doc__lede">Threads, processes, event loops, race conditions and deadlocks — with the TicketFlow purchase queue.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab" href="../../../../en/lessons/03-concurrency-async/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab is-active" href="../../../../en/lessons/03-concurrency-async/exercises/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab" href="../../../../en/lessons/03-concurrency-async/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-exercise-1-the-counter-race" href="#exercise-1-the-counter-race">Exercise 1 — The counter race</a></li><li><a id="toc-exercise-2-gil-cpu-vs-i-o" href="#exercise-2-gil-cpu-vs-i-o">Exercise 2 — GIL: CPU vs I/O</a></li><li><a id="toc-exercise-3-the-check-then-act-window-observed" href="#exercise-3-the-check-then-act-window-observed">Exercise 3 — The check-then-act window, observed</a></li><li><a id="toc-exercise-4-prove-i1-with-real-requests" href="#exercise-4-prove-i1-with-real-requests">Exercise 4 — Prove I1 with real requests</a></li><li><a id="toc-exercise-5-deadlock-in-miniature-two-locks-reverse-order" href="#exercise-5-deadlock-in-miniature-two-locks-reverse-order">Exercise 5 — Deadlock in miniature (two locks, reverse order)</a></li><li><a id="toc-exercise-6-async-or-sync-reasoned" href="#exercise-6-async-or-sync-reasoned">Exercise 6 — Async or sync (reasoned)</a></li><li><a id="toc-exercise-7-your-project-s-concurrency-map" href="#exercise-7-your-project-s-concurrency-map">Exercise 7 — Your project&amp;#x27;s concurrency map</a></li><li><a id="toc-submit" href="#submit">Submit</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p>Exercises 1-3 run in a loose script (<code>race_lab.py</code>); 4-6 go inside your TicketFlow. Do not look at <a href="../../../../en/lessons/03-concurrency-async/solutions/">solutions.md</a> before submitting.</p></blockquote>
+<p><strong>Setup:</strong></p>
+<figure class="prose__code"><span class="prose__code-lang">bash</span><pre><code><span class="tok-kw">cd</span> ~/dev/ticketflow &amp;&amp; <span class="tok-kw">source</span> .venv/bin/activate</code></pre></figure>
+<hr class="prose__hr">
+<h2 id="exercise-1-the-counter-race">Exercise 1 — The counter race</h2>
+<p>Copy this into <code>race_lab.py</code> and run it 5 times:</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">import</span> threading
+
+counter = <span class="tok-num">0</span>
+
+<span class="tok-kw">def</span> increment(n):
+    <span class="tok-kw">global</span> counter
+    <span class="tok-kw">for</span> _ <span class="tok-kw">in</span> range(n):
+        counter += <span class="tok-num">1</span>
+
+t1 = threading.Thread(target=increment, args=(100_000,))
+t2 = threading.Thread(target=increment, args=(100_000,))
+t1.start(); t2.start(); t1.join(); t2.join()
+print(f<span class="tok-str">&quot;expected 200000, got {counter}&quot;</span>)</code></pre></figure>
+<ol><li>Write down the 5 results. Did any give exactly 200,000? Why do they vary between runs?</li><li>Fix the race with <code>threading.Lock()</code> (lock the section that reads-adds-writes). Does it stop varying?</li><li>What does performance become after the lock? (measure with <code>time.perf_counter()</code>).</li></ol>
+<h2 id="exercise-2-gil-cpu-vs-i-o">Exercise 2 — GIL: CPU vs I/O</h2>
+<ol><li>CPU: two threads, each summing in a loop 10 million times. Measure the total time and compare with a single thread doing twice the work. Did it scale?</li><li>I/O: two threads, each doing <code>time.sleep(1)</code> (simulates a DB call). Measure the total. Did it scale?</li><li>Write in one line the conclusion you would give in an interview.</li></ol>
+<h2 id="exercise-3-the-check-then-act-window-observed">Exercise 3 — The check-then-act window, observed</h2>
+<ol><li>Write a small thread-based version of the pattern (no DB):</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">import</span> threading, time
+
+reservations = []
+seat_taken = <span class="tok-kw">False</span>
+
+<span class="tok-kw">def</span> reserve(user):
+    <span class="tok-kw">global</span> seat_taken
+    <span class="tok-kw">if</span> <span class="tok-kw">not</span> seat_taken:              <span class="tok-com"># CHECK</span>
+        time.sleep(<span class="tok-num">0.001</span>)           <span class="tok-com"># ← the window (simulates the DB query)</span>
+        reservations.append(user)   <span class="tok-com"># ACT</span>
+        seat_taken = <span class="tok-kw">True</span>
+
+threads = [threading.Thread(target=reserve, args=(u,)) <span class="tok-kw">for</span> u <span class="tok-kw">in</span> range(<span class="tok-num">20</span>)]
+<span class="tok-kw">for</span> t <span class="tok-kw">in</span> threads: t.start()
+<span class="tok-kw">for</span> t <span class="tok-kw">in</span> threads: t.join()
+print(f<span class="tok-str">&quot;{len(reservations)} reservations for ONE seat&quot;</span>)</code></pre></figure>
+<ol><li>How many reservations get created? Tune the <code>sleep</code> (0.0001, 0.01): how does the disaster change?</li><li>Fix the experiment two ways: (a) an in-memory lock; (b) turning the check+act into a single atomic operation (hint: what would the &quot;single atomic operation&quot; be in a real DB? name it, no need to implement it).</li></ol>
+<h2 id="exercise-4-prove-i1-with-real-requests">Exercise 4 — Prove I1 with real requests</h2>
+<p>On your real TicketFlow (the 00b constraint already protects it):</p>
+<ol><li>Open two terminals and fire in parallel (same free seat, two users):</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">bash</span><pre><code><span class="tok-com"># terminal 1</span>
+<span class="tok-kw">curl</span> <span class="tok-var">-s</span> <span class="tok-var">-X</span> POST http://<span class="tok-num">127.0</span>.<span class="tok-num">0.1</span>:<span class="tok-num">8000</span>/api/events/<span class="tok-num">1</span>/reserve/ <span class="tok-var">-H</span> <span class="tok-str">&#x27;Content-Type: application/json&#x27;</span> \
+  <span class="tok-var">-d</span> <span class="tok-str">&#x27;{&quot;seat_id&quot;: 5, &quot;user&quot;: &quot;ana&quot;}&#x27;</span> &amp; \
+<span class="tok-com"># terminal 2 (fire immediately after)</span>
+<span class="tok-kw">curl</span> <span class="tok-var">-s</span> <span class="tok-var">-X</span> POST http://<span class="tok-num">127.0</span>.<span class="tok-num">0.1</span>:<span class="tok-num">8000</span>/api/events/<span class="tok-num">1</span>/reserve/ <span class="tok-var">-H</span> <span class="tok-str">&#x27;Content-Type: application/json&#x27;</span> \
+  <span class="tok-var">-d</span> <span class="tok-str">&#x27;{&quot;seat_id&quot;: 5, &quot;user&quot;: &quot;beto&quot;}&#x27;</span></code></pre></figure>
+<ol><li>What did each one answer? Any 500? Or did one get 201 and the other 409? If you saw a 500 with <code>IntegrityError</code>, that is an API design bug (Lesson 01): the constraint saved the data, but the view did not know how to translate the failure.</li><li>Add the handling: catch <code>IntegrityError</code> in the view and respond 409 Conflict with a consistent body. Paste your diff.</li></ol>
+<h2 id="exercise-5-deadlock-in-miniature-two-locks-reverse-order">Exercise 5 — Deadlock in miniature (two locks, reverse order)</h2>
+<ol><li>Run this &quot;safe&quot; version and confirm it finishes:</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">import</span> threading
+
+lock_a = threading.Lock()   <span class="tok-com"># the seat&#x27;s row</span>
+lock_b = threading.Lock()   <span class="tok-com"># the user&#x27;s row</span>
+
+<span class="tok-kw">def</span> op1():   <span class="tok-com"># always A → B</span>
+    <span class="tok-kw">with</span> lock_a, lock_b:
+        <span class="tok-kw">pass</span>
+
+threads = [threading.Thread(target=op1) <span class="tok-kw">for</span> _ <span class="tok-kw">in</span> range(<span class="tok-num">10</span>)]
+<span class="tok-kw">for</span> t <span class="tok-kw">in</span> threads: t.start()
+<span class="tok-kw">for</span> t <span class="tok-kw">in</span> threads: t.join()
+print(<span class="tok-str">&quot;no deadlock&quot;</span>)</code></pre></figure>
+<ol><li>Create <code>op2()</code> that takes <strong>B → A</strong> and launch 1 thread of each in a loop. Does it hang? (if it doesn&#x27;t hang within 10 s, force the window with a <code>time.sleep(0.001)</code> between acquisitions).</li><li>Fix the deadlock by imposing a global order (all functions A → B). Does it still hang?</li></ol>
+<h2 id="exercise-6-async-or-sync-reasoned">Exercise 6 — Async or sync (reasoned)</h2>
+<p>For each case, decide sync or async in Django and justify in 1-2 lines:</p>
+<ol><li><code>GET /api/events/</code> — a listing that queries PostgreSQL.</li><li><code>POST /api/payments/webhook/</code> — verifies the signature and enqueues the heavy work in Celery.</li><li><code>GET /api/exchange-rates/</code> — calls 3 external currency APIs and aggregates the result.</li><li><code>POST /api/reports/export/</code> — generates a 2 GB CSV in memory and compresses it.</li></ol>
+<h2 id="exercise-7-your-project-s-concurrency-map">Exercise 7 — Your project&#x27;s concurrency map</h2>
+<p>Draw (text) the map from Lesson 6 with YOUR configuration: how many Gunicorn workers you would use for TicketFlow on a 2 vCPU / 4 GB VM, with which <code>--threads</code>, and which separate Celery queue. Justify each number.</p>
+<hr class="prose__hr">
+<h2 id="submit">Submit</h2>
+<p>Paste results and diffs in the chat. When corrected, Lesson 03 closes and <strong>Lesson 04 — Data structures and algorithms</strong> opens (with TicketFlow&#x27;s seat cart as the example).</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/02-networking-fundamentals/"><span class="lesson-pager__dir">Previous</span>Lesson 02 — Networking basics</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/04-data-structures-algorithms/"><span class="lesson-pager__dir">Next</span>Lesson 04 — Data structures and algorithms</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

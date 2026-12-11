@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 38 — Solutions: caching strategies · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 38: Caching strategies. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="38-caching-strategies" data-doc="solutions">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/38-caching-strategies/solutions/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/38-caching-strategies/solutions/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Performance and caching</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 38</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 8 · Performance and caching</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 38 — Caching strategies</h1>
+      <p class="doc__lede">What to cache, how to invalidate and what to do about stale data.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab" href="../../../../en/lessons/38-caching-strategies/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab" href="../../../../en/lessons/38-caching-strategies/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab is-active" href="../../../../en/lessons/38-caching-strategies/solutions/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-exercise-1-the-filter" href="#exercise-1-the-filter">Exercise 1 — The filter</a></li><li><a id="toc-exercise-2-single-flight" href="#exercise-2-single-flight">Exercise 2 — Single-flight</a></li><li><a id="toc-exercise-3-http-caching" href="#exercise-3-http-caching">Exercise 3 — HTTP caching</a></li><li><a id="toc-exercise-4-invalidation-by-events" href="#exercise-4-invalidation-by-events">Exercise 4 — Invalidation by events</a></li><li><a id="toc-exercise-5-the-measurement" href="#exercise-5-the-measurement">Exercise 5 — The measurement</a></li><li><a id="toc-professor-s-summary" href="#professor-s-summary">Professor&amp;#x27;s summary</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<h2 id="exercise-1-the-filter">Exercise 1 — The filter</h2>
+<div class="prose__table-wrap"><table><thead><tr><th scope="col">Data</th><th scope="col">Stale ok?</th><th scope="col">Invalidatable?</th><th scope="col">Decision</th></tr></thead><tbody><tr><td>Published listing</td><td>yes (5 min)</td><td>yes (by event)</td><td>cache-aside + HTTP</td></tr><tr><td>Event detail</td><td>yes (60 s)</td><td>yes</td><td>cache-aside + ETag</td></tr><tr><td>Seat availability</td><td>NO — decides purchase</td><td>—</td><td>NO (12 informs, TX decides)</td></tr><tr><td>Org tariffs</td><td>yes (15 min)</td><td>yes (on edit)</td><td>cache-aside</td></tr><tr><td>Feature config (27)</td><td>yes (30 s)</td><td>yes (deploy)</td><td>short cache-aside</td></tr><tr><td>User profile</td><td>yes (60 s)</td><td>yes (+ GDPR purge)</td><td>cache-aside + PII policy</td></tr><tr><td>Active reservation</td><td>NO</td><td>—</td><td>NO (it is transactional state)</td></tr><tr><td>Search</td><td>yes (2 min)</td><td>per query (key = params)</td><td>cache-aside with canonical key</td></tr></tbody></table></div>
+<ol><li>The classic violation found: the listing&#x27;s availability cached in the checkout view &quot;to save the query&quot; — the user sees A1 free, pays, 409. The cache INFORMS (the listing), the TX DECIDES (10): the fix is removing the cache from the checkout, not refining it. The second: staff permissions cached without a TTL — 21&#x27;s role escalation would take until... never: without a TTL, the safety valve doesn&#x27;t exist.</li></ol>
+<ol><li>The FLUSHALL in staging: the system loses speed (browse rebuilds in ~2-4 s per city) but nothing breaks EXCEPT the leaderboard&#x27;s visit counter (12) written with INCR without persisting — a write-behind in disguise. Fix: accept the loss (non-critical counters, documented) or persist them to the outbox. The decision gets documented, not suffered.</li></ol>
+<h2 id="exercise-2-single-flight">Exercise 2 — Single-flight</h2>
+<ol><li>The disaster&#x27;s evidence:</li></ol>
+<figure class="prose__code"><pre><code>WITHOUT protection:  50 threads / cold key  →  50 listing queries  (4.1 s)
+WITH single-flight:  50 threads             →  2 queries (1 rebuilder + 1 loser with no stale)  (0.3 s)</code></pre></figure>
+<p>The test: <code>ThreadPoolExecutor(50)</code> + <code>CaptureQueriesContext(connection)</code> after <code>cache.clear()</code> — the unprotected disaster is Friday&#x27;s 10:00 peak reproduced in a test.</p>
+<ol><li>The shape migration: <code>:v3</code> keeps being served while it exists (correct for the old shape), <code>:v4</code> rebuilds on the first miss. Zero invalidation deploys: key versioning IS the migration — the same technique as §5&#x27;s ETag and static assets&#x27; cache busting.</li></ol>
+<h2 id="exercise-3-http-caching">Exercise 3 — HTTP caching</h2>
+<ol><li>The 304 test:</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">def</span> test_listado_304(<span class="tok-kw">self</span>):
+    r1 = <span class="tok-kw">self</span>.client.get(<span class="tok-str">&quot;/api/v1/events?city=Madrid&quot;</span>)
+    r2 = <span class="tok-kw">self</span>.client.get(<span class="tok-str">&quot;/api/v1/events?city=Madrid&quot;</span>,
+                         HTTP_IF_NONE_MATCH=r1[<span class="tok-str">&quot;ETag&quot;</span>])
+    <span class="tok-kw">self</span>.assertEqual(r2.status_code, <span class="tok-num">304</span>)
+    <span class="tok-kw">self</span>.assertEqual(r2.content, b<span class="tok-str">&quot;&quot;</span>)</code></pre></figure>
+<ol><li>The NEVER-public ones: everything requiring Authorization and being personal: <code>Cache-Control: private, no-store</code> (the intermediary must NOT store it; 40/43 respects it). The test on the 3 endpoints (reservations, profile, payment) is 23&#x27;s contract guard: a misplaced header on a proxy exposes one user&#x27;s purchase history to another.</li></ol>
+<ol><li>The ADR (excerpt): &quot;CDN for public listings. Estimated gain: 92% hit rate on browse (k6/36: 70% of traffic). Invalidation: ETag by max_updated_at + max-age 60 — no active purge needed. Risk: 60 s staleness accepted by the business. Review: if the business demands &lt;60 s, CDN API purge only on publications (a rare event)&quot;.</li></ol>
+<h2 id="exercise-4-invalidation-by-events">Exercise 4 — Invalidation by events</h2>
+<ol><li>The live invalidation test:</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">def</span> test_event_updated_invalida(<span class="tok-kw">self</span>):
+    cache.set(<span class="tok-str">&quot;events:Madrid:v3&quot;</span>, [DATO_VIEJO], <span class="tok-num">300</span>)
+    publicar_evento(OutboxEvent(event_type=<span class="tok-str">&quot;EventUpdated&quot;</span>, payload={<span class="tok-str">&quot;ciudad&quot;</span>: <span class="tok-str">&quot;Madrid&quot;</span>}))
+    drenar_consumidores()
+    <span class="tok-kw">self</span>.assertEqual(cache.get(<span class="tok-str">&quot;events:Madrid:v3&quot;</span>), <span class="tok-kw">None</span>)   <span class="tok-com"># or the new data if the consumer rewrites it</span></code></pre></figure>
+<ol><li>The guarantee: &quot;if invalidation fails, the old data lives at most TTL (300 s) and the system CONVERGES on its own&quot; — the TTL is not an optimization: it is 32&#x27;s valve. The runbook line: &quot;stale data &gt; TTL in support = a consumer bug, not a cache bug&quot; (35/47&#x27;s dump diagnoses it).</li></ol>
+<ol><li>The GDPR purge: the export (23) fires <code>cache.delete_pattern(f&quot;profile:{user_id}:<em>&quot;)</code> and the following GET rebuilds WITHOUT the deleted user. <code>delete_pattern</code> (SCAN in Redis, not KEYS) over a bounded namespace is cheap; over a global <code></em></code> it is a latency suicide — the per-user key prefix makes the purge possible.</li></ol>
+<h2 id="exercise-5-the-measurement">Exercise 5 — The measurement</h2>
+<ol><li>The before/after (200 plateau, 70% browse mix):</li></ol>
+<figure class="prose__code"><pre><code>WITHOUT cache:  browse p95 412 ms   listing: 91k total queries  pg total_time 6.2e5 ms
+WITH cache:     browse p95  38 ms   listing:  1.2k queries      pg total_time 8.4e3 ms
+hit rate: 98.7% (the 1.3% miss = rebuilds every 5 min + single-flight)</code></pre></figure>
+<ol><li>The cost: 214 MB of Redis for 50k events × per-city keys (the key holds a compressed dict). Policy: <code>maxmemory-policy allkeys-lru</code> — the cache is expendable (the FLUSHALL test proved it). The documented risk: if Redis evicts the <code>lock:</code> key during a single-flight, two rebuilds enter at once (partial stampede: 2 queries, not 50 — the LRU&#x27;s cost is acceptable; 12&#x27;s critical lock does NOT live in the same LRU Redis: it lives in 31&#x27;s durable lock).</li></ol>
+<ol><li><code>docs/caching.md</code> (excerpt): &quot;DO NOT cache: availability for purchase decisions (TX, 10), active reservation (state), permissions without a TTL (21), tokens (18), the ledger (08: money). Single reason: the cost of one broken invalidation ALWAYS exceeds the latency saved.&quot;</li></ol>
+<hr class="prose__hr">
+<h2 id="professor-s-summary">Professor&#x27;s summary</h2>
+<ul><li>The two-question filter (can it be stale? can you invalidate it?) decides; profiling (37) only says what is slow.</li><li>Cache-aside + single-flight + stale + jitter beats the stampede; the versioned key (<code>:v3</code>) is the shape migration without deploys.</li><li>The TTL is the convergence valve (32): event-driven invalidation lives and the TTL bounds its failure; whatever fails the filter gets written into docs/caching.md forever.</li></ul>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/37-profiling/"><span class="lesson-pager__dir">Previous</span>Lesson 37 — Profiling</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/39-connection-pools-pagination/"><span class="lesson-pager__dir">Next</span>Lesson 39 — Pools, pagination and compression</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

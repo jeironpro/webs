@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 36 — Load testing (k6) · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 36: Load testing (k6). Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="36-load-testing" data-doc="lesson">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/36-load-testing/lesson/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/36-load-testing/lesson/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Testing</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 36</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 7 · Testing</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 36 — Load testing (k6)</h1>
+      <p class="doc__lede">Find the bottleneck before the concert queue does.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab is-active" href="../../../../en/lessons/36-load-testing/lesson/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab" href="../../../../en/lessons/36-load-testing/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab" href="../../../../en/lessons/36-load-testing/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-objectives" href="#objectives">Objectives</a></li><li><a id="toc-1-what-a-load-test-asks-and-what-it-doesn-t" href="#1-what-a-load-test-asks-and-what-it-doesn-t">1. What a load test asks (and what it doesn&amp;#x27;t)</a></li><li><a id="toc-2-the-test-environment-honest-and-isolated" href="#2-the-test-environment-honest-and-isolated">2. The test environment: honest and isolated</a></li><li><a id="toc-3-finding-the-bottleneck-layer-by-layer" href="#3-finding-the-bottleneck-layer-by-layer">3. Finding the bottleneck: layer by layer</a></li><li><a id="toc-4-the-peak-and-the-ramp-down-what-the-curve-reveals" href="#4-the-peak-and-the-ramp-down-what-the-curve-reveals">4. The peak and the ramp-down: what the curve reveals</a></li><li><a id="toc-5-from-the-number-to-the-plan" href="#5-from-the-number-to-the-plan">5. From the number to the plan</a></li><li><a id="toc-self-assessment" href="#self-assessment">Self-assessment</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p><strong>Stack:</strong> k6 + Django/DRF · <strong>Project:</strong> TicketFlow <strong>Status:</strong> Published — closing the testing module <strong>Prerequisite:</strong> <a href="../../../../en/lessons/35-e2e-contract-testing/lesson/">Lesson 35 — E2E and contract testing</a></p></blockquote>
+<hr class="prose__hr">
+<h2 id="objectives">Objectives</h2>
+<ol><li>Write a k6 scenario for TicketFlow&#x27;s presale: user ramp-up, p95/p99 thresholds and correctness checks under pressure.</li><li>Find the bottleneck with profiling discipline (37 goes deeper): measure layer by layer, don&#x27;t guess.</li><li>Decide the honest capacity: how many concurrent users the system supports and on what hardware — the number the business needs.</li></ol>
+<hr class="prose__hr">
+<h2 id="1-what-a-load-test-asks-and-what-it-doesn-t">1. What a load test asks (and what it doesn&#x27;t)</h2>
+<p>The right question: <strong>how many concurrent users does the checkout support without breaking the SLOs (46)?</strong> — not &quot;how much can it take?&quot; (no objective, no criterion). The criteria are defined BEFORE: p95 of <code>POST /reservations</code> &lt; 400 ms, p99 &lt; 900 ms, error rate &lt; 0.5%, zero double-sales (correctness is not negotiable under pressure). And the REALISTIC scenario is not &quot;GET /events 1000 times&quot; (the cached listing withstands miracles, 12): it is the business&#x27;s mix — 70% browse (listings), 20% detail, 9% reservations, 1% payments — with Friday presale&#x27;s 10:00 peak.</p>
+<figure class="prose__code"><span class="prose__code-lang">javascript</span><pre><code>// load/checkout.js — the presale scenario
+import http from &quot;k6/http&quot;;
+import { check, sleep } from &quot;k6&quot;;
+import { Trend } from &quot;k6/metrics&quot;;
+
+const reservaDur = new Trend(&quot;reserva_duration&quot;);
+
+export const options = {
+  stages: [
+    { duration: &quot;2m&quot;, target: 200 },   // ramp: traffic grows, it doesn&#x27;t jump
+    { duration: &quot;5m&quot;, target: 200 },   // plateau: the steady state you measure
+    { duration: &quot;1m&quot;, target: 400 },   // stress peak: where does it break?
+    { duration: &quot;1m&quot;, target: 0 },     // ramp-down: does it recover?
+  ],
+  thresholds: {
+    &quot;http_req_duration{scenario:default}&quot;: [&quot;p(95)&lt;400&quot;],
+    &quot;reserva_duration&quot;: [&quot;p(99)&lt;900&quot;],
+    &quot;http_req_failed&quot;: [&quot;rate&lt;0.005&quot;],
+    &quot;checks&quot;: [&quot;rate&gt;0.999&quot;],
+  },
+};
+
+export default function () {
+  const evento = http.get(`${BASE}/api/v1/events/01H...`).json();
+  check(evento, { &quot;detail ok&quot;: (r) =&gt; r.status === 200 });
+  sleep(Math.random() * 2 + 0.5);                      // think time: humans, not machines
+  const res = http.post(`${BASE}/api/v1/reservations`,
+    JSON.stringify({ event: evento.id, seats: [&quot;A1&quot;] }),
+    { headers: { &quot;Content-Type&quot;: &quot;application/json&quot;, Authorization: `Bearer ${TOKEN}` } });
+  reservaDur.add(res.timings.duration);
+  check(res, { &quot;reserve 201 or 409&quot;: (r) =&gt; [201, 409].includes(r.status) });   // 409 is the system SUCCEEDING
+}</code></pre></figure>
+<p>Two details separating a good script from a naive one: the <strong>think time</strong> (humans think between actions; without sleep you measure your server against a merciless robot horde) and the check accepting 409 as success (under contention, the conflict is the system working: the trap is counting it as an error and &quot;fixing&quot; what isn&#x27;t broken).</p>
+<h2 id="2-the-test-environment-honest-and-isolated">2. The test environment: honest and isolated</h2>
+<p>Load is tested against an environment with the SAME topology as prod (app + PG + Redis + worker, 40) but isolated (a small staging or a replica on your machine for the first numbers). Two classic lies: testing against <code>manage.py runserver</code> (a single synchronous process: you measure the dev server, not gunicorn) and testing WITHOUT data (1M seats make the index (09) and the planner behave differently than with 100 rows). The honest setup: gunicorn with prod&#x27;s workers (the 2×CPU+1 formula as a starting point), a realistic data seed (50k events, 2M seats, 100k users), and the peak&#x27;s queries&#x27; <code>EXPLAIN</code> already validated (09).</p>
+<p>Isolation: never against prod (22/47: a badly launched load test IS a DoS incident), and k6&#x27;s tokens are test users (23&#x27;s rate limiter will throttle you if you reuse real credentials — and that is another finding).</p>
+<h2 id="3-finding-the-bottleneck-layer-by-layer">3. Finding the bottleneck: layer by layer</h2>
+<p>The bad number arrives (&quot;p95 2 s&quot;), and the guesser says &quot;more servers&quot; (55). The discipline: measure each layer in the SAME run: (1) the p95 per endpoint (k6 separates them with tags); (2) the server side: gunicorn latency logs, <code>pg_stat_statements</code> for the top queries, the connection pool (39: does the p95 coincide with &quot;waiting for connection&quot;?), CPU usage per container (is a 100% core Python or Postgres?). TicketFlow&#x27;s typical result:</p>
+<figure class="prose__code"><pre><code>global p95 2.1s  →  breakdown:
+  browse (GET /events)        180 ms   ✓ (cached, 12)
+  detail (GET /events/:id)    210 ms   ✓
+  reserve (POST /reservations) 2.1 s   ✗ the bottleneck
+       └─ pg_stat_statements: UPDATE seats SET status WHERE id IN (...) 1.8 s
+          └─ the checkout&#x27;s bulk UPDATE contends over the same event</code></pre></figure>
+<p>The bottleneck is almost never &quot;the framework is slow&quot;: it is a query (09), a lock (10), the pool (39) or the remote gateway (32: the checkout&#x27;s p95 includes 1.2 s of the gateway sandbox — local load can&#x27;t fix someone else&#x27;s latency; you separate your own latency from the remote one in the measurement).</p>
+<h2 id="4-the-peak-and-the-ramp-down-what-the-curve-reveals">4. The peak and the ramp-down: what the curve reveals</h2>
+<p>The curve&#x27;s phases tell the story: in the ramp (2m→200), the p95 rises smoothly and stabilizes (enough capacity); in the plateau, the honest number (the SLO is met or not); in the stress peak (400), the question is graceful degradation or collapse? — 429/409 errors grow (good: the system rejects with grace) or chained timeouts and OOM (bad: the whole system falls). And the ramp-down (target 0): does latency return to baseline within 30 s? If not: something accumulated (a queue of tasks not drained (29), zombie connections, the whole cache invalidated (38) — &quot;it limped away after the peak&quot; is a finding as valuable as the peak).</p>
+<figure class="prose__code"><span class="prose__code-lang">bash</span><pre><code>k6 run load/checkout.js <span class="tok-var">--out</span> json=results.json   <span class="tok-com"># or influxdb/grafana (46)</span>
+k6 run load/checkout.js <span class="tok-var">--vus</span> <span class="tok-num">100</span> <span class="tok-var">--duration</span> 5m   <span class="tok-com"># the quick smoke pre-plateau</span></code></pre></figure>
+<p>The fixed run (plateau 200 for 5 m) is what produces the capacity number; exploratory ramps are diagnosis. Every run is recorded with its commit (44: the load environment&#x27;s IaC) and its result in the repo (<code>load/results/2027-03-01.md</code>) — capacity is data with a date, not a legend.</p>
+<h2 id="5-from-the-number-to-the-plan">5. From the number to the plan</h2>
+<p>The exercise&#x27;s output: &quot;TicketFlow supports 200 concurrent users of realistic mix (≈ 12k reservations/min) with p95 380 ms on 2 vCPU/4GB; at 400 it degrades with graceful 409s (no corruption); it recovers baseline in 40 s&quot;. That number feeds: autoscaling (43/55), the presale queue (the &quot;enter by turns&quot; of real festivals: limiting checkout admission BEFORE the lock contends, 23), and the business&#x27;s capacity plan. And the improvement list prioritized by measured impact: (1) the seats UPDATE in bulk with a single <code>CASE</code> instead of N updates (09), (2) partitioning reservations by event (55), (3) read replicas for browse (55). Every improvement is re-measured with the SAME k6 run: before/after with numbers, not opinion.</p>
+<hr class="prose__hr">
+<h2 id="self-assessment">Self-assessment</h2>
+<ol><li>Which SLOs do you define BEFORE launching k6 for <code>POST /reservations</code>, and why does the 409 count as system success?</li><li>Why are think time and a realistic data seed mandatory, and what does each lie measure (runserver, no data)?</li><li>The example&#x27;s bottleneck is the seats UPDATE: how did you localize it with the server&#x27;s tools, and what is it NOT?</li><li>What does each curve phase reveal (ramp/plateau/peak/ramp-down), and which hidden finding does the ramp-down hold?</li><li>How does &quot;200 concurrent users&quot; become product and infrastructure decisions?</li></ol>
+<p>Continue with the <a href="../../../../en/lessons/36-load-testing/exercises/">exercises</a>. The <a href="../../../../en/lessons/36-load-testing/solutions/">solutions</a> only after trying it yourself.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/35-e2e-contract-testing/"><span class="lesson-pager__dir">Previous</span>Lesson 35 — E2E and contract testing</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/37-profiling/"><span class="lesson-pager__dir">Next</span>Lesson 37 — Profiling</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 12 — Solutions: NoSQL · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 12: NoSQL. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="12-nosql" data-doc="solutions">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/12-nosql/solutions/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/12-nosql/solutions/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Databases</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 12</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 2 · Databases</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 12 — NoSQL</h1>
+      <p class="doc__lede">Redis, MongoDB and search engines: what you sacrifice with each one and when it pays off.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab" href="../../../../en/lessons/12-nosql/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab" href="../../../../en/lessons/12-nosql/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab is-active" href="../../../../en/lessons/12-nosql/solutions/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-exercise-1-cache" href="#exercise-1-cache">Exercise 1 — Cache</a></li><li><a id="toc-exercise-2-rate-limit" href="#exercise-2-rate-limit">Exercise 2 — Rate limit</a></li><li><a id="toc-exercise-3-lock" href="#exercise-3-lock">Exercise 3 — Lock</a></li><li><a id="toc-exercise-4-jsonb" href="#exercise-4-jsonb">Exercise 4 — JSONB</a></li><li><a id="toc-exercise-5-stampede" href="#exercise-5-stampede">Exercise 5 — Stampede</a></li><li><a id="toc-professor-s-summary" href="#professor-s-summary">Professor&amp;#x27;s summary</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<h2 id="exercise-1-cache">Exercise 1 — Cache</h2>
+<ol><li>First call: heavy query; the rest: Redis (~sub-ms, 0 queries). The metric that matters: the endpoint&#x27;s p99 drops from tens of ms to &lt;2ms.</li><li>Stale data ≤10s: acceptable for a public listing; NOT for checkout (there the DB with locks rules — Lesson 10). Defensible TTL: 5-10s for the listing; 0 (no cache) in the purchase flow.</li><li>Invalidation gives instant freshness after a reservation; it introduces the stampede: all readers hit the DB at once after the DELETE. Antidotes: jitter, soft-TTL, worker regeneration (29).</li></ol>
+<h2 id="exercise-2-rate-limit">Exercise 2 — Rate limit</h2>
+<p>1-2. <code>count = r.incr(key, ex=60)</code>; if count == 1 the TTL was just set (ex in the same command: atomic). Requests 21+ receive 429.</p>
+<ol><li>Without atomicity, two threads read the same 19, both write 20, both pass: N requests over the limit under concurrency. INCR is atomic because Redis is single-threaded: the &quot;read-add-write&quot; row is never interrupted (Lessons 03/10 applied to Redis).</li></ol>
+<h2 id="exercise-3-lock">Exercise 3 — Lock</h2>
+<ol><li>The loser waits up to 2s (blocking_timeout) and gets <code>LockError</code>/<code>LockNotOwnedError</code> → 409 &quot;card in use&quot;. The winner redeems.</li><li>Without the TTL, the dead pod&#x27;s lock lives forever: the card becomes unredeemable eternally (a ghost block). The TTL makes the lock self-cleaning — the price: if your live process takes longer than the TTL, two processes can believe they hold the lock (hence: short operations inside the lock + renew if needed).</li><li>The Redis lock serializes the redemption; data atomicity comes from the DB transaction (10): ledger INSERT + UPDATE inside the transaction. Lock + transaction: two tools, each for its layer.</li></ol>
+<h2 id="exercise-4-jsonb">Exercise 4 — JSONB</h2>
+<ol><li>Migration: AddField JSONB default &#x27;{}&#x27; (safe) + the GIN RunSQL with CONCURRENTLY (11).</li><li><code>Event.objects.filter(metadata__contains={&quot;venue_type&quot;: &quot;stadium&quot;})</code> generates <code>@&gt;</code>; the plan uses a Bitmap Index Scan over the GIN.</li><li>Deserves a real column: what you ALWAYS filter and/or constrain (<code>starts_at</code> is already a column). Stays in JSONB: organizer preferences (decoration, optional, no constraints).</li></ol>
+<h2 id="exercise-5-stampede">Exercise 5 — Stampede</h2>
+<ol><li>Without a hot cache: ~50 queries (all of them lose the race). 2. With jitter, expirations spread out and regeneration queries drop to 2-5 (those coinciding in a window). The regeneration lock takes it to 1 — but its complexity is only justified if the recomputation is expensive.</li></ol>
+<hr class="prose__hr">
+<h2 id="professor-s-summary">Professor&#x27;s summary</h2>
+<ul><li>Postgres primary; Redis for latency/atomicity/TTL; JSONB for semi-structured; Mongo/ES only with a metric justifying them.</li><li>INCR/SET NX are atomic because of single-threading: your concurrency is solved inside the data server.</li><li>A lock without TTL = an eternal block after a crash. TTL + short operation.</li><li>The stampede is avoided with jitter (free) and single regeneration (when recomputation hurts).</li></ul>
+<p>Data module closed. After the correction: <strong>Lesson 13 — REST done right</strong> (Module 3).</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/11-versioned-migrations/"><span class="lesson-pager__dir">Previous</span>Lesson 11 — Versioned migrations</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/13-rest-done-right/"><span class="lesson-pager__dir">Next</span>Lesson 13 — REST done right</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

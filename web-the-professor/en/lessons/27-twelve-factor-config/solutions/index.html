@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 27 — Solutions: 12-factor configuration · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 27: Environment configuration (12-factor). Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="27-twelve-factor-config" data-doc="solutions">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/27-twelve-factor-config/solutions/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/27-twelve-factor-config/solutions/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Architecture and maintainable code</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 27</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 5 · Architecture and maintainable code</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 27 — Environment configuration (12-factor)</h1>
+      <p class="doc__lede">Secrets and settings per environment: the same image, three deployments.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab" href="../../../../en/lessons/27-twelve-factor-config/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab" href="../../../../en/lessons/27-twelve-factor-config/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab is-active" href="../../../../en/lessons/27-twelve-factor-config/solutions/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-exercise-1-audit" href="#exercise-1-audit">Exercise 1 — Audit</a></li><li><a id="toc-exercise-2-complete-settings-py" href="#exercise-2-complete-settings-py">Exercise 2 — Complete settings.py</a></li><li><a id="toc-exercise-3-dual-rotation" href="#exercise-3-dual-rotation">Exercise 3 — Dual rotation</a></li><li><a id="toc-exercise-4-fail-fast" href="#exercise-4-fail-fast">Exercise 4 — Fail-fast</a></li><li><a id="toc-exercise-5-config-feature-flags" href="#exercise-5-config-feature-flags">Exercise 5 — Config feature flags</a></li><li><a id="toc-professor-s-summary" href="#professor-s-summary">Professor&amp;#x27;s summary</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<h2 id="exercise-1-audit">Exercise 1 — Audit</h2>
+<p>Typical findings in a Django project arriving here: <code>ALLOWED_HOSTS = [&quot;localhost&quot;]</code> nailed down, <code>EMAIL_HOST</code> as a literal in settings, the payment gateway URL inside the service (<code>requests.post(&quot;https://api.pay-gw.com/charges&quot;,...)</code>) and the webhook secret in a fixture committed last month. Classification: gateway and SMTP URLs = bad config (move to the environment); global <code>DEBUG=True</code> = dangerous bad config; the <code>if settings.DEBUG:</code> in views = config leaking into the domain layer (the service must NOT read settings: it receives values by parameter — 24&#x27;s inversion).</p>
+<p>The final grep:</p>
+<figure class="prose__code"><span class="prose__code-lang">bash</span><pre><code><span class="tok-kw">git</span> <span class="tok-kw">grep</span> <span class="tok-var">-n</span> <span class="tok-str">&quot;https://&quot;</span> <span class="tok-var">--</span> <span class="tok-str">&#x27;*.py&#x27;</span> | <span class="tok-kw">grep</span> <span class="tok-var">-v</span> test | <span class="tok-kw">grep</span> <span class="tok-var">-v</span> <span class="tok-str">&quot;# doc&quot;</span>
+<span class="tok-com"># expected: only docstrings and the DTO documenting the API</span></code></pre></figure>
+<p>The preventive rule: a URL that isn&#x27;t your API&#x27;s is config; if a service needs it, it enters by parameter (24&#x27;s injection) and its value comes from settings.</p>
+<h2 id="exercise-2-complete-settings-py">Exercise 2 — Complete settings.py</h2>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-com"># settings.py</span>
+<span class="tok-kw">import</span> environ, os
+<span class="tok-kw">from</span> pathlib <span class="tok-kw">import</span> Path
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+env = environ.Env(
+    DJANGO_DEBUG=(bool, <span class="tok-kw">False</span>),
+    DJANGO_SECRET_KEY=(str, <span class="tok-str">&quot;&quot;</span>),
+    ALLOWED_HOSTS=(list, []),
+    DATABASE_URL=(str, <span class="tok-str">&quot;&quot;</span>),
+    REDIS_URL=(str, <span class="tok-str">&quot;&quot;</span>),
+    CELERY_BROKER_URL=(str, <span class="tok-str">&quot;&quot;</span>),
+    PAYMENT_GATEWAY_URL=(str, <span class="tok-str">&quot;https://sandbox.gw.example&quot;</span>),
+    PAYMENT_GATEWAY_KEY=(str, <span class="tok-str">&quot;&quot;</span>),
+    WEBHOOK_SECRET=(str, <span class="tok-str">&quot;&quot;</span>),
+    FEATURE_WEBHOOKS=(bool, <span class="tok-kw">False</span>),
+)
+environ.Env.read_env(BASE_DIR / <span class="tok-str">&quot;.env&quot;</span>)   <span class="tok-com"># dev: no-op in prod (the file doesn&#x27;t exist)</span>
+
+SECRET_KEY = env(<span class="tok-str">&quot;DJANGO_SECRET_KEY&quot;</span>)
+DEBUG = env(<span class="tok-str">&quot;DJANGO_DEBUG&quot;</span>)
+ALLOWED_HOSTS = env.list(<span class="tok-str">&quot;ALLOWED_HOSTS&quot;</span>)
+DATABASES = {<span class="tok-str">&quot;default&quot;</span>: env.db(<span class="tok-str">&quot;DATABASE_URL&quot;</span>) <span class="tok-kw">if</span> env(<span class="tok-str">&quot;DATABASE_URL&quot;</span>) <span class="tok-kw">else</span> {
+    <span class="tok-str">&quot;ENGINE&quot;</span>: <span class="tok-str">&quot;django.db.backends.sqlite3&quot;</span>, <span class="tok-str">&quot;NAME&quot;</span>: BASE_DIR / <span class="tok-str">&quot;db.sqlite3&quot;</span>  <span class="tok-com"># CI only, no service</span>
+}}
+CACHES = {<span class="tok-str">&quot;default&quot;</span>: env.cache(<span class="tok-str">&quot;REDIS_URL&quot;</span>)} <span class="tok-kw">if</span> env(<span class="tok-str">&quot;REDIS_URL&quot;</span>) <span class="tok-kw">else</span> {<span class="tok-str">&quot;default&quot;</span>: {<span class="tok-str">&quot;BACKEND&quot;</span>: <span class="tok-str">&quot;django.core.cache.backends.locmem.LocMemCache&quot;</span>}}</code></pre></figure>
+<p><code>.env.example</code>:</p>
+<figure class="prose__code"><span class="prose__code-lang">bash</span><pre><code>DJANGO_DEBUG=false
+DJANGO_SECRET_KEY=  <span class="tok-com"># generate with: python -c &quot;import secrets; print(secrets.token_urlsafe(64))&quot;</span>
+ALLOWED_HOSTS=localhost,<span class="tok-num">127.0</span>.<span class="tok-num">0.1</span>
+DATABASE_URL=postgres://user:pass@localhost:<span class="tok-num">5432</span>/ticketflow
+REDIS_URL=redis://localhost:<span class="tok-num">6379</span>/<span class="tok-num">0</span>
+PAYMENT_GATEWAY_URL=https://sandbox.gw.example
+PAYMENT_GATEWAY_KEY=
+WEBHOOK_SECRET=
+FEATURE_WEBHOOKS=false</code></pre></figure>
+<p>The real <code>.env</code> is ignored (<code>git check-ignore.env</code> confirms it) and staging/prod secrets live in the orchestrator&#x27;s manager (42/43), not in files. The same-image proof: a single <code>docker build</code> → the <code>sha256:...</code> digest identical across the 3 <code>docker run</code> with different <code>--env-file</code>. If the hash changes, the Dockerfile leaks config.</p>
+<h2 id="exercise-3-dual-rotation">Exercise 3 — Dual rotation</h2>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code>SECRET_KEYS = [k <span class="tok-kw">for</span> k <span class="tok-kw">in</span> (env(<span class="tok-str">&quot;DJANGO_SECRET_KEY&quot;</span>), env(<span class="tok-str">&quot;DJANGO_SECRET_KEY_OLD&quot;</span>)) <span class="tok-kw">if</span> k]
+
+<span class="tok-com"># in signature verification (17&#x27;s HMAC or tokens):</span>
+<span class="tok-kw">def</span> verify(data: bytes, signature: str) -&gt; bool:
+    <span class="tok-kw">return</span> any(hmac.compare_digest(compute(data, k), signature) <span class="tok-kw">for</span> k <span class="tok-kw">in</span> SECRET_KEYS)</code></pre></figure>
+<p>Rotation checklist (the window between 2 and 4 = the maximum lifetime of anything signed with the old key):</p>
+<ol><li>Generate the new key, do NOT deploy yet.</li><li>Deploy with <code>DJANGO_SECRET_KEY=new</code> + <code>DJANGO_SECRET_KEY_OLD=old</code> (dual).</li><li>Watch signature-failure metrics (46): should be ~0 after the deploy.</li><li>Wait ≥ 2× the maximum TTL of what is signed (18&#x27;s 10-min access token → 20 min is enough).</li><li>Deploy removing <code>*_OLD</code>. If something signed with the old one after step 4, it was unmanaged traffic: investigate, don&#x27;t rotate.</li></ol>
+<p>Tokens issued with the old key stay valid during the window (by design); afterwards they die — that is why the access token is short (18) and the refresh re-issues with the new one.</p>
+<h2 id="exercise-4-fail-fast">Exercise 4 — Fail-fast</h2>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">if</span> <span class="tok-kw">not</span> DEBUG:
+    <span class="tok-kw">if</span> <span class="tok-kw">not</span> SECRET_KEY:
+        <span class="tok-kw">raise</span> ImproperlyConfigured(
+            <span class="tok-str">&quot;DJANGO_SECRET_KEY is not set. Generate one with &quot;</span>
+            <span class="tok-str">&quot;`python -c \&quot;import secrets; print(secrets.token_urlsafe(64))\&quot;` and put it in the .env.&quot;</span>
+        )
+    <span class="tok-kw">if</span> <span class="tok-kw">not</span> ALLOWED_HOSTS:
+        <span class="tok-kw">raise</span> ImproperlyConfigured(
+            <span class="tok-str">&quot;empty ALLOWED_HOSTS outside DEBUG: Django would reject every request &quot;</span>
+            <span class="tok-str">&quot;(Host header). Add your domain, comma-separated.&quot;</span>
+        )</code></pre></figure>
+<p>The smoke test with the environment overridden:</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">class</span> SmokeSettings(TestCase):
+    <span class="tok-kw">def</span> test_prod_fake_fails_without_secret(<span class="tok-kw">self</span>):
+        <span class="tok-kw">with</span> mock.patch.dict(os.environ, {<span class="tok-str">&quot;DJANGO_DEBUG&quot;</span>: <span class="tok-str">&quot;false&quot;</span>, <span class="tok-str">&quot;DJANGO_SECRET_KEY&quot;</span>: <span class="tok-str">&quot;&quot;</span>}):
+            <span class="tok-kw">with</span> <span class="tok-kw">self</span>.assertRaises(ImproperlyConfigured):
+                importlib.reload(settings_module)
+
+    <span class="tok-kw">def</span> test_prod_fake_with_full_config_passes_check_deploy(<span class="tok-kw">self</span>):
+        ...vars set...
+        call_command(<span class="tok-str">&quot;check&quot;</span>, <span class="tok-str">&quot;--deploy&quot;</span>)</code></pre></figure>
+<p>The triage README: the 3 that are always missing are <code>DJANGO_SECRET_KEY</code> (500 at boot with the exact message), <code>DATABASE_URL</code> (the connection error arrives on the first request) and <code>REDIS_URL</code> (silently missing cache: the system runs SLOW, not broken — the worst failure). Each with its symptom and a two-line fix.</p>
+<h2 id="exercise-5-config-feature-flags">Exercise 5 — Config feature flags</h2>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-com"># settings.py</span>
+FEATURE_WEBHOOKS = env.bool(<span class="tok-str">&quot;FEATURE_WEBHOOKS&quot;</span>, default=<span class="tok-kw">False</span>)
+FEATURE_SAGA_V2 = env.bool(<span class="tok-str">&quot;FEATURE_SAGA_V2&quot;</span>, default=<span class="tok-kw">False</span>)
+
+<span class="tok-com"># service:</span>
+<span class="tok-kw">if</span> settings.FEATURE_WEBHOOKS:
+    outbox.publish(ReservationConfirmed(...))</code></pre></figure>
+<p>The test runs the same suite with the flag on and off (<code>override_settings(FEATURE_WEBHOOKS=True/False)</code>): both paths stay alive. Versus per-environment branches: branches diverge and the merge is war; flags coexist on trunk and activate by deployment. 41 will use them to decouple deploy from release.</p>
+<hr class="prose__hr">
+<h2 id="professor-s-summary">Professor&#x27;s summary</h2>
+<ul><li>Config lives in the environment; safe defaults in code; one image, environments are variables.</li><li>A flat settings.py without branches: every key read once, types parsed, readable failures.</li><li>Fail-fast at boot + check --deploy in the pipeline: broken config is detected in minutes, not by the customer&#x27;s complaint.</li></ul>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/26-centralized-error-handling/"><span class="lesson-pager__dir">Previous</span>Lesson 26 — Centralized error handling</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/28-refactoring-with-tests/"><span class="lesson-pager__dir">Next</span>Lesson 28 — Refactoring without breaking anything</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

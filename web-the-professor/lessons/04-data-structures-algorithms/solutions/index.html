@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 04 — Soluciones: Estructuras de datos y algoritmos · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 04: Estructuras de datos y algoritmos. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="04-data-structures-algorithms" data-doc="solutions">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/04-data-structures-algorithms/solutions/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/04-data-structures-algorithms/solutions/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Fundamentos que sostienen todo</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 04</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 1 · Fundamentos que sostienen todo</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 04 — Estructuras de datos y algoritmos</h1>
+      <p class="doc__lede">Complejidad y rendimiento con criterio: qué estructura aguanta el pico de venta y cuál se hunde.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab" href="../../../lessons/04-data-structures-algorithms/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab" href="../../../lessons/04-data-structures-algorithms/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab is-active" href="../../../lessons/04-data-structures-algorithms/solutions/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-ejercicio-1-lista-vs-set" href="#ejercicio-1-lista-vs-set">Ejercicio 1 — Lista vs set</a></li><li><a id="toc-ejercicio-2-agrupar-y-contar" href="#ejercicio-2-agrupar-y-contar">Ejercicio 2 — Agrupar y contar</a></li><li><a id="toc-ejercicio-3-top-k-de-expiraciones" href="#ejercicio-3-top-k-de-expiraciones">Ejercicio 3 — Top-K de expiraciones</a></li><li><a id="toc-ejercicio-4-el-bloque-contiguo" href="#ejercicio-4-el-bloque-contiguo">Ejercicio 4 — El bloque contiguo</a></li><li><a id="toc-ejercicio-5-la-complejidad-de-tu-api" href="#ejercicio-5-la-complejidad-de-tu-api">Ejercicio 5 — La complejidad de tu API</a></li><li><a id="toc-ejercicio-6-lectura-critica-del-serializer" href="#ejercicio-6-lectura-critica-del-serializer">Ejercicio 6 — Lectura crítica del serializer</a></li><li><a id="toc-resumen-del-profesor" href="#resumen-del-profesor">Resumen del profesor</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p>La medición manda. Si tu número no coincide con estos, ejecuta con tamaños mayores y verás la forma de la curva.</p></blockquote>
+<hr class="prose__hr">
+<h2 id="ejercicio-1-lista-vs-set">Ejercicio 1 — Lista vs set</h2>
+<p>1-2. Resultados típicos: con lista ~2-4 s (1000 búsquedas × O(100.000) comparaciones = ~10⁸ operaciones); con set ~0.0002-0.0005 s. Aceleración: <strong>×10.000</strong>. El mismo código semánticamente, dos mundos de coste.</p>
+<ol><li>Construir el set cuesta O(n) y O(n) de memoria extra. Si buscas 1 vez, la lista gana (no pagas la construcción). Punto de equilibrio aproximado: si vas a buscar más de 2-3 veces, el set ya amortiza. En APIs, la regla práctica: <strong>si la colección vive en un request y se consulta más de una vez, es un set</strong>.</li></ol>
+<h2 id="ejercicio-2-agrupar-y-contar">Ejercicio 2 — Agrupar y contar</h2>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">from</span> collections <span class="tok-kw">import</span> defaultdict, Counter
+
+por_sector = defaultdict(list)
+<span class="tok-kw">for</span> a <span class="tok-kw">in</span> asientos:
+    por_sector[a[<span class="tok-str">&quot;sector&quot;</span>]].append(a)
+conteo_sector = {sector: len(seats) <span class="tok-kw">for</span> sector, seats <span class="tok-kw">in</span> por_sector.items()}
+
+conteo_tipo = Counter(a[<span class="tok-str">&quot;tipo&quot;</span>] <span class="tok-kw">for</span> a <span class="tok-kw">in</span> asientos)</code></pre></figure>
+<ol><li>Para &quot;el hueco más pequeño por sector&quot;, <code>min(por_sector[&quot;A&quot;], key=lambda s: s[&quot;numero&quot;])</code> es O(n) por sector y es la opción <strong>más legible</strong>. <code>heapq</code> brilla cuando necesitas el top-K repetidamente o sobre un flujo creciente; aquí solo pides un mínimo por grupo: el heap sería sobre-ingeniería (y su coste O(n log n) para construirlo es peor que un <code>min</code> O(n)). Criterio transversal de la lección: <strong>la estructura correcta es la que resuelve el problema al coste justo, no la más sofisticada</strong>.</li></ol>
+<h2 id="ejercicio-3-top-k-de-expiraciones">Ejercicio 3 — Top-K de expiraciones</h2>
+<ol><li><code>heapq.nsmallest(10, reservas, key=lambda r: r[&quot;expires_at&quot;])</code> — O(n log k) con k=10.</li><li><code>sorted(...)\[:10]</code> es O(n log n). Con n=10.000 y k=10, nsmallest gana (típicamente ×3-5) pero ambos tardan milisegundos. Merece el heap solo si n es enorme o se repite a cada segundo. <strong>Merece la pena saberlo y no necesitarlo a menudo.</strong></li><li>La query con <code>order_by(&quot;expires_at&quot;)[:10]</code> mueve el coste a la BD: con el índice <code>(status, expires_at)</code> de la 00b es un index scan que devuelve 10 filas — nada de memoria del proceso, nada de 10.000 filas por la red. El coste vive en la BD (que ya lo pagó con el índice) en vez del proceso Python (que lo pagaría en RAM y GC). En backend, la respuesta con mejor Big-O es muchas veces &quot;ninguna&quot;: <strong>deja que la BD te dé solo lo que necesitas</strong>.</li></ol>
+<h2 id="ejercicio-4-el-bloque-contiguo">Ejercicio 4 — El bloque contiguo</h2>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">def</span> mejor_bloque(numeros_libres: list[int], k: int) -&gt; list[int] | <span class="tok-kw">None</span>:
+    <span class="tok-str">&quot;&quot;&quot;Primer bloque de k números consecutivos en un solo pase (O(n)).&quot;&quot;&quot;</span>
+    inicio = <span class="tok-num">0</span>
+    <span class="tok-kw">for</span> i, numero <span class="tok-kw">in</span> enumerate(numeros_libres):
+        <span class="tok-kw">if</span> i &gt; <span class="tok-num">0</span> <span class="tok-kw">and</span> numero != numeros_libres[i - <span class="tok-num">1</span>] + <span class="tok-num">1</span>:
+            inicio = i                      <span class="tok-com"># se rompe la consecución: nueva ventana</span>
+        <span class="tok-kw">if</span> numero - numeros_libres[inicio] == k - <span class="tok-num">1</span>:
+            <span class="tok-kw">return</span> numeros_libres[inicio:inicio + k]
+    <span class="tok-kw">return</span> <span class="tok-kw">None</span></code></pre></figure>
+<ol><li><code>[20, 21, 22, 23]</code> y <code>None</code>, respectivamente.</li><li>Con &quot;mejor = más centrado&quot;: se recorren todos los bloques (mismo pase), se puntúa cada candidato por distancia al centro de la fila y se devuelve el de puntuación mínima. Sigue O(n) — los bloques contiguos se detectan en el mismo recorrido. La variante cambia el criterio de selección, no el patrón algorítmico.</li></ol>
+<h2 id="ejercicio-5-la-complejidad-de-tu-api">Ejercicio 5 — La complejidad de tu API</h2>
+<ol><li>Con la solución de la 00b (subconsulta/exclude con Q), la función ejecuta <strong>1 query</strong> sea cual sea el número de eventos: el filtrado lo hace la BD en una SELECT.</li><li>Si contaste n queries (una por evento o una por asiento), el arreglo es <code>prefetch_related(&quot;reservation_items__reservation&quot;)</code> (por relación inversa) o la subconsulta. Medición típica: de ~500 queries y segundos, a 1 query y decenas de ms. Es exactamente la Lección 09 adelantada.</li><li><code>GROUP BY</code> en SQL: la agregación ocurre junto a los datos y viaja por la red el resultado agregado (pocas filas). Agrupar en Python obliga a traer todas las filas (o a hacer varias queries). Para respuestas API: <strong>agrega en SQL, agrupa/transforma en Python solo cuando necesites la fila completa</strong>. Ancho de banda y memoria viajan en la dirección contraria a lo que pide la intuición del junior (&quot;en Python controlo mejor&quot;).</li></ol>
+<h2 id="ejercicio-6-lectura-critica-del-serializer">Ejercicio 6 — Lectura crítica del serializer</h2>
+<ol><li>DRF valida campo a campo (cada <code>validate_&lt;campo&gt;</code> una vez por objeto) y <code>validate()</code> global después. El coste por objeto es pequeño y lineal; el peligro no está ahí, sino en lo que <em>tocas</em> dentro de los validadores (¿accedes a la BD por cada objeto?).</li><li><code>to_representation</code> por objeto + <code>event.organizer.name</code> sin <code>select_related</code> = <strong>1 query extra por evento</strong> (O(n) queries, el N+1 de siempre). Con 200 eventos: 201 queries por request. La regla: en cualquier listado, el coste no está en serializar, está en <em>qué tocas</em> por objeto.</li><li>La regla que ya conoces de la 00b y la 03: &quot;cada O(1) en memoria que acompaña a un acceso por objeto debe comprobarse contra <strong>la BD y la red</strong>&quot; — un O(1) que dispara una query es un O(latencia) real.</li></ol>
+<hr class="prose__hr">
+<h2 id="resumen-del-profesor">Resumen del profesor</h2>
+<ul><li>Elige la estructura al coste justo: set para pertenencia, defaultdict para agrupar, deque para colas, heap para top-K repetido.</li><li>En backend, el Big-O que duele es el que multiplica <strong>viajes a la BD</strong>, no el que multiplica ciclos de CPU.</li><li>&quot;Un índice B-tree es tu heap persistente&quot;: delega el orden y el filtro en la BD cuando puedas.</li><li>Mide siempre (y en la Lección 37 lo sistematizamos). La intuición sobre rendimiento miente con elegancia.</li></ul>
+<p>Cuando entregues, cerramos la 04 y abrimos la <strong>Lección 05 — Linux y terminal</strong>: todo lo que acabas de medir, desde la consola donde viven los procesos.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/03-concurrency-async/"><span class="lesson-pager__dir">Anterior</span>Lección 03 — Concurrencia y asincronía</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/05-linux-terminal/"><span class="lesson-pager__dir">Siguiente</span>Lección 05 — Linux y terminal</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

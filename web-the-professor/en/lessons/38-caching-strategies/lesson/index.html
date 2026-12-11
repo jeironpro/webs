@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 38 — Caching strategies · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 38: Caching strategies. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="38-caching-strategies" data-doc="lesson">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/38-caching-strategies/lesson/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/38-caching-strategies/lesson/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Performance and caching</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 38</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 8 · Performance and caching</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 38 — Caching strategies</h1>
+      <p class="doc__lede">What to cache, how to invalidate and what to do about stale data.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab is-active" href="../../../../en/lessons/38-caching-strategies/lesson/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab" href="../../../../en/lessons/38-caching-strategies/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab" href="../../../../en/lessons/38-caching-strategies/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-objectives" href="#objectives">Objectives</a></li><li><a id="toc-1-the-two-question-filter" href="#1-the-two-question-filter">1. The two-question filter</a></li><li><a id="toc-2-the-three-strategies-and-their-coupling" href="#2-the-three-strategies-and-their-coupling">2. The three strategies and their coupling</a></li><li><a id="toc-3-the-key-and-the-ttl-the-design-almost-nobody-does" href="#3-the-key-and-the-ttl-the-design-almost-nobody-does">3. The key and the TTL: the design almost nobody does</a></li><li><a id="toc-4-the-stampede-the-noon-disaster" href="#4-the-stampede-the-noon-disaster">4. The stampede: the noon disaster</a></li><li><a id="toc-5-http-caching-and-invalidation-by-event" href="#5-http-caching-and-invalidation-by-event">5. HTTP caching and invalidation by event</a></li><li><a id="toc-self-assessment" href="#self-assessment">Self-assessment</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p><strong>Stack:</strong> Django/DRF + Redis · <strong>Project:</strong> TicketFlow <strong>Status:</strong> Published — what to cache, how to invalidate and what to do about staleness <strong>Prerequisite:</strong> <a href="../../../../en/lessons/37-profiling/lesson/">Lesson 37 — Profiling</a></p></blockquote>
+<hr class="prose__hr">
+<h2 id="objectives">Objectives</h2>
+<ol><li>Decide WHAT to cache with the invalidation-cost criterion, not enthusiasm: the filter&#x27;s two questions.</li><li>Pick the strategy (cache-aside, write-through, HTTP caching) by data type and accepted coupling.</li><li>Armor against the three classic disasters: stampede (12), broken invalidation and the cache as the store of truth.</li></ol>
+<hr class="prose__hr">
+<h2 id="1-the-two-question-filter">1. The two-question filter</h2>
+<p>Profiling (37) says what is slow; the filter says what CAN be cached without buying a problem: (1) <strong>can the data be a few seconds old without breaking the business?</strong> The events listing: yes (a seat sold 2 s ago misleads nobody while browsing). The availability that decides the purchase: NO (32: the cache informs, the TX decides). (2) <strong>Do you know how to invalidate it?</strong> If the answer is &quot;it depends on who touches what and it isn&#x27;t clear&quot;, the cache gives you ACCIDENTAL hits with surprises: broken invalidation is worse than slowness (the user sees the deleted event, or the old price — wrong data is infinitely more expensive than slow data). If both answers are yes, cache it. If only the first: fix invalidation first or don&#x27;t cache.</p>
+<h2 id="2-the-three-strategies-and-their-coupling">2. The three strategies and their coupling</h2>
+<p><strong>Cache-aside</strong> (the 90% case): the app asks the cache, on a miss it reads the DB and writes the cache with a TTL. DB and cache get written at different moments: inconsistency is temporary by design.</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">def</span> listado_publicado(ciudad: str) -&gt; list[dict]:
+    key = f<span class="tok-str">&quot;events:published:{ciudad}:v3&quot;</span>
+    data = cache.get(key)
+    <span class="tok-kw">if</span> data <span class="tok-kw">is</span> <span class="tok-kw">None</span>:                          <span class="tok-com"># miss: 1 concurrent rebuilds (see §4)</span>
+        data = [evento_to_dict(e) <span class="tok-kw">for</span> e <span class="tok-kw">in</span> Event.objects.publicados().filter(ciudad=ciudad)]
+        cache.set(key, data, timeout=<span class="tok-num">300</span>)
+    <span class="tok-kw">return</span> data</code></pre></figure>
+<p><strong>Write-through</strong>: the app writes to DB and cache in the same operation (the cache never misses on hot reads); cost: cold writes nobody may read, and cache failure complicates the write. On TicketFlow only for hot, stable reads (the org&#x27;s pricing config). <strong>Write-behind</strong> (cache as buffer, async flush): write gain, loss risk — NOT for money; valid for non-critical counters (analytics). And the fourth home that isn&#x27;t Redis: <strong>HTTP caching</strong> (below): the CDN/client cache is the cheapest and the most forgotten.</p>
+<h2 id="3-the-key-and-the-ttl-the-design-almost-nobody-does">3. The key and the TTL: the design almost nobody does</h2>
+<p>The key carries the shape&#x27;s version (<code>:v3</code>): a dict&#x27;s contract change → bump the version and the old keys expire on their own (mass invalidation without FLUSHDB, which knocks over everything else). The TTL is not a lucky number: it is the <code>stale-while-revalidate</code> the business accepts — listings 5 min (the business accepts 5 min of staleness), event profile 60 s, sessions/capabilities are NOT cached (21). And personal data: a cache holding PII carries 23&#x27;s policy (short TTL, encryption at rest if the Redis is shared, and the right to erasure means cached PII must be purgeable per user — <code>cache.delete_pattern(f&quot;profile:{user_id}:*&quot;)</code>).</p>
+<p>The anti-cache-as-store rule: <strong>the cache is always rebuildable from the DB</strong>. If wiping the Redis (FLUSHALL) breaks the business, there is real data in the cache — write-behind without a durable flush — and that is a bug waiting for the restart. The project&#x27;s test: <code>flushall</code> in staging → the system degrades slow but correct.</p>
+<h2 id="4-the-stampede-the-noon-disaster">4. The stampede: the noon disaster</h2>
+<p>When the hot key&#x27;s cache expires and 200 requests arrive at once: the 200 all MISS and the 200 hit the DB with the same query (12&#x27;s thundering herd). Three defenses in order of preference: (1) <strong>single-flight</strong>: only ONE rebuilds, the rest wait briefly or get served the old value:</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">def</span> listado_protected(ciudad: str) -&gt; list[dict]:
+    key = f<span class="tok-str">&quot;events:{ciudad}:v3&quot;</span>
+    lock_key = f<span class="tok-str">&quot;lock:{key}&quot;</span>
+    data = cache.get(key)
+    <span class="tok-kw">if</span> data <span class="tok-kw">is</span> <span class="tok-kw">not</span> <span class="tok-kw">None</span>:
+        <span class="tok-kw">return</span> data
+    <span class="tok-kw">if</span> cache.add(lock_key, <span class="tok-str">&quot;1&quot;</span>, <span class="tok-num">10</span>):          <span class="tok-com"># NX: only one rebuilder</span>
+        <span class="tok-kw">try</span>:
+            data = reconstruir(ciudad)
+            cache.set(key, data, timeout=<span class="tok-num">300</span>)
+        <span class="tok-kw">finally</span>:
+            cache.delete(lock_key)
+        <span class="tok-kw">return</span> data
+    stale = cache.get(f<span class="tok-str">&quot;stale:{key}&quot;</span>)          <span class="tok-com"># the others: the old one (if any) or a short wait</span>
+    <span class="tok-kw">return</span> stale <span class="tok-kw">if</span> stale <span class="tok-kw">is</span> <span class="tok-kw">not</span> <span class="tok-kw">None</span> <span class="tok-kw">else</span> reconstruir(ciudad)</code></pre></figure>
+<p>(2) <strong>the double stale</strong>: serve the expired value while revalidating (the <code>stale:</code> key with a long TTL and the logic above); (3) <strong>jitter in the TTLs</strong> (12): <code>timeout=300 + random(0, 30)</code> so keys don&#x27;t ALL expire on the hour. The test validating the armor: simulate 50 threads over the cold key and count the DB queries in <code>CaptureQueriesContext</code>: expected 1-3, not 50.</p>
+<h2 id="5-http-caching-and-invalidation-by-event">5. HTTP caching and invalidation by event</h2>
+<p>The layer that pays off: <code>Cache-Control: public, max-age=60</code> on the public listing + an <code>ETag</code> by content: the CDN and the browser cache what your Redis doesn&#x27;t even touch:</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">from</span> django.views.decorators.http <span class="tok-kw">import</span> condition
+
+<span class="tok-kw">def</span> etag_listado(request, ciudad=<span class="tok-kw">None</span>):
+    <span class="tok-kw">return</span> f<span class="tok-str">&#x27;events-{ciudad or &quot;all&quot;}-{Event.objects.max_updated().strftime(&quot;%s&quot;)}-v3&#x27;</span>
+
+<span class="tok-dec">@condition</span>(etag_func=etag_listado)
+<span class="tok-kw">def</span> listar_eventos(request): ...</code></pre></figure>
+<p>The <code>ETag</code> with the set&#x27;s max <code>updated_at</code>: the 304 (no body) saves 90% of the listing&#x27;s bandwidth and the query computing it is pure index (09). Redis invalidation: by domain event (25/30) — <code>EventUpdated</code>/<code>EventPublished</code> fire <code>cache.delete(f&quot;events:{ciudad}:v3&quot;)</code> from the consumer; live invalidation by event, with the TTL as a safety net ALWAYS (if event invalidation fails, the TTL is the valve bounding the disaster to minutes). Never: manual invalidation &quot;when support says so&quot;.</p>
+<hr class="prose__hr">
+<h2 id="self-assessment">Self-assessment</h2>
+<ol><li>The two-question filter: which TicketFlow datum fails the 1st, which the 2nd, and which passes both?</li><li>Cache-aside vs write-through: what temporary inconsistency does each accept, and where does write-behind NOT fit in this project?</li><li>Why does the key carry a version (<code>:v3</code>), and which disaster does that avoid versus FLUSHDB or manual invalidation?</li><li>Reproduce the stampede: which exact sequence triggers it, and what are the three defenses with their cost?</li><li>What would the ETag/Cache-Control cache, and how does it interact with invalidation by domain events (25)?</li></ol>
+<p>Continue with the <a href="../../../../en/lessons/38-caching-strategies/exercises/">exercises</a>. The <a href="../../../../en/lessons/38-caching-strategies/solutions/">solutions</a> only after trying it yourself.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/37-profiling/"><span class="lesson-pager__dir">Previous</span>Lesson 37 — Profiling</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/39-connection-pools-pagination/"><span class="lesson-pager__dir">Next</span>Lesson 39 — Pools, pagination and compression</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

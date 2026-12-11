@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 32 — Exercises: eventual consistency and sagas · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 32: Eventual consistency and sagas. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="32-eventual-consistency-saga" data-doc="exercises">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/32-eventual-consistency-saga/exercises/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/32-eventual-consistency-saga/exercises/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Async processing and messaging</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 32</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 6 · Async processing and messaging</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 32 — Eventual consistency and sagas</h1>
+      <p class="doc__lede">The payment, the reservation and the email: three systems, one coherent story.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab" href="../../../../en/lessons/32-eventual-consistency-saga/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab is-active" href="../../../../en/lessons/32-eventual-consistency-saga/exercises/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab" href="../../../../en/lessons/32-eventual-consistency-saga/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-exercise-1-the-strong-eventual-map" href="#exercise-1-the-strong-eventual-map">Exercise 1 — The strong/eventual map</a></li><li><a id="toc-exercise-2-the-purchasesaga-table" href="#exercise-2-the-purchasesaga-table">Exercise 2 — The PurchaseSaga table</a></li><li><a id="toc-exercise-3-the-unknown" href="#exercise-3-the-unknown">Exercise 3 — The UNKNOWN</a></li><li><a id="toc-exercise-4-the-compensations" href="#exercise-4-the-compensations">Exercise 4 — The compensations</a></li><li><a id="toc-exercise-5-peripheral-choreography" href="#exercise-5-peripheral-choreography">Exercise 5 — Peripheral choreography</a></li><li><a id="toc-submit" href="#submit">Submit</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p>TicketFlow&#x27;s purchase saga. No <a href="../../../../en/lessons/32-eventual-consistency-saga/solutions/">solutions.md</a> before submitting.</p></blockquote>
+<h2 id="exercise-1-the-strong-eventual-map">Exercise 1 — The strong/eventual map</h2>
+<ol><li>Classify ALL the checkout&#x27;s operations: availability, reservation+seats, charge, confirmation email, outgoing webhooks, sales dashboard, GDPR report (23). Strong or eventual, and the convergence guarantee of the eventual ones.</li><li>Look in your code for the opposite sin: any email/charge in the critical request that should move, or any &quot;eventual query&quot; the user waits for? Document the finding.</li></ol>
+<h2 id="exercise-2-the-purchasesaga-table">Exercise 2 — The PurchaseSaga table</h2>
+<ol><li>Create the <code>PurchaseSaga(saga_id UUID, reserva FK, intent_id, estado, intentos, created_at, updated_at)</code> model with the state machine (00b) as <code>TextChoices</code> and transitions validated in the model.</li><li>Write the orchestrator <code>iniciar_compra(user, event, seats)</code>: local TX (reservation) + PENDING saga row + charge command with on_commit (29). Test: the payment fails BEFORE enqueueing if the reservation TX rolls back.</li><li>Resume test: kill the &quot;process&quot; (simulate an exception after the charge) and relaunch <code>reanudar_sagas()</code> — the PENDING row with intent_id is picked up, the charge isn&#x27;t duplicated (the fake gateway&#x27;s idempotency, 14).</li></ol>
+<h2 id="exercise-3-the-unknown">Exercise 3 — The UNKNOWN</h2>
+<ol><li>Implement the timeout handling: <code>except GatewayTimeout → Outcome.UNKNOWN</code>, with <code>reconciliar(intent_id)</code> doing <code>GET /charges/{intent}</code> against the fake gateway. Three cases in tests: charged (→ CONFIRMED), declined (→ compensate), still UNKNOWN (→ retry with backoff).</li><li>Define the deadlines: maximum reconciliation retries and compensation deadline. What happens when the deadline expires with the saga still UNKNOWN? Write it as a 4-step runbook (the final state is human, not automatic).</li><li>Break it on purpose: compensate blind on a timeout WITHOUT reconciling and demonstrate with the fake that the customer pays twice (charge + refund of a charge that existed... with the seat freed). Paste the red test as a warning.</li></ol>
+<h2 id="exercise-4-the-compensations">Exercise 4 — The compensations</h2>
+<ol><li>Implement <code>compensar(saga)</code>: refund (ledger with the inverse entry, 08) + free seats + <code>ReservationCancelled</code> to the outbox + email. Idempotent: two calls → one refund.</li><li>The reverse-order test: a saga with 3 executed steps (charge, reservation, email) — in which order does your code compensate and why? Write it as a test assertion (the fake email is NOT &quot;un-sent&quot;: document what happens with non-compensable effects).</li><li>The daily job (31): <code>perseguir_compensaciones_pendientes()</code> — <code>compensation_pending</code> older than 24 h → alert. Test with FakeClock.</li></ol>
+<h2 id="exercise-5-peripheral-choreography">Exercise 5 — Peripheral choreography</h2>
+<ol><li>The stream consumers (30) reacting to <code>PaymentSucceeded</code>: emails, analytics. Write the analytics consumer that builds &quot;sales per day&quot; WITHOUT touching the purchase flow. What happens if analytics is down for 2 h? (answer: it converges via PEL/claim — verify it).</li><li>Write the full story&#x27;s test (35&#x27;s E2E ahead of time): happy purchase → CONFIRMED + 1 email + 1 webhook event; declined purchase → compensated + failure email; timeout-but-charged purchase → reconciled to CONFIRMED.</li></ol>
+<hr class="prose__hr">
+<h2 id="submit">Submit</h2>
+<p>Paste the map, the saga model, the UNKNOWN&#x27;s three cases and the saga&#x27;s E2E test. Next: <strong>Lesson 33 — Well-made unit tests</strong> (module 7).</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/31-scheduled-jobs-batches/"><span class="lesson-pager__dir">Previous</span>Lesson 31 — Scheduled tasks and batches</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/33-unit-testing/"><span class="lesson-pager__dir">Next</span>Lesson 33 — Unit testing done well</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 37 — Solutions: profiling · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 37: Profiling. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="37-profiling" data-doc="solutions">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/37-profiling/solutions/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/37-profiling/solutions/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Performance and caching</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 37</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 8 · Performance and caching</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 37 — Profiling</h1>
+      <p class="doc__lede">Measure before optimizing: where the time actually goes.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab" href="../../../../en/lessons/37-profiling/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab" href="../../../../en/lessons/37-profiling/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab is-active" href="../../../../en/lessons/37-profiling/solutions/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-exercise-1-the-baseline" href="#exercise-1-the-baseline">Exercise 1 — The baseline</a></li><li><a id="toc-exercise-2-the-n-1" href="#exercise-2-the-n-1">Exercise 2 — The N+1</a></li><li><a id="toc-exercise-3-the-micro-profile" href="#exercise-3-the-micro-profile">Exercise 3 — The micro-profile</a></li><li><a id="toc-exercise-4-py-spy" href="#exercise-4-py-spy">Exercise 4 — py-spy</a></li><li><a id="toc-exercise-5-the-report" href="#exercise-5-the-report">Exercise 5 — The report</a></li><li><a id="toc-professor-s-summary" href="#professor-s-summary">Professor&amp;#x27;s summary</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<h2 id="exercise-1-the-baseline">Exercise 1 — The baseline</h2>
+<ol><li>The model output (500 reservations, one event):</li></ol>
+<figure class="prose__code"><pre><code>         1204512 function calls (1120004 primitive) in 2.411 seconds
+ncalls    tottime  percall  cumtime  filename:lineno(function)
+500       0.812    0.0016   1.988    services.py:88(reservar)
+6000      0.641    0.0001   0.912    money.py:31(__add__)
+12000     0.233    0.0000   0.244    {built-in method builtins.str}
+1500      0.121    0.0001   0.301    uuid.py:278(__str__)
+...</code></pre></figure>
+<ol><li>The output&#x27;s hypothesis: 82% of the time (1.988/2.411) is in <code>reservar</code>, and INSIDE it 46% (0.912) in <code>Money.__add__</code> — recomputing the total with Decimals on every checkout operation. It was NOT &quot;the DB&quot; nor &quot;the serializer&quot;: intuition failed, the profile didn&#x27;t.</li></ol>
+<ol><li>The minimal improvement: accumulate in an internal <code>Decimal</code> during the checkout and build the <code>Money</code> ONCE at the end (or <code>sum(amounts, Decimal(0))</code> → a single <code>Money</code>). Before/after: 2.411 → 1.512 s; <code>Money.__add__</code> out of the top 3 (0.912 → 0.091). The same test, the same criterion: the measurement declares the victory, not the diff.</li></ol>
+<h2 id="exercise-2-the-n-1">Exercise 2 — The N+1</h2>
+<ol><li>The view with the disguise: 40 reservations → <strong>83 queries</strong> (1 for reservations + 40 for tariffs + 40 for seats + 2 extras). The toolbar shows it with the time column: 412 ms in DB for a listing that should cost 2 queries and 40 ms.</li></ol>
+<ol><li>The fix:</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code>qs = (Reservation.objects.filter(user=user)
+      .select_related(<span class="tok-str">&quot;event__tariff&quot;</span>)        <span class="tok-com"># nested FK: one JOIN</span>
+      .prefetch_related(<span class="tok-str">&quot;seats&quot;</span>))             <span class="tok-com"># reverse FK: 1 query per batch</span>
+<span class="tok-com"># 3 total queries, 44 ms</span></code></pre></figure>
+<p>The quality index: <code>queries/resource</code> must not grow with the rows — it is O(1) in queries or there is an N+1.</p>
+<ol><li><code>.iterator()</code> only changes the TRANSPORT (batched cursor, useful for 2M rows, 31): the queries remain N because each <code>reserva.seats.all()</code> fires its own SELECT. <code>prefetch_related</code> materializes the batch ONCE and the related manager reads from cache (<code>reserva.seats.all()</code> does NOT re-query when prefetched). The rule: iterator for memory, prefetch for queries — they don&#x27;t replace each other.</li></ol>
+<h2 id="exercise-3-the-micro-profile">Exercise 3 — The micro-profile</h2>
+<ol><li>The numbers: <code>str(uuid)</code> 21.4 µs, <code>f&quot;{uuid}&quot;</code> 21.9 µs, <code>uuid.hex</code> 0.9 µs per iteration. Does it matter? In an endpoint with 1 conversion: no (0.02 ms). In a 100k-row CSV with 3 per row: a 6 s difference. The double lesson: &quot;don&#x27;t optimize this&quot; AND &quot;if the flow is massive, <code>.hex</code> is free&quot;. Data decides, not superstition.</li></ol>
+<ol><li>line_profiler on <code>calcular_total</code>:</li></ol>
+<figure class="prose__code"><pre><code>Line #  Hits   Time    % Time  Content
+   12   500    118400  71.2%   tariff = Tariff.objects.get(event=self.event)   ← the query
+   14   500     21400  12.9%   total = sum(...)</code></pre></figure>
+<p>It is the N+1 again (71% in the query), not the Decimals&#x27; CPU (12.9%): the micro-profile keeps you from optimizing the Decimal when the cost is the DB. The cascading tools: cProfile locates the function, line_profiler the line, EXPLAIN (09) the query.</p>
+<ol><li>The snapshot:</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">def</span> confirmar(<span class="tok-kw">self</span>):
+    <span class="tok-kw">self</span>.total_amount = <span class="tok-kw">self</span>.total()          <span class="tok-com"># FROZEN: the price at purchase time (08)</span>
+    <span class="tok-kw">self</span>.save(update_fields=[<span class="tok-str">&quot;total_amount&quot;</span>, <span class="tok-str">&quot;status&quot;</span>])</code></pre></figure>
+<p>08&#x27;s test (changing the tariff after confirming does NOT change the reservation&#x27;s total) stays green: the denormalization is legal because it is a snapshot of the economic fact, not a cache of live data — the exact distinction separating this from 38&#x27;s cache.</p>
+<h2 id="exercise-4-py-spy">Exercise 4 — py-spy</h2>
+<ol><li>The 3 workers&#x27; dumps during the plateau: worker-1 in <code>recv</code> (waiting for a request: normal), worker-2 in <code>pg execute</code> (the UPDATE: matches 36), worker-3 in the listing serializer&#x27;s <code>json.dumps</code> (new finding: serializing 400 events per request — a candidate for more aggressive pagination, 39, or caching the whole response, 38).</li></ol>
+<ol><li>The flamegraph: the wide stack is dominated by <code>UPDATE seats...</code> (55%) and behind it <code>pg execute</code> nests the pool wait (36&#x27;s pool finding confirmed visually). New in the SVG: the listing&#x27;s <code>json.dumps</code> is 12% of total CPU — invisible in a unit&#x27;s cProfile (the data was 5 events; with 400 real ones, serialization weighs). Moral: the PROD profile with REAL data tells things the unit test can&#x27;t.</li></ol>
+<ol><li>The on-call with the dump: &quot;worker-3 is in <code>time.sleep</code> invoked by <code>enviar_recordatorio</code> line 88 for 118 s; the task is 31&#x27;s reminders one, it doesn&#x27;t block the queue (prefetch=1) nor the DB (no active transaction in pg_stat_activity). Scheduled wait, not a bug: do NOT restart&quot; — the dump turns &quot;something is slow&quot; into an informed decision.</li></ol>
+<h2 id="exercise-5-the-report">Exercise 5 — The report</h2>
+<ol><li>The report&#x27;s structure (excerpt):</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">markdown</span><pre><code># Checkout profile — 2027-09
+Baseline (k6, 200 plateau): p99 1.4s; breakdown: DB 55%, app 22%, gateway 18%.
+Findings: [cProfile] Money.__add__ 46% of reservar(); [silk] N+1 in my-reservations (83q);
+          [py-spy] bulk UPDATE (matches k6/36); gateway = remote latency.
+Improvements: bulk UPDATE (-700ms p99), total_amount snapshot (-14ms), prefetch (-368ms listing).
+NOT fixed: str(uuid) (0.02ms/req), listing json (12% CPU: 39&#x27;s pagination addresses it).
+Re-measurement: p99 640ms. Next: the listing&#x27;s pagination.</code></pre></figure>
+<p>The documented NON-improvements are worth as much as the fixed ones: they protect against the judgment-free &quot;performance refactor&quot; next time.</p>
+<ol><li>The PR template:</li></ol>
+<figure class="prose__code"><pre><code>Improvement: [what]
+Before: [p95/p99/queries — tool and date]
+After:  [same criterion]
+Cost:   [added complexity, invalidation, risk]
+Revert: [how to undo it]</code></pre></figure>
+<p>Five lines turning every optimization into versioned data (and in the &quot;it didn&#x27;t improve&quot; case: the PR doesn&#x27;t merge — a cache that doesn&#x27;t improve gets rejected, 38).</p>
+<hr class="prose__hr">
+<h2 id="professor-s-summary">Professor&#x27;s summary</h2>
+<ul><li>The measure→hypothesize→measure cycle with the SAME tool and criterion; a single measurement is an opinion.</li><li>cProfile locates the function, line_profiler the line, EXPLAIN the query; in prod only sampling (py-spy) — the prod flamegraph reveals what the unit test can&#x27;t see.</li><li>Every improvement carries a measured before/after in the PR; NON-improvements get documented the same way.</li></ul>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/36-load-testing/"><span class="lesson-pager__dir">Previous</span>Lesson 36 — Load testing (k6)</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/38-caching-strategies/"><span class="lesson-pager__dir">Next</span>Lesson 38 — Caching strategies</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

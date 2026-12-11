@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 21 — Authorization · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 21: Authorization. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="21-authorization" data-doc="lesson">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/21-authorization/lesson/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/21-authorization/lesson/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Authentication and security</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 21</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 4 · Authentication and security</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 21 — Authorization</h1>
+      <p class="doc__lede">Roles, permissions and per-resource access control: who can touch what.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab is-active" href="../../../../en/lessons/21-authorization/lesson/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab" href="../../../../en/lessons/21-authorization/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab" href="../../../../en/lessons/21-authorization/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-objectives" href="#objectives">Objectives</a></li><li><a id="toc-1-ticketflow-s-roles" href="#1-ticketflow-s-roles">1. TicketFlow&amp;#x27;s roles</a></li><li><a id="toc-2-the-three-check-levels" href="#2-the-three-check-levels">2. The three check levels</a></li><li><a id="toc-3-idor-api-hole-number-1" href="#3-idor-api-hole-number-1">3. IDOR: API hole number 1</a></li><li><a id="toc-4-rbac-abac-and-scopes-quick-map" href="#4-rbac-abac-and-scopes-quick-map">4. RBAC, ABAC and scopes (quick map)</a></li><li><a id="toc-5-ticketflow-s-authorization-matrix-a-design-exercise" href="#5-ticketflow-s-authorization-matrix-a-design-exercise">5. TicketFlow&amp;#x27;s authorization matrix (a design exercise)</a></li><li><a id="toc-self-assessment" href="#self-assessment">Self-assessment</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p><strong>Stack:</strong> DRF · <strong>Project:</strong> TicketFlow <strong>Status:</strong> Published <strong>Prerequisite:</strong> <a href="../../../../en/lessons/20-hashing-mfa/lesson/">Lesson 20 — Hashing and MFA</a></p></blockquote>
+<hr class="prose__hr">
+<h2 id="objectives">Objectives</h2>
+<ol><li>Distinguish authentication (who you are) from authorization (what you may do) and map TicketFlow&#x27;s roles.</li><li>Implement authorization at three levels: endpoint (permission_classes), object (has_object_permission) and domain (service rules).</li><li>Avoid the classic holes: IDOR, escalation through missing checks, and rules that only live in the frontend.</li></ol>
+<hr class="prose__hr">
+<h2 id="1-ticketflow-s-roles">1. TicketFlow&#x27;s roles</h2>
+<div class="prose__table-wrap"><table><thead><tr><th scope="col">Role</th><th scope="col">May</th></tr></thead><tbody><tr><td>BUYER</td><td>view events, reserve for themselves, view/cancel THEIR reservations, pay THEIR reservations</td></tr><tr><td>ORGANIZER</td><td>all of the above + create/edit THEIR events, view sales of THEIR events</td></tr><tr><td>STAFF/ADMIN</td><td>everything + refunds, deactivate events, manage users</td></tr><tr><td>SYSTEM (webhook/worker)</td><td>signed gateway actions, expiration jobs</td></tr></tbody></table></div>
+<p>Authentication (18) answers &quot;you are Ana, user_id=7&quot;. Authorization answers: &quot;can Ana SEE reservation 9172?&quot; — and the correct answer is &quot;only if it is hers&quot;: the part frameworks don&#x27;t ship by default.</p>
+<h2 id="2-the-three-check-levels">2. The three check levels</h2>
+<p><strong>Level 1 — Endpoint</strong> (may this class of user call here?):</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">class</span> EventViewSet(ModelViewSet):
+    <span class="tok-kw">def</span> get_permissions(<span class="tok-kw">self</span>):
+        <span class="tok-kw">if</span> <span class="tok-kw">self</span>.action <span class="tok-kw">in</span> (<span class="tok-str">&quot;create&quot;</span>, <span class="tok-str">&quot;update&quot;</span>, <span class="tok-str">&quot;partial_update&quot;</span>, <span class="tok-str">&quot;destroy&quot;</span>):
+            <span class="tok-kw">return</span> [IsOrganizer()]          <span class="tok-com"># custom permission</span>
+        <span class="tok-kw">return</span> [AllowAny()]</code></pre></figure>
+<p><strong>Level 2 — Object</strong> (may they touch THIS resource?):</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">class</span> IsOrganizerOfEvent(permissions.BasePermission):
+    <span class="tok-kw">def</span> has_object_permission(<span class="tok-kw">self</span>, request, view, obj):
+        <span class="tok-kw">return</span> obj.organizer_id == request.user.id <span class="tok-kw">or</span> request.user.is_staff</code></pre></figure>
+<p><strong>Level 3 — Domain</strong> (the living rule in the service, not in the view):</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">def</span> cancel_reservation(user, reservation):
+    <span class="tok-kw">if</span> reservation.user_id != user.id <span class="tok-kw">and</span> <span class="tok-kw">not</span> user.is_staff:
+        <span class="tok-kw">raise</span> Forbidden()          <span class="tok-com"># the ownership rule LIVES in the service</span>
+    ...</code></pre></figure>
+<p>Why level 3 matters: viewset checks get skipped if tomorrow you call the service from a management command, a Celery worker or an internal webhook. The service is the last line: <strong>every ownership rule is evaluated there too</strong> (defense in depth).</p>
+<h2 id="3-idor-api-hole-number-1">3. IDOR: API hole number 1</h2>
+<p>Insecure Direct Object Reference: <code>GET /api/reservations/9173/</code> when 9173 belongs to someone else — if the viewset doesn&#x27;t filter by owner, the 404 never arrives and the data leaks. Combined defenses:</p>
+<ol><li><strong>Filtered queryset</strong> (the most robust): <code>get_queryset(): return Reservation.objects.filter(user=request.user)</code> — someone else&#x27;s object DOES NOT EXIST in your universe → 404, not 403 (you don&#x27;t confirm existence).</li><li><code>has_object_permission</code> as a second layer.</li><li>Public UUIDs (13) so enumerating is expensive — hygiene, not control.</li></ol>
+<p>With staff: the queryset adds the exception (<code>| Q(user=request.user) | Q(...)</code> or a branch) — but explicit, not &quot;admin passes by accident&quot;.</p>
+<h2 id="4-rbac-abac-and-scopes-quick-map">4. RBAC, ABAC and scopes (quick map)</h2>
+<ul><li><strong>RBAC</strong> (role-based): BUYER/ORGANIZER/STAFF — roles with fixed permissions. Simple and enough for 80%: implement with roles on the user (you already have <code>role</code> from 00b) + permissions per role.</li><li><strong>ABAC</strong> (attribute-based): rules by attributes (&quot;the organizer can edit their event ONLY while state=DRAFT or the event hasn&#x27;t started&quot;) — it isn&#x27;t a framework: it is the domain rule you write in the service.</li><li><strong>Scopes</strong> (OAuth, 19): for API clients (integrators): <code>tickets:write</code> without being a &quot;human role&quot;. Scopes limit THE CLIENT; roles limit THE USER; they coexist.</li></ul>
+<p>Privilege escalation to watch: an ORGANIZER assigning themselves STAFF via PATCH /users (the users serializer must never accept <code>role</code> from non-staff input); a BUYER promoting themselves organizer of someone else&#x27;s event (the organizer check is by object, not by role).</p>
+<h2 id="5-ticketflow-s-authorization-matrix-a-design-exercise">5. TicketFlow&#x27;s authorization matrix (a design exercise)</h2>
+<p>Before writing checks, write the table: rows=actions, columns=roles, cells=yes/no/condition. The matrix is the review artifact: holes show up in the table before they show up in the code. In the exercises you build it completely.</p>
+<hr class="prose__hr">
+<h2 id="self-assessment">Self-assessment</h2>
+<ol><li>Why must the ownership check ALSO live in the service if it is already in the viewset?</li><li>Why does the filtered queryset answer 404 and not 403 for someone else&#x27;s resource, and what information leak does the 404 avoid?</li><li>Give me a TicketFlow ABAC case that pure RBAC cannot express.</li><li>How do you prevent an ORGANIZER from self-promoting to STAFF? Where is the exact check?</li><li>What is the difference between the <code>tickets:write</code> scope and the ORGANIZER role, and when does each apply?</li></ol>
+<p>Continue with the <a href="../../../../en/lessons/21-authorization/exercises/">exercises</a>. The <a href="../../../../en/lessons/21-authorization/solutions/">solutions</a> only after trying it yourself.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/20-hashing-mfa/"><span class="lesson-pager__dir">Previous</span>Lesson 20 — Password hashing and MFA</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/22-owasp-top-10/"><span class="lesson-pager__dir">Next</span>Lesson 22 — OWASP Top 10</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 46 — Metrics, traces and alerts · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 46: Metrics, traces and alerts. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="46-metrics-tracing-alerts" data-doc="lesson">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/46-metrics-tracing-alerts/lesson/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/46-metrics-tracing-alerts/lesson/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Observability and debugging</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 46</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 10 · Observability and debugging</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 46 — Metrics, traces and alerts</h1>
+      <p class="doc__lede">Prometheus, Grafana, OpenTelemetry and SLO-based alerts, not panic-based ones.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab is-active" href="../../../../en/lessons/46-metrics-tracing-alerts/lesson/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab" href="../../../../en/lessons/46-metrics-tracing-alerts/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab" href="../../../../en/lessons/46-metrics-tracing-alerts/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-objectives" href="#objectives">Objectives</a></li><li><a id="toc-1-the-red-metrics-and-the-business-ones" href="#1-the-red-metrics-and-the-business-ones">1. The RED metrics and the business ones</a></li><li><a id="toc-2-the-traces-a-request-s-full-stack" href="#2-the-traces-a-request-s-full-stack">2. The traces: a request&amp;#x27;s full stack</a></li><li><a id="toc-3-the-slo-the-measurable-promise" href="#3-the-slo-the-measurable-promise">3. The SLO: the measurable promise</a></li><li><a id="toc-4-the-alerts-they-wake-you-by-burn-not-by-spike" href="#4-the-alerts-they-wake-you-by-burn-not-by-spike">4. The alerts: they wake you by burn, not by spike</a></li><li><a id="toc-5-the-runbook-and-the-complete-circuit" href="#5-the-runbook-and-the-complete-circuit">5. The runbook and the complete circuit</a></li><li><a id="toc-self-assessment" href="#self-assessment">Self-assessment</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p><strong>Stack:</strong> Prometheus + Grafana + OpenTelemetry · <strong>Project:</strong> TicketFlow <strong>Status:</strong> Published — SLOs and alerts by SLO, not by panic <strong>Prerequisite:</strong> <a href="../../../../en/lessons/45-structured-logging/lesson/">Lesson 45 — Structured logging</a></p></blockquote>
+<hr class="prose__hr">
+<h2 id="objectives">Objectives</h2>
+<ol><li>Instrument TicketFlow with the RED metrics (rate, errors, duration) per endpoint and the business ones (reservations/min, sagas in UNKNOWN).</li><li>Add distributed traces (OpenTelemetry) connecting endpoint → service → DB → queue with 45&#x27;s trace_id.</li><li>Define SLOs and alerts that wake the on-call for what matters: the error budget&#x27;s burn rate, not every CPU spike.</li></ol>
+<hr class="prose__hr">
+<h2 id="1-the-red-metrics-and-the-business-ones">1. The RED metrics and the business ones</h2>
+<p>RED per endpoint (what the user experiences): <strong>Rate</strong> (req/s), <strong>Errors</strong> (5xx and domain-4xx separated: 26 decided the 409 is business, not error), <strong>Duration</strong> (a latency histogram: p50/p95/p99). In Django: <code>django-prometheus</code> exposes the per-route counters, or your own middleware:</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code>REQUESTS = Counter(<span class="tok-str">&quot;http_requests_total&quot;</span>, <span class="tok-str">&quot;HTTP requests&quot;</span>, [<span class="tok-str">&quot;method&quot;</span>, <span class="tok-str">&quot;route&quot;</span>, <span class="tok-str">&quot;status&quot;</span>])
+LATENCY = Histogram(<span class="tok-str">&quot;http_request_duration_seconds&quot;</span>, <span class="tok-str">&quot;Latency&quot;</span>, [<span class="tok-str">&quot;method&quot;</span>, <span class="tok-str">&quot;route&quot;</span>],
+                    buckets=(<span class="tok-num">0.05</span>, <span class="tok-num">0.1</span>, <span class="tok-num">0.2</span>, <span class="tok-num">0.4</span>, <span class="tok-num">0.8</span>, <span class="tok-num">1.6</span>, <span class="tok-num">3.2</span>))
+
+<span class="tok-kw">class</span> MetricsMiddleware:
+    <span class="tok-kw">def</span> __call__(<span class="tok-kw">self</span>, request):
+        t0 = time.monotonic()
+        response = <span class="tok-kw">self</span>.get_response(request)
+        route = request.resolver_match.route <span class="tok-kw">if</span> request.resolver_match <span class="tok-kw">else</span> <span class="tok-str">&quot;unmatched&quot;</span>
+        REQUESTS.labels(request.method, route, str(response.status_code)).inc()
+        LATENCY.labels(request.method, route).observe(time.monotonic() - t0)
+        <span class="tok-kw">return</span> response</code></pre></figure>
+<p>The <code>route</code> label&#x27;s nuance (the template <code>/api/v1/reservations/{ref}</code>, not the full path): the raw path generates a series per UUID (the cardinality explosion that takes Prometheus down). And the BUSINESS metrics — the ones on the CEO&#x27;s dashboard: <code>reservations_created_total</code>, <code>sagas_in_unknown</code> (gauge: 32), <code>outbox_pending</code> (gauge: the delayed poller), <code>dlq_depth</code> (30), <code>seat_conflicts_total</code> (the 409s: contention is data). TicketFlow&#x27;s dash: a RED row per endpoint + a business row + an infra row (39&#x27;s connections, 29&#x27;s queue) — &quot;is the system healthy?&quot; gets answered by looking at TWO numbers: the error rate and the p95.</p>
+<h2 id="2-the-traces-a-request-s-full-stack">2. The traces: a request&#x27;s full stack</h2>
+<p>The distributed trace is 45&#x27;s trace_id with muscle: each leg (endpoint → service → SQL → gateway → queue → worker) is a span with duration and context. OpenTelemetry with Django/psycopg/redis/celery auto-instrumentation:</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-com"># core/otel.py</span>
+<span class="tok-kw">from</span> opentelemetry <span class="tok-kw">import</span> trace
+<span class="tok-kw">from</span> opentelemetry.sdk.resources <span class="tok-kw">import</span> Resource
+<span class="tok-kw">from</span> opentelemetry.exporter.otlp.proto.grpc.trace_exporter <span class="tok-kw">import</span> OTLPSpanExporter
+
+resource = Resource.create({<span class="tok-str">&quot;service.name&quot;</span>: <span class="tok-str">&quot;ticketflow-web&quot;</span>, <span class="tok-str">&quot;deployment.environment&quot;</span>: <span class="tok-str">&quot;prod&quot;</span>})
+tracer = trace.get_tracer(<span class="tok-str">&quot;ticketflow&quot;</span>)
+
+<span class="tok-com"># the manual leg where it matters (the gateway, 32):</span>
+<span class="tok-kw">with</span> tracer.start_as_current_span(<span class="tok-str">&quot;gateway.charge&quot;</span>) <span class="tok-kw">as</span> span:
+    span.set_attribute(<span class="tok-str">&quot;payment.intent_id&quot;</span>, intent_id)
+    out = gateway.cobrar(intent_id, amount)
+    span.set_attribute(<span class="tok-str">&quot;payment.status&quot;</span>, out.status)</code></pre></figure>
+<p>37&#x27;s checkout trace reads like the flamegraph with a timeline: <code>POST /reservations (total 340ms)</code> → <code>db.tx reserva (120)</code> → <code>UPDATE seats (85)</code> → <code>outbox.insert (6)</code> → <code>gateway.charge (110, remote)</code> → <code>email.enqueue (3)</code>. The sampling: <code>parentbased_traceidratio=0.1</code> (10% of traces: full volume is pure cost; 100% ONLY during the incident — 47&#x27;s dynamic flag). And the log connection: the span annotates the trace_id (45): the incident query goes from log to trace with the same id — two views of the same thread.</p>
+<h2 id="3-the-slo-the-measurable-promise">3. The SLO: the measurable promise</h2>
+<p>The SLO turns &quot;it should go well&quot; into a number with a window: <strong>99.5% of requests in &lt; 400 ms (p95) measured over 30 days</strong> and <strong>99.9% availability</strong> (5xx &lt; 0.1%). The error budget is 1−SLO: the 0.5% of slow requests/month the team CAN spend. The burn rate (how fast it&#x27;s being spent): <code>current ratio / allowed ratio</code> — burn 1 = spending exactly the budget; burn 14 over 1 h = the month&#x27;s budget burns in ~2 days. TicketFlow&#x27;s SLO table:</p>
+<div class="prose__table-wrap"><table><thead><tr><th scope="col">SLI</th><th scope="col">SLO</th><th scope="col">Window</th></tr></thead><tbody><tr><td>Read endpoints&#x27; p95 latency</td><td>&lt; 300 ms</td><td>30 d</td></tr><tr><td>Checkout p95 latency</td><td>&lt; 800 ms</td><td>30 d</td></tr><tr><td>Availability (non-5xx)</td><td>99.9%</td><td>30 d</td></tr><tr><td>Saga convergence (PENDING &gt; 15 min)</td><td>&lt; 0.1%</td><td>30 d</td></tr></tbody></table></div>
+<p>The business SLO that isn&#x27;t HTTP: the saga converging (&quot;the user ends up confirmed in &lt;15 min&quot; is 32&#x27;s real promise).</p>
+<h2 id="4-the-alerts-they-wake-you-by-burn-not-by-spike">4. The alerts: they wake you by burn, not by spike</h2>
+<p>The maturity hierarchy: the spike alert (CPU &gt; 80%: unnecessary paging — the system can be HEALTHY at 80%) gets replaced by the burn-rate one (Google SRE, multi-window): a <strong>page</strong> alert (wakes someone) if burn &gt; 14.4 over 1 h AND &gt; 6 over 5 min (avoids the 2-min spike&#x27;s false alarm); a <strong>ticket</strong> alert (business hours) if burn &gt; 6 over 6 h. Symptom alerts (the user suffers it: p95, error rate, sagas UNKNOWN) vs cause alerts (CPU, disk): causes go to ticket/dash, symptoms to page. TicketFlow&#x27;s minimal catalog:</p>
+<div class="prose__table-wrap"><table><thead><tr><th scope="col">Alert</th><th scope="col">Threshold</th><th scope="col">Severity</th></tr></thead><tbody><tr><td>checkout p95</td><td>burn 14.4×1h</td><td>page</td></tr><tr><td>http_5xx rate</td><td>&gt; 1% × 5 min</td><td>page</td></tr><tr><td>sagas_in_unknown &gt; 5</td><td>10 min</td><td>page (money in limbo)</td></tr><tr><td>outbox_pending &gt; 1000</td><td>15 min</td><td>page (events not leaving)</td></tr><tr><td>dlq_depth &gt; 50</td><td>15 min</td><td>ticket (30)</td></tr><tr><td>task_failed_total rate</td><td>&gt; 5/min × 10 min</td><td>ticket</td></tr><tr><td>expiration heartbeat &gt; 5 min</td><td>—</td><td>page (29: the job that doesn&#x27;t run)</td></tr></tbody></table></div>
+<p>The heartbeat (absence) is the alert only 46 can give: the dead expiration job fires NO errors — the inventory freezes silently until the customer notices.</p>
+<h2 id="5-the-runbook-and-the-complete-circuit">5. The runbook and the complete circuit</h2>
+<p>Every page alert carries a runbook: the URL of the confirming dash, the diagnostic command (45/§2&#x27;s trace), the 3 most likely causes and their fix, and the link to 41&#x27;s rollback. An alert without a runbook is a pager without instructions. The incident&#x27;s full circuit: page alert → runbook → dash (confirms the symptom) → trace (locates the leg) → log (the detail) → fix/rollback → postmortem (47) → the new or adjusted alert. And the chain&#x27;s test: the game day (47&#x27;s exercise): kill Redis in staging → does the expected page fire in &lt;5 min? Did the runbook guide the on-call? Unproven observability is theory.</p>
+<hr class="prose__hr">
+<h2 id="self-assessment">Self-assessment</h2>
+<ol><li>RED per endpoint: which three metrics, and why does the route label never carry the raw path (cardinality)?</li><li>What does the OTel trace add to 45&#x27;s trace_id, and what gets sampled (and why not 100%)?</li><li>Define the checkout&#x27;s SLO and its error budget: what does burn rate 14.4 mean, and why does it page?</li><li>Symptom vs cause: which alerts page and which go to ticket? Why doesn&#x27;t high CPU page?</li><li>Why is the expiration heartbeat a page, and which test validates the whole chain (game day)?</li></ol>
+<p>Continue with the <a href="../../../../en/lessons/46-metrics-tracing-alerts/exercises/">exercises</a>. The <a href="../../../../en/lessons/46-metrics-tracing-alerts/solutions/">solutions</a> only after trying it yourself.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/45-structured-logging/"><span class="lesson-pager__dir">Previous</span>Lesson 45 — Structured logging</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/47-debugging-production/"><span class="lesson-pager__dir">Next</span>Lesson 47 — Debugging in production</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

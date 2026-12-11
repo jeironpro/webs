@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 33 — Pruebas unitarias bien hechas · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 33: Pruebas unitarias bien hechas. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="33-unit-testing" data-doc="lesson">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/33-unit-testing/lesson/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/33-unit-testing/lesson/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Pruebas</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 33</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 7 · Pruebas</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 33 — Pruebas unitarias bien hechas</h1>
+      <p class="doc__lede">pytest, mocks sin abusar y pruebas que sobreviven al refactor.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab is-active" href="../../../lessons/33-unit-testing/lesson/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab" href="../../../lessons/33-unit-testing/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab" href="../../../lessons/33-unit-testing/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-objetivos" href="#objetivos">Objetivos</a></li><li><a id="toc-1-que-hace-buena-a-una-unitaria" href="#1-que-hace-buena-a-una-unitaria">1. Qué hace buena a una unitaria</a></li><li><a id="toc-2-pytest-en-django-la-instalacion-minima" href="#2-pytest-en-django-la-instalacion-minima">2. pytest en Django: la instalación mínima</a></li><li><a id="toc-3-dobles-de-prueba-la-taxonomia-y-la-regla" href="#3-dobles-de-prueba-la-taxonomia-y-la-regla">3. Dobles de prueba: la taxonomía y la regla</a></li><li><a id="toc-4-los-anti-patrones-que-matan-suites" href="#4-los-anti-patrones-que-matan-suites">4. Los anti-patrones que matan suites</a></li><li><a id="toc-5-la-estructura-de-la-suite-de-ticketflow" href="#5-la-estructura-de-la-suite-de-ticketflow">5. La estructura de la suite de TicketFlow</a></li><li><a id="toc-autoevaluacion" href="#autoevaluacion">Autoevaluación</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p><strong>Stack:</strong> Django/DRF · <strong>Proyecto:</strong> TicketFlow <strong>Estado:</strong> Publicada — apertura del módulo de pruebas <strong>Prerrequisito:</strong> <a href="../../../lessons/32-eventual-consistency-saga/lesson/">Lección 32 — Consistencia eventual y saga</a></p></blockquote>
+<hr class="prose__hr">
+<h2 id="objetivos">Objetivos</h2>
+<ol><li>Escribir pruebas unitarias que sobreviven al refactor: probar el QUÉ (contrato), no el CÓMO (estructura interna).</li><li>Dominar pytest con fixtures y parametrización en Django sin renunciar al ecosistema DRF.</li><li>Usar dobles de prueba (fake/mock/stub) con criterio: cuando hay fake disponible, no se maquea lo que ya existe.</li></ol>
+<hr class="prose__hr">
+<h2 id="1-que-hace-buena-a-una-unitaria">1. Qué hace buena a una unitaria</h2>
+<p>Tres propiedades (F.I.R.S.T. reducido): <strong>rápida</strong> (milisegundos: sin BD, sin red, sin reloj real), <strong>determinista</strong> (misma entrada, misma salida — por eso el Clock inyectado de la 24) y <strong>probar comportamiento observable</strong> (&quot;reservar con asiento ocupado lanza SeatUnavailable&quot;), no estructura (&quot;que llama a <code>Seat.objects.filter</code> dos veces&quot; — ese test muere con el primer refactor legítimo). La suite de TicketFlow corre en &lt;10 s: si tu unitaria tarda 500 ms, es una integración disfrazada y va al foso de los tests lentos.</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-com"># tests/unit/test_resumen.py — pytest, puro, sin Django</span>
+<span class="tok-kw">def</span> test_resumen_incluye_expiracion(reserva, clock_fijo):
+    r = resumen(reserva, clock=clock_fijo)
+    <span class="tok-kw">assert</span> r.expires_in_seconds == <span class="tok-num">600</span></code></pre></figure>
+<p>La prueba de calidad de una unitaria: ¿falla cuando rompes el comportamiento y pasa cuando refactorizas? Si falla al renombrar un método privado (sin cambiar comportamiento), probabas el CÓMO.</p>
+<h2 id="2-pytest-en-django-la-instalacion-minima">2. pytest en Django: la instalación mínima</h2>
+<p><code>pytest</code> + <code>pytest-django</code>: settings por env var, fixtures en lugar de setUp, y la potencia real en la parametrización:</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-com"># pytest.ini / pyproject</span>
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = <span class="tok-str">&quot;ticketflow.settings&quot;</span>
+python_files = [<span class="tok-str">&quot;test_*.py&quot;</span>]
+
+<span class="tok-com"># conftest.py — fixtures compartidas, la base de la suite</span>
+<span class="tok-kw">import</span> pytest
+<span class="tok-kw">from</span> model_bakery <span class="tok-kw">import</span> baker
+
+<span class="tok-dec">@pytest.fixture</span>
+<span class="tok-kw">def</span> clock_fijo():
+    <span class="tok-kw">return</span> FakeClock(datetime(<span class="tok-num">2027</span>, <span class="tok-num">3</span>, <span class="tok-num">1</span>, <span class="tok-num">12</span>, <span class="tok-num">0</span>, tzinfo=dt.UTC))
+
+<span class="tok-dec">@pytest.fixture</span>
+<span class="tok-kw">def</span> evento(db):                       <span class="tok-com"># db: habilita acceso a BD (transacciones de test)</span>
+    <span class="tok-kw">return</span> baker.make(<span class="tok-str">&quot;events.Event&quot;</span>, starts_at=..., capacity=<span class="tok-num">100</span>)
+
+<span class="tok-dec">@pytest.mark.parametrize</span>(<span class="tok-str">&quot;seats,total&quot;</span>, [(<span class="tok-num">1</span>, <span class="tok-num">5000</span>), (<span class="tok-num">3</span>, <span class="tok-num">13500</span>), (<span class="tok-num">10</span>, <span class="tok-num">40000</span>)])
+<span class="tok-kw">def</span> test_total_con_descuento_por_volumen(seats, total, evento, comprador):
+    <span class="tok-kw">assert</span> calcular_total(evento, seats) == total</code></pre></figure>
+<p>La parametrización convierte una tabla de casos en un test: 3 casos = 3 ejecuciones con reporte individual — el informe te dice CUÁL fila falló, no &quot;falló la función&quot;. <code>model_bakery</code> para la masa de datos (los fixtures verbosos <code>Event.objects.create(venue=...,...)</code>) con los campos que SÍ importan explícitos y el resto por defecto.</p>
+<h2 id="3-dobles-de-prueba-la-taxonomia-y-la-regla">3. Dobles de prueba: la taxonomía y la regla</h2>
+<p>La jerarquía (de mejor a peor): <strong>objeto real en memoria</strong> (una lista) &gt; <strong>fake</strong> (implementación simple del Protocol: <code>InMemoryReservationRepository</code>, <code>FakeClock</code>, <code>FakeGateway</code> de la 24) &gt; <strong>stub</strong> (devuelve valores fijos) &gt; <strong>mock</strong> (verifica INTERACCIONES: &quot;se llamó a X con Y&quot;). La regla del curso: <strong>maquea fronteras, finge estados</strong> — el gateway (red, dinero) se maquea o finge SIEMPRE; el repositorio ya TIENE fake (25), úsalo en vez de <code>patch(&quot;...Reservation.objects&quot;)</code>; y el mock de interacción solo para efectos externos sin valor de retorno que quieras verificar (el email sí se envió: assertion sobre el fake de SMTP, no sobre &quot;send_mail fue llamado con...&quot;).</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">def</span> test_pago_rechazado_compensa(gateway_rechaza, mailbox):
+    <span class="tok-kw">with</span> pytest.raises(PaymentDeclined):
+        confirmar_compra(reserva, gateway=gateway_rechaza, clock=clock_fijo)
+    <span class="tok-kw">assert</span> reserva.refresh_from_db() <span class="tok-kw">or</span> reserva.estado == <span class="tok-str">&quot;CANCELLED&quot;</span>    <span class="tok-com"># comportamiento</span>
+    <span class="tok-com"># NO: gateway.cobrar.assert_called_once_with(...)                    # interacción: solo si el efecto es el contrato</span></code></pre></figure>
+<p>El exceso de mocks es el olor #1 (Sullivan): una suite con 30 mocks por test prueba TU IMAGINACIÓN sobre las llamadas internas, no el sistema. El test de la 28 que caza el outbox-después-del-commit es posible porque NO maqueamos la transacción: usamos la real.</p>
+<h2 id="4-los-anti-patrones-que-matan-suites">4. Los anti-patrones que matan suites</h2>
+<p>Los cuatro jinetes: (1) <strong>el test del refactor</strong>: assertion de llamadas internas (arriba); (2) <strong>el test dependiente</strong>: <code>test_02_expira</code> asume que <code>test_01_reserva</code> corrió y dejó datos — cada test construye SU mundo (fixtures) y corre solo (<code>pytest test_x.py::test_02</code> en verde); (3) <strong>el test adivino</strong>: assertions sobre mensajes de error literales completos (<code>assert &quot;El asiento A12 fue reservado por otra persona mientras&quot; in str(err)</code>) — assertion sobre <code>err.code</code>/tipo, el texto es para humanos y cambia; (4) <strong>el test del tiempo real</strong>: <code>time.sleep(1)</code> esperando un worker — el tiempo es inyectado (Clock/29), nunca dormido.</p>
+<p>Y el quinto: <strong>snapshot mental</strong>: actualizar assertions &quot;porque sí&quot; cuando un test falla tras un cambio legítimo (blind update). Cada assertion que cambias a mano debe pasar por tu cabeza: ¿era el comportamiento viejo o el nuevo? Si no lo sabes, el test no era de comportamiento.</p>
+<h2 id="5-la-estructura-de-la-suite-de-ticketflow">5. La estructura de la suite de TicketFlow</h2>
+<figure class="prose__code"><pre><code>tests/
+  unit/        # servicios puros con fakes: &lt;10 s, corre en cada guardado (33)
+  integration/ # Postgres real en contenedor, transacciones/locks/outbox (34)
+  e2e/         # HTTP completo, &lt;20 tests, la red de seguridad (35)
+  contract/    # shapes y problem+json (15/26/28)</code></pre></figure>
+<p>Convenciones: nombre <code>test_&lt;sujeto&gt;_&lt;escenario&gt;_&lt;resultado&gt;</code> (<code>test_reservar_asiento_ocupado_lanza_conflict</code>); un assert-compuesto por concepto; sin lógica condicional dentro del test (un <code>if</code> en un test es dos tests sin nombre — usa parametrización). Cobertura: la métrica que IMPORTA es la de los servicios de dominio (&gt;90%), no el vanity total: el <code>settings.py</code> &quot;cubierto&quot; al importar no prueba nada.</p>
+<hr class="prose__hr">
+<h2 id="autoevaluacion">Autoevaluación</h2>
+<ol><li>Las tres propiedades de una unitaria: ¿qué test de tu suite las incumple hoy y cómo lo remiendas?</li><li>¿Qué convierte a un test en &quot;test del refactor&quot; y cuál es la regla de oro del QUÉ vs CÓMO?</li><li>Taxonomía de dobles: ¿cuándo fake, cuándo stub, cuándo mock? ¿Por qué NO maquear <code>Reservation.objects</code> si ya existe <code>InMemoryReservationRepository</code>?</li><li>El test dependiente: ¿qué rompe (paralelización, orden, CI) y qué convención lo elimina?</li><li>¿Por qué la cobertura de servicios de dominio &gt;90% importa y la cobertura total no?</li></ol>
+<p>Continúa con los <a href="../../../lessons/33-unit-testing/exercises/">ejercicios</a>. Las <a href="../../../lessons/33-unit-testing/solutions/">solutions.md</a> solo tras intentarlo.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/32-eventual-consistency-saga/"><span class="lesson-pager__dir">Anterior</span>Lección 32 — Consistencia eventual y saga</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/34-integration-testing/"><span class="lesson-pager__dir">Siguiente</span>Lección 34 — Pruebas de integración</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 12 — Exercises: NoSQL · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 12: NoSQL. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="12-nosql" data-doc="exercises">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/12-nosql/exercises/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/12-nosql/exercises/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Databases</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 12</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 2 · Databases</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 12 — NoSQL</h1>
+      <p class="doc__lede">Redis, MongoDB and search engines: what you sacrifice with each one and when it pays off.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab" href="../../../../en/lessons/12-nosql/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab is-active" href="../../../../en/lessons/12-nosql/exercises/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab" href="../../../../en/lessons/12-nosql/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-exercise-1-availability-cache" href="#exercise-1-availability-cache">Exercise 1 — Availability cache</a></li><li><a id="toc-exercise-2-atomic-rate-limit" href="#exercise-2-atomic-rate-limit">Exercise 2 — Atomic rate limit</a></li><li><a id="toc-exercise-3-distributed-gift-card-lock" href="#exercise-3-distributed-gift-card-lock">Exercise 3 — Distributed gift-card lock</a></li><li><a id="toc-exercise-4-jsonb-with-gin" href="#exercise-4-jsonb-with-gin">Exercise 4 — JSONB with GIN</a></li><li><a id="toc-exercise-5-simulated-stampede" href="#exercise-5-simulated-stampede">Exercise 5 — Simulated stampede</a></li><li><a id="toc-submit" href="#submit">Submit</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p>Redis installed since Lesson 00 (<code>redis-server</code>); <code>pip install redis</code> in your venv. Do not look at <a href="../../../../en/lessons/12-nosql/solutions/">solutions.md</a> before submitting.</p></blockquote>
+<h2 id="exercise-1-availability-cache">Exercise 1 — Availability cache</h2>
+<ol><li>Wrap your availability query (09) with Redis <code>setex</code>/<code>get</code> (TTL 10s, key <code>avail:{event_id}</code>). Measure with <code>\timing</code>/queries: first call vs second.</li><li>Reserve a seat and check that the cache serves stale data for ≤10s. Is that acceptable for your business? Which TTL would you pick and why?</li><li>Add invalidation: after a confirmed reservation, <code>DELETE</code> the key. Which problem does it solve? Which one does it introduce (stampede)?</li></ol>
+<h2 id="exercise-2-atomic-rate-limit">Exercise 2 — Atomic rate limit</h2>
+<ol><li>Implement the &quot;20 requests per IP per minute&quot; limit with <code>INCR</code> + <code>EX 60</code> on a middleware or a test view.</li><li>Demonstrate it: 25 requests from the same IP → the 21st receives 429.</li><li>Discuss: why does <code>GET counter, if &lt; 20: SET counter+1</code> (without atomicity) let 35 requests through under concurrency?</li></ol>
+<h2 id="exercise-3-distributed-gift-card-lock">Exercise 3 — Distributed gift-card lock</h2>
+<ol><li>With <code>r.lock(&quot;gift:TEST&quot;, timeout=5, blocking_timeout=2)</code>, two threads try to redeem the same card (a 0.2s sleep inside). What does the loser observe?</li><li>Remove the lock&#x27;s <code>timeout=5</code> and kill the process inside the <code>with</code> (Ctrl+C in the thread complicates it; simulate with <code>lock.release = crash</code>). What happens to the card? Why is the TTL what prevents the eternal block?</li><li>Connect with Lesson 10: inside the lock, what else do you need for the redemption to be atomic against the DB?</li></ol>
+<h2 id="exercise-4-jsonb-with-gin">Exercise 4 — JSONB with GIN</h2>
+<ol><li>Add <code>metadata JSONB DEFAULT &#x27;{}&#x27;</code> to your Event model (a Lesson 11 migration, a safe one!) and the GIN index.</li><li>Insert 3 events with different <code>metadata</code> (<code>{&quot;venue_type&quot;: &quot;stadium&quot;}</code>, etc.) and query with <code>@&gt;</code>. Verify in EXPLAIN that it uses the GIN index.</li><li>Reflect: of those fields, which deserves a real column and which stays in JSONB?</li></ol>
+<h2 id="exercise-5-simulated-stampede">Exercise 5 — Simulated stampede</h2>
+<ol><li>Empty the cache and fire 50 threads requesting availability at once. Count <code>len(connection.queries)</code>: how many hit the DB?</li><li>Simple fix: TTL with jitter (<code>10 + random(0,5)</code>). Repeat and compare. (The regeneration lock gets formalized with Celery in Lesson 29.)</li></ol>
+<hr class="prose__hr">
+<h2 id="submit">Submit</h2>
+<p>Paste numbers and trimmed code. With this you close the whole data module; next <strong>Lesson 13 — REST done right</strong> (APIs module).</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/11-versioned-migrations/"><span class="lesson-pager__dir">Previous</span>Lesson 11 — Versioned migrations</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/13-rest-done-right/"><span class="lesson-pager__dir">Next</span>Lesson 13 — REST done right</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

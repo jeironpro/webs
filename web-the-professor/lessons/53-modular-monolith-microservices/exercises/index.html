@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 53 — Ejercicios: monolito modular vs microservicios · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 53: Monolito modular frente a microservicios. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="53-modular-monolith-microservices" data-doc="exercises">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/53-modular-monolith-microservices/exercises/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/53-modular-monolith-microservices/exercises/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Nivel empresarial (integración)</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 53</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 12 · Nivel empresarial (integración)</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 53 — Monolito modular frente a microservicios</h1>
+      <p class="doc__lede">Una decisión razonada, no una moda: cuándo trocear y cuándo no.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab" href="../../../lessons/53-modular-monolith-microservices/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab is-active" href="../../../lessons/53-modular-monolith-microservices/exercises/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab" href="../../../lessons/53-modular-monolith-microservices/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-ejercicio-1-la-matriz-honesta" href="#ejercicio-1-la-matriz-honesta">Ejercicio 1 — La matriz honesta</a></li><li><a id="toc-ejercicio-2-la-modularizacion" href="#ejercicio-2-la-modularizacion">Ejercicio 2 — La modularización</a></li><li><a id="toc-ejercicio-3-los-contratos-entre-modulos" href="#ejercicio-3-los-contratos-entre-modulos">Ejercicio 3 — Los contratos entre módulos</a></li><li><a id="toc-ejercicio-4-el-umbral-y-el-strangle" href="#ejercicio-4-el-umbral-y-el-strangle">Ejercicio 4 — El umbral y el strangle</a></li><li><a id="toc-ejercicio-5-la-defensa-de-la-decision" href="#ejercicio-5-la-defensa-de-la-decision">Ejercicio 5 — La defensa de la decisión</a></li><li><a id="toc-entrega" href="#entrega">Entrega</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p>Las fronteras del monolito, hoy. Sin <a href="../../../lessons/53-modular-monolith-microservices/solutions/">solutions.md</a> hasta entregar.</p></blockquote>
+<h2 id="ejercicio-1-la-matriz-honesta">Ejercicio 1 — La matriz honesta</h2>
+<ol><li>Completa la tabla del §1 para TU contexto (equipo, volumen, cumplimiento) con NÚMEROS: ¿cuántos despliegues/semana tendrían 5 microservicios? ¿Cuánto costaría la saga en cada flujo (¿cuántas de tus features serían distribuidas)?</li><li>El caso a favor: escribe el mejor argumento REAL a favor de microservicios para TicketFlow (no el marketing): ¿cuál sería y qué tendría que pasar para que pesara más que su costo?</li><li>El caso a favor del monolito: el argumento contrario con los mismos datos: la decisión escrita en 5 líneas con su revisión (el ADR del 48).</li></ol>
+<h2 id="ejercicio-2-la-modularizacion">Ejercicio 2 — La modularización</h2>
+<ol><li>Reorganiza (o dibuja) tu repo en los 5 módulos del §2: ¿qué va en cada uno y qué sobra (¿el utils del 24? ¿el cajón de shared)? El mapa de módulos con su lenguaje propio (52: el ubicuo por contexto).</li><li>La interfaz pública: escribe el <code>api.py</code> de tickets y de payments (las funciones públicas y su tipo). ¿Qué se descubre al escribirla (¿funciones que cruzan módulos por debajo: los imports que la frontera obliga a subir)?</li><li>El test de frontera: implementa el test del CI (§2) que prohíbe <code>from tickets.models</code> en payments/ (y todas las combinaciones prohibidas). Corre el CI: ¿cuántos violadores cazó en TU repo? Mígralos a las interfaces públicas.</li></ol>
+<h2 id="ejercicio-3-los-contratos-entre-modulos">Ejercicio 3 — Los contratos entre módulos</h2>
+<ol><li>El síncrono: el checkout (payments) llama <code>tickets.reservar()</code>: escribe el test de contrato entre módulos (la 35 aplicada al import: ¿la firma? ¿las excepciones? ¿el summary?). ¿Qué pasa si mañana la función cambia de firma — ¿quién lo caza?</li><li>El asíncrono: el evento <code>PaymentSucceeded</code> (payments→tickets vía outbox, 25/30): escribe el test del contrato del evento (¿payload mínimo? ¿quién lo consume y qué hace?). ¿Qué se pierde si lo haces síncrono (¿la transacción única? ¿el acoplamiento del receptor)?</li><li>La regla escrita: en <code>docs/adr/</code>, la regla de elección síncrono/async entre módulos (§3) con los 2 ejemplos del repo como caso de estudio. 8 líneas.</li></ol>
+<h2 id="ejercicio-4-el-umbral-y-el-strangle">Ejercicio 4 — El umbral y el strangle</h2>
+<ol><li>Los 5 umbrales (§4) aplicados a TicketFlow: ¿cuál dispara primero y con qué evento real (¿el PCI del 56? ¿el volumen ×10?)? Escribe el trigger del ADR con la condición medible.</li><li>El strangle simulado: planifica (49: fases con estimación) la extracción de payments: ¿qué fases (¿duplicar con flag? ¿canary? ¿destronar?) y cuánto cuesta CON la frontera del ejercicio 2 hecha vs SIN ella? Los dos números, la comparación.</li><li>El plan de salida: el día que payments se extrae: ¿qué cambia del repo (¿el outbox deja de ser tabla y pasa a stream externo? ¿la saga del 32 cruza la red?)? Lista los 5 cambios arquitectónicos que la extracción obliga (los que la frontera preparada ya mitigó).</li></ol>
+<h2 id="ejercicio-5-la-defensa-de-la-decision">Ejercicio 5 — La defensa de la decisión</h2>
+<ol><li>El pitch al CTO imaginario que pide microservicios &quot;porque escalamos&quot;: es la respuesta del 51: las métricas reales (¿cuántas réplicas usa hoy el monolito? ¿cuántas necesitaría por separado?) y la propuesta alternativa (¿el monolito modular + el trigger documentado?). Máx 10 líneas.</li><li>La pregunta del compañero nuevo: &quot;¿por qué no microservicios?&quot; — la respuesta en 3 frases con el enlace al ADR. El test: ¿la entiende sin contexto?</li><li>El cierre: tu regla personal de arquitectura en 3 líneas (¿el monolito primero? ¿la frontera antes que la física? ¿el trigger antes que la moda?) — pégala en tu onboarding (48).</li></ol>
+<hr class="prose__hr">
+<h2 id="entrega">Entrega</h2>
+<p>Pega la matriz con números, las interfaces públicas con el test de frontera, el ADR del umbral y el plan strangle comparado. Después: <strong>Lección 54 — Resiliencia</strong>.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/52-clean-hexagonal-ddd/"><span class="lesson-pager__dir">Anterior</span>Lección 52 — Clean/Hexagonal y DDD aplicados</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/54-resilience/"><span class="lesson-pager__dir">Siguiente</span>Lección 54 — Resiliencia</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

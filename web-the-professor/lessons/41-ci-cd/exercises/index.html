@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 41 — Ejercicios: CI/CD · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 41: CI/CD. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="41-ci-cd" data-doc="exercises">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/41-ci-cd/exercises/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/41-ci-cd/exercises/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Despliegue y operaciones</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 41</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 9 · Despliegue y operaciones</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 41 — CI/CD</h1>
+      <p class="doc__lede">Pipelines con pruebas, análisis y despliegue automático al merge.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab" href="../../../lessons/41-ci-cd/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab is-active" href="../../../lessons/41-ci-cd/exercises/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab" href="../../../lessons/41-ci-cd/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-ejercicio-1-el-pipeline-del-pr" href="#ejercicio-1-el-pipeline-del-pr">Ejercicio 1 — El pipeline del PR</a></li><li><a id="toc-ejercicio-2-el-build-con-digest" href="#ejercicio-2-el-build-con-digest">Ejercicio 2 — El build con digest</a></li><li><a id="toc-ejercicio-3-el-despliegue" href="#ejercicio-3-el-despliegue">Ejercicio 3 — El despliegue</a></li><li><a id="toc-ejercicio-4-las-migraciones-en-el-release" href="#ejercicio-4-las-migraciones-en-el-release">Ejercicio 4 — Las migraciones en el release</a></li><li><a id="toc-ejercicio-5-el-circulo" href="#ejercicio-5-el-circulo">Ejercicio 5 — El círculo</a></li><li><a id="toc-entrega" href="#entrega">Entrega</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p>El pipeline de TicketFlow. Sin <a href="../../../lessons/41-ci-cd/solutions/">solutions.md</a> hasta entregar.</p></blockquote>
+<h2 id="ejercicio-1-el-pipeline-del-pr">Ejercicio 1 — El pipeline del PR</h2>
+<ol><li>Escribe el <code>ci.yml</code> con los 6 jobs del gate (lint, unit, integration, e2e, build+scan, check-deploy) con su paralelismo: ¿cuáles corren en paralelo y cuáles en secuencia? ¿Cuál es la ruta crítica del pipeline (el job que determina la duración total)?</li><li>El cache: añade el cache de pip (el hash de requirements.lock como key) y el cache de imagen Docker por registry. Mide: primera corrida vs segunda — pega los tiempos por job.</li><li>El test flaky en el gate: inyecta un test que falla 1 de cada 5 veces (random) y observa el efecto en 5 PRs simulados. ¿Cuántos re-runs necesitaron? Documenta la política del proyecto: re-run manual + issue obligatorio (la 35).</li></ol>
+<h2 id="ejercicio-2-el-build-con-digest">Ejercicio 2 — El build con digest</h2>
+<ol><li>Configura el push con tag <code>:git-&lt;sha&gt;</code> y guarda el digest del push en el output del job. Verifica: <code>docker pull</code> del digest funciona y el <code>docker inspect</code> del digest coincide con el local.</li><li>El scan gate: trivy con <code>--exit-code 1 --severity CRITICAL</code> sobre una imagen con una CVE crítica simulada (una base vieja pinneada a propósito): ¿el pipeline rojo? ¿Y el job no bloquea para las MEDIUM del reporte?</li><li>La cadena auditable: escribe el comando que, dado un entorno de prod, devuelve el commit exacto que corre (digest → tag git-sha → commit). ¿Cuántos comandos te costó? (la respuesta ideal: 1).</li></ol>
+<h2 id="ejercicio-3-el-despliegue">Ejercicio 3 — El despliegue</h2>
+<ol><li>Implementa los 5 scripts del deploy (deploy.sh, wait_healthy.sh, switch_traffic.sh, smoke.sh, rollback.sh) para un despliegue local simulado (dos compose &quot;blue&quot; y &quot;green&quot; con nginx delante). Pega el log del switch en caliente sin 500s.</li><li>El rollback probado: haz el smoke fallar a propósito (el healthcheck verde pero el smoke del listado rojo): ¿el rollback automático disparó y el tráfico volvió a blue? Mide el tiempo total de rollback (objetivo: &lt;15 s).</li><li>La decisión de estrategia: con tus métricas del 36 (p95, errores) y tu costo de infra, escribe el párrafo de decisión: ¿blue-green o canary para TicketFlow y qué métrica del 46 dispararía el rollback automático si mañana pasas a canary?</li></ol>
+<h2 id="ejercicio-4-las-migraciones-en-el-release">Ejercicio 4 — Las migraciones en el release</h2>
+<ol><li>Escribe el job <code>release-migrate</code> que corre <code>manage.py migrate</code> desde la imagen del release contra la BD de staging, y el guard: el job falla si la migración pendiente NO es expand (el linter de migraciones del 11 en el pipeline).</li><li>Simula el release completo en staging: migrate expand → deploy green → smoke → switch → (contract pendiente). Documenta el estado intermedio: ¿la app vieja (blue) funciona con el esquema expandido? (el test del 11 que lo demuestra).</li><li>Los dos JAMÁS: (a) intenta desplegar la app nueva con el esquema sin migrar: ¿qué error y cuántos 500 hasta el rollback? (b) haz un deploy con <code>migrate &amp;&amp; runserver</code> en el contenedor: ¿qué complica el rollback? Documenta ambas experiencias como advertencias del runbook.</li></ol>
+<h2 id="ejercicio-5-el-circulo">Ejercicio 5 — El círculo</h2>
+<ol><li>Añade las anotaciones de deploy al monitoreo (el log estructurado del 45 o la API de Grafana si la tienes): deployment_started/completed con commit+digest+actor. Verifica que la gráfica del p95 muestra la línea vertical del deploy.</li><li>Las 4 métricas DORA del proyecto: calcula a mano (o con el log de GH Actions) lead time, frecuencia, tasa de fallo, MTTR de los últimos 10 deploys. ¿Cuál está sana y cuál es la vergüenza del equipo?</li><li>El documento <code>docs/ci-cd.md</code>: el diagrama del pipeline (ASCII), los gates, la estrategia de despliegue con su razón, y la política de rollback. Máximo 1 página — el documento que el próximo tú lee al despertar a las 3 a.m. con un deploy roto.</li></ol>
+<hr class="prose__hr">
+<h2 id="entrega">Entrega</h2>
+<p>Pega el ci.yml con sus tiempos, la evidencia del digest auditable, el log del switch + rollback, y las 4 métricas DORA. Después: <strong>Lección 42 — Nube</strong>.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/40-docker/"><span class="lesson-pager__dir">Anterior</span>Lección 40 — Docker</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/42-cloud/"><span class="lesson-pager__dir">Siguiente</span>Lección 42 — Nube</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

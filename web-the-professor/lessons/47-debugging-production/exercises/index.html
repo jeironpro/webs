@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 47 — Ejercicios: depurar en producción · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 47: Depurar en producción. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="47-debugging-production" data-doc="exercises">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/47-debugging-production/exercises/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/47-debugging-production/exercises/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Observabilidad y depuración</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 47</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 10 · Observabilidad y depuración</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 47 — Depurar en producción</h1>
+      <p class="doc__lede">Reproducir fallos y escribir postmortems sin señalar culpables.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab" href="../../../lessons/47-debugging-production/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab is-active" href="../../../lessons/47-debugging-production/exercises/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab" href="../../../lessons/47-debugging-production/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-ejercicio-1-el-protocolo-en-frio" href="#ejercicio-1-el-protocolo-en-frio">Ejercicio 1 — El protocolo en frío</a></li><li><a id="toc-ejercicio-2-el-incidente-del-curso" href="#ejercicio-2-el-incidente-del-curso">Ejercicio 2 — El incidente del curso</a></li><li><a id="toc-ejercicio-3-la-reproduccion" href="#ejercicio-3-la-reproduccion">Ejercicio 3 — La reproducción</a></li><li><a id="toc-ejercicio-4-el-postmortem" href="#ejercicio-4-el-postmortem">Ejercicio 4 — El postmortem</a></li><li><a id="toc-ejercicio-5-el-on-call-sostenible" href="#ejercicio-5-el-on-call-sostenible">Ejercicio 5 — El on-call sostenible</a></li><li><a id="toc-entrega" href="#entrega">Entrega</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p>El incidente simulado, de la alerta al postmortem. Sin <a href="../../../lessons/47-debugging-production/solutions/">solutions.md</a> hasta entregar.</p></blockquote>
+<h2 id="ejercicio-1-el-protocolo-en-frio">Ejercicio 1 — El protocolo en frío</h2>
+<ol><li>Escribe el protocolo de 5 pasos (§1) como checklist imprimible del on-call (el fichero <code>docs/oncall.md</code>): con los comandos de cada paso (dash, trace, log, diff, rollback/flag).</li><li>El simulacro de confirmación: genera un síntoma falso (un spike de CPU sin impacto en usuarios: un job del 31 pesado). Con tu checklist: ¿el paso 1 (¿es real?) te salva del page innecesario? Documenta el criterio que distingue síntoma real de ruido.</li><li>La acotación: para el incidente real del §2, escribe las 5 preguntas del paso 2 (¿quiénes? ¿dónde? ¿desde cuándo? ¿qué cambió? ¿cuánto impacto?) con la respuesta de cada una usando las herramientas del 45/46.</li></ol>
+<h2 id="ejercicio-2-el-incidente-del-curso">Ejercicio 2 — El incidente del curso</h2>
+<ol><li>Reproduce el incidente del §2 en staging: el prefetch con rate limit, el p95 a 2.8 s, y la cronología completa (dash con anotación de deploy → trace con el span nuevo → log con los WARNING → git diff → flag).</li><li>La mitigación quirúrgica vs el martillo: mide el tiempo de cada mitigación: (a) el flag (¿cuánto en aplicar y volver al p95 base?); (b) el rollback completo (41: ¿cuánto? ¿qué se pierde con el rollback — las otras features del deploy?); (c) scale-out (55: ¿ayuda a este incidente o disfraza?). Documenta la decisión.</li><li>El finding de la ironía: la PR era una &quot;optimización&quot;. Escribe el guard que evita el regreso: ¿qué revisión del 50 habría cazado el prefetch bajo rate limit? ¿Qué test del 36 lo habría medido?</li></ol>
+<h2 id="ejercicio-3-la-reproduccion">Ejercicio 3 — La reproducción</h2>
+<ol><li>Captura el estado del incidente: la query del prefetch, el patrón de rate limit, y el dataset anonimizado (la 23: los identificadores y el patrón, sin PII). Pega el dataset de reproducción.</li><li>El test de reproducción: con las herramientas del 34 (integración) o del 36 (carga): el test que FALLA con la firma del incidente. Pégalo rojo.</li><li>El fix con su regresión: aplica el fix correcto (¿el caché del 38 con TTL y single-flight? ¿el prefetch async? decide) y verifica: test verde + la meseta del 36 en verde. El test de regresión entra a la suite con el nombre que lo documenta.</li></ol>
+<h2 id="ejercicio-4-el-postmortem">Ejercicio 4 — El postmortem</h2>
+<ol><li>Escribe el postmortem completo del incidente (§4) con la plantilla: timeline UTC, impacto (¿cuántos usuarios, cuánto SLO del budget?), causas raíz + contribuyentes, acciones con dueño y fecha.</li><li>El test blameless: revisa tu postmortem: ¿aparece algún nombre/rol humano como causa? Reescríbelo en términos del sistema. ¿La diferencia en el tono del documento?</li><li>Las acciones que se cierran: marca las 4 acciones del §4 como issues reales (o su equivalente). La regla: una acción sin issue con dueño y fecha es un deseo. ¿Cuál de las 4 es P1 y por qué?</li></ol>
+<h2 id="ejercicio-5-el-on-call-sostenible">Ejercicio 5 — El on-call sostenible</h2>
+<ol><li>El game day completo del 46 (el Redis apagado) llevado a postmortem: escribe el documento con la cronología real del ejercicio, y las acciones que surgieron (¿la alerta del outbox que faltó? el runbook del heartbeat).</li><li>La métrica de madurez: lista los incidentes del curso (el del §2, el game day, los hallazgos del 42-46) con su MTTR estimado: ¿la tendencia? ¿Qué inversión de las de este módulo (45/46) la explica?</li><li>El documento final <code>docs/oncall.md</code>: el protocolo, las 5 alertas page con su runbook, el checklist del postmortem, y las reglas del on-call de 1 (MOC, blackout, recuperación). Máximo 2 páginas: el manual que el tú de las 3 a.m. sigue sin pensar.</li></ol>
+<hr class="prose__hr">
+<h2 id="entrega">Entrega</h2>
+<p>Pega el oncall.md, la cronología del incidente con la mitigación elegida, el test de reproducción y el postmortem blameless. Después: <strong>Lección 48 — Documentación y ADRs</strong> (módulo 11).</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/46-metrics-tracing-alerts/"><span class="lesson-pager__dir">Anterior</span>Lección 46 — Métricas, trazas y alertas</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/48-documentation-adrs/"><span class="lesson-pager__dir">Siguiente</span>Lección 48 — Documentación y ADRs</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

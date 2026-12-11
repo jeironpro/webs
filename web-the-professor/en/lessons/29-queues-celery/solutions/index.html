@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 29 — Solutions: queues and background jobs · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 29: Queues and background jobs. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="29-queues-celery" data-doc="solutions">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/29-queues-celery/solutions/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/29-queues-celery/solutions/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Async processing and messaging</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 29</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 6 · Async processing and messaging</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 29 — Queues and background jobs</h1>
+      <p class="doc__lede">Celery in TicketFlow: reservation expiry stops being a human cron.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab" href="../../../../en/lessons/29-queues-celery/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab" href="../../../../en/lessons/29-queues-celery/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab is-active" href="../../../../en/lessons/29-queues-celery/solutions/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-exercise-1-the-local-worker" href="#exercise-1-the-local-worker">Exercise 1 — The local worker</a></li><li><a id="toc-exercise-2-the-expiration" href="#exercise-2-the-expiration">Exercise 2 — The expiration</a></li><li><a id="toc-exercise-3-on-commit" href="#exercise-3-on-commit">Exercise 3 — on_commit</a></li><li><a id="toc-exercise-4-idempotency" href="#exercise-4-idempotency">Exercise 4 — Idempotency</a></li><li><a id="toc-exercise-5-classification" href="#exercise-5-classification">Exercise 5 — Classification</a></li><li><a id="toc-professor-s-summary" href="#professor-s-summary">Professor&amp;#x27;s summary</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<h2 id="exercise-1-the-local-worker">Exercise 1 — The local worker</h2>
+<ol><li>With <code>acks_late=True</code>, the log evidence:</li></ol>
+<figure class="prose__code"><pre><code>[Worker-1] Task reservations.tasks.lenta[job-42] received
+(kill -9 of the worker at 5 s)
+[Worker-2] Task reservations.tasks.lenta[job-42] received     &lt;- back in the queue
+[Worker-2] Task reservations.tasks.lenta[job-42] succeeded</code></pre></figure>
+<p>Without <code>acks_late</code>, the message is consumed on receipt and the worker&#x27;s death loses it silently — hence the pair with <code>reject_on_worker_lost</code>. Note: the task must be idempotent (the second run repeats the effect of the first, incomplete one).</p>
+<h2 id="exercise-2-the-expiration">Exercise 2 — The expiration</h2>
+<ol><li>The triple-layer protection against overlap: single beat (one container with <code>celery beat</code>), <code>skip_locked</code> in the query (the second worker doesn&#x27;t see the rows the first has locked) and optional per-minute dedup with Redis (<code>lock:expirar:{minute}</code>, <code>cache.add</code>, 60 s TTL — 12). Expected log evidence:</li></ol>
+<figure class="prose__code"><pre><code>[beat] Scheduler: sending reservations.tasks.expirar_reservas
+[worker] expirar_reservas[]: 1 reservas expiradas (refs: RF-8A21)
+[worker] expirar_reservas[]: 0 reservas expiradas
+[worker] expirar_reservas[]: 0 reservas expiradas</code></pre></figure>
+<ol><li>Eager mode: the test runs the task IN the test process (no Redis, no worker) — ideal for CI:</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-dec">@override_settings</span>(CELERY_TASK_ALWAYS_EAGER=<span class="tok-kw">True</span>, CELERY_TASK_EAGER_PROPAGATES=<span class="tok-kw">True</span>)
+<span class="tok-kw">def</span> test_expira_solo_la_vencida(<span class="tok-kw">self</span>):
+    clock = FakeClock(datetime(<span class="tok-num">2027</span>, <span class="tok-num">3</span>, <span class="tok-num">2</span>, <span class="tok-num">10</span>, <span class="tok-num">0</span>, tzinfo=dt.UTC))
+    refs = expirar_reservas()          <span class="tok-com"># calls SystemClock: for eager, monkeypatch or inject</span>
+    <span class="tok-kw">self</span>.assertEqual(refs, [<span class="tok-str">&quot;RF-8A21&quot;</span>])</code></pre></figure>
+<p>Watch out for <code>EAGER_PROPAGATES=True</code>: without it, the task&#x27;s exceptions get swallowed and the test passes falsely — the eager error must break the test, just as it would break the worker.</p>
+<h2 id="exercise-3-on-commit">Exercise 3 — on_commit</h2>
+<ol><li>The red test:</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-dec">@override_settings</span>(CELERY_TASK_ALWAYS_EAGER=<span class="tok-kw">True</span>)
+<span class="tok-kw">def</span> test_email_fantasma(<span class="tok-kw">self</span>):
+    <span class="tok-kw">with</span> <span class="tok-kw">self</span>.assertRaises(DomainError):
+        <span class="tok-kw">with</span> transaction.atomic():
+            reservar(<span class="tok-kw">self</span>.user, <span class="tok-kw">self</span>.event, [<span class="tok-str">&quot;A1&quot;</span>, <span class="tok-str">&quot;A1&quot;</span>], clock=<span class="tok-kw">self</span>.clock)  <span class="tok-com"># duplicate: rollback</span>
+            transaction.on_commit(<span class="tok-kw">lambda</span>: <span class="tok-kw">None</span>)  <span class="tok-com"># (before: a direct .delay() here)</span>
+    <span class="tok-kw">self</span>.assertEqual(len(<span class="tok-kw">self</span>.mailbox), <span class="tok-num">1</span>)   <span class="tok-com"># RED: the email went out for a nonexistent reservation</span></code></pre></figure>
+<ol><li>With on_commit, the rollback doesn&#x27;t fire the callback (it gets registered but the transaction aborted) and the mailbox stays at 0; in the happy-commit test, <code>transaction.on_commit</code> executes on leaving the block and the mailbox shows 1. In non-atomic tests (<code>TestCase</code> wraps each test in a transaction) on_commit does NOT fire: use <code>self.captureOnCommitCallbacks(execute=True)</code> (Django ≥ 3.2) or <code>TransactionTestCase</code> — the detail that costs you an afternoon.</li></ol>
+<ol><li>The empty final grep is the project&#x27;s rule: <code>.delay()</code> only inside <code>on_commit</code> (or outside any transaction, rare and documented).</li></ol>
+<h2 id="exercise-4-idempotency">Exercise 4 — Idempotency</h2>
+<ol><li>Dedup:</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-dec">@shared_task</span>
+<span class="tok-kw">def</span> enviar_email_confirmacion(ref: str):
+    <span class="tok-kw">if</span> <span class="tok-kw">not</span> cache.add(f<span class="tok-str">&quot;email:{ref}:confirmed&quot;</span>, <span class="tok-str">&quot;1&quot;</span>, <span class="tok-num">60</span> * <span class="tok-num">60</span> * <span class="tok-num">24</span> * <span class="tok-num">7</span>):
+        <span class="tok-kw">return</span> f<span class="tok-str">&quot;dedup: {ref}&quot;</span>
+    send_mail(...)          <span class="tok-com"># the test&#x27;s SMTP fake points at a list</span></code></pre></figure>
+<p>Three launches → one email; the &quot;dedup&quot; return is the traceability in the worker&#x27;s log. The 7-day TTL covers reasonable retries; after that, a resend would be a support case, not a worker bug.</p>
+<ol><li>The intent.id as Idempotency-Key makes the gateway do the DIRTY work: the repeat returns the original charge (200, same body) without charging twice — your task may be invoked N times, the money moves once. The local-dedup + remote-idempotency-key combination is the standard posture: the local one is an optimization, the remote one is the guarantee.</li></ol>
+<h2 id="exercise-5-classification">Exercise 5 — Classification</h2>
+<div class="prose__table-wrap"><table><thead><tr><th scope="col">Task</th><th scope="col">Critical</th><th scope="col">Tolerated latency</th><th scope="col">Idempotency</th><th scope="col">Retries</th></tr></thead><tbody><tr><td>Confirmation email</td><td>medium (the user waits for it, but there is resending)</td><td>1 min</td><td>Redis dedup by ref</td><td>5 + backoff</td></tr><tr><td>24h reminder email</td><td>low</td><td>1 h</td><td>dedup by ref+kind+date</td><td>3</td></tr><tr><td>Outgoing webhooks (17)</td><td>high (third-party contract)</td><td>5 min</td><td>dedup by event_id</td><td>backoff 1m→6h + DLQ</td></tr><tr><td>Expiration</td><td>high (frees inventory)</td><td>1 min</td><td>skip_locked + per-minute lock</td><td>infinite + alert</td></tr><tr><td>Monthly settlement</td><td>high (money)</td><td>24 h</td><td>idempotent batch (31)</td><td>infinite + alert</td></tr><tr><td>Availability</td><td>NEVER queued</td><td>0 (the user waits)</td><td>—</td><td>—</td></tr></tbody></table></div>
+<p>Infinite retry with alert:</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-dec">@shared_task</span>(bind=<span class="tok-kw">True</span>, max_retries=<span class="tok-kw">None</span>, retry_backoff=<span class="tok-kw">True</span>, retry_jitter=<span class="tok-kw">True</span>)
+<span class="tok-kw">def</span> expirar_reservas(<span class="tok-kw">self</span>):
+    <span class="tok-kw">if</span> <span class="tok-kw">self</span>.request.retries &gt;= <span class="tok-num">10</span>:
+        metrics.incr(<span class="tok-str">&quot;task_retry_total&quot;</span>, tags={<span class="tok-str">&quot;task&quot;</span>: <span class="tok-str">&quot;expirar_reservas&quot;</span>})   <span class="tok-com"># 46 alerts if &gt; 0</span>
+    ...</code></pre></figure>
+<p>The criterion: disposable = losing it is annoying; critical = losing it breaks a contract or money — and critical ones are watched by absence (heartbeat: &quot;didn&#x27;t run in 5 min&quot;) as much as by failure.</p>
+<hr class="prose__hr">
+<h2 id="professor-s-summary">Professor&#x27;s summary</h2>
+<ul><li>The queue separates the awaited from the consequential; the admission criterion (latency-tolerant, repeatable, not-in-the-response) decides.</li><li>acks_late + reject_on_worker_lost = real at-least-once, and that is why every task is born idempotent (local dedup + remote Idempotency-Key).</li><li>on_commit always; eager with EAGER_PROPAGATES in tests; backoff with jitter so we don&#x27;t knock ourselves over on the way back up.</li></ul>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/28-refactoring-with-tests/"><span class="lesson-pager__dir">Previous</span>Lesson 28 — Refactoring without breaking anything</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/30-message-brokers/"><span class="lesson-pager__dir">Next</span>Lesson 30 — Message brokers</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

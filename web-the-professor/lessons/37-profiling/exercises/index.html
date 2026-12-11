@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 37 — Ejercicios: perfilado · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 37: Perfilado. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="37-profiling" data-doc="exercises">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/37-profiling/exercises/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/37-profiling/exercises/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Rendimiento y caché</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 37</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 8 · Rendimiento y caché</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 37 — Perfilado</h1>
+      <p class="doc__lede">Medir antes de optimizar: dónde se va realmente el tiempo.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab" href="../../../lessons/37-profiling/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab is-active" href="../../../lessons/37-profiling/exercises/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab" href="../../../lessons/37-profiling/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-ejercicio-1-la-linea-base" href="#ejercicio-1-la-linea-base">Ejercicio 1 — La línea base</a></li><li><a id="toc-ejercicio-2-el-n-1-con-disfraz" href="#ejercicio-2-el-n-1-con-disfraz">Ejercicio 2 — El N+1 con disfraz</a></li><li><a id="toc-ejercicio-3-el-micro-perfil-honesto" href="#ejercicio-3-el-micro-perfil-honesto">Ejercicio 3 — El micro-perfil honesto</a></li><li><a id="toc-ejercicio-4-py-spy-en-el-worker" href="#ejercicio-4-py-spy-en-el-worker">Ejercicio 4 — py-spy en el worker</a></li><li><a id="toc-ejercicio-5-el-informe-de-perfilado" href="#ejercicio-5-el-informe-de-perfilado">Ejercicio 5 — El informe de perfilado</a></li><li><a id="toc-entrega" href="#entrega">Entrega</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p>Medir antes de optimizar, sobre TicketFlow. Sin <a href="../../../lessons/37-profiling/solutions/">solutions.md</a> hasta entregar.</p></blockquote>
+<h2 id="ejercicio-1-la-linea-base">Ejercicio 1 — La línea base</h2>
+<ol><li>Escribe el test de perfil local: 500 reservas de un mismo evento con <code>cProfile</code> y top 12 por cumulative. Pega el output completo.</li><li>La hipótesis: lee el output y escribe UNA hipótesis del tipo &quot;el X% del tiempo está en Y por Z&quot;. ¿Es la función que sospechabas o otra?</li><li>La mejora mínima que tu hipótesis sugiere (sin tocar BD) y la re-medición con el MISMO test: pega el antes/después del tiempo total y del top 3.</li></ol>
+<h2 id="ejercicio-2-el-n-1-con-disfraz">Ejercicio 2 — El N+1 con disfraz</h2>
+<ol><li>Implementa la vista de &quot;mis reservas&quot; con el N+1 DELIBERADO: serializer con <code>SerializerMethodField</code> que consulta la tarifa por fila. Mide con django-debug-toolbar (o silk): ¿cuántas queries para 40 reservas?</li><li>Arréglalo con <code>select_related</code>/<code>prefetch_related</code> y re-mide. ¿Cuántas queries y cuánto tiempo?</li><li>El segundo disfraz: el mismo serializer accediendo a <code>reserva.seats.all()</code> dentro del loop (lazy evaluation del related manager). ¿Por qué <code>prefetch_related</code> lo cura y qué pasa si SOLO haces <code>.iterator()</code>? (pista: el N+1 es por fila, no por lote).</li></ol>
+<h2 id="ejercicio-3-el-micro-perfil-honesto">Ejercicio 3 — El micro-perfil honesto</h2>
+<ol><li>Con <code>timeit</code>: compara <code>str(uuid)</code> vs <code>f&quot;{uuid}&quot;</code> vs <code>uuid.hex</code> sobre 100k iteraciones. ¿Importa? Anota el número real (esperado: no importa; la lección es Aprender a decir no).</li><li><code>line_profiler</code> sobre <code>calcular_total()</code> (la 08): ¿qué línea concentra el tiempo? ¿Es el Decimal o el query a la tarifa? (si es la query: es el N+1 de nuevo, no un problema de CPU).</li><li>El hallazgo del snapshot: aplica la denormalización del §5 (precalcula <code>total_amount</code> al confirmar) y verifica con el test de la 08 que el snapshot de precio se mantiene (el precio de la tarifa puede cambiar después; el total de la reserva NO).</li></ol>
+<h2 id="ejercicio-4-py-spy-en-el-worker">Ejercicio 4 — py-spy en el worker</h2>
+<ol><li>Lanza el stack local (gunicorn con 4 workers + la suite k6 del 36 en modo humo) y haz <code>py-spy dump</code> sobre un worker DURANTE la meseta: ¿en qué está? Pega el dump de los 3 workers.</li><li>El flamegraph: <code>py-spy record</code> de 60 s durante la meseta y pega el SVG (o el top de pila si lo exportas a texto). ¿Qué función domina? ¿Coincide con el cuello de BD del 36 o descubrió algo nuevo?</li><li>El caso colgado: simula un worker colgado (una tarea Celery que duerme 120 s) y usa <code>py-spy dump</code> para diagnosticar SIN reiniciar: ¿qué le dirías al on-call con solo el dump?</li></ol>
+<h2 id="ejercicio-5-el-informe-de-perfilado">Ejercicio 5 — El informe de perfilado</h2>
+<ol><li>Escribe el informe <code>docs/perf/2027-09-checkout.md</code> con: línea base (k6), hallazgos por herramienta (cProfile/silk/py-spy), mejoras aplicadas y re-medición, y las NO-mejoras decididas (¿qué viste lento y NO vale la pena arreglar?).</li><li>La regla del proyecto: cada mejora de rendimiento en un PR lleva SU before/after medido. Escribe la plantilla del PR (5 líneas) y pégala en CONTRIBUTING.md.</li></ol>
+<hr class="prose__hr">
+<h2 id="entrega">Entrega</h2>
+<p>Pega el output de cProfile, el antes/después del N+1, el dump de py-spy y el informe. Después: <strong>Lección 38 — Estrategias de caché</strong>.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/36-load-testing/"><span class="lesson-pager__dir">Anterior</span>Lección 36 — Pruebas de carga (k6)</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/38-caching-strategies/"><span class="lesson-pager__dir">Siguiente</span>Lección 38 — Estrategias de caché</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

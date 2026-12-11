@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 36 — Pruebas de carga (k6) · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 36: Pruebas de carga (k6). Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="36-load-testing" data-doc="lesson">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/36-load-testing/lesson/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/36-load-testing/lesson/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Pruebas</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 36</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 7 · Pruebas</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 36 — Pruebas de carga (k6)</h1>
+      <p class="doc__lede">Encontrar el cuello de botella antes que la cola del concierto.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab is-active" href="../../../lessons/36-load-testing/lesson/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab" href="../../../lessons/36-load-testing/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab" href="../../../lessons/36-load-testing/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-objetivos" href="#objetivos">Objetivos</a></li><li><a id="toc-1-que-pregunta-y-que-no-una-prueba-de-carga" href="#1-que-pregunta-y-que-no-una-prueba-de-carga">1. Qué pregunta (y qué no) una prueba de carga</a></li><li><a id="toc-2-el-entorno-de-prueba-honesto-y-aislado" href="#2-el-entorno-de-prueba-honesto-y-aislado">2. El entorno de prueba: honesto y aislado</a></li><li><a id="toc-3-encontrar-el-cuello-capa-por-capa" href="#3-encontrar-el-cuello-capa-por-capa">3. Encontrar el cuello: capa por capa</a></li><li><a id="toc-4-el-pico-y-la-descarga-lo-que-la-curva-revela" href="#4-el-pico-y-la-descarga-lo-que-la-curva-revela">4. El pico y la descarga: lo que la curva revela</a></li><li><a id="toc-5-del-numero-al-plan" href="#5-del-numero-al-plan">5. Del número al plan</a></li><li><a id="toc-autoevaluacion" href="#autoevaluacion">Autoevaluación</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p><strong>Stack:</strong> k6 + Django/DRF · <strong>Proyecto:</strong> TicketFlow <strong>Estado:</strong> Publicada — cierre del módulo de pruebas <strong>Prerrequisito:</strong> <a href="../../../lessons/35-e2e-contract-testing/lesson/">Lección 35 — Pruebas E2E y de contrato</a></p></blockquote>
+<hr class="prose__hr">
+<h2 id="objetivos">Objetivos</h2>
+<ol><li>Escribir un escenario k6 del pre-venta de TicketFlow: rampa de usuarios, thresholds de p95/p99 y comprobaciones de corrección bajo presión.</li><li>Encontrar el cuello de botella con la disciplina del perfilado (37 lo profundiza): medir capa por capa, no adivinar.</li><li>Decidir la capacidad honesta: qué N de concurrentes soporta el sistema y con qué hardware — el número que el negocio necesita.</li></ol>
+<hr class="prose__hr">
+<h2 id="1-que-pregunta-y-que-no-una-prueba-de-carga">1. Qué pregunta (y qué no) una prueba de carga</h2>
+<p>La pregunta correcta: <strong>¿cuántos usuarios concurrentes soporta el checkout sin romper los SLOs (46)?</strong> — no &quot;¿cuánto aguanta?&quot; (sin objetivo, sin criterio). Los criterios se definen ANTES: p95 de <code>POST /reservations</code> &lt; 400 ms, p99 &lt; 900 ms, tasa de error &lt; 0.5%, cero dobles-vendedores (la corrección no se negocia bajo presión). Y el escenario REALISTA no es &quot;GET /events 1000 veces&quot; (el listado cacheado aguanta milagros, 12): es la mezcla del negocio — 70% browse (listados), 20% detalle, 9% reservas, 1% pagos — con el pico de las 10:00 del viernes de pre-venta.</p>
+<figure class="prose__code"><span class="prose__code-lang">javascript</span><pre><code>// load/checkout.js — el escenario de pre-venta
+import http from &quot;k6/http&quot;;
+import { check, sleep } from &quot;k6&quot;;
+import { Trend } from &quot;k6/metrics&quot;;
+
+const reservaDur = new Trend(&quot;reserva_duration&quot;);
+
+export const options = {
+  stages: [
+    { duration: &quot;2m&quot;, target: 200 },   // rampa: el tráfico crece, no salta
+    { duration: &quot;5m&quot;, target: 200 },   // meseta: el estado estacionario que mides
+    { duration: &quot;1m&quot;, target: 400 },   // pico de stress: ¿dónde rompe?
+    { duration: &quot;1m&quot;, target: 0 },     // descarga: ¿se recupera?
+  ],
+  thresholds: {
+    &quot;http_req_duration{scenario:default}&quot;: [&quot;p(95)&lt;400&quot;],
+    &quot;reserva_duration&quot;: [&quot;p(99)&lt;900&quot;],
+    &quot;http_req_failed&quot;: [&quot;rate&lt;0.005&quot;],
+    &quot;checks&quot;: [&quot;rate&gt;0.999&quot;],
+  },
+};
+
+export default function () {
+  const evento = http.get(`${BASE}/api/v1/events/01H...`).json();
+  check(evento, { &quot;detalle ok&quot;: (r) =&gt; r.status === 200 });
+  sleep(Math.random() * 2 + 0.5);                      // think time: humanos, no máquinas
+  const res = http.post(`${BASE}/api/v1/reservations`,
+    JSON.stringify({ event: evento.id, seats: [&quot;A1&quot;] }),
+    { headers: { &quot;Content-Type&quot;: &quot;application/json&quot;, Authorization: `Bearer ${TOKEN}` } });
+  reservaDur.add(res.timings.duration);
+  check(res, { &quot;reserva 201 o 409&quot;: (r) =&gt; [201, 409].includes(r.status) });   // 409 es ÉXITO del sistema
+}</code></pre></figure>
+<p>Dos detalles que separan un buen script de un script ingenuo: el <strong>think time</strong> (los humanos piensan entre acciones; sin sleep, mides tu servidor contra una horda de robots sin piedad) y el check que acepta 409 como éxito (bajo contención, el conflicto es el sistema funcionando: la trampa es contarlo como error y &quot;arreglar&quot; lo que no está roto).</p>
+<h2 id="2-el-entorno-de-prueba-honesto-y-aislado">2. El entorno de prueba: honesto y aislado</h2>
+<p>La carga se prueba contra un entorno con la MISMA topología de prod (app + PG + Redis + worker, 40) pero aislado (staging pequeño o una réplica en tu máquina para los primeros números). Dos mentiras clásicas: probar contra <code>manage.py runserver</code> (un solo proceso síncrono: mides el servidor de desarrollo, no a gunicorn) y probar SIN datos (1M de asientos hace que el índice (09) y el planificador se comporten distinto que con 100 filas). El setup honesto: gunicorn con los workers de prod (la fórmula 2×CPU+1 como punto de partida), seed de datos realista (50k eventos, 2M de asientos, 100k usuarios), y el <code>EXPLAIN</code> de las queries del pico ya validado (09).</p>
+<p>El aislamiento: nunca contra prod (la 22/47: un test de carga mal lanzado ES un incidente DoS), y los tokens de k6 son usuarios de test (el rate limiter de la 23 te va a throttlear si reutilizas credenciales reales — y ese es otro finding).</p>
+<h2 id="3-encontrar-el-cuello-capa-por-capa">3. Encontrar el cuello: capa por capa</h2>
+<p>El número malo llega (&quot;p95 2 s&quot;), y el adivino dice &quot;más servidores&quot; (la 55). La disciplina: medir cada capa en la MISMA corrida: (1) el p95 por endpoint (k6 lo separa con tags); (2) el lado del servidor: gunicorn logs de latencia, <code>pg_stat_statements</code> para las queries top, el pool de conexiones (39: ¿el p95 coincide con &quot;esperando conexión&quot;?), el uso de CPU por contenedor (¿un core al 100% es Python o Postgres?). El resultado típico de TicketFlow:</p>
+<figure class="prose__code"><pre><code>p95 global 2.1s  →  desglose:
+  browse (GET /events)        180 ms   ✓ (cacheado, 12)
+  detalle (GET /events/:id)   210 ms   ✓
+  reserva (POST /reservations) 2.1 s   ✗ el cuello
+       └─ pg_stat_statements: UPDATE seats SET status WHERE id IN (...) 1.8 s
+          └─ el UPDATE masivo del checkout contiende por el mismo evento</code></pre></figure>
+<p>El cuello casi nunca es &quot;el framework es lento&quot;: es una query (09), un lock (10), el pool (39) o la pasarela remota (32: el p95 del checkout incluye 1.2 s de la pasarela sandbox — la carga local no puede arreglar la latencia ajena; se separa la latencia propia de la remota en la medición).</p>
+<h2 id="4-el-pico-y-la-descarga-lo-que-la-curva-revela">4. El pico y la descarga: lo que la curva revela</h2>
+<p>Las fases de la curva cuentan la historia: en la rampa (2m→200), el p95 sube suave y se estabiliza (capacidad suficiente); en la meseta, el número honesto (el SLO se cumple o no); en el pico de stress (400), la pregunta es ¿degradación elegante o colapso? — los errores 429/409 crecen (bien: el sistema rechaza con gracia) o los timeouts en cadena y el OOM (mal: el sistema se cae entero). Y la descarga (target 0): ¿la latencia vuelve a la línea base en 30 s? Si no: hay acumulación (cola de tareas sin drenar (29), conexiones zombis, caché entera invalidada (38) — el &quot;después del pico quedó cojo&quot; es un finding tan valioso como el pico).</p>
+<figure class="prose__code"><span class="prose__code-lang">bash</span><pre><code>k6 run load/checkout.js <span class="tok-var">--out</span> json=results.json   <span class="tok-com"># o influxdb/grafana (46)</span>
+k6 run load/checkout.js <span class="tok-var">--vus</span> <span class="tok-num">100</span> <span class="tok-var">--duration</span> 5m   <span class="tok-com"># el humo rápido pre-meseta</span></code></pre></figure>
+<p>La corrida fija (meseta 200 por 5 m) es la que produce el número de capacidad; las rampas exploratorias son diagnóstico. Cada corrida se registra con su commit (44: el IaC del entorno de carga) y su resultado en el repo (<code>load/results/2027-03-01.md</code>) — la capacidad es un dato con fecha, no una leyenda.</p>
+<h2 id="5-del-numero-al-plan">5. Del número al plan</h2>
+<p>El output del ejercicio: &quot;TicketFlow soporta 200 concurrentes de mezcla realista (≈ 12k reservas/min) con p95 380 ms en 2 vCPU/4GB; a 400 degrada con 409s elegante (sin corrupción); recupera línea base en 40 s&quot;. Ese número alimenta: el autoscaling (43/55), la cola de preventa (el &quot;entrar por turnos&quot; de los festivales reales: limitar la admisión al checkout ANTES de que el lock contienda, 23), y el plan de capacidad del negocio. Y la lista de mejoras priorizada por impacto medido: (1) el UPDATE de asientos por lotes con <code>CASE</code> único en vez de N updates (09), (2) partición de reservas por evento (55), (3) read replicas para el browse (55). Cada mejora se re-mide con la MISMA corrida k6: antes/después con números, no con opinión.</p>
+<hr class="prose__hr">
+<h2 id="autoevaluacion">Autoevaluación</h2>
+<ol><li>¿Qué SLOs defines ANTES de lanzar k6 para <code>POST /reservations</code> y por qué el 409 cuenta como éxito del sistema?</li><li>¿Por qué el think time y el seed de datos realista son obligatorios y qué mide cada mentira (runserver, sin datos)?</li><li>El cuello del ejemplo es el UPDATE de asientos: ¿cómo lo localizaste con las herramientas del servidor y qué NO es el cuello?</li><li>¿Qué revela cada fase de la curva (rampa/meseta/pico/descarga) y qué finding escondido tiene la fase de descarga?</li><li>¿Cómo se convierte &quot;200 concurrentes&quot; en decisiones de producto e infraestructura?</li></ol>
+<p>Continúa con los <a href="../../../lessons/36-load-testing/exercises/">ejercicios</a>. Las <a href="../../../lessons/36-load-testing/solutions/">solutions.md</a> solo tras intentarlo.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/35-e2e-contract-testing/"><span class="lesson-pager__dir">Anterior</span>Lección 35 — Pruebas E2E y de contrato</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/37-profiling/"><span class="lesson-pager__dir">Siguiente</span>Lección 37 — Perfilado</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

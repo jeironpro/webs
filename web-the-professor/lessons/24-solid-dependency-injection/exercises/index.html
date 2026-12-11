@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 24 — Ejercicios: SOLID y capas · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 24: SOLID e inyección de dependencias. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="24-solid-dependency-injection" data-doc="exercises">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/24-solid-dependency-injection/exercises/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/24-solid-dependency-injection/exercises/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Arquitectura y código mantenible</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 24</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 5 · Arquitectura y código mantenible</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 24 — SOLID e inyección de dependencias</h1>
+      <p class="doc__lede">Separación por capas y dependencias que apuntan en la dirección correcta.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab" href="../../../lessons/24-solid-dependency-injection/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab is-active" href="../../../lessons/24-solid-dependency-injection/exercises/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab" href="../../../lessons/24-solid-dependency-injection/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-ejercicio-1-la-vista-gorda-operada" href="#ejercicio-1-la-vista-gorda-operada">Ejercicio 1 — La vista gorda, operada</a></li><li><a id="toc-ejercicio-2-clock-inyectado" href="#ejercicio-2-clock-inyectado">Ejercicio 2 — Clock inyectado</a></li><li><a id="toc-ejercicio-3-l-de-liskov-con-pasarelas" href="#ejercicio-3-l-de-liskov-con-pasarelas">Ejercicio 3 — L de Liskov con pasarelas</a></li><li><a id="toc-ejercicio-4-o-con-registro-de-metodos" href="#ejercicio-4-o-con-registro-de-metodos">Ejercicio 4 — O con registro de métodos</a></li><li><a id="toc-ejercicio-5-i-en-el-acceso-a-datos" href="#ejercicio-5-i-en-el-acceso-a-datos">Ejercicio 5 — I en el acceso a datos</a></li><li><a id="toc-entrega" href="#entrega">Entrega</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p>Refactors sobre tu TicketFlow. Cada uno con tests que lo respaldan (la 28 formaliza el método). No mires <a href="../../../lessons/24-solid-dependency-injection/solutions/">solutions.md</a> hasta entregar.</p></blockquote>
+<h2 id="ejercicio-1-la-vista-gorda-operada">Ejercicio 1 — La vista gorda, operada</h2>
+<ol><li>Toma tu vista de reserva (o la más larga que tengas) y lista cada línea con su capa: HTTP (parse/status), dominio (reglas/transacciones), persistencia (ORM directo).</li><li>Extrae <code>services/reservations.py::reservar()</code> con la firma <code>reservar(user, event_uuid, seat_refs, *, clock, gateway) -&gt; Reservation</code>. La vista queda: serializer + llamada + respuesta. Mide: ¿cuántas líneas tiene la vista ahora?</li><li>Verifica la prueba del algodón: llámala desde <code>manage.py shell</code> sin request. ¿Funcionó?</li></ol>
+<h2 id="ejercicio-2-clock-inyectado">Ejercicio 2 — Clock inyectado</h2>
+<ol><li>Crea el <code>Clock</code> Protocol + <code>SystemClock</code> + <code>FakeClock(fixed=...)</code> y úsalo en <code>reservar()</code> (el default de producción intacto).</li><li>Escribe el test &quot;una reserva con FakeClock a las 23:59 expira a las 00:09&quot; sin sleeps ni freezegun: solo el fake.</li><li>Bonus: el job de expiración (cuando llegue la 29) consumirá el mismo Clock — anota cómo le ayuda.</li></ol>
+<h2 id="ejercicio-3-l-de-liskov-con-pasarelas">Ejercicio 3 — L de Liskov con pasarelas</h2>
+<ol><li>Define el Protocol <code>PaymentGateway.charge(amount, intent) -&gt; ChargeResult</code>. Implementa <code>FakeGateway</code> (aprueba si el importe &lt; 1000) y <code>SimulatedGateway</code> (para producción-staging).</li><li>Rompe a propósito: una implementación que devuelve <code>None</code> en error en vez de lanzar. Escribe el test que la caza (¿qué assertion falló?).</li><li>Documenta el contrato exacto: qué devuelve, qué lanza, qué garantiza de idempotencia (14). ¿Tu docstring basta o hace falta type strict?</li></ol>
+<h2 id="ejercicio-4-o-con-registro-de-metodos">Ejercicio 4 — O con registro de métodos</h2>
+<ol><li>Implementa <code>PAYMENT_METHODS: dict[str, type[PaymentMethod]]</code> con registro <code>@register(&quot;gift_card&quot;)</code>. Añade &quot;cash_on_delivery&quot; (simulado) SIN tocar el servicio de pagos: solo un nuevo módulo + registro.</li><li>¿Qué pasa en tu código viejo si mañana añaden &quot;crypto&quot;? ¿Cuántas líneas cambian? (respuesta esperada: 1 archivo nuevo).</li></ol>
+<h2 id="ejercicio-5-i-en-el-acceso-a-datos">Ejercicio 5 — I en el acceso a datos</h2>
+<ol><li>Separa <code>AvailabilityReader</code> (lo que usa el endpoint público) de <code>ReservationWriter</code> (lo que usa el checkout). ¿Qué métodos sobraban en la interfaz única que imaginaste primero?</li><li>El <code>utils.py</code> (si lo tienes): reorganicéalo por dominio (<code>utils/time.py</code>, <code>utils/money.py</code>...) o confiesa que aún no lo tienes y escribe cómo lo evitarías.</li></ol>
+<hr class="prose__hr">
+<h2 id="entrega">Entrega</h2>
+<p>Pega el before/after de la vista, los tests con FakeClock y el registro de métodos. Después: <strong>Lección 25 — Patrones de servicio</strong>.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/23-secrets-gdpr/"><span class="lesson-pager__dir">Anterior</span>Lección 23 — Secretos, rate limiting y RGPD</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/25-service-patterns/"><span class="lesson-pager__dir">Siguiente</span>Lección 25 — Patrones de servicio</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

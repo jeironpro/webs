@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 00b — Exercises: TicketFlow initial modeling · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 00b: TicketFlow initial modeling. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="00b-ticketflow-initial-modeling" data-doc="exercises">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/00b-ticketflow-initial-modeling/exercises/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/00b-ticketflow-initial-modeling/exercises/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Getting set up</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 00b</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 0 · Getting set up</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 00b — TicketFlow initial modeling</h1>
+      <p class="doc__lede">From the business to the invariants and from there to the schema: constraints that make selling a seat twice impossible.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab" href="../../../../en/lessons/00b-ticketflow-initial-modeling/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab is-active" href="../../../../en/lessons/00b-ticketflow-initial-modeling/exercises/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab" href="../../../../en/lessons/00b-ticketflow-initial-modeling/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-exercise-1-implement-the-v1-model" href="#exercise-1-implement-the-v1-model">Exercise 1 — Implement the v1 model</a></li><li><a id="toc-exercise-2-prove-invariant-i1-in-the-shell" href="#exercise-2-prove-invariant-i1-in-the-shell">Exercise 2 — Prove invariant I1 in the shell</a></li><li><a id="toc-exercise-3-availability-query" href="#exercise-3-availability-query">Exercise 3 — Availability query</a></li><li><a id="toc-exercise-4-state-machine-in-the-model" href="#exercise-4-state-machine-in-the-model">Exercise 4 — State machine in the model</a></li><li><a id="toc-exercise-5-design-what-v1-left-out-discussion" href="#exercise-5-design-what-v1-left-out-discussion">Exercise 5 — Design what v1 left out (discussion)</a></li><li><a id="toc-exercise-6-senior-reflection-5-minutes" href="#exercise-6-senior-reflection-5-minutes">Exercise 6 — Senior reflection (5 minutes)</a></li><li><a id="toc-submission" href="#submission">Submission</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p>The only way to learn modeling is <strong>by modeling</strong>. Implement the v1 model and then tackle the challenges. Don&#x27;t look at <a href="../../../../en/lessons/00b-ticketflow-initial-modeling/solutions/">solutions.md</a> until you&#x27;ve submitted.</p></blockquote>
+<p><strong>Setup:</strong></p>
+<figure class="prose__code"><span class="prose__code-lang">bash</span><pre><code><span class="tok-kw">cd</span> ~/dev/ticketflow &amp;&amp; <span class="tok-kw">source</span> .venv/bin/activate</code></pre></figure>
+<hr class="prose__hr">
+<h2 id="exercise-1-implement-the-v1-model">Exercise 1 — Implement the v1 model</h2>
+<p>Create in <code>events/models.py</code> the classes from the lesson: <code>TimeStampedModel</code>, <code>User</code>, <code>Event</code>, <code>Seat</code>, <code>Reservation</code>, <code>ReservationItem</code> and <code>Payment</code> (with their <code>TextChoices</code>).</p>
+<p>Register the app in <code>settings.py</code> (<code>INSTALLED_APPS</code>), and declare in <code>settings.py</code>:</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code>AUTH_USER_MODEL = <span class="tok-str">&quot;events.User&quot;</span></code></pre></figure>
+<blockquote class="prose__note"><p>Do this <strong>before</strong> the first migration. Changing <code>AUTH_USER_MODEL</code> mid-project is one of Django&#x27;s most painful migrations; that&#x27;s why we decide it now (Lesson 11 pulled forward: schema decisions are made before data exists).</p></blockquote>
+<p>Then run:</p>
+<figure class="prose__code"><span class="prose__code-lang">bash</span><pre><code><span class="tok-kw">python</span> manage.py makemigrations
+<span class="tok-kw">python</span> manage.py migrate</code></pre></figure>
+<p><strong>Deliverable:</strong> the list of models <code>python manage.py makemigrations --dry-run -v2</code> prints (or simply confirm it migrated without errors and paste the summary).</p>
+<h2 id="exercise-2-prove-invariant-i1-in-the-shell">Exercise 2 — Prove invariant I1 in the shell</h2>
+<p>Open <code>python manage.py shell</code> and <strong>try to break</strong> the invariant: two active reservations with the same seat.</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">from</span> events.models <span class="tok-kw">import</span> *
+
+u1 = User.objects.create(email=<span class="tok-str">&quot;ana@example.com&quot;</span>)
+u2 = User.objects.create(email=<span class="tok-str">&quot;beto@example.com&quot;</span>)
+ev = Event.objects.create(title=<span class="tok-str">&quot;Concert&quot;</span>, venue=<span class="tok-str">&quot;Hall X&quot;</span>, starts_at=<span class="tok-str">&quot;2027-03-01T21:00:00Z&quot;</span>, state=EventState.PUBLISHED, organizer=u1)
+s1 = Seat.objects.create(event=ev, row=<span class="tok-str">&quot;A&quot;</span>, number=<span class="tok-num">1</span>)
+s2 = Seat.objects.create(event=ev, row=<span class="tok-str">&quot;A&quot;</span>, number=<span class="tok-num">2</span>)
+
+r1 = Reservation.objects.create(user=u1, event=ev, status=ReservationState.PENDING_PAYMENT, expires_at=<span class="tok-str">&quot;2026-10-01T12:00:00Z&quot;</span>)
+ReservationItem.objects.create(reservation=r1, seat=s1, price_at_purchase=<span class="tok-str">&quot;50.00&quot;</span>)
+
+r2 = Reservation.objects.create(user=u2, event=ev, status=ReservationState.PENDING_PAYMENT, expires_at=<span class="tok-str">&quot;2026-10-01T12:00:00Z&quot;</span>)
+ReservationItem.objects.create(reservation=r2, seat=s1, price_at_purchase=<span class="tok-str">&quot;50.00&quot;</span>)   <span class="tok-com"># ← should this explode?</span></code></pre></figure>
+<ol><li>Which exception does the last line raise, and with what message?</li><li><strong>Temporarily remove</strong> the two conditional <code>UniqueConstraint</code>s from the model, remake the migration and repeat the experiment. Does the second reservation get created? What does that mean for the business?</li><li>Restore the constraints. Write down in 2 lines what you just demonstrated (this is the proof you&#x27;ll tell in an interview).</li></ol>
+<h2 id="exercise-3-availability-query">Exercise 3 — Availability query</h2>
+<p>Write (in the shell, or in <code>events/services.py</code> if you&#x27;re brave) a function <code>available_seats(event_id)</code> that returns the event&#x27;s seats <strong>without</strong> an active or confirmed reservation.</p>
+<ol><li>Write it <strong>without</strong> raw SQL (hint: subquery or <code>exclude</code> over the reverse relation).</li><li>Print the number of queries it runs with <code>django.db.connection.queries</code> or django-debug-toolbar… or simply <code>len(connection.queries)</code> after calling it twice.</li><li>Does it run 1 query or N? (Keep your answer: we&#x27;ll revisit it in Lesson 09 with <code>EXPLAIN</code>.)</li></ol>
+<h2 id="exercise-4-state-machine-in-the-model">Exercise 4 — State machine in the model</h2>
+<p>Add to <code>Reservation</code> the methods with legal transitions:</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">def</span> confirm(<span class="tok-kw">self</span>, when):
+    ...
+<span class="tok-kw">def</span> cancel(<span class="tok-kw">self</span>, when):
+    ...</code></pre></figure>
+<p>Rules: only a <code>PENDING_PAYMENT</code> reservation with an unexpired <code>expires_at</code> and a <code>SUCCEEDED</code> payment can be confirmed; only a non-cancelled reservation can be cancelled (cancelling something cancelled must be <em>idempotent</em>: it doesn&#x27;t fail, it changes nothing).</p>
+<ol><li>Implement both methods raising <code>ValueError</code> (or a domain exception of your own) on illegal transitions.</li><li>In the shell: create an expired reservation (<code>expires_at</code> in the past) and try <code>confirm()</code>. What happens?</li><li>Run <code>cancel()</code> twice. Is the second a silent no-op or does it raise? Justify your choice.</li></ol>
+<h2 id="exercise-5-design-what-v1-left-out-discussion">Exercise 5 — Design what v1 left out (discussion)</h2>
+<p>Answer reasoning about trade-offs (2-3 sentences each, no code needed):</p>
+<ol><li>The organizer wants &quot;the whole VIP row A&quot; as a separate product with a different price. What would you change in the model? Is it worth it for v1?</li><li>TicketFlow wants to allow &quot;up to 4 seats per user per event&quot;. Where does that rule live: a DB constraint, a serializer validation, or a model method? Why?</li><li>A competitor sells &quot;general admission tickets without an assigned seat&quot; (capacity only). Would you reuse <code>Seat</code> or model a different ticket type? What does each option break?</li></ol>
+<h2 id="exercise-6-senior-reflection-5-minutes">Exercise 6 — Senior reflection (5 minutes)</h2>
+<p>Imagine that in 6 months TicketFlow has 500 events and 2M seats. With the v1 model:</p>
+<ol><li>Which query worries you the most? (hint: the one everyone makes every second)</li><li>Which index or table do you feel will hurt first?</li><li>What would you do <em>today</em> — cheap to do now, very expensive later — to prepare?</li></ol>
+<hr class="prose__hr">
+<h2 id="submission">Submission</h2>
+<p>Paste your results in the chat (code, exceptions and answers). I&#x27;ll grade them one by one, and with that we close 00b and mark it mastered. Next: <strong>Lesson 01 — HTTP in depth</strong> if you haven&#x27;t done it, or <strong>Lesson 02 — Networking</strong> if you already submitted 01.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/00-environment-first-endpoint/"><span class="lesson-pager__dir">Previous</span>Lesson 00 — Environment and your first endpoint</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/01-http-in-depth/"><span class="lesson-pager__dir">Next</span>Lesson 01 — HTTP in depth</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 53 — Soluciones: monolito modular vs microservicios · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 53: Monolito modular frente a microservicios. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="53-modular-monolith-microservices" data-doc="solutions">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/53-modular-monolith-microservices/solutions/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/53-modular-monolith-microservices/solutions/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Nivel empresarial (integración)</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 53</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 12 · Nivel empresarial (integración)</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 53 — Monolito modular frente a microservicios</h1>
+      <p class="doc__lede">Una decisión razonada, no una moda: cuándo trocear y cuándo no.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab" href="../../../lessons/53-modular-monolith-microservices/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab" href="../../../lessons/53-modular-monolith-microservices/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab is-active" href="../../../lessons/53-modular-monolith-microservices/solutions/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-ejercicio-1-la-matriz-honesta" href="#ejercicio-1-la-matriz-honesta">Ejercicio 1 — La matriz honesta</a></li><li><a id="toc-ejercicio-2-la-modularizacion" href="#ejercicio-2-la-modularizacion">Ejercicio 2 — La modularización</a></li><li><a id="toc-ejercicio-3-los-contratos" href="#ejercicio-3-los-contratos">Ejercicio 3 — Los contratos</a></li><li><a id="toc-ejercicio-4-el-umbral-y-el-strangle" href="#ejercicio-4-el-umbral-y-el-strangle">Ejercicio 4 — El umbral y el strangle</a></li><li><a id="toc-ejercicio-5-la-defensa" href="#ejercicio-5-la-defensa">Ejercicio 5 — La defensa</a></li><li><a id="toc-resumen-del-profesor" href="#resumen-del-profesor">Resumen del profesor</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<h2 id="ejercicio-1-la-matriz-honesta">Ejercicio 1 — La matriz honesta</h2>
+<ol><li>Los números de TicketFlow: 5 microservicios = 5 pipelines (el CI del 41 ×5), 5 despliegues/semana (la cadencia cae de 2.1/día a ~0.4/servicio), 12 de las 18 features del roadmap serían distribuidas (el checkout toca tickets+payments+events), y la saga del 32 pasaría de &quot;un caso&quot; a &quot;el estándar&quot; de todo flujo entre módulos. El costo de red+timeouts+breakers (54) en cada borde: ~2 semanas de setup + el mantenimiento permanente.</li><li>El mejor argumento REAL a favor: la independencia de despliegue y falla del pago — &quot;si el checkout explota (el pico del 36), el pago NO debe caer con él&quot; (el blast radius). Pesa más que su costo cuando: el volumen de pagos justifica su operación separada Y el PCI (56) exige frontera física Y el equipo supera 8-10 devs.</li><li>El argumento contrario (la decisión): &quot;Con 1 dev, 1 app y 50k ventas/mes, la frontera modular (2) compra las fronteras y la salida abierta por el 10% del costo; los microservicios pagarían 5 pipelines, 12 flujos distribuidos y una saga por feature. Trigger documentado: PCI o volumen ×10. Revisión: el trigger, no la moda&quot;.</li></ol>
+<h2 id="ejercicio-2-la-modularizacion">Ejercicio 2 — La modularización</h2>
+<ol><li>El mapa: tickets (reserva/expiración/disponibilidad), payments (pasarela/ledger/comisiones), events (catálogo/venues), identity (auth/MFA), shared (Money, Clock, outbox, errores del 26). El <code>utils</code> del 24 se disuelve: lo de dominio a su módulo, lo compartido estable a shared, lo huérfano se borra (el hunting).</li><li>Lo que la interfaz revela: payments usaba <code>Ticket</code> de tickets DIRECTAMENTE (el import escondido del cálculo de comisión) y events leía <code>Reservation.objects</code> (el dashboard de ocupación) — 2 violaciones reales cazadas al ESCRIBIR la interfaz: los imports que la frontera obliga a subir son el inventario honesto del acoplamiento.</li><li>El CI con 12 combinaciones prohibidas (5 módulos, n×(n−1)): cazó los 2 violadores del ejercicio 2 + 1 fixture de tests que importaba models de otro módulo (migrado a la interfaz). El test de frontera es el linter de la arquitectura: sin él, la constitución es un doc bonito.</li></ol>
+<h2 id="ejercicio-3-los-contratos">Ejercicio 3 — Los contratos</h2>
+<ol><li>El contrato síncrono:</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">def</span> test_contrato_tickets_reservar():
+    r = tickets.reservar(user, event_uuid, [<span class="tok-str">&quot;A1&quot;</span>], clock=FakeClock(...))
+    <span class="tok-kw">assert</span> isinstance(r, ReservationSummary)          <span class="tok-com"># el DTO del 25: el contrato</span>
+    <span class="tok-kw">with</span> pytest.raises(SeatUnavailable):              <span class="tok-com"># las excepciones SON el contrato</span>
+        tickets.reservar(user, event_uuid, [<span class="tok-str">&quot;A1&quot;</span>], clock=FakeClock(...))</code></pre></figure>
+<p>Si la firma cambia, este test (corriendo desde payments/) rompe: el contrato entre módulos es testado como el pacto entre servicios de la 35.</p>
+<ol><li>El contrato async: <code>PaymentSucceeded</code> con payload mínimo <code>{intent_id, ref, amount}</code> (la 25: autosuficiente), consumido por tickets para CONFIRMAR. Si fuera síncrono: la transacción única se rompería (el cobro dentro de la TX de reserva = el pool del 39 sufriendo + el UNKNOWN del 32 sin reconciliación) y el receptor quedaría acoplado al emisor en tiempo real — el async compra la desacoplación temporal al precio de la eventualidad (la 32: converge).</li></ol>
+<ol><li>La regla (8 líneas): &quot;Síncrono si la operación pertenece a la MISMA transacción (asiento+estado). Async si el receptor es periférico o tolera el retraso (emails, analytics, confirmación tras pago). Caso de estudio: reservar() síncrona (misma TX), PaymentSucceeded async (convergencia), PaymentFailed async (compensación)&quot;.</li></ol>
+<h2 id="ejercicio-4-el-umbral-y-el-strangle">Ejercicio 4 — El umbral y el strangle</h2>
+<ol><li>El trigger: el PCI (56) — &quot;se extrae payments cuando el cumplimiento exija la frontera física de los datos de tarjeta (el dominio que PAGA su operación con un requisito regulatorio) o cuando el volumen de pagos ×10 frente al resto (55: el escalado divergente). Medible: la fecha del PCI y el ratio de volumen en el dash del 46&quot;.</li></ol>
+<ol><li>El strangle comparado (la estimación del 49):</li></ol>
+<figure class="prose__code"><pre><code>CON la frontera preparada (interfaces+eventos+tests): 3 semanas
+  F1 (3 d)  el servicio nuevo duplica el flujo (el flag decide)
+  F2 (3 d)  canary del 46 (5%→50% del tráfico al servicio nuevo)
+  F3 (2 d)  100% + monolito destrona el código (11)
+  F4 (3 d)  la limpieza + el contrato HTTP (14)
+SIN frontera (el re-write del acoplamiento): 2-3 meses
+  (los 12 flujos distribuidos, la saga en cada uno, los contratos desde cero)</code></pre></figure>
+<p>El ratio 3:1-4:1 ES el valor de la modularidad de hoy: la frontera no se compra mañana, se paga en pequeñas cuotas desde hoy.</p>
+<ol><li>Los 5 cambios que la extracción obliga (mitigados por la frontera): (1) el contrato entre módulos pasa de import a HTTP/gRPC (los tests de la 35 son el molde); (2) la saga del 32 cruza la red (los UNKNOWN de la red se añaden a los de la pasarela — el 54); (3) el outbox deja de ser tabla compartida: stream externo (30); (4) la identidad: el token interno del 18 entre servicios; (5) la observabilidad: la traza del 46 cruza servicios (el trace_id ya viaja, la 45).</li></ol>
+<h2 id="ejercicio-5-la-defensa">Ejercicio 5 — La defensa</h2>
+<ol><li>El pitch (10 líneas): &quot;Hoy el monolito usa 3 réplicas de las cuales 2 están para el checkout del viernes: el escalado divergente que justificaría microservicios es 1 servicio de 5. Los 12 flujos que tocarían pasan a distribuidos: cada uno con la saga del 32, el 54 y el contract del 14. La propuesta: monolito modular con fronteras testadas (hoy), el trigger PCI/volumen documentado (mañana), y el strangle con la frontera hecha (el día X): la misma salida a 1/4 del costo. Si el volumen ×10 llega, el plan ya está pagado.&quot;</li></ol>
+<ol><li>La respuesta en 3 frases: &quot;Fronteras sí, física aún no: los módulos están separados por interfaz y eventos (el 52/53). Extraer ahora paga 5 pipelines y 12 flujos distribuidos por el beneficio de 1. El ADR tiene el trigger: cuando el PCI o el volumen lo pida, la extracción ya está pagada.&quot;</li></ol>
+<ol><li>La regla personal (extracto): &quot;Modularidad antes que distribución; la frontera se paga en cuotas desde el día 1 (interfaz+eventos+test); el trigger del strangle se escribe ANTES de necesitarlo; la moda no es una métrica.&quot;</li></ol>
+<hr class="prose__hr">
+<h2 id="resumen-del-profesor">Resumen del profesor</h2>
+<ul><li>Los microservicios no arreglan el acoplamiento: lo hacen pagable — primero la frontera conceptual (con tests), después la física si el negocio la exige.</li><li>El monolito modular: interfaces públicas, eventos vía outbox, FK prohibidos entre módulos, shared pequeño — el test de frontera en CI es la constitución.</li><li>El strangle con frontera preparada cuesta 1/3-1/4 que sin ella: la modularidad de hoy es la pre-pago de la extracción de mañana — con el trigger escrito en el ADR.</li></ul>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/52-clean-hexagonal-ddd/"><span class="lesson-pager__dir">Anterior</span>Lección 52 — Clean/Hexagonal y DDD aplicados</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/54-resilience/"><span class="lesson-pager__dir">Siguiente</span>Lección 54 — Resiliencia</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 31 — Soluciones: tareas programadas y lotes · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 31: Tareas programadas y lotes. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="31-scheduled-jobs-batches" data-doc="solutions">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/31-scheduled-jobs-batches/solutions/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/31-scheduled-jobs-batches/solutions/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Procesamiento asíncrono y mensajería</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 31</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 6 · Procesamiento asíncrono y mensajería</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 31 — Tareas programadas y lotes</h1>
+      <p class="doc__lede">Cron moderno y procesamiento por lotes sin pegarte un tiro en el pie.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab" href="../../../lessons/31-scheduled-jobs-batches/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab" href="../../../lessons/31-scheduled-jobs-batches/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab is-active" href="../../../lessons/31-scheduled-jobs-batches/solutions/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-ejercicio-1-el-catalogo" href="#ejercicio-1-el-catalogo">Ejercicio 1 — El catálogo</a></li><li><a id="toc-ejercicio-2-el-lote" href="#ejercicio-2-el-lote">Ejercicio 2 — El lote</a></li><li><a id="toc-ejercicio-3-idempotencia-de-ventana" href="#ejercicio-3-idempotencia-de-ventana">Ejercicio 3 — Idempotencia de ventana</a></li><li><a id="toc-ejercicio-4-locks" href="#ejercicio-4-locks">Ejercicio 4 — Locks</a></li><li><a id="toc-ejercicio-5-el-cierre" href="#ejercicio-5-el-cierre">Ejercicio 5 — El cierre</a></li><li><a id="toc-resumen-del-profesor" href="#resumen-del-profesor">Resumen del profesor</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<h2 id="ejercicio-1-el-catalogo">Ejercicio 1 — El catálogo</h2>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-com"># core/celery.py — el schedule vive en el repo (revisado en PR, desplegado con la app)</span>
+app.conf.beat_schedule = {
+    <span class="tok-com"># ventana: minuto de negocio; idempotencia: máquina de estados + lock por minuto (29)</span>
+    <span class="tok-str">&quot;expirar-reservas&quot;</span>: {<span class="tok-str">&quot;task&quot;</span>: <span class="tok-str">&quot;reservations.tasks.expirar_reservas&quot;</span>, <span class="tok-str">&quot;schedule&quot;</span>: crontab()},
+    <span class="tok-com"># ventana: escaneo de &quot;eventos en 24h&quot;; idempotencia: (reserva, kind, fecha_evento)</span>
+    <span class="tok-str">&quot;recordatorios&quot;</span>: {<span class="tok-str">&quot;task&quot;</span>: <span class="tok-str">&quot;tickets.tasks.enviar_recordatorios&quot;</span>, <span class="tok-str">&quot;schedule&quot;</span>: crontab(minute=<span class="tok-str">&quot;*/15&quot;</span>)},
+    <span class="tok-com"># ventana: fecha &lt; hoy; idempotencia: transición CLOSED no re-aplica</span>
+    <span class="tok-str">&quot;cierre-eventos&quot;</span>: {<span class="tok-str">&quot;task&quot;</span>: <span class="tok-str">&quot;events.tasks.cerrar_eventos_pasados&quot;</span>, <span class="tok-str">&quot;schedule&quot;</span>: crontab(hour=<span class="tok-num">4</span>, minute=<span class="tok-num">30</span>)},
+    <span class="tok-com"># ventana: mes; idempotencia: UniqueConstraint (org, mes)</span>
+    <span class="tok-str">&quot;liquidacion&quot;</span>: {<span class="tok-str">&quot;task&quot;</span>: <span class="tok-str">&quot;billing.tasks.liquidar_mes&quot;</span>, <span class="tok-str">&quot;schedule&quot;</span>: crontab(day_of_month=<span class="tok-num">2</span>, hour=<span class="tok-num">5</span>)},
+}</code></pre></figure>
+<ol><li>Los hallazgos típicos: un <code>CRON</code> en un Dockerfile viejo que ejecuta backups DOBLES (el del cron + el del orquestador) y una crontab de expiración en el servidor heredada de la 00 que ya nadie reconoce — exactamente la config invisible que la 27 prohíbe. Migración: al repo, con PR.</li></ol>
+<ol><li>Las TZ-dependientes son recordatorios y liquidación. Recordatorio: TZ-inmune por diseño (escanea &quot;eventos cuyo <code>starts_at</code> local cae en las próximas 24 h&quot; cada 15 min — la hora de corrida da igual). Liquidación: ancla la ventana al MES (no a la hora) y corre &quot;el día 2 a las 5&quot; con la TZ del negocio documentada en el schedule; el mes como clave hace que una corrida repetida no duplique.</li></ol>
+<h2 id="ejercicio-2-el-lote">Ejercicio 2 — El lote</h2>
+<p>1-2. El lote con checkpoint:</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">def</span> liquidar_mes(mes: str, *, lote: int = <span class="tok-num">500</span>, desde_id: int = <span class="tok-num">0</span>) -&gt; int:
+    total, ultimo = <span class="tok-num">0</span>, desde_id
+    <span class="tok-kw">while</span> <span class="tok-kw">True</span>:
+        <span class="tok-kw">with</span> transaction.atomic():
+            ids = list(Organization.objects.filter(activa=<span class="tok-kw">True</span>, id__gt=ultimo)
+                       .order_by(<span class="tok-str">&quot;id&quot;</span>).values_list(<span class="tok-str">&quot;id&quot;</span>, flat=<span class="tok-kw">True</span>)[:lote])
+            <span class="tok-kw">if</span> <span class="tok-kw">not</span> ids:
+                <span class="tok-kw">break</span>
+            <span class="tok-kw">for</span> org <span class="tok-kw">in</span> Organization.objects.select_for_update(skip_locked=<span class="tok-kw">True</span>).filter(id__in=ids):
+                LedgerEntry.objects.get_or_create(org=org, mes=mes, defaults={<span class="tok-str">&quot;amount&quot;</span>: calcular_comision(org, mes)})
+                ultimo = org.id
+            total += len(ids)
+        time.sleep(<span class="tok-num">0.05</span>)
+    <span class="tok-kw">return</span> total</code></pre></figure>
+<p>La reanudación es gratis con el <code>get_or_create</code> + <code>id &gt; ultimo</code>: muerto en la #843, relanza con <code>desde_id=842</code> (o escanea desde 0 y la idempotencia hace el resto). El test de muerte a medias: excepción en la 3ª iteración → re-lanzada → las entradas de los lotes 1-2 ya existen (<code>get_or_create</code> no duplica) y el total final coincide con la corrida limpia.</p>
+<ol><li>Queries por lote: 2 (una de ids + una de orgs <code>id__in</code> + N de get_or_create). Sin <code>iterator</code>/<code>values_list</code> con 2M filas: el queryset materializa 2M objetos en memoria (~GBs) y la primera query devuelve TODO en un golpe — el cursor del servidor (<code>iterator(chunk_size)</code>) mantiene el buffer del cliente en <code>chunk_size</code>. El <code>CaptureQueriesContext</code> del test documenta el número como contrato de rendimiento.</li></ol>
+<h2 id="ejercicio-3-idempotencia-de-ventana">Ejercicio 3 — Idempotencia de ventana</h2>
+<ol><li>La migración expand-contract (11) sobre un ledger con datos:</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-com"># 1) expand: constraint añadida como NOT VALID (no escanea la tabla entera)</span>
+migrations.RunSQL(<span class="tok-str">&quot;ALTER TABLE billing_ledgerentry ADD CONSTRAINT uniq_ledger_org_mes UNIQUE (org_id, mes) NOT VALID;&quot;</span>)
+<span class="tok-com"># 2) limpiar duplicados si la validación falla:</span>
+<span class="tok-com">#    DELETE ... WHERE id NOT IN (SELECT MIN(id) FROM ... GROUP BY org_id, mes)</span>
+migrations.RunSQL(<span class="tok-str">&quot;ALTER TABLE billing_ledgerentry VALIDATE CONSTRAINT uniq_ledger_org_mes;&quot;</span>)</code></pre></figure>
+<p><code>NOT VALID</code> + <code>VALIDATE</code> = el constraint se aplica a filas nuevas sin lock largo sobre 2M filas: la forma adulta de añadir unicidad en producción.</p>
+<ol><li>El recordatorio:</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">def</span> enviar_recordatorios(clock: Clock):
+    mañana = [e <span class="tok-kw">for</span> e <span class="tok-kw">in</span> Event.objects.filter(starts_at__range=(clock.now(), clock.now() + timedelta(hours=<span class="tok-num">24</span>)))]
+    <span class="tok-kw">for</span> r <span class="tok-kw">in</span> Reservation.objects.filter(event__in=mañana, status=<span class="tok-str">&quot;CONFIRMED&quot;</span>):
+        clave = f<span class="tok-str">&quot;reminder:{r.public_ref}:24h:{r.event.starts_at.date()}&quot;</span>
+        <span class="tok-kw">if</span> cache.add(clave, <span class="tok-str">&quot;1&quot;</span>, <span class="tok-num">60</span> * <span class="tok-num">60</span> * <span class="tok-num">48</span>):
+            transaction.on_commit(<span class="tok-kw">lambda</span> r=r: email_recordatorio.delay(r.public_ref))</code></pre></figure>
+<p>4 corridas el mismo día → la clave ya existe en las 2-4 → UN email. El TTL 48 h cubre el día del evento y algo más.</p>
+<h2 id="ejercicio-4-locks">Ejercicio 4 — Locks</h2>
+<ol><li>El lock con skip explícito:</li></ol>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">def</span> with_run_lock(name, ttl):
+    <span class="tok-kw">def</span> deco(fn):
+        <span class="tok-dec">@wraps</span>(fn)
+        <span class="tok-kw">def</span> wrapper(*args, **kwargs):
+            <span class="tok-kw">if</span> <span class="tok-kw">not</span> cache.add(f<span class="tok-str">&quot;run-lock:{name}&quot;</span>, socket.gethostname(), ttl):
+                logger.info(<span class="tok-str">&quot;run-lock %s ocupado: skip&quot;</span>, name)
+                <span class="tok-kw">return</span> <span class="tok-kw">None</span>
+            <span class="tok-kw">try</span>:
+                <span class="tok-kw">return</span> fn(*args, **kwargs)
+            <span class="tok-kw">finally</span>:
+                cache.delete(f<span class="tok-str">&quot;run-lock:{name}&quot;</span>)
+        <span class="tok-kw">return</span> wrapper
+    <span class="tok-kw">return</span> deco</code></pre></figure>
+<p>El test: <code>cache.add</code> mockeado a False → retorno None, cero llamadas a la lógica, log con &quot;skip&quot; (no excepción: el solape es comportamiento esperado, no error). El ADR (extracto): &quot;Locks de corrida: Postgres advisory. Razón: mueren con la conexión (sin TTL que ajustar), inmunes al drift de reloj de contenedores (43), auditables con pg_locks. Alternativa Redis descartada: TTL mal ajustado = doble corrida&quot;. En un despliegue K8s (43), advisory gana; si los schedulers fuesen multi-BD, Redis.</p>
+<p>2-3. Con TTL 4 h y corrida de 5 h: en la hora 4 el lock EXPIRA y la corrida del intervalo siguiente entra en paralelo — dos procesos en el mismo lote. Con skip_locked se reparten filas sin excepciones (el peor tipo de bug: todo &quot;funciona&quot;), pero el checkpoint avanza dos veces y <code>get_or_create</code> salva el dinero — la idempotencia de ventana es la red de seguridad que convierte el desastre en no-evento. El fix: heartbeat — un hilo/threading.Timer que renueva el TTL cada 60 s mientras la corrida vive, y el <code>finally</code> cancela el timer y borra el lock.</p>
+<h2 id="ejercicio-5-el-cierre">Ejercicio 5 — El cierre</h2>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">def</span> cerrar_eventos_pasados(clock: Clock, *, lote: int = <span class="tok-num">1000</span>) -&gt; int:
+    total = <span class="tok-num">0</span>
+    <span class="tok-kw">while</span> <span class="tok-kw">True</span>:
+        <span class="tok-kw">with</span> transaction.atomic():
+            evs = list(Event.objects.select_for_update(skip_locked=<span class="tok-kw">True</span>)
+                       .filter(status=Event.Status.OPEN, ends_at__lt=clock.now())[:lote])
+            <span class="tok-kw">if</span> <span class="tok-kw">not</span> evs:
+                <span class="tok-kw">break</span>
+            <span class="tok-kw">for</span> e <span class="tok-kw">in</span> evs:
+                e.close()                     <span class="tok-com"># máquina de estados: OPEN → CLOSED (00b)</span>
+                outbox.create(event_type=<span class="tok-str">&quot;EventClosed&quot;</span>, payload={<span class="tok-str">&quot;event_id&quot;</span>: e.uuid})
+                <span class="tok-kw">for</span> r <span class="tok-kw">in</span> e.reservations.filter(status=Reservation.Status.ACTIVE):
+                    r.expire()                <span class="tok-com"># huérfanos: ACTIVE en evento cerrado</span>
+                    outbox.create(event_type=<span class="tok-str">&quot;ReservationExpired&quot;</span>, payload={<span class="tok-str">&quot;ref&quot;</span>: r.public_ref})
+            total += len(evs)
+    <span class="tok-kw">return</span> total</code></pre></figure>
+<p>El test integral: 2ª corrida → la query <code>status=OPEN AND ends_at &lt; now</code> devuelve vacío (los eventos ya están CLOSED): cero cambios, cero eventos nuevos. La idempotencia por máquina de estados + ventana es el patrón que hace segura la corrida repetida — cada tarea programada de TicketFlow termina siendo &quot;query de ventana + lote + lock + outbox&quot;: cuatro piezas y varía el dominio.</p>
+<hr class="prose__hr">
+<h2 id="resumen-del-profesor">Resumen del profesor</h2>
+<ul><li>El schedule vive en el repo; la ventana de negocio (mes/día/minuto) es la clave de idempotencia, no el intento de ejecución.</li><li>Lote = cursor + commit por trozo + checkpoint + <code>get_or_create</code>: muere, reanuda y no duplica.</li><li>Lock de corrida con skip amable (no error); advisory lock cuando el reloj del entorno es sospechoso; heartbeat si la corrida puede superar el TTL.</li></ul>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/30-message-brokers/"><span class="lesson-pager__dir">Anterior</span>Lección 30 — Brokers de mensajería</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/32-eventual-consistency-saga/"><span class="lesson-pager__dir">Siguiente</span>Lección 32 — Consistencia eventual y saga</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

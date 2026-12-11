@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 10 — Transacciones · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 10: Transacciones. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="10-transactions" data-doc="lesson">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/10-transactions/lesson/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/10-transactions/lesson/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Bases de datos</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 10</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 2 · Bases de datos</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 10 — Transacciones</h1>
+      <p class="doc__lede">ACID, niveles de aislamiento, bloqueos y concurrencia optimista/pesimista en la reserva de asientos.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab is-active" href="../../../lessons/10-transactions/lesson/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab" href="../../../lessons/10-transactions/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab" href="../../../lessons/10-transactions/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-objetivos" href="#objetivos">Objetivos</a></li><li><a id="toc-1-acid-en-una-transaccion-real" href="#1-acid-en-una-transaccion-real">1. ACID en una transacción real</a></li><li><a id="toc-2-niveles-de-aislamiento-que-anomalia-elimina-cada-uno" href="#2-niveles-de-aislamiento-que-anomalia-elimina-cada-uno">2. Niveles de aislamiento: qué anomalia elimina cada uno</a></li><li><a id="toc-3-bloqueos-el-select-for-update" href="#3-bloqueos-el-select-for-update">3. Bloqueos: el SELECT FOR UPDATE</a></li><li><a id="toc-4-la-transaccion-de-reserva-definitiva" href="#4-la-transaccion-de-reserva-definitiva">4. La transacción de reserva definitiva</a></li><li><a id="toc-autoevaluacion" href="#autoevaluacion">Autoevaluación</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p><strong>Stack:</strong> PostgreSQL · <strong>Proyecto:</strong> TicketFlow <strong>Estado:</strong> Publicada — la lección más importante del módulo de datos <strong>Prerrequisito:</strong> <a href="../../../lessons/09-indexes-explain-plans/lesson/">Lección 09 — Índices</a></p></blockquote>
+<hr class="prose__hr">
+<h2 id="objetivos">Objetivos</h2>
+<ol><li>Explicar ACID con ejemplos de TicketFlow, no con definiciones de manual.</li><li>Elegir nivel de aislamiento sabiendo qué anomalia evita cada uno.</li><li>Usar <code>select_for_update</code> y transacciones atómicas en Django para reservas concurrentes.</li><li>Escribir la transacción de reserva definitiva (la que sobrevive al pico de venta).</li></ol>
+<hr class="prose__hr">
+<h2 id="1-acid-en-una-transaccion-real">1. ACID en una transacción real</h2>
+<p>La transacción de reserva agrupa: INSERT reservation + INSERT items + (luego) UPDATE payment. Sin transacción:</p>
+<ul><li><strong>Atomicidad</strong>: falla el INSERT del ítem → queda la reserva huérfana. Con transacción: rollback total o nada.</li><li><strong>Consistencia</strong>: las constraints (I1) se comprueban al commit — la transacción nunca deja la BD en estado imposible.</li><li><strong>Aislamiento</strong>: dos reservas concurrentes del mismo asiento no se ven a medias (el corazón de esta lección).</li><li><strong>Durabilidad</strong>: el COMMIT confirmado sobrevive al reinicio (WAL de PostgreSQL).</li></ul>
+<p>En Django: <code>from django.db import transaction</code> + <code>with transaction.atomic():</code> — el bloque entero o nada. Las excepciones hacen rollback; el return, commit.</p>
+<h2 id="2-niveles-de-aislamiento-que-anomalia-elimina-cada-uno">2. Niveles de aislamiento: qué anomalia elimina cada uno</h2>
+<div class="prose__table-wrap"><table><thead><tr><th scope="col">Nivel</th><th scope="col">Fenómenos que SÍ permite</th><th scope="col">Evita</th></tr></thead><tbody><tr><td>READ COMMITTED (default PG)</td><td>lecturas no repetibles, fantasma</td><td>lecturas sucias</td></tr><tr><td>REPEATABLE READ</td><td>fantasma (en PG: snapshot)</td><td>no repetibles</td></tr><tr><td>SERIALIZABLE</td><td>—</td><td>todo (con reintentos)</td></tr></tbody></table></div>
+<p>La lectura no repetible en TicketFlow: lees el saldo de la tarjeta regalo (100), otro proceso gasta 80, tú gastas 70 con el saldo viejo → -50. <strong>No es problema del nivel por sí solo: es check-then-act sin bloqueo</strong> (Lección 03). Los niveles controlan <em>lecturas</em>; el <em>concurrent-write</em> se controla con bloqueos.</p>
+<p>Decisión práctica: quedas en READ COMMITTED + bloqueos explícitos (<code>SELECT... FOR UPDATE</code>) en el flujo crítico. SERIALIZABLE solo si el dominio lo exige y asumes reintentos por <code>serialization_failure</code>.</p>
+<h2 id="3-bloqueos-el-select-for-update">3. Bloqueos: el SELECT FOR UPDATE</h2>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">with</span> transaction.atomic():
+    seat = Seat.objects.select_for_update().get(pk=seat_id)   <span class="tok-com"># fila bloqueada</span>
+    <span class="tok-kw">if</span> seat.esta_libre():
+        item = ReservationItem.objects.create(...)             <span class="tok-com"># nadie más toca esta fila aquí</span></code></pre></figure>
+<p><code>FOR UPDATE</code> bloquea la fila elegida hasta el commit/rollback: el segundo request <em>espera</em> en su <code>SELECT</code> y, al despertar, ve el estado ya confirmado. Variantes que debes conocer:</p>
+<ul><li><code>nowait=True</code>: no espera, lanza error (para responder 409 al instante).</li><li><code>skip_locked=True</code>: salta filas bloqueadas (patrón de workers de cola: cada worker toma reservas distintas — Lección 29).</li><li><strong>Deadlock</strong>: dos transacciones que bloquean asientos en orden distinto — la regla de orden global de la 03 reaparece: bloquea siempre ordenado (<code>.order_by(&quot;id&quot;)</code> en el select_for_update del queryset).</li></ul>
+<h2 id="4-la-transaccion-de-reserva-definitiva">4. La transacción de reserva definitiva</h2>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">from</span> django.db <span class="tok-kw">import</span> transaction, IntegrityError
+
+<span class="tok-dec">@transaction.atomic</span>
+<span class="tok-kw">def</span> reservar(event_id, seat_ids, user):
+    <span class="tok-com"># 1. Bloquea asientos en orden determinista (anti-deadlock)</span>
+    seats = list(
+        Seat.objects.select_for_update()
+        .filter(pk__in=seat_ids, event_id=event_id)
+        .order_by(<span class="tok-str">&quot;id&quot;</span>)
+    )
+    <span class="tok-kw">if</span> len(seats) != len(seat_ids):
+        <span class="tok-kw">raise</span> Conflict(<span class="tok-str">&quot;asiento inexistente&quot;</span>)
+
+    <span class="tok-com"># 2. Reglas de negocio con las filas ya bloqueadas</span>
+    <span class="tok-kw">if</span> any(s.esta_reservado() <span class="tok-kw">for</span> s <span class="tok-kw">in</span> seats):
+        <span class="tok-kw">raise</span> Conflict(<span class="tok-str">&quot;asiento ocupado&quot;</span>)
+    evento_debe_estar_abierto(seats[<span class="tok-num">0</span>].event)      <span class="tok-com"># I4</span>
+
+    <span class="tok-com"># 3. Escrituras atómicas</span>
+    r = Reservation.objects.create(
+        user=user, event=seats[<span class="tok-num">0</span>].event,
+        status=ReservationState.PENDING_PAYMENT,
+        expires_at=now() + timedelta(minutes=<span class="tok-num">10</span>),  <span class="tok-com"># I2</span>
+    )
+    ReservationItem.objects.bulk_create([
+        ReservationItem(reservation=r, seat=s, price_at_purchase=s.precio()) <span class="tok-kw">for</span> s <span class="tok-kw">in</span> seats
+    ])
+    <span class="tok-kw">return</span> r</code></pre></figure>
+<p>Por qué funciona sin raza: el bloqueo convierte check-then-act en check-then-act <strong>con exclusión mutua</strong>. La constraint UNIQUE de la 00b queda como red de seguridad (defense in depth): si un camino se salta el bloqueo, la BD rechaza con <code>IntegrityError</code> → 409.</p>
+<p><strong>Regla de oro de alcance</strong>: dentro de <code>atomic()</code> no hay HTTP externo, ni sleep, ni llamadas lentas (pasarela). La transacción sostiene bloqueos: corta y libera. Lo externo va después (outbox/cola: Lección 30/32).</p>
+<hr class="prose__hr">
+<h2 id="autoevaluacion">Autoevaluación</h2>
+<ol><li>¿Qué garantía de ACID falla si el proceso muere entre el INSERT de reserva y el de ítems sin transacción? ¿Y con transacción?</li><li>¿Por qué &quot;subir a SERIALIZABLE&quot; no arregla el saldo de la tarjeta regalo por sí solo? ¿Qué es la respuesta correcta?</li><li>¿Qué hace el segundo request exactamente cuando el primero tiene <code>FOR UPDATE</code> sobre la fila? ¿Y con <code>nowait</code>? ¿Y <code>skip_locked</code>?</li><li>¿Por qué el <code>select_for_update().order_by(&quot;id&quot;)</code> evita deadlocks en reservas de varios asientos?</li><li>¿Qué operaciones JAMÁS van dentro de <code>transaction.atomic()</code> y por qué?</li></ol>
+<p>Continúa con los <a href="../../../lessons/10-transactions/exercises/">ejercicios</a>. Las <a href="../../../lessons/10-transactions/solutions/">soluciones</a> solo tras intentarlo.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/09-indexes-explain-plans/"><span class="lesson-pager__dir">Anterior</span>Lección 09 — Índices y planes de ejecución</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/11-versioned-migrations/"><span class="lesson-pager__dir">Siguiente</span>Lección 11 — Migraciones versionadas</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 03 — Concurrency and asynchrony · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 03: Concurrency and asynchrony. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="03-concurrency-async" data-doc="lesson">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/03-concurrency-async/lesson/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/03-concurrency-async/lesson/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Foundations that hold everything up</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 03</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 1 · Foundations that hold everything up</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 03 — Concurrency and asynchrony</h1>
+      <p class="doc__lede">Threads, processes, event loops, race conditions and deadlocks — with the TicketFlow purchase queue.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab is-active" href="../../../../en/lessons/03-concurrency-async/lesson/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab" href="../../../../en/lessons/03-concurrency-async/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab" href="../../../../en/lessons/03-concurrency-async/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-objectives" href="#objectives">Objectives</a></li><li><a id="toc-1-concurrency-is-not-parallelism-start-with-the-vocabulary" href="#1-concurrency-is-not-parallelism-start-with-the-vocabulary">1. Concurrency is not parallelism (start with the vocabulary)</a></li><li><a id="toc-2-the-gil-the-rule-of-the-game-in-cpython" href="#2-the-gil-the-rule-of-the-game-in-cpython">2. The GIL: the rule of the game in CPython</a></li><li><a id="toc-3-the-race-condition-the-bug-you-never-see-in-a-demo" href="#3-the-race-condition-the-bug-you-never-see-in-a-demo">3. The race condition: the bug you never see in a demo</a></li><li><a id="toc-4-deadlocks-the-deadly-embrace" href="#4-deadlocks-the-deadly-embrace">4. Deadlocks: the deadly embrace</a></li><li><a id="toc-5-async-in-django-what-it-solves-and-what-it-doesn-t" href="#5-async-in-django-what-it-solves-and-what-it-doesn-t">5. Async in Django: what it solves and what it doesn&amp;#x27;t</a></li><li><a id="toc-6-ticketflow-s-concurrency-map-closing-the-circle" href="#6-ticketflow-s-concurrency-map-closing-the-circle">6. TicketFlow&amp;#x27;s concurrency map (closing the circle)</a></li><li><a id="toc-self-assessment-answer-me-in-the-chat" href="#self-assessment-answer-me-in-the-chat">Self-assessment (answer me in the chat)</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p><strong>Stack:</strong> Django + DRF · <strong>Project:</strong> TicketFlow <strong>Status:</strong> Published — taught after Lesson 02 is corrected <strong>Prerequisite:</strong> <a href="../../../../en/lessons/02-networking-fundamentals/lesson/">Lesson 02 — Networking basics</a></p></blockquote>
+<hr class="prose__hr">
+<h2 id="objectives">Objectives</h2>
+<p>By the end of this lesson you will be able to:</p>
+<ol><li>Explain the difference between process, thread and event loop — and which model your stack uses at each layer.</li><li>Demonstrate a race condition with code (the same one that can sell a seat twice).</li><li>Reason about Python&#x27;s GIL: what it blocks and what it doesn&#x27;t, and why Django still scales with threads.</li><li>Decide when an async view (ASGI) helps and when it is noise.</li><li>Recognize a deadlock before creating one, with lock-acquisition rules.</li></ol>
+<hr class="prose__hr">
+<h2 id="1-concurrency-is-not-parallelism-start-with-the-vocabulary">1. Concurrency is not parallelism (start with the vocabulary)</h2>
+<ul><li><strong>Concurrency</strong>: the program <em>manages</em> several tasks at once (interleaving them). A coffee machine with two queues and one barista.</li><li><strong>Parallelism</strong>: the program <em>executes</em> several tasks at the same physical instant. Two baristas.</li></ul>
+<p>A web server always needs concurrency (while your view waits for the DB, another request must be servable) and parallelism when there is real CPU work (parsing a large CSV).</p>
+<p>The three models that exist:</p>
+<div class="prose__table-wrap"><table><thead><tr><th scope="col">Model</th><th scope="col">Who decides the turn</th><th scope="col">Example in your stack</th></tr></thead><tbody><tr><td>Processes</td><td>The OS (preemptive)</td><td>Gunicorn workers (<code>--workers 4</code>)</td></tr><tr><td>Threads</td><td>The OS (preemptive)</td><td>threads inside each worker, Celery workers</td></tr><tr><td>Event loop</td><td>The program (cooperative)</td><td>Django async views on ASGI (Uvicorn), Celery with gevent</td></tr></tbody></table></div>
+<blockquote class="prose__note"><p>Key: the models combine. Gunicorn: 4 processes × 2 threads. Uvicorn: 1 process with an event loop + workers for the blocking parts. Celery: processes with prefork concurrency or threads with <code>--pool=threads</code>.</p></blockquote>
+<h2 id="2-the-gil-the-rule-of-the-game-in-cpython">2. The GIL: the rule of the game in CPython</h2>
+<p>The <strong>GIL</strong> (Global Interpreter Lock) allows only one thread to execute Python bytecode at a time. Consequences:</p>
+<ul><li>Two Python threads <strong>do not parallelize</strong> CPU work (even with 8 cores).</li><li><strong>I/O operations</strong> (network, disk, DB) release the GIL while waiting: that is why threads do work for web servers, whose time goes into waiting.</li><li>C extensions (psycopg2, lxml, numpy) release the GIL in their heavy parts.</li></ul>
+<p>So, how does Django scale if the GIL forbids per-thread parallelism? With the <strong>right combination at each layer</strong>:</p>
+<figure class="prose__code"><pre><code>Gunicorn --workers 4        ← real parallelism (4 processes, one GIL each)
+         threads/async      ← cheap concurrency inside each process
+         DB and Redis out   ← shared state lives in another process (and that&#x27;s why you must synchronize!)</code></pre></figure>
+<blockquote class="prose__note"><p>Interview key: &quot;the GIL prevents CPU parallelism between threads, not I/O concurrency&quot;. And for CPU: processes or finer workers. (CPython 3.13 experiments with the free-threaded build; in 2026 it is still the exception, not the production standard.)</p></blockquote>
+<h2 id="3-the-race-condition-the-bug-you-never-see-in-a-demo">3. The race condition: the bug you never see in a demo</h2>
+<p>A race happens when the result depends on the interleaving of two flows. The classic <em>check-then-act</em> pattern:</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">def</span> reserve(seat_id, user):
+    seat = Seat.objects.get(pk=seat_id)
+    <span class="tok-kw">if</span> seat.is_reserved:                      <span class="tok-com"># CHECK</span>
+        <span class="tok-kw">raise</span> Conflict(<span class="tok-str">&quot;taken&quot;</span>)
+    ReservationItem.objects.create(           <span class="tok-com"># ACT</span>
+        seat=seat, reservation=..., price_at_purchase=...)</code></pre></figure>
+<p>Between the CHECK and the ACT there is a window of milliseconds. Two concurrent requests can both read <code>is_reserved=False</code> and both create their item. On your laptop with one user it never happens; with 500 users on concert day, it happens hourly.</p>
+<p>Controlled demonstration (you will do it in the exercises):</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">import</span> threading
+
+counter = <span class="tok-num">0</span>
+
+<span class="tok-kw">def</span> increment():
+    <span class="tok-kw">global</span> counter
+    <span class="tok-kw">for</span> _ <span class="tok-kw">in</span> range(100_000):
+        counter += <span class="tok-num">1</span>          <span class="tok-com"># read, add, write: three steps, not one</span>
+
+t1 = threading.Thread(target=increment)
+t2 = threading.Thread(target=increment)
+t1.start(); t2.start(); t1.join(); t2.join()
+print(counter)                <span class="tok-com"># 200_000? Run it several times...</span></code></pre></figure>
+<p><code>counter += 1</code> is not atomic: it is three operations (read, add, write) and the scheduler can interrupt between them. With two threads, the result comes in below 200,000 and <strong>differs on every run</strong>. That is a race: neither deterministic nor reliably reproducible.</p>
+<p>The defenses, from cheapest to strongest:</p>
+<ol><li><strong>No shared mutable state</strong> (isolate: one reservation is processed by a single worker).</li><li><strong>In-memory locks</strong> (<code>threading.Lock</code>) — only works inside one process: with 4 Gunicorn workers it does not protect you. Classic mistake.</li><li><strong>DB atomicity</strong>: atomic <code>update</code>s, unique constraints, transactions with locking (Lesson 10).</li><li><strong>Queues</strong>: serialize access (one Celery job per reservation; the producer-consumer does the rest).</li></ol>
+<blockquote class="prose__note"><p>Key: TicketFlow&#x27;s invariant I1 (one seat, one active reservation) is already guaranteed by partial constraints (Lesson 00b, ADR-0004). This lesson teaches you to recognize <em>all</em> the windows where code can interleave, even though the DB covers the most expensive ones.</p></blockquote>
+<h2 id="4-deadlocks-the-deadly-embrace">4. Deadlocks: the deadly embrace</h2>
+<p>A deadlock needs four simultaneous conditions (Coffman): mutual exclusion, hold and wait, no preemption and <strong>circular wait</strong>. The typical DB case:</p>
+<figure class="prose__code"><pre><code>Transaction A: UPDATE seats WHERE id=1 → then UPDATE seats WHERE id=2
+Transaction B: UPDATE seats WHERE id=2 → then UPDATE seats WHERE id=1</code></pre></figure>
+<p>Each holds its first lock and waits for the one the other holds: nobody advances until the DB kills one (PostgreSQL raises <code>Deadlock detected</code> and rolls back one transaction; your code must retry it).</p>
+<p>Rules of the craft to avoid creating them:</p>
+<ol><li><strong>Global acquisition order</strong>: all resources (rows, locks) are taken in the same order (for example, always by ascending <code>id</code>). It breaks the circular wait.</li><li><strong>Short transactions</strong>: inside a transaction, no network or slow calls (never call the payment gateway inside the reservation transaction — the serious version arrives in Lesson 54).</li><li><strong>One lock if that suffices</strong>: group the acquisition (coarse-grained lock when contention is low).</li><li><strong>Timeout + retry</strong>: assume it can happen and respond with idempotent retries (Lesson 14).</li></ol>
+<h2 id="5-async-in-django-what-it-solves-and-what-it-doesn-t">5. Async in Django: what it solves and what it doesn&#x27;t</h2>
+<p>Django 5 supports <code>async def</code> views served by Uvicorn/Daphne (ASGI). The event loop serves thousands of connections with a single thread <strong>if the waits are asynchronous</strong> (<code>await</code>): a view that waits for the DB with <code>sync_to_async</code> or async drivers does not block the others.</p>
+<p>It pays off when: your view does <strong>parallelizable I/O</strong> (calling two external APIs at once with <code>asyncio.gather</code>, webhooks, payment aggregators) or you have tons of slow connections (SSE/WebSockets — Lesson 16).</p>
+<p>It does not pay off when: the view is CPU (the event loop is a single thread: it blocks everyone), or you use synchronous libraries without wrapping them (a <code>requests.get</code> in an async view <strong>blocks the whole event loop</strong>: worse than sync).</p>
+<figure class="prose__code"><pre><code>sync (Gunicorn):    1 request → 1 busy worker/thread
+async (Uvicorn):    1 request → free to &quot;await&quot; → the loop serves others</code></pre></figure>
+<p>Practical rule for TicketFlow: the project lives happily with Gunicorn sync + Celery. Async enters when availability streaming arrives (Lesson 16) or parallel gateway calls. <strong>Choose by measurable need, not by fashion.</strong></p>
+<h2 id="6-ticketflow-s-concurrency-map-closing-the-circle">6. TicketFlow&#x27;s concurrency map (closing the circle)</h2>
+<div class="prose__table-wrap"><table><thead><tr><th scope="col">Layer</th><th scope="col">Model</th><th scope="col">What it protects</th></tr></thead><tbody><tr><td>Gunicorn workers</td><td>processes</td><td>CPU parallelism; crash isolation</td></tr><tr><td>Threads inside the worker</td><td>threads</td><td>simultaneous I/O per request</td></tr><tr><td>PostgreSQL</td><td>locks + transactions</td><td>invariant I1 (a seat cannot be sold twice)</td></tr><tr><td>Redis</td><td>atomic single-threaded</td><td>counters, rate limits</td></tr><tr><td>Celery</td><td>processes/threads per queue</td><td>serializing slow jobs (payments, emails)</td></tr></tbody></table></div>
+<p>Each layer synchronizes its own thing. The architectural mistake is mixing them: a Python lock does not protect against another process; a DB constraint does not speed up a queue; a Redis rate limit does not replace a transaction.</p>
+<hr class="prose__hr">
+<h2 id="self-assessment-answer-me-in-the-chat">Self-assessment (answer me in the chat)</h2>
+<ol><li>With 4 Gunicorn workers, does a <code>threading.Lock</code> protect you against two concurrent requests incrementing the same counter? Why not, and what would you use?</li><li>Why does the check-then-act pattern fail even when the CHECK is the first statement? Which part of the system guarantees the missing atomicity?</li><li>An async view calls <code>requests.get(...)</code> (synchronous). What happens to the event loop and to the other requests? How is it fixed?</li><li>Design the correct acquisition order for an operation that touches seat row 1051 and user row 7. Which rule do you apply?</li><li>When would you say &quot;TicketFlow is due for ASGI&quot;? Name the project&#x27;s concrete trigger.</li></ol>
+<p>Continue with the <a href="../../../../en/lessons/03-concurrency-async/exercises/">exercises</a>. The <a href="../../../../en/lessons/03-concurrency-async/solutions/">solutions</a> only after trying it yourself.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/02-networking-fundamentals/"><span class="lesson-pager__dir">Previous</span>Lesson 02 — Networking basics</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/04-data-structures-algorithms/"><span class="lesson-pager__dir">Next</span>Lesson 04 — Data structures and algorithms</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 13 — Exercises: REST done right · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 13: REST done right. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="13-rest-done-right" data-doc="exercises">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/13-rest-done-right/exercises/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/13-rest-done-right/exercises/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">API design</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 13</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 3 · API design</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 13 — REST done right</h1>
+      <p class="doc__lede">Resources, verbs, consistent errors, pagination, filtering and ordering.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab" href="../../../../en/lessons/13-rest-done-right/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab is-active" href="../../../../en/lessons/13-rest-done-right/exercises/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab" href="../../../../en/lessons/13-rest-done-right/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-exercise-1-the-full-surface" href="#exercise-1-the-full-surface">Exercise 1 — The full surface</a></li><li><a id="toc-exercise-2-rfc-7807-handler" href="#exercise-2-rfc-7807-handler">Exercise 2 — RFC 7807 handler</a></li><li><a id="toc-exercise-3-real-pagination" href="#exercise-3-real-pagination">Exercise 3 — Real pagination</a></li><li><a id="toc-exercise-4-public-uuid" href="#exercise-4-public-uuid">Exercise 4 — Public UUID</a></li><li><a id="toc-exercise-5-the-header-contract-etag-vary-and-platform-header" href="#exercise-5-the-header-contract-etag-vary-and-platform-header">Exercise 5 — The header contract: ETag, Vary and platform headers</a></li><li><a id="toc-submit" href="#submit">Submit</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p>DRF on your project. Do not look at <a href="../../../../en/lessons/13-rest-done-right/solutions/">solutions.md</a> before submitting.</p></blockquote>
+<h2 id="exercise-1-the-full-surface">Exercise 1 — The full surface</h2>
+<ol><li>Write TicketFlow&#x27;s complete route table (like the lesson&#x27;s) including: register/login (a preview of 18), events, seats, availability, reservations, payments, webhook, gift cards.</li><li>For each route: verb(s), required auth (public / owner / organizer / system), and the success code.</li><li>Critique your own table: any verb in the path? Any nesting &gt;1 level? Any non-plural?</li></ol>
+<h2 id="exercise-2-rfc-7807-handler">Exercise 2 — RFC 7807 handler</h2>
+<ol><li>Implement <code>custom_exception_handler(exc, context)</code> in DRF producing the lesson&#x27;s format for: ValidationError (400), Http404 (404), PermissionDenied (403), and your domain exception (409/422).</li><li>Define <code>DomainError(code, status, title, detail)</code> and raise it from Lesson 10&#x27;s <code>reserve()</code> when the seat is taken; verify the resulting JSON body.</li><li>What happens with <code>detail: None</code> on errors without detail? Decide the mandatory minimum fields and justify it.</li></ol>
+<h2 id="exercise-3-real-pagination">Exercise 3 — Real pagination</h2>
+<ol><li>Configure cursor pagination on the events listing and offset on the admin panel (DRF settings: two paginators). Verify the responses (<code>next</code>, <code>previous</code>, <code>results</code>).</li><li>Generate 500 events and compare <code>?page=999</code> (offset) vs a deep cursor: measure times with <code>EXPLAIN ANALYZE</code> underneath.</li><li>Add filters with django-filter: <code>state</code>, <code>starts_after</code>, <code>ordering</code> with a whitelist (only <code>starts_at</code>, <code>title</code>, <code>-starts_at</code>).</li></ol>
+<h2 id="exercise-4-public-uuid">Exercise 4 — Public UUID</h2>
+<ol><li>Add <code>uuid = UUIDField(default=uuid4, unique=True, editable=False)</code> to Event and Reservation (a safe Lesson 11 migration).</li><li>Switch lookups to <code>lookup_field = &quot;uuid&quot;</code> in your viewsets and serializers. Verify that <code>/api/events/{integer}/</code> returns 404 and the UUID 200.</li><li>Should user A&#x27;s reservation be enumerable by user B with the right UUID? Which layer prevents it (preview of 21)?</li></ol>
+<h2 id="exercise-5-the-header-contract-etag-vary-and-platform-header">Exercise 5 — The header contract: ETag, Vary and platform headers</h2>
+<ol><li>Add an <code>ETag</code> to the event detail (from the resource&#x27;s <code>updated_at</code>, Lesson 38) and verify: a second request with <code>If-None-Match</code> → empty 304. What does it save on spike day?</li><li>Add <code>Vary: Accept-Encoding</code> to the proxy or the response and check with curl that the 304 distinguishes a gzip client from a plain one (39).</li><li>Platform headers: add to EVERY response <code>X-Request-ID</code> (Lesson 45&#x27;s trace_id), <code>X-RateLimit-Remaining</code> (23) and <code>X-Content-Type-Options: nosniff</code>. Contract test: all three present on a 200 and on a 409.</li></ol>
+<hr class="prose__hr">
+<h2 id="submit">Submit</h2>
+<p>Paste routes, handler code and outputs. Next: <strong>Lesson 14 — Idempotency and versioning</strong>.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/12-nosql/"><span class="lesson-pager__dir">Previous</span>Lesson 12 — NoSQL</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/14-idempotency-versioning/"><span class="lesson-pager__dir">Next</span>Lesson 14 — Idempotency and versioning</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

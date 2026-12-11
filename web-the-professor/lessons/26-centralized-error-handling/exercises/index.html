@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 26 — Ejercicios: errores centralizados · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 26: Manejo de errores centralizado. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="26-centralized-error-handling" data-doc="exercises">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/26-centralized-error-handling/exercises/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/26-centralized-error-handling/exercises/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Arquitectura y código mantenible</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 26</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 5 · Arquitectura y código mantenible</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 26 — Manejo de errores centralizado</h1>
+      <p class="doc__lede">Un formato de error consistente para toda la API, no 40 respuestas distintas.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab" href="../../../lessons/26-centralized-error-handling/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab is-active" href="../../../lessons/26-centralized-error-handling/exercises/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab" href="../../../lessons/26-centralized-error-handling/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-ejercicio-1-la-taxonomia" href="#ejercicio-1-la-taxonomia">Ejercicio 1 — La taxonomía</a></li><li><a id="toc-ejercicio-2-el-handler" href="#ejercicio-2-el-handler">Ejercicio 2 — El handler</a></li><li><a id="toc-ejercicio-3-extra-accionable" href="#ejercicio-3-extra-accionable">Ejercicio 3 — Extra accionable</a></li><li><a id="toc-ejercicio-4-el-500-sano" href="#ejercicio-4-el-500-sano">Ejercicio 4 — El 500 sano</a></li><li><a id="toc-ejercicio-5-el-cliente-que-programa-contra-el-contrato" href="#ejercicio-5-el-cliente-que-programa-contra-el-contrato">Ejercicio 5 — El cliente que programa contra el contrato</a></li><li><a id="toc-entrega" href="#entrega">Entrega</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p>Implementa el contrato de errores de TicketFlow. Sin <a href="../../../lessons/26-centralized-error-handling/solutions/">solutions.md</a> hasta entregar.</p></blockquote>
+<h2 id="ejercicio-1-la-taxonomia">Ejercicio 1 — La taxonomía</h2>
+<ol><li>Enumera las excepciones de dominio de TicketFlow con su status: asiento ocupado (409), reserva expirada (410), evento agotado (409), pago rechazado (402 o 409 — decide y justifica), saldo de tarjeta regalo insuficiente (409 o 422 — decide), no autenticado (401, la maneja DRF).</li><li>Para cada una escribe el problem+json completo (type, title, status, detail) tal como lo vería el cliente del front.</li></ol>
+<h2 id="ejercicio-2-el-handler">Ejercicio 2 — El handler</h2>
+<ol><li>Implementa <code>problem_handler</code> con <code>to_problem()</code> y <code>problem_response()</code>, conéctalo en settings y haz que los errores de validación de DRF salgan como problem+json (status 400, type <code>.../validation-error</code>, y <code>errors</code> con el dict de campo → mensajes).</li><li>Escribe el test de contrato: POST a reserva con body inválido → 400 con Content-Type <code>application/problem+json</code> y <code>type</code> que termina en <code>validation-error</code>.</li><li>Haz que una vista ANTERIOR (la que aún devuelve <code>Response({&quot;error&quot;:...})</code>) se migre: borra su try/except, lanza la excepción de dominio, y verifica con el test que la respuesta no cambió (el test es la red de la 28).</li></ol>
+<h2 id="ejercicio-3-extra-accionable">Ejercicio 3 — Extra accionable</h2>
+<ol><li>Añade <code>extra</code> a <code>SeatUnavailable(conflicting_seats)</code> y a <code>ReservationExpired(retry_after)</code> — en este caso también el header <code>Retry-After</code>. ¿Dónde lo inyecta el handler?</li><li>Test: reserva expirada → 410 con header <code>Retry-After: 30</code> y body con <code>retry_after: 30</code>.</li></ol>
+<h2 id="ejercicio-4-el-500-sano">Ejercicio 4 — El 500 sano</h2>
+<ol><li>Fuerza un 500 (una vista que lanza <code>ZeroDivisionError</code> en un endpoint de test). Verifica: body problem+json genérico SIN stack, log con <code>logger.exception</code> y el trace_id presente.</li><li>Añade la métrica <code>http_5xx_total{path}</code> (contador en memoria o Redis, la 46 la formaliza) incrementada en el handler. ¿Por qué en el handler y no en un middleware aparte? (pista: un solo lugar).</li><li>Decide y escribe: ¿un 429 (rate limit de la 23) debe loggearse con warning o es ruido? ¿Y un 401?</li></ol>
+<h2 id="ejercicio-5-el-cliente-que-programa-contra-el-contrato">Ejercicio 5 — El cliente que programa contra el contrato</h2>
+<ol><li>Escribe un test que consuma la API con un cliente HTTP fingido y aplique TODAS las reglas: cada error 4xx/5xx tiene <code>type</code> URI absoluto, <code>title</code> no vacío, <code>status</code> que coincide con el HTTP, <code>trace_id</code> presente en 5xx. Una sola función <code>assert_problem(response)</code>.</li><li>Pégala en 3 tests distintos (validación, dominio, 500). ¿Cuántas líneas te ahorró frente a escribir las assertions a mano en cada uno?</li></ol>
+<hr class="prose__hr">
+<h2 id="entrega">Entrega</h2>
+<p>Pega la taxonomía, el handler completo, el test de contrato y el test del 500. Después: <strong>Lección 27 — Configuración 12-factor</strong>.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/25-service-patterns/"><span class="lesson-pager__dir">Anterior</span>Lección 25 — Patrones de servicio</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/27-twelve-factor-config/"><span class="lesson-pager__dir">Siguiente</span>Lección 27 — Configuración por entorno (12-factor)</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

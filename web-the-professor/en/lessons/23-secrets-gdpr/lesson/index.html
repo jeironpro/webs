@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 23 — Secrets, rate limiting and GDPR · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 23: Secrets, rate limiting and GDPR. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="23-secrets-gdpr" data-doc="lesson">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/23-secrets-gdpr/lesson/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/23-secrets-gdpr/lesson/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Authentication and security</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 23</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 4 · Authentication and security</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 23 — Secrets, rate limiting and GDPR</h1>
+      <p class="doc__lede">Secret management, request limits and personal-data protection.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab is-active" href="../../../../en/lessons/23-secrets-gdpr/lesson/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab" href="../../../../en/lessons/23-secrets-gdpr/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab" href="../../../../en/lessons/23-secrets-gdpr/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-objectives" href="#objectives">Objectives</a></li><li><a id="toc-1-secrets-the-life-cycle" href="#1-secrets-the-life-cycle">1. Secrets: the life cycle</a></li><li><a id="toc-2-rate-limiting-token-bucket-with-redis" href="#2-rate-limiting-token-bucket-with-redis">2. Rate limiting: token bucket with Redis</a></li><li><a id="toc-3-gdpr-for-the-developer-what-touches-your-code" href="#3-gdpr-for-the-developer-what-touches-your-code">3. GDPR for the developer (what touches your code)</a></li><li><a id="toc-4-audit-logs-the-stitch-that-ties-it-together" href="#4-audit-logs-the-stitch-that-ties-it-together">4. Audit logs (the stitch that ties it together)</a></li><li><a id="toc-self-assessment" href="#self-assessment">Self-assessment</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p><strong>Stack:</strong> DRF + Redis · <strong>Project:</strong> TicketFlow <strong>Status:</strong> Published — closing the security module <strong>Prerequisite:</strong> <a href="../../../../en/lessons/22-owasp-top-10/lesson/">Lesson 22 — OWASP</a></p></blockquote>
+<hr class="prose__hr">
+<h2 id="objectives">Objectives</h2>
+<ol><li>Manage secrets without them ending up in Git, logs or Docker images (environment hierarchy and rotation).</li><li>Implement real rate limiting (token bucket with Redis) on login and checkout.</li><li>Apply GDPR to TicketFlow: legal basis, minimization, rights (export/deletion) and audit logs.</li></ol>
+<hr class="prose__hr">
+<h2 id="1-secrets-the-life-cycle">1. Secrets: the life cycle</h2>
+<ul><li><strong>Never in Git</strong> (05): <code>.env</code> out, <code>env.example</code> in. A leaked history is repaired by rotating, not deleting.</li><li><strong>Environment hierarchy</strong>: dev (dummy values), staging (test secrets), prod (KMS/vault: AWS Secrets Manager, HashiCorp Vault, or at minimum: the orchestrator&#x27;s environment variables — never baked into the Docker image: the image leaks).</li><li><strong>Rotation</strong>: every credential has an expiry date in your inventory (Django&#x27;s <code>SECRET_KEY</code>: rotate with a session migration plan; gateway keys: dual rotation — publish the new one, migrate, revoke the old one). Successful rotation is the kind you can do without downtime: design for that.</li><li><strong>People&#x27;s access</strong>: nobody keeps prod secrets on their machine; temporary, audited access (25/56). <code>git-secrets</code>/<code>trufflehog</code> in CI to prevent secret commits.</li></ul>
+<h2 id="2-rate-limiting-token-bucket-with-redis">2. Rate limiting: token bucket with Redis</h2>
+<p>The limit protects: login (brute force, 20), checkout (bots buying everything — TicketFlow&#x27;s I4-adjacent case), the public API (abuse). Token bucket algorithm: the user has N tokens regenerating at rate R; every request spends one; without a token → 429 with <code>Retry-After</code>.</p>
+<figure class="prose__code"><span class="prose__code-lang">python</span><pre><code><span class="tok-kw">def</span> allow(key: str, capacity: int, refill_per_min: int) -&gt; bool:
+    now = time.time()
+    pipe = redis_pipeline()
+    data = pipe.hgetall(key).execute()          <span class="tok-com"># tokens, last_refill</span>
+    tokens = min(capacity, float(data.get(b<span class="tok-str">&quot;tokens&quot;</span>, capacity)))
+    elapsed = now - float(data.get(b<span class="tok-str">&quot;last&quot;</span>, now))
+    tokens = min(capacity, tokens + elapsed * refill_per_min / <span class="tok-num">60</span>)
+    <span class="tok-kw">if</span> tokens &lt; <span class="tok-num">1</span>:
+        pipe.hset(key, mapping={<span class="tok-str">&quot;tokens&quot;</span>: tokens, <span class="tok-str">&quot;last&quot;</span>: now}); pipe.expire(key, <span class="tok-num">3600</span>)
+        <span class="tok-kw">return</span> <span class="tok-kw">False</span>
+    pipe.hset(key, mapping={<span class="tok-str">&quot;tokens&quot;</span>: tokens - <span class="tok-num">1</span>, <span class="tok-str">&quot;last&quot;</span>: now}); pipe.expire(key, <span class="tok-num">3600</span>)
+    <span class="tok-kw">return</span> <span class="tok-kw">True</span></code></pre></figure>
+<p>Production: make it atomic with a Lua script (avoids the race between HGETALL and HSET — 10/12 applied to Redis) or use the <code>django-ratelimit</code> library. Keys: by IP for anonymous users, by user for authenticated ones, by sensitive endpoint (login, checkout) with harder limits. And an honest response: 429 + <code>Retry-After</code> + a log of the event (46): a blocked bot is information, not noise.</p>
+<h2 id="3-gdpr-for-the-developer-what-touches-your-code">3. GDPR for the developer (what touches your code)</h2>
+<ul><li><strong>Legal basis and minimization</strong>: only data needed to sell tickets: name, email, and billing data. The &quot;date of birth just in case&quot; is NOT collected. Less data = less liability.</li><li><strong>Purpose and retention</strong>: reservations are retained (fiscal), abandoned carts are NOT: a purge job for old expired (anonymous) PENDING ones — retention is a data decision, documented.</li><li><strong>Right of access/export</strong> (Art. 15): a user export endpoint (their profile + reservations + payments, JSON or CSV) — authenticated, their own data, 14 guarantees the export&#x27;s idempotency.</li><li><strong>Right to be forgotten</strong> (Art. 17): delete/no: sales carry a fiscal obligation → <strong>anonymization</strong> (email → irreversible hash, name → &quot;deleted&quot;), keep the accounting record. Never DELETE payments (audit, 08).</li><li><strong>Consent</strong>: marketing separate from operations (a non-mandatory checkbox), revocable in one click.</li><li><strong>Processors</strong>: the gateway and the email provider are data processors: a signed DPA (the business&#x27;s part; your part: knowing what data travels to each one).</li></ul>
+<h2 id="4-audit-logs-the-stitch-that-ties-it-together">4. Audit logs (the stitch that ties it together)</h2>
+<p>The audit log records WHO did WHAT WHEN on which resource, immutable: role changes (21), refunds, event changes, user-data access. An append-only table (no UPDATE/DELETE by design) + defined retention. It is what turns &quot;we believe nobody touched the payment&quot; into &quot;here is the record&quot; (56 formalizes it for SOC2).</p>
+<hr class="prose__hr">
+<h2 id="self-assessment">Self-assessment</h2>
+<ol><li>Your repo leaked a gateway secret a month ago: what is the only real repair, and how is it done without downtime?</li><li>Why does the token bucket need atomicity (Lua), and what bug does the version with separate HGET/HSET produce?</li><li>Why is the login rate limit per user+IP and not just per IP? Which attack does the per-user limit prevent?</li><li>A user asks to be deleted: why not DELETE their payments, and what exactly is done with their data?</li><li>Which three pieces of data must TicketFlow NOT ask for, and why (minimization)?</li></ol>
+<p>Continue with the <a href="../../../../en/lessons/23-secrets-gdpr/exercises/">exercises</a>. The <a href="../../../../en/lessons/23-secrets-gdpr/solutions/">solutions</a> only after trying it yourself.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/22-owasp-top-10/"><span class="lesson-pager__dir">Previous</span>Lesson 22 — OWASP Top 10</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/24-solid-dependency-injection/"><span class="lesson-pager__dir">Next</span>Lesson 24 — SOLID and dependency injection</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>

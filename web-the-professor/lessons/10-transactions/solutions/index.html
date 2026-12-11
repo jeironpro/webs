@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 10 — Soluciones: Transacciones · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lección 10: Transacciones. Curso de backend con Python, Django y DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../css/main.css">
+  <link rel="stylesheet" href="../../../css/consent.css">
+  <link rel="stylesheet" href="../../../css/progreso.css">
+  <script type="module" src="../../../js/main.js?v=8" defer></script>
+  <script src="../../../js/consent.js" defer></script>
+  <script type="module" src="../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="10-transactions" data-doc="solutions">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../"><img class="nav-edge__logo" src="../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../lessons/10-transactions/solutions/" data-lang-es hreflang="es" aria-current="true">ES</a>
+        <a href="../../../en/lessons/10-transactions/solutions/" data-lang-en hreflang="en">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Modo oscuro" data-label-to-dark="Cambiar a modo oscuro" data-label-to-light="Cambiar a modo claro" data-title-to-dark="Modo oscuro" data-title-to-light="Modo claro">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../#curso" aria-label="Ir al índice del curso">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Índice</span>
+        <span class="nav-edge__cta-full">Índice del curso</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../">Portada</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../#curso">Bases de datos</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lección 10</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Módulo 2 · Bases de datos</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lección 10 — Transacciones</h1>
+      <p class="doc__lede">ACID, niveles de aislamiento, bloqueos y concurrencia optimista/pesimista en la reserva de asientos.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Publicada</span></div>
+
+      <nav class="lesson-tabs" aria-label="Documentos de la lección">
+        <a class="lesson-tabs__tab" href="../../../lessons/10-transactions/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Lección</a><a class="lesson-tabs__tab" href="../../../lessons/10-transactions/exercises/"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Ejercicios</a><a class="lesson-tabs__tab is-active" href="../../../lessons/10-transactions/solutions/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Soluciones</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>En esta lección</summary><ol class="toc__list"><li><a id="toc-ejercicio-1-la-raza" href="#ejercicio-1-la-raza">Ejercicio 1 — La raza</a></li><li><a id="toc-ejercicio-2-for-update" href="#ejercicio-2-for-update">Ejercicio 2 — FOR UPDATE</a></li><li><a id="toc-ejercicio-3-deadlock" href="#ejercicio-3-deadlock">Ejercicio 3 — Deadlock</a></li><li><a id="toc-ejercicio-4-aislamiento" href="#ejercicio-4-aislamiento">Ejercicio 4 — Aislamiento</a></li><li><a id="toc-ejercicio-5-la-transaccion-definitiva" href="#ejercicio-5-la-transaccion-definitiva">Ejercicio 5 — La transacción definitiva</a></li><li><a id="toc-resumen-del-profesor" href="#resumen-del-profesor">Resumen del profesor</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Contenido" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<h2 id="ejercicio-1-la-raza">Ejercicio 1 — La raza</h2>
+<ol><li>Con constraint: 1 reserva creada + 1 <code>IntegrityError</code> (la BD rechaza al perdedor). Los datos sobreviven; la experiencia del perdedor depende de tu manejo (409, no 500).</li><li>Sin constraint: 2 reservas del mismo asiento — el negocio vendió dos veces la misma silla. Este es EL experimento del curso: la integridad vive en la BD, no en la buena voluntad del código (00b/03/10, la tríada).</li></ol>
+<h2 id="ejercicio-2-for-update">Ejercicio 2 — FOR UPDATE</h2>
+<ol><li>El thread 2 <strong>espera</strong> en su SELECT hasta el commit del 1; al despertar ve el asiento ocupado → su rama de negocio lanza conflicto. 1 reserva. 2. <code>nowait</code> lanza <code>DatabaseError</code>/<code>OperationalError</code> (psycopg: <code>could not obtain lock</code>) — se traduce a 409 Conflict con mensaje de dominio. 3. Con <code>skip_locked</code> cada thread toma su fila libre sin bloquearse: es el patrón workers (29).</li></ol>
+<h2 id="ejercicio-3-deadlock">Ejercicio 3 — Deadlock</h2>
+<ol><li>PostgreSQL detecta el círculo y mata UNA transacción: <code>Deadlock detected</code> (psycopg: <code>DeadlockDetected</code>), con rollback de la víctima. La otra continúa.</li><li>Con orden global por id, el círculo no se forma: el segundo thread espera el primer lock en el mismo asiento y luego toma el otro ya libre.</li><li>Reintento: captura <code>django.db.utils.OperationalError</code> (o el código 40P01) y reejecuta la función una vez tras 50-100ms. Con orden global no hará falta, pero la red de seguridad es gratis — y el patrón reaparece con SERIALIZABLE.</li></ol>
+<h2 id="ejercicio-4-aislamiento">Ejercicio 4 — Aislamiento</h2>
+<ol><li>READ COMMITTED: A ve el precio nuevo en su segunda lectura <strong>dentro de la misma transacción</strong> (cada statement lee el snapshot más reciente): lecturas no repetibles, tal como el nivel promete.</li><li>REPEATABLE READ: A sigue viendo el precio viejo (snapshot al inicio de la transacción).</li><li>Regla: bloqueo puntual (<code>FOR UPDATE</code>) para filas concretas que vas a escribir; nivel SERIALIZABLE/REPEATABLE READ para invariantes multi-fila complejas que asumen reintentos. TicketFlow: READ COMMITTED + bloqueos — el 95% de los backends.</li></ol>
+<h2 id="ejercicio-5-la-transaccion-definitiva">Ejercicio 5 — La transacción definitiva</h2>
+<ol><li>5 threads / 5 asientos: 5 reservas 201; los bloqueos son por filas distintas → sin contención (si bloquearas la TABLA entera, los verías serializarse — esta es la diferencia entre lock de fila y de tabla).</li><li>Mismo asiento: 1×201 y 1×409 con cuerpo de dominio (<code>seat_already_reserved</code>).</li><li>Queries esperadas: ~4-6 (SELECT for update, checks, INSERT reserva, INSERT items). Tiempo total de las 5: del orden de decenas de ms (los bloqueos paralelos por fila no se pelean).</li></ol>
+<hr class="prose__hr">
+<h2 id="resumen-del-profesor">Resumen del profesor</h2>
+<ul><li>atomic() para atomicidad; FOR UPDATE para exclusión; orden global para no abrazarse; constraint como red de seguridad; lo lento FUERA de la transacción.</li><li>READ COMMITTED + bloqueos explícitos es la receta del 95%; SERIALIZABLE se paga con reintentos.</li><li>Esta lección cierra el círculo que abrió la 00b: la invariante I1 ahora es demostrable bajo concurrencia real.</li></ul>
+<p>Después de la corrección: <strong>Lección 11 — Migraciones versionadas</strong>.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Volver arriba del documento">^  arriba</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Lecciones cercanas">
+      <a class="lesson-pager__link" href="../../../lessons/09-indexes-explain-plans/"><span class="lesson-pager__dir">Anterior</span>Lección 09 — Índices y planes de ejecución</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../lessons/11-versioned-migrations/"><span class="lesson-pager__dir">Siguiente</span>Lección 11 — Migraciones versionadas</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, arte y <span class="uw uw--blue">tecnología</span> — convertidas en oficio.</p>
+      <nav class="ocean__links" aria-label="Explora el curso" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explora el curso</h2>
+      <a class="ocean__link" href="../../../">Portada</a>
+      <a class="ocean__link" href="../../../#curso">Índice</a>
+      <a class="ocean__link" href="../../../memory/">Memoria</a>
+      <a class="ocean__link" href="../../../docs/privacidad/">Privacidad</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · hecho para aprender de una vez</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Configuración de cookies</button>
+    </p>
+  </footer>
+
+</body>
+</html>

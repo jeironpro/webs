@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 11 — Exercises: Migrations · The Professor</title>
+  <meta name="theme-color" content="#252228">
+  <meta name="description" content="Lesson 11: Versioned migrations. Backend course with Python, Django and DRF.">
+      <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
+       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
+       primer render se precargan; licencias en fonts.css. -->
+  <link rel="preload" href="../../../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../../css/fonts.css">
+  <link rel="stylesheet" href="../../../../css/main.css">
+  <link rel="stylesheet" href="../../../../css/consent.css">
+  <link rel="stylesheet" href="../../../../css/progreso.css">
+  <script type="module" src="../../../../js/main.js?v=8" defer></script>
+  <script src="../../../../js/consent.js" defer></script>
+  <script type="module" src="../../../../js/progreso.js"></script>
+  </head>
+<body data-leccion="11-versioned-migrations" data-doc="exercises">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+
+  <header class="nav-edge">
+    <a class="nav-edge__wordmark" href="../../../../"><img class="nav-edge__logo" src="../../../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <div class="nav-edge__actions">
+      <nav class="nav-edge__lang" aria-label="Language / Idioma">
+        <a href="../../../../lessons/11-versioned-migrations/exercises/" data-lang-es hreflang="es">ES</a>
+        <a href="../../../../en/lessons/11-versioned-migrations/exercises/" data-lang-en hreflang="en" aria-current="true">EN</a>
+      </nav>
+      <button type="button" class="nav-edge__theme" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode" data-label-to-dark="Switch to dark mode" data-label-to-light="Switch to light mode" data-title-to-dark="Dark mode" data-title-to-light="Light mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="nav-edge__cta" href="../../../../en/#curso" aria-label="Go to the course index">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="nav-edge__cta-short">Index</span>
+        <span class="nav-edge__cta-full">Course index</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="doc" id="principal">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="crumbs__list"><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/">Home</a></li><li class="crumbs__item"><a class="crumbs__link" href="../../../../en/#curso">Databases</a></li><li class="crumbs__item"><span class="crumbs__current" aria-current="page">Lesson 11</span></li></ol>
+  </nav>
+    <section class="doc__section doc__section--first lesson-hero" aria-labelledby="lesson-title">
+      <p class="u-label">Module 2 · Databases</p>
+      <h1 class="lesson-hero__title" id="lesson-title">Lesson 11 — Versioned migrations</h1>
+      <p class="doc__lede">Zero-downtime schema changes: how to evolve TicketFlow with real data inside.</p>
+      <div class="lesson-hero__meta"><span class="chip chip--done">Published</span></div>
+
+      <nav class="lesson-tabs" aria-label="Lesson documents">
+        <a class="lesson-tabs__tab" href="../../../../en/lessons/11-versioned-migrations/lesson/"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Theory</a><a class="lesson-tabs__tab is-active" href="../../../../en/lessons/11-versioned-migrations/exercises/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Exercises</a><a class="lesson-tabs__tab" href="../../../../en/lessons/11-versioned-migrations/solutions/"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Solutions</a>
+      </nav>
+
+      <details class="toc"><summary class="toc__summary"><span class="material-symbols-outlined" aria-hidden="true">list</span>In this lesson</summary><ol class="toc__list"><li><a id="toc-exercise-1-the-rename-without-downtime" href="#exercise-1-the-rename-without-downtime">Exercise 1 — The rename without downtime</a></li><li><a id="toc-exercise-2-the-dangerous-not-null-done-safely" href="#exercise-2-the-dangerous-not-null-done-safely">Exercise 2 — The dangerous NOT NULL, done safely</a></li><li><a id="toc-exercise-3-concurrently-index" href="#exercise-3-concurrently-index">Exercise 3 — CONCURRENTLY index</a></li><li><a id="toc-exercise-4-lesson-08-s-three-improvements" href="#exercise-4-lesson-08-s-three-improvements">Exercise 4 — Lesson 08&amp;#x27;s three improvements</a></li><li><a id="toc-submit" href="#submit">Submit</a></li></ol></details>
+    </section>    <section class="doc__section lesson-body" aria-label="Content" id="contenido">
+      <article class="prose" tabindex="-1" role="article">
+<blockquote class="prose__note"><p>On a new branch (<code>feat/safe-migrations</code>) with a copy of your DB. Do not look at <a href="../../../../en/lessons/11-versioned-migrations/solutions/">solutions.md</a> before submitting.</p></blockquote>
+<h2 id="exercise-1-the-rename-without-downtime">Exercise 1 — The rename without downtime</h2>
+<p>Model: your event has <code>title</code> (if it&#x27;s already called that, create a temporary twin field for the exercise).</p>
+<ol><li>Add <code>label = CharField(null=True)</code> (EXPAND) and migrate.</li><li>Write the data migration copying <code>title → label</code> in batches (paginated by <code>pk</code>), with a noop reverse.</li><li>Change the code to write/read <code>label</code> (dual write: save to both). Demonstrate in the shell that both columns stay equal after creating 3 events.</li><li>Simulate the SWITCH (the code now only uses label) and write the CONTRACT migration dropping <code>title</code>. What would running the old code right after this step break?</li></ol>
+<h2 id="exercise-2-the-dangerous-not-null-done-safely">Exercise 2 — The dangerous NOT NULL, done safely</h2>
+<ol><li>Try <code>AddField(field=CharField(max_length=16, null=False, default=&quot;&quot;))</code> on a table with rows: what does Django generate and what does PostgreSQL do?</li><li>Do it the long way: add nullable → backfill with RunPython in batches → <code>AlterField</code> to NOT NULL. Verify each step&#x27;s time mentally (or <code>\timing</code> on the SQL steps).</li><li>Install <code>django-migration-linter</code> and run the lint on your app: does it flag dangerous operations in your history?</li></ol>
+<h2 id="exercise-3-concurrently-index">Exercise 3 — CONCURRENTLY index</h2>
+<ol><li>In a migration with <code>atomic = False</code>, use <code>RunSQL</code> to create a CONCURRENTLY index on a queried column (e.g. <code>reservation.created_at</code>).</li><li>Try the same without CONCURRENTLY on a big table (or simulate with 100k rows): does it block writes while running? What happens if the CONCURRENTLY fails halfway (an INVALID index)?</li><li>Write the check to detect INVALID indexes: <code>SELECT * FROM pg_index WHERE NOT indisvalid;</code></li></ol>
+<h2 id="exercise-4-lesson-08-s-three-improvements">Exercise 4 — Lesson 08&#x27;s three improvements</h2>
+<p>Apply your noted improvements with safe migrations (one per improvement, green lint):</p>
+<ol><li>NOT NULL with backfill where appropriate.</li><li>Coherence CHECK (<code>expires_at &gt; created_at</code> on reservation) — what happens to old rows violating it? (backfill/fix first).</li><li>Unique <code>slug</code> on event with generation for the historical rows.</li></ol>
+<hr class="prose__hr">
+<h2 id="submit">Submit</h2>
+<p>Paste migrations and outputs. Lesson 11 closes; next <strong>Lesson 12 — NoSQL</strong>.</p>
+      </article>
+      <p class="top-link"><a href="#principal" aria-label="Back to top of the document">^  top</a></p>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Nearby lessons">
+      <a class="lesson-pager__link" href="../../../../en/lessons/10-transactions/"><span class="lesson-pager__dir">Previous</span>Lesson 10 — Transactions</a>
+      <a class="lesson-pager__link lesson-pager__link--next" href="../../../../en/lessons/12-nosql/"><span class="lesson-pager__dir">Next</span>Lesson 12 — NoSQL</a>
+    </nav>
+  </main>
+
+  <footer class="ocean">
+    <div class="ocean__row">
+      <div class="ocean__col">
+    <p class="ocean__statement">Ideas, art and <span class="uw uw--blue">technology</span> — turned into a craft.</p>
+      <nav class="ocean__links" aria-label="Explore the course" aria-labelledby="footer-heading-enlaces">
+        <h2 class="ocean__links-title" id="footer-heading-enlaces">Explore the course</h2>
+      <a class="ocean__link" href="../../../../en/">Home</a>
+      <a class="ocean__link" href="../../../../en/#curso">Index</a>
+      <a class="ocean__link" href="../../../../memory/">Memory</a>
+      <a class="ocean__link" href="../../../../docs/privacidad/">Privacy</a>
+      </nav>
+      </div>
+    </div>
+    <p class="ocean__meta">
+      <span class="ocean__meta-brand"><img src="../../../../assets/logo-dark.svg" alt="" width="26" height="26">The Professor</span>
+      <span>© 2026 · built to learn once and for all</span>
+      <button type="button" class="cookie-settings" data-consent-configure>Cookie settings</button>
+    </p>
+  </footer>
+
+</body>
+</html>
