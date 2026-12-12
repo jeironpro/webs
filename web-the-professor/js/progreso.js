@@ -118,7 +118,6 @@ const marcarTarjetas = () => {
     });
 };
 
-/** Total de lecciones que publica el índice del sitio (la raíz, junto a este módulo). */
 const contarLeccionesDelSitio = async () => {
     try {
         const respuesta = await fetch(new URL("../", import.meta.url));

@@ -1,8 +1,3 @@
-/**
- * SHA-256 y MD5 sobre texto UTF-8, en JavaScript puro.
- * Los vectores de `tests/web-hashes-contrasenas/` comprueban ambas salidas.
- */
-
 const SHA256_INITIAL = new Uint32Array([
     0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19,
 ]);
@@ -49,11 +44,6 @@ function toHex(value) {
     return (value >>> 0).toString(16).padStart(8, "0");
 }
 
-/**
- * Calcula el SHA-256 de un texto UTF-8.
- * @param {string} text
- * @returns {string} 64 caracteres hexadecimales
- */
 export function sha256Hex(text) {
     const bytes = new TextEncoder().encode(text);
     const buffer = paddedBuffer(bytes);
@@ -126,11 +116,6 @@ function md5WordToHex(word) {
         .join("");
 }
 
-/**
- * Calcula el MD5 de un texto UTF-8.
- * @param {string} text
- * @returns {string} 32 caracteres hexadecimales
- */
 export function md5Hex(text) {
     const bytes = new TextEncoder().encode(text);
     const buffer = paddedBuffer(bytes);
@@ -191,11 +176,6 @@ export function md5Hex(text) {
     return [a0, b0, c0, d0].map(md5WordToHex).join("");
 }
 
-/**
- * Devuelve ambas huellas de un texto.
- * @param {string} text
- * @returns {{sha256: string, md5: string}}
- */
 export function hashTexts(text) {
     return {
         sha256: sha256Hex(text),

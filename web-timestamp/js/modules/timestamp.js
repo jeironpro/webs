@@ -1,8 +1,3 @@
-/**
- * Conversión entre marcas de tiempo Unix, fechas locales y lecturas formateadas.
- * El módulo no toca el DOM: todo lo que devuelve se puede probar con fechas fijas.
- */
-
 const NUMERIC = /^-?\d+(?:\.\d+)?$/;
 const MS_THRESHOLD = 1e11;
 
@@ -40,12 +35,6 @@ const UNITS = [
     ["second", 1000],
 ];
 
-/**
- * Interpreta una marca de tiempo numérica y decide si está en segundos o milisegundos.
- * Los valores enteros con magnitud de 1e11 o más se consideran milisegundos.
- * @param {string|number} value
- * @returns {{ok: true, unit: "s"|"ms", milliseconds: number, seconds: number, date: Date} | {ok: false, error: string}}
- */
 export function parseTimestamp(value) {
     const raw = String(value ?? "").trim();
     if (raw === "") return { ok: false, error: "empty" };
@@ -69,11 +58,6 @@ export function parseTimestamp(value) {
     };
 }
 
-/**
- * Interpreta el valor de un input `datetime-local` como fecha local.
- * @param {string} value
- * @returns {{ok: true, date: Date, milliseconds: number, seconds: number} | {ok: false, error: string}}
- */
 export function parseDateInput(value) {
     const raw = String(value ?? "").trim();
     if (raw === "") return { ok: false, error: "empty" };
@@ -89,11 +73,6 @@ export function parseDateInput(value) {
     };
 }
 
-/**
- * Da formato local `YYYY-MM-DDTHH:mm:ss` para rellenar un input datetime-local.
- * @param {Date} date
- * @returns {string}
- */
 export function toDatetimeLocal(date) {
     const pad = (value) => String(value).padStart(2, "0");
 
@@ -112,12 +91,6 @@ export function toDatetimeLocal(date) {
     ].join("");
 }
 
-/**
- * Describe la diferencia entre dos fechas en español.
- * @param {Date} date
- * @param {Date} [now]
- * @returns {string}
- */
 export function relativeTime(date, now = new Date()) {
     const diff = date.getTime() - now.getTime();
     const absolute = Math.abs(diff);
@@ -133,11 +106,6 @@ export function relativeTime(date, now = new Date()) {
     return "ahora mismo";
 }
 
-/**
- * Etiqueta del desfase de la zona local, por ejemplo `UTC+01:00`.
- * @param {Date} date
- * @returns {string}
- */
 export function offsetLabel(date) {
     const minutes = -date.getTimezoneOffset();
     const sign = minutes >= 0 ? "+" : "-";
@@ -148,11 +116,6 @@ export function offsetLabel(date) {
     ).padStart(2, "0")}`;
 }
 
-/**
- * Construye todas las lecturas que muestra la interfaz.
- * @param {Date} date
- * @returns {{iso: string, utc: string, local: string, seconds: string, milliseconds: string, zone: string, offset: string}}
- */
 export function buildOutputs(date) {
     return {
         iso: date.toISOString(),

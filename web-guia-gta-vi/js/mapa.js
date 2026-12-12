@@ -1,5 +1,3 @@
-/* Guía GTA VI · mapa de Leónida: teselas, capas y progreso */
-
 import { loadJSON } from "./data.js";
 
 const WORLD = 16384;
@@ -182,9 +180,7 @@ export async function initMapa() {
     if (document.fonts?.load) {
         try {
             await document.fonts.load('400 24px "Material Symbols Rounded"');
-        } catch {
-            /* si la fuente no está, el sprite usa el glifo de respaldo */
-        }
+        } catch {}
     }
 
     const places = Array.isArray(data?.places) ? data.places : [];
@@ -392,7 +388,6 @@ export async function initMapa() {
         const g = canvas.getContext("2d");
         g.scale(scale, scale);
 
-        // Pin redondo con el símbolo dentro, como los blips del mapa de referencia.
         g.beginPath();
         g.arc(size / 2, size / 2, size / 2 - Math.max(0.75, size * 0.045), 0, Math.PI * 2);
         g.fillStyle = color;
@@ -447,7 +442,6 @@ export async function initMapa() {
         ctx.clearRect(0, 0, state.vw, state.vh);
         lastHits = [];
 
-        // Al alejar, los lugares se agrupan en burbujas con el número de puntos.
         const clusterOn = state.zoom < 2.7;
         const cellSize = state.zoom < 1.8 ? 76 : state.zoom < 2.3 ? 64 : 58;
         const cells = new Map();
@@ -479,7 +473,6 @@ export async function initMapa() {
             const y = toScreenY(place.y);
             if (x < -16 || y < -16 || x > state.vw + 16 || y > state.vh + 16) continue;
 
-            // Los edificios sin nombre no se dibujan ni suman en los grupos: tapaban el mapa.
             if (place.g === "otros" && !place.n) continue;
 
             if (clusterOn) {
@@ -534,7 +527,6 @@ export async function initMapa() {
             });
         }
 
-        // Los puntos de la guía quedan siempre visibles por encima.
         for (const place of guidePlaces) {
             if (!matches(place)) continue;
             const x = toScreenX(place.x);

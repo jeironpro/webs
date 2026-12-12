@@ -1,8 +1,3 @@
-/**
- * Estimación local de fuerza de contraseñas: entropía por juego de caracteres,
- * penalizaciones por patrones previsibles y tiempos de ataque orientativos.
- */
-
 const COMMON_PASSWORDS = new Set([
     "123456",
     "password",
@@ -180,11 +175,6 @@ function withUnit(value, singular, plural) {
     return `${amount} ${amount === "1" ? singular : plural}`;
 }
 
-/**
- * Convierte segundos en una duración legible.
- * @param {number} seconds
- * @returns {string}
- */
 export function formatSeconds(seconds) {
     if (!Number.isFinite(seconds)) return "prácticamente imposible";
     if (seconds < 1) return "menos de un segundo";
@@ -202,11 +192,6 @@ export function formatSeconds(seconds) {
     return "más de 1.000 millones de años";
 }
 
-/**
- * Estima el tiempo medio de ruptura para varios escenarios.
- * @param {number} entropy Bits de entropía.
- * @returns {{id: string, label: string, rateLabel: string, seconds: number, time: string}[]}
- */
 export function estimateCrackTimes(entropy) {
     const averageGuesses = 2 ** Math.max(0, entropy - 1);
 
@@ -238,25 +223,6 @@ function hasRepeatedBlock(text) {
     return /(.)\1{2,}/u.test(text) || /(.{2,6})\1/u.test(text);
 }
 
-/**
- * Analiza una contraseña sin enviarla a ningún sitio.
- * @param {string} password
- * @returns {{
- *   empty: boolean,
- *   length: number,
- *   poolSize: number,
- *   entropy: number,
- *   score: number,
- *   label: string,
- *   tone: string,
- *   summary: string,
- *   common: boolean,
- *   classes: {id: string, label: string, active: boolean}[],
- *   warnings: string[],
- *   tips: string[],
- *   crackTimes: ReturnType<typeof estimateCrackTimes>
- * }}
- */
 export function checkPassword(password) {
     const characters = Array.from(password);
     const length = characters.length;

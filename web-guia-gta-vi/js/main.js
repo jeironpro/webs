@@ -1,5 +1,3 @@
-/* Guía GTA VI · interacciones y checklist persistente */
-
 import { loadJSON } from "./data.js";
 import { initMapa } from "./mapa.js";
 
@@ -27,8 +25,6 @@ const { chains: SIDE_QUESTS, hidden: HIDDEN_QUESTS, optional: OPTIONAL_QUESTS = 
 
 const progressResetters = [];
 const progressPersisters = [];
-
-/* ---------- Utilidades ---------- */
 
 const $ = (selector, scope = document) => scope.querySelector(selector);
 const $$ = (selector, scope = document) => [...scope.querySelectorAll(selector)];
@@ -81,12 +77,8 @@ function saveState(state, key = STORAGE_KEY) {
 
     try {
         localStorage.setItem(key, JSON.stringify([...state]));
-    } catch {
-        /* almacenamiento no disponible: la checklist sigue funcionando en memoria */
-    }
+    } catch {}
 }
-
-/* ---------- Header, progreso y navegación ---------- */
 
 const progressBar = $("#scroll-progress");
 
@@ -133,9 +125,7 @@ navToggle?.addEventListener("pointerdown", (event) => {
     navDragged = false;
     try {
         navToggle.setPointerCapture(event.pointerId);
-    } catch {
-        /* Punteros sintéticos sin captura activa. */
-    }
+    } catch {}
 });
 
 navToggle?.addEventListener("pointermove", (event) => {
@@ -175,8 +165,6 @@ $$("#nav a").forEach((link) => link.addEventListener("click", closeNav));
 document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") closeNav();
 });
-
-/* ---------- Vistas por sección ---------- */
 
 const navLinks = $$("#nav a");
 const navGroups = $$("#nav .nav__toggle").map((toggle) => {
@@ -385,8 +373,6 @@ window.addEventListener("hashchange", () => route(window.location.hash));
 
 if (views.length) document.body.classList.add("is-paged");
 
-/* ---------- Aparición al hacer scroll ---------- */
-
 const reveals = $$(".reveal");
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -406,8 +392,6 @@ if (reducedMotion || !("IntersectionObserver" in window)) {
     reveals.forEach((el) => revealObserver.observe(el));
 }
 
-/* ---------- Spoilers ---------- */
-
 $$(".spoiler-toggle").forEach((button) => {
     const target = document.getElementById(button.dataset.spoiler);
     if (!target) return;
@@ -422,8 +406,6 @@ $$(".spoiler-toggle").forEach((button) => {
         button.textContent = open ? "Ocultar spoiler" : "Mostrar aviso con spoiler";
     });
 });
-
-/* ---------- Pestañas del panel Jason y Lucía ---------- */
 
 const tabs = $$(".tab");
 const panels = $$(".tab-panel");
@@ -459,12 +441,6 @@ if (tabs.length && panels.length === tabs.length) {
     });
 }
 
-/* ---------- Mapa completo de Leónida ---------- */
-
-/* ---------- Mapa bajo demanda ---------- */
-
-// El mapa pesa casi 1 MB de datos y vive muy por debajo del pliegue. Se inicia
-// solo cuando el panel se acerca a la vista o si la URL apunta directamente a él.
 function whenMapVisible() {
     const panel = document.getElementById("mapa");
     if (!panel) return;
@@ -494,8 +470,6 @@ function whenMapVisible() {
 }
 
 whenMapVisible();
-
-/* ---------- Actualizaciones: notas de parche ---------- */
 
 const makeEl = (tag, className, text) => {
     const node = document.createElement(tag);
@@ -602,8 +576,6 @@ if (patchListEl) {
     }
 }
 
-/* ---------- Misiones: cuatro tipos, cinco capítulos ---------- */
-
 const missionContainers = {
     principales: document.getElementById("campaign"),
     secundarias: document.getElementById("side-quests"),
@@ -693,8 +665,6 @@ missionTabs.forEach((tab, index) => {
     });
 });
 
-/* Ids estables por nombre: insertar una misión en medio de un capítulo ya no
-   mueve las casillas guardadas. Las fichas pueden fijar su propio id en el JSON. */
 const slugify = (value) =>
     String(value)
         .normalize("NFD")
@@ -716,8 +686,6 @@ SIDE_QUESTS.forEach((quest) => {
     quest.missions.forEach((mission) => stableMissionId(`s-${quest.id}`, mission));
 });
 
-/* El prefijo "x" marca encargos, no pestaña: mover una ficha entre Extraños y
-   Opcionales conserva su id y el progreso guardado sigue apuntando a ella. */
 const assignErrandId = (quest) => {
     if (!quest.id) quest.id = `x-${slugify(quest.name)}`;
     if (Array.isArray(quest.missions)) {
@@ -751,12 +719,8 @@ function saveDecisions() {
     if (!canWriteStorage()) return;
     try {
         localStorage.setItem(DECISIONS_STORAGE_KEY, JSON.stringify(decisions));
-    } catch {
-        /* el simulador sigue funcionando en memoria */
-    }
+    } catch {}
 }
-
-/* ---------- Migración de los ids posicionales antiguos ---------- */
 
 const LEGACY_ID_PATTERNS = [/^m\d+-\d+$/, /^s-.+-\d+$/, /^x-\d+$/];
 const isLegacyMissionId = (id) => LEGACY_ID_PATTERNS.some((pattern) => pattern.test(id));
@@ -1371,8 +1335,6 @@ Object.keys(missionPickers).forEach((type) => {
     renderType(type);
 });
 
-/* ---------- Simulador de final ---------- */
-
 const simEl = document.getElementById("final-sim");
 const simSection = document.getElementById("misiones");
 
@@ -1703,8 +1665,6 @@ const updateSimulator = () => refreshSimulator();
 buildSimulator();
 refreshSimulator();
 
-/* ---------- Progreso y reinicio de misiones ---------- */
-
 const resetMissions = () => {
     doneMissions.clear();
     Object.keys(decisions).forEach((key) => delete decisions[key]);
@@ -1745,8 +1705,6 @@ if (spoilerFinal && simSection) {
 }
 
 applyMissionsTab(initialMissionsTab);
-
-/* ---------- Checklist 100% ---------- */
 
 const list = $("#check-list");
 const count = $("#check-count");
@@ -1972,8 +1930,6 @@ if (list) {
     });
 }
 
-/* ---------- Consentimiento de almacenamiento ---------- */
-
 const storageBanner = $("#storage-banner");
 const storageOpen = $("#storage-open");
 const storageAccept = $("#storage-accept");
@@ -2187,9 +2143,7 @@ storageConfirmDelete?.addEventListener("click", () => {
             store.removeItem(DECISIONS_STORAGE_KEY);
             store.removeItem(CONSENT_KEY);
             store.setItem(CONSENT_KEY, "denied");
-        } catch {
-            /* sin almacenamiento que borrar */
-        }
+        } catch {}
     }
 
     progressResetters.forEach((reset) => reset());
@@ -2211,7 +2165,4 @@ if (storageBanner) {
     }
 }
 
-/* ---------- Arranque de la vista ---------- */
-
-// Se resuelve al final, cuando Misiones y Progreso ya han creado sus anclas.
 if (views.length) route(window.location.hash, { focus: false });

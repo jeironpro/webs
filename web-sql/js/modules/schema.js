@@ -252,7 +252,6 @@ function parseTable(tokens) {
     };
 }
 
-/** Read CREATE TABLE statements and extract columns, keys and foreign-key relations. */
 export function parseSchema(source) {
     const tables = [];
     const relations = [];

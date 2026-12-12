@@ -609,9 +609,7 @@ function applyTheme(theme, persist = true) {
     if (persist) {
         try {
             localStorage.setItem("testsDawTheme", isLight ? "light" : "dark");
-        } catch {
-            /* Almacenamiento no disponible: el tema sigue activo en esta sesión. */
-        }
+        } catch {}
     }
     if (!summary.classList.contains("is-hidden")) {
         drawChart();

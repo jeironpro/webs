@@ -1,5 +1,3 @@
-/* Guía GTA VI · Trucos: códigos por plataforma, categorías y secuencias */
-
 import { loadJSON, whenVisible } from "./data.js";
 
 const ARROWS = { up: "↑", right: "→", down: "↓", left: "←" };
@@ -25,22 +23,16 @@ const loadPlatform = (platforms) => {
     try {
         const saved = window.localStorage.getItem(PLATFORM_KEY);
         if (platforms.some((platform) => platform.id === saved)) return saved;
-    } catch {
-        /* sin almacenamiento: se usa la primera consola */
-    }
+    } catch {}
     return platforms[0].id;
 };
 
 const savePlatform = (id) => {
     try {
         window.localStorage.setItem(PLATFORM_KEY, id);
-    } catch {
-        /* sin almacenamiento: la elección solo dura la sesión */
-    }
+    } catch {}
 };
 
-/* Los enlaces «ver trucos de PS5/Xbox» pueden pulsarse antes de que la sección
-   se haya inicializado: se guarda la consola y se aplica al montar. */
 let applyPlatform = null;
 
 document.addEventListener("click", (event) => {

@@ -1,23 +1,7 @@
-/**
- * Utilidades de comparación de texto por líneas.
- *
- * El algoritmo es una subsecuencia común más larga (LCS) sobre las líneas
- * normalizadas. Tras la traza, las eliminaciones y adiciones contiguas se
- * emparejan para formar filas de tipo `change`, que es lo que se muestra en
- * la cinta.
- */
-
-/** Límite de líneas por lado para mantener el coste de la matriz acotado. */
 export const MAX_LINES = 2000;
 
-/** Límite de palabras por lado para el modo de comparación por palabras. */
 export const MAX_WORDS = 3000;
 
-/**
- * Divide un texto en líneas normalizando CRLF y descartando el salto final.
- * @param {string} text
- * @returns {string[]}
- */
 export function splitLines(text) {
     if (typeof text !== "string" || text === "") return [];
     const normalized = text.replace(/\r\n?/g, "\n");
@@ -26,22 +10,10 @@ export function splitLines(text) {
     return lines;
 }
 
-/**
- * Indica si alguno de los textos supera el límite de líneas comparables.
- * @param {string} leftText
- * @param {string} rightText
- * @returns {boolean}
- */
 export function isTruncated(leftText, rightText) {
     return splitLines(leftText).length > MAX_LINES || splitLines(rightText).length > MAX_LINES;
 }
 
-/**
- * Normaliza una línea según las opciones activas.
- * @param {string} line
- * @param {{ ignoreCase?: boolean, ignoreWhitespace?: boolean }} options
- * @returns {string}
- */
 function normalizeLine(line, options) {
     let value = line;
     if (options.ignoreWhitespace) value = value.replace(/\s+/g, " ").trim();
@@ -49,12 +21,6 @@ function normalizeLine(line, options) {
     return value;
 }
 
-/**
- * Construye la matriz de subsecuencia común más larga entre dos listas de claves.
- * @param {string[]} leftKeys
- * @param {string[]} rightKeys
- * @returns {Int32Array}
- */
 function buildMatrix(leftKeys, rightKeys) {
     const width = rightKeys.length + 1;
     const matrix = new Int32Array((leftKeys.length + 1) * width);
@@ -71,13 +37,6 @@ function buildMatrix(leftKeys, rightKeys) {
     return matrix;
 }
 
-/**
- * Compara dos textos y devuelve filas alineadas.
- * @param {string} leftText
- * @param {string} rightText
- * @param {{ ignoreCase?: boolean, ignoreWhitespace?: boolean }} [options]
- * @returns {Array<{type: "equal"|"add"|"remove"|"change", left: string|null, right: string|null, leftNo: number|null, rightNo: number|null}>}
- */
 export function diffLines(leftText, rightText, options = {}) {
     const left = splitLines(leftText).slice(0, MAX_LINES);
     const right = splitLines(rightText).slice(0, MAX_LINES);
@@ -124,37 +83,17 @@ export function diffLines(leftText, rightText, options = {}) {
     return pairChanges(rows);
 }
 
-/**
- * Divide un texto en bloques de palabra y espacio para el modo por palabras.
- * Cada token conserva su espacio final, de modo que al unirlos se reconstruye
- * el texto original.
- * @param {string} text
- * @returns {string[]}
- */
 export function tokenizeWords(text) {
     if (typeof text !== "string" || text === "") return [];
     return text.match(/\s+|\S+\s*/g) ?? [];
 }
 
-/**
- * Indica si alguno de los textos supera el límite de palabras comparables.
- * @param {string} leftText
- * @param {string} rightText
- * @returns {boolean}
- */
 export function isWordTruncated(leftText, rightText) {
     return (
         tokenizeWords(leftText).length > MAX_WORDS || tokenizeWords(rightText).length > MAX_WORDS
     );
 }
 
-/**
- * Clave de comparación de un token: normaliza los espacios internos y, si se
- * pide, recorta los extremos e ignora las mayúsculas.
- * @param {string} token
- * @param {{ ignoreCase?: boolean, ignoreWhitespace?: boolean }} options
- * @returns {string}
- */
 function wordKey(token, options) {
     let value = token.trim();
     if (options.ignoreWhitespace) value = value.replace(/\s+/g, " ");
@@ -162,13 +101,6 @@ function wordKey(token, options) {
     return value;
 }
 
-/**
- * Compara dos textos por palabras y devuelve segmentos consecutivos del mismo tipo.
- * @param {string} leftText
- * @param {string} rightText
- * @param {{ ignoreCase?: boolean, ignoreWhitespace?: boolean }} [options]
- * @returns {Array<{type: "equal"|"add"|"remove", text: string}>}
- */
 export function diffWords(leftText, rightText, options = {}) {
     const left = tokenizeWords(leftText).slice(0, MAX_WORDS);
     const right = tokenizeWords(rightText).slice(0, MAX_WORDS);
@@ -208,11 +140,6 @@ export function diffWords(leftText, rightText, options = {}) {
     return segments;
 }
 
-/**
- * Cuenta las palabras de cada tipo de segmento.
- * @param {Array<{type: string, text: string}>} segments
- * @returns {{equal: number, add: number, remove: number, total: number, similarity: number}}
- */
 export function computeWordStats(segments) {
     const stats = { equal: 0, add: 0, remove: 0 };
 
@@ -231,24 +158,12 @@ export function computeWordStats(segments) {
     };
 }
 
-/**
- * Marca un texto conservando los espacios de los extremos fuera de las marcas.
- * @param {string} text
- * @param {string} open
- * @param {string} close
- * @returns {string}
- */
 function markText(text, open, close) {
     const match = text.match(/^(\s*)([\s\S]*?)(\s*)$/);
     if (!match || match[2] === "") return text;
     return `${match[1]}${open}${match[2]}${close}${match[3]}`;
 }
 
-/**
- * Serializa un diff por palabras con marcas estilo diff.
- * @param {Array<{type: string, text: string}>} segments
- * @returns {string}
- */
 export function toWordDiff(segments) {
     return segments
         .map((segment) => {
@@ -259,11 +174,6 @@ export function toWordDiff(segments) {
         .join("");
 }
 
-/**
- * Convierte bloques contiguos de eliminaciones y adiciones en filas `change`.
- * @param {Array<object>} rows
- * @returns {Array<object>}
- */
 function pairChanges(rows) {
     const result = [];
 
@@ -307,11 +217,6 @@ function pairChanges(rows) {
     return result;
 }
 
-/**
- * Cuenta los tipos de fila y calcula el porcentaje de líneas sin cambios.
- * @param {Array<{type: string}>} rows
- * @returns {{equal: number, add: number, remove: number, change: number, total: number, similarity: number}}
- */
 export function computeStats(rows) {
     const stats = { equal: 0, add: 0, remove: 0, change: 0 };
 
@@ -327,12 +232,6 @@ export function computeStats(rows) {
     };
 }
 
-/**
- * Genera un diff unificado completo, sin recorte de contexto.
- * @param {Array<object>} rows
- * @param {{ leftLabel?: string, rightLabel?: string }} [labels]
- * @returns {string}
- */
 export function toUnified(rows, labels = {}) {
     const { leftLabel = "original", rightLabel = "nueva" } = labels;
     const lines = [`--- ${leftLabel}`, `+++ ${rightLabel}`];
@@ -352,12 +251,6 @@ export function toUnified(rows, labels = {}) {
     return lines.join("\n");
 }
 
-/**
- * Separa el prefijo y el sufijo comunes de dos líneas para resaltar el cambio.
- * @param {string} left
- * @param {string} right
- * @returns {{prefix: string, removed: string, added: string, suffix: string}}
- */
 export function diffInline(left, right) {
     if (left === right) return { prefix: left, removed: "", added: "", suffix: "" };
 

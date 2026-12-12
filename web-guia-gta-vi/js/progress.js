@@ -1,5 +1,3 @@
-/* Guía GTA VI · Progreso: categorías, apartados y fichas */
-
 import { PROGRESS, PROGRESS_TOTAL, countEntries } from "./progress-data.js";
 
 const PLACEHOLDER_TITLE = "Sin título";

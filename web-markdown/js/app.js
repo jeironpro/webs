@@ -359,9 +359,7 @@ window.addEventListener("beforeunload", () => {
     if (saveTimer === null) return;
     try {
         localStorage.setItem(STORAGE_KEY, elements.editor.value);
-    } catch {
-        // El navegador ya no permite escribir; no hay nada más que hacer aquí.
-    }
+    } catch {}
 });
 
 document.querySelectorAll("[data-year]").forEach((node) => {

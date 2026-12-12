@@ -1,24 +1,13 @@
-/**
- * The Professor — JS mínimo del sitio.
- * Reglas dicresoft: ES Modules, const por defecto, === estricto, async/await con try/catch.
- * El sitio funciona sin JS: las animaciones .reveal y el scrollspy son mejoras progresivas.
- */
-
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 const THEME_KEY = "professor-theme";
 
-/**
- * Bootstrap del tema: se ejecuta primero, ANTES de renderizar nada, para que
- * no haya destello blanco (FOUC). Orden: preferencia guardada → sistema.
- * El conmutador vive en el header (setTheme/persistente).
- */
 const initTheme = () => {
     const root = document.documentElement;
     let stored = null;
     try {
         stored = window.localStorage.getItem(THEME_KEY);
     } catch {
-        stored = null; // sin almacenamiento: sigue el sistema
+        stored = null;
     }
     const systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
     const dark = stored === "dark" || (stored === null && systemDark);
@@ -29,18 +18,12 @@ const initTheme = () => {
     }
 };
 
-/**
- * Conmutador de tema del header: alterna claro/oscuro, persiste la elección
- * (independiente del sistema a partir del primer clic) y actualiza el meta
- * theme-color para que la barra del móvil acompañe.
- */
 const initThemeToggle = () => {
     const toggle = document.querySelector("[data-theme-toggle]");
     if (!toggle) {
         return;
     }
-    // Etiquetas por idioma viajan en data-attrs (el shell las emite según lang):
-    // el mismo JS sirve a /es/ y /en/ sin hardcodear textos.
+
     const label = () => {
         const dark = document.documentElement.dataset.theme === "dark";
         return dark
@@ -67,9 +50,7 @@ const initThemeToggle = () => {
         document.documentElement.dataset.theme = next;
         try {
             window.localStorage.setItem(THEME_KEY, next);
-        } catch {
-            /* sin almacenamiento: el tema dura lo que la página */
-        }
+        } catch {}
         const meta = document.querySelector('meta[name="theme-color"]');
         if (meta) {
             meta.setAttribute("content", next === "dark" ? "#17141a" : "#252228");
@@ -79,11 +60,6 @@ const initThemeToggle = () => {
     sync();
 };
 
-/**
- * Filtro del catálogo por estado (Publicada / En curso / Dominada).
- * Progresivo: sin JS, el botón "Todas" no existe y el catálogo se ve completo.
- * Las tarjetas llevan data-state que el generador escribe según su chip.
- */
 const initCatalogFilter = () => {
     const buttons = document.querySelectorAll(".catalog-filter__btn");
     const cards = document.querySelectorAll(".modules__item[data-state]");
@@ -111,7 +87,7 @@ const initCatalogFilter = () => {
             item.hidden = !show;
             if (show) visible += 1;
         });
-        // Módulos sin tarjetas visibles se plegan para no dejar cabeceras huérfanas.
+
         modules.forEach((module) => {
             const anyVisible = module.querySelector(".modules__item:not([hidden])");
             module.hidden = !anyVisible;
@@ -131,12 +107,10 @@ const initCatalogFilter = () => {
     });
 };
 
-/**/
 const initReveals = () => {
     const sections = document.querySelectorAll(".reveal");
     const prefersReduced = window.matchMedia(REDUCED_MOTION_QUERY).matches;
 
-    // Con movimiento reducido, el CSS ya colapsa la animación: no hace falta observer.
     if (prefersReduced || sections.length === 0) {
         return;
     }
@@ -145,9 +119,6 @@ const initReveals = () => {
         section.style.animationPlayState = "running";
     };
 
-    // Solo se pausan las secciones que aún están bajo el viewport al cargar:
-    // lo visible anima de inmediato y, si JS no llega a ejecutarse, nada
-    // queda oculto (el sitio funciona sin JavaScript por diseño).
     const observer = new IntersectionObserver(
         (entries) => {
             entries.forEach((entry) => {
@@ -169,12 +140,6 @@ const initReveals = () => {
     });
 };
 
-/**
- * Scrollspy del índice de la lección: marca con .is-current el apartado visible.
- * Cálculo determinista en scroll (último encabezado por encima del 30% del
- * viewport): funciona también con saltos instantáneos de ancla. Sin JS no pasa
- * nada (el TOC ya es usable); con movimiento reducido, se desactiva.
- */
 const initScrollspy = () => {
     const tocLinks = document.querySelectorAll('.toc__list a[href^="#"]');
     if (window.matchMedia(REDUCED_MOTION_QUERY).matches || tocLinks.length === 0) {
@@ -197,8 +162,6 @@ const initScrollspy = () => {
         tocLinks.forEach((other) => {
             other.classList.toggle("is-current", other === link);
         });
-        // aria-activedescendant exige rol listbox/combobox en el contenedor: el TOC
-        // es una lista de enlaces, así que el estado se comunica solo con la clase.
     };
 
     let ticking = false;
@@ -230,10 +193,7 @@ const initScrollspy = () => {
 const run = (fn) => {
     try {
         fn();
-    } catch (error) {
-        // El sitio debe ser usable sin JS: registramos y continuamos.
-        console.error(`${fn.name} no disponible:`, error);
-    }
+    } catch {}
 };
 
 run(initTheme);
@@ -243,14 +203,6 @@ run(initThemeToggle);
 
 run(initCatalogFilter);
 
-/**
- * Regiones desplazables accesibles: las tablas y bloques de código scrollean
- * en horizontal en pantallas estrechas; sin foco de teclado, un usuario de
- * teclado no puede llegar al contenido recortado (axe scrollable-region-
- * focusable). Se añade tabindex="0" solo cuando de verdad scrollean, para no
- * inundar el orden de tabulación en escritorio. Sin JS no hay tabstops, pero
- * el contenido sigue legible con scroll de rueda/gesto.
- */
 const initScrollableFocus = () => {
     const regions = document.querySelectorAll(".prose__table-wrap, .prose__code");
     if (regions.length === 0) {
@@ -271,17 +223,10 @@ const initScrollableFocus = () => {
 
 run(initScrollableFocus);
 
-/**
- * Atajo de teclado del buscador de la portada: "/" o Ctrl/Cmd+K enfocan el
- * input desde cualquier punto de la página. Se ignora si el foco ya está en un
- * campo de texto (no se roba la tecla a quien está escribiendo) y en páginas
- * sin buscador no se registra nada. Si el índice aún carga (input disabled) se
- * hace scroll hasta el cuadro y se espera: se habilitará solo.
- */
 const initKeyboardShortcuts = () => {
     const input = document.getElementById("search-input");
     if (!input) {
-        return; // lecciones y docs no tienen buscador
+        return;
     }
     const reduced = window.matchMedia(REDUCED_MOTION_QUERY).matches;
     window.addEventListener("keydown", (event) => {
@@ -303,27 +248,21 @@ const initKeyboardShortcuts = () => {
         event.preventDefault();
         input.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
         if (input.disabled) {
-            // Índice aún en vuelo: se hace scroll y se avisa; el input se habilitará solo.
             const hint = document.getElementById("search-hint");
             if (hint) {
-                hint.hidden = false; // durante la carga el hint nace oculto (skeleton)
+                hint.hidden = false;
                 hint.textContent = location.pathname.startsWith("/en")
                     ? "The search engine is loading: try again in a moment."
                     : "El buscador está cargando: inténtalo en un instante.";
             }
             return;
         }
-        input.focus({ preventScroll: true }); // el scroll suave ya lo ha colocado
+        input.focus({ preventScroll: true });
     });
 };
 
 run(initKeyboardShortcuts);
 
-/**
- * Buscador client-side de la portada: descarga el índice (de la misma carpeta
- * que la página) y filtra por título y contenido. Sin JS no existe: el input
- * nace disabled y solo se activa con el índice en mano.
- */
 run(async () => {
     const input = document.getElementById("search-input");
     const results = document.getElementById("search-results");
@@ -372,7 +311,6 @@ run(async () => {
         return elemento;
     };
 
-    /** Fragmento del texto con la coincidencia resaltada, sin inyectar HTML. */
     const fragmento = (texto, consulta) => {
         const indice = normalize(texto).indexOf(normalize(consulta));
         const inicio = Math.max(0, (indice === -1 ? 0 : indice) - 40);

@@ -127,7 +127,7 @@ function tokenizeLine(line) {
         if (line[i] === '"') {
             let j = i + 1;
             while (j < line.length && line[j] !== '"') {
-                if (line[j] === "\\") j++; // escapar carácter siguiente
+                if (line[j] === "\\") j++;
                 j++;
             }
             tokens.push({ type: "string", text: line.slice(i, j + 1) });

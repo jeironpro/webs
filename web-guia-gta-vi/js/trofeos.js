@@ -1,5 +1,3 @@
-/* Guía GTA VI · Trofeos interactivos con animación GSAP */
-
 import { loadJSON, whenVisible } from "./data.js";
 
 const STORAGE_KEY = "gta6-leonida-trofeos-v1";
@@ -90,9 +88,7 @@ const saveEarned = (earned) => {
     if (!consentGranted()) return;
     try {
         window.localStorage.setItem(STORAGE_KEY, JSON.stringify([...earned]));
-    } catch {
-        /* sin almacenamiento: la sección sigue funcionando en memoria */
-    }
+    } catch {}
 };
 
 function init(data) {

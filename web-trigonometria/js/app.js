@@ -130,9 +130,7 @@ elements.svg.addEventListener("pointerdown", (event) => {
 
     try {
         elements.svg.setPointerCapture(event.pointerId);
-    } catch {
-        /* el puntero ya no está activo: el arrastre sigue sin captura */
-    }
+    } catch {}
 
     render(angleFromPointer(event));
 });

@@ -107,7 +107,6 @@ export function initStorageConsent() {
         }
     });
 
-    // Screenshot mode only applies to local previews and keeps the privacy control available.
     const isLocalPreview = ["127.0.0.1", "localhost"].includes(window.location.hostname);
     const isCaptureMode =
         isLocalPreview && new URLSearchParams(window.location.search).has("captura");

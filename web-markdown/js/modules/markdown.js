@@ -20,7 +20,6 @@ const ESCAPABLE = new Set([
     "~",
 ]);
 
-/** Solo se permiten enlaces http(s), mailto, anclas y rutas relativas. */
 export function safeHref(value) {
     const href = String(value ?? "").trim();
     if (href === "") return null;

@@ -1,16 +1,3 @@
-/**
- * Las 100 lecciones del curso.
- *
- * Diez etapas de diez lecciones. Cada lección solo usa las letras que toca ese
- * paso, y el texto se genera de forma determinista a partir de una semilla, así
- * que siempre es el mismo en todos los navegadores.
- *
- * Los textos evitan tildes y eñes salvo en la lección dedicada, porque no todos
- * los teclados tienen esas teclas. El curso comprueba qué caracteres faltan en
- * el teclado elegido y desactiva lo que no se puede escribir.
- */
-
-/** Etapas del curso, de la fila guía a la velocidad. */
 export const ETAPAS = [
     {
         id: "guia",
@@ -64,7 +51,6 @@ export const ETAPAS = [
     },
 ];
 
-/** Palabras sin tildes ni eñes: valen en cualquier distribución. */
 const PALABRAS = [
     "ala",
     "sal",
@@ -266,7 +252,6 @@ const PALABRAS = [
     "medalla",
 ];
 
-/** Frases sin tildes ni eñes. */
 const FRASES = [
     "Cada tecla tiene su dedo y cada dedo tiene su sitio.",
     "No mires el teclado: mira la pantalla y deja que el dedo recuerde.",
@@ -284,7 +269,6 @@ const FRASES = [
     "Antes de correr hay que saber caminar sin tropezar.",
 ];
 
-/** Generador pseudoaleatorio con semilla (mulberry32). */
 function azar(semilla) {
     let estado = semilla | 0;
     return () => {
@@ -295,13 +279,11 @@ function azar(semilla) {
     };
 }
 
-/** Palabras del banco que solo usan las letras permitidas. */
 function palabrasPosibles(letras) {
     const permitidas = new Set([...letras]);
     return PALABRAS.filter((palabra) => [...palabra].every((letra) => permitidas.has(letra)));
 }
 
-/** Frases que solo usan las letras permitidas. */
 function frasesPosibles(letras) {
     const permitidas = new Set([...letras]);
     return FRASES.filter((frase) =>
@@ -309,7 +291,6 @@ function frasesPosibles(letras) {
     );
 }
 
-/** Reparte piezas en una línea de un largo aproximado. */
 function componer(piezas, largo, rnd) {
     if (piezas.length === 0) return "";
     const salida = [];
@@ -322,13 +303,11 @@ function componer(piezas, largo, rnd) {
     return salida.join(" ").trim();
 }
 
-/** Construye el texto de una lección. */
 function generarTexto(espec, semilla) {
     const rnd = azar(semilla + 1);
     const letras = espec.letras;
 
     if (espec.modo === "teclas") {
-        /* Grupos rotados: «fj jf ff jj» enseña el par en los dos órdenes. */
         const piezas = [];
         const grupos = espec.grupos ?? 3;
         for (let i = 0; i < 14; i += 1) {
@@ -396,12 +375,7 @@ function generarTexto(espec, semilla) {
     return componer(disponibles.length ? disponibles : PALABRAS, espec.largo ?? 60, rnd);
 }
 
-/**
- * Plan de las 100 lecciones: etapa, título, letras permitidas y modo de texto.
- * `teclas` es la pista que se muestra bajo el título.
- */
 const PLAN = [
-    // 1 · Fila guía
     ["F y J: los índices", "fj", "teclas", "f j"],
     ["D y K: los medios", "dk", "teclas", "d k"],
     ["S y L: los anulares", "sl", "teclas", "s l"],
@@ -413,7 +387,6 @@ const PLAN = [
     ["Ritmo en la fila guía", "asdfjkl;", "pares", "asdf jkl;"],
     ["Primeras palabras", "asdfghjkl", "palabras", "asdf jkl;"],
 
-    // 2 · Fila superior
     ["E e I: los medios arriba", "ei", "teclas", "e i"],
     ["R y U: los índices arriba", "ru", "teclas", "r u"],
     ["T y Y: estirando", "ty", "teclas", "t y"],
@@ -425,7 +398,6 @@ const PLAN = [
     ["Palabras cortas", "qwertyuiopasdfghjkl", "palabras", "todas"],
     ["Reto de la etapa", "qwertyuiopasdfghjkl", "palabras", "todas"],
 
-    // 3 · Fila inferior
     ["V y N: índices abajo", "vn", "teclas", "v n"],
     ["C y M: medios abajo", "cm", "teclas", "c m"],
     ["X y coma", "x,", "teclas", "x ,"],
@@ -437,7 +409,6 @@ const PLAN = [
     ["Palabras con B y V", "qwertyuiopasdfghjklzxcvbnm", "palabras", "todas"],
     ["Reto de la etapa", "qwertyuiopasdfghjklzxcvbnm", "palabras", "todas"],
 
-    // 4 · Tres filas
     ["Palabras de tres letras", "qwertyuiopasdfghjklzxcvbnm", "palabras", "todas"],
     ["Palabras de cuatro", "qwertyuiopasdfghjklzxcvbnm", "palabras", "todas"],
     ["Palabras de cinco", "qwertyuiopasdfghjklzxcvbnm", "palabras", "todas"],
@@ -449,7 +420,6 @@ const PLAN = [
     ["Precisión", "qwertyuiopasdfghjklzxcvbnm", "palabras", "todas"],
     ["Reto de la etapa", "qwertyuiopasdfghjklzxcvbnm", "palabras", "todas"],
 
-    // 5 · Números
     ["1 a 5", "12345", "numeros", "1 2 3 4 5"],
     ["6 a 0", "67890", "numeros", "6 7 8 9 0"],
     ["Pares de números", "0123456789", "numeros", "1 a 0"],
@@ -461,7 +431,6 @@ const PLAN = [
     ["Series largas", "0123456789", "numeros", "1 a 0"],
     ["Reto de la etapa", "0123456789", "numeros", "1 a 0"],
 
-    // 6 · Mayúsculas
     ["Shift con la izquierda", "asdfqwerzxcv", "mayusculas", "Shift + letra"],
     ["Shift con la derecha", "jklñpoiunm", "mayusculas", "Shift + letra"],
     ["Nombres propios", "abcdefghijklmnopqrstuvwxyz", "mayusculas", "Shift + letra"],
@@ -473,7 +442,6 @@ const PLAN = [
     ["Nombres y apellidos", "abcdefghijklmnopqrstuvwxyz", "mayusculas", "Shift + letra"],
     ["Reto de la etapa", "abcdefghijklmnopqrstuvwxyz", "mayusculas", "Shift + letra"],
 
-    // 7 · Signos
     ["La coma", "abcdefghijklmnopqrstuvwxyz", "signos", ",", ", "],
     ["El punto", "abcdefghijklmnopqrstuvwxyz", "signos", ".", ". "],
     ["Punto y coma", "abcdefghijklmnopqrstuvwxyz", "signos", ";", "; "],
@@ -490,7 +458,6 @@ const PLAN = [
     ],
     ["Reto de la etapa", "abcdefghijklmnopqrstuvwxyz", "frases", "todas las teclas"],
 
-    // 8 · Palabras largas
     ["Palabras de seis", "abcdefghijklmnopqrstuvwxyz", "palabras", "todas"],
     ["Palabras de siete", "abcdefghijklmnopqrstuvwxyz", "palabras", "todas"],
     ["Palabras de ocho", "abcdefghijklmnopqrstuvwxyz", "palabras", "todas"],
@@ -502,7 +469,6 @@ const PLAN = [
     ["Texto largo", "abcdefghijklmnopqrstuvwxyz", "palabras", "todas"],
     ["Reto de la etapa", "abcdefghijklmnopqrstuvwxyz", "frases", "todas"],
 
-    // 9 · Frases
     ["Primera frase", "abcdefghijklmnopqrstuvwxyz", "frases", "todas"],
     ["Frase y punto", "abcdefghijklmnopqrstuvwxyz", "frases", "todas"],
     ["Dos frases", "abcdefghijklmnopqrstuvwxyz", "frases", "todas"],
@@ -514,7 +480,6 @@ const PLAN = [
     ["Velocidad media", "abcdefghijklmnopqrstuvwxyz", "frases", "todas"],
     ["Reto de la etapa", "abcdefghijklmnopqrstuvwxyz", "frases", "todas"],
 
-    // 10 · Velocidad
     ["Calentamiento", "abcdefghijklmnopqrstuvwxyz", "frases", "todas"],
     ["Sin errores", "abcdefghijklmnopqrstuvwxyz", "frases", "todas"],
     ["Pulso firme", "abcdefghijklmnopqrstuvwxyz", "frases", "todas"],
@@ -527,7 +492,6 @@ const PLAN = [
     ["Examen final", "abcdefghijklmnopqrstuvwxyz", "frases", "todas"],
 ];
 
-/** Segundos por carácter de cada etapa: el objetivo se aprieta poco a poco. */
 const RITMO = [2.4, 2.2, 2.1, 2, 1.9, 1.9, 1.8, 1.7, 1.6, 1.5];
 
 export const LECCIONES = PLAN.map(([titulo, letras, modo, teclas], posicion) => {
@@ -546,7 +510,6 @@ export const LECCIONES = PLAN.map(([titulo, letras, modo, teclas], posicion) => 
     };
 });
 
-/** Lecciones de una etapa. */
 export function leccionesDeEtapa(etapa) {
     return LECCIONES.filter((leccion) => leccion.etapa === etapa);
 }

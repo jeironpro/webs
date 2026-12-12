@@ -1,14 +1,67 @@
-/* Hallmark · pre-emit critique: P5 H4 E5 S4 R5 V5
- * Hallmark · macrostructure: Long Document · tone: editorial-cálido · anchor hue: 248 (azul marino)
- * theme: studied-DNA (source: https://littleplains.com/) · nav: N9 · footer: Ft5 · studied: yes · DNA-source: url
- * Acentos multi-cera por categoría (herencia studied-DNA)
- * Mobile-first · sin !important · todos los valores vía var() de tokens.css — gate 48
- * Diversificación (build 2026-09-28b, pages/lesson): diversificación de la presión del tema de partida
- * mediante títulos por módulo con jerarquía desplazada y vínculos de prosa con subrayado de cera.
- */
-
-/* ── Reset mínimo ─────────────────────────────────────────── */
-*,
+html,
+body,
+div,
+span,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+a,
+img,
+ul,
+ol,
+li,
+dl,
+dt,
+dd,
+figure,
+figcaption,
+blockquote,
+pre,
+code,
+table,
+thead,
+tbody,
+tfoot,
+tr,
+th,
+td,
+form,
+fieldset,
+legend,
+label,
+input,
+select,
+textarea,
+button,
+svg,
+canvas,
+video,
+audio,
+iframe,
+section,
+article,
+header,
+footer,
+nav,
+aside,
+main,
+details,
+summary,
+dialog,
+meter,
+progress,
+time,
+mark,
+kbd,
+output,
+picture,
+template,
+hr,
+br,
 *::before,
 *::after {
     box-sizing: border-box;
@@ -38,12 +91,11 @@ img {
     display: block;
 }
 
-/* ── Tipografía base ──────────────────────────────────────── */
 h1,
 h2,
 h3 {
     font-family: var(--font-display);
-    font-style: normal; /* headings siempre romanos — gate 38a */
+    font-style: normal;
     font-weight: 400;
     line-height: 1.1;
     letter-spacing: -0.01em;
@@ -67,22 +119,20 @@ p {
     font-variant-numeric: tabular-nums;
 }
 
-/* Conmutador de tema del header (mismo lenguaje que el CTA) */
 .nav-edge__actions {
     display: flex;
     align-items: center;
     gap: var(--space-sm);
 }
 
-/* Conmutador ES/EN: par de enlaces compactos, el activo en tinta plena. */
 .nav-edge__lang {
     display: flex;
-    gap: 2px;
+    gap: 0.125rem;
     align-items: center;
     background-color: var(--color-paper-2);
     border: var(--rule-hair) solid var(--color-rule);
     border-radius: var(--radius-pill);
-    padding: 2px;
+    padding: 0.125rem;
 }
 
 .nav-edge__lang a {
@@ -94,7 +144,7 @@ p {
     text-decoration: none;
     padding: 0.3rem 0.5rem;
     border-radius: var(--radius-pill);
-    min-height: 44px;
+    min-height: 2.75rem;
     display: inline-flex;
     align-items: center;
 }
@@ -105,8 +155,8 @@ p {
 }
 
 .nav-edge__lang a:focus-visible {
-    outline: 2px solid var(--color-accent);
-    outline-offset: 2px;
+    outline: 0.125rem solid var(--color-accent);
+    outline-offset: 0.125rem;
 }
 
 .nav-edge__theme {
@@ -127,7 +177,6 @@ p {
     background-color: var(--color-paper-2);
 }
 
-/* ── Nav N9 · edge-aligned minimal ────────────────────────── */
 .nav-edge {
     position: sticky;
     top: 0;
@@ -152,7 +201,7 @@ p {
     color: var(--color-ink);
     text-decoration: none;
     white-space: nowrap;
-    flex-shrink: 0; /* el wordmark nunca se comprime ni se recorta (movil estrecho) */
+    flex-shrink: 0;
     min-width: max-content;
 }
 
@@ -166,15 +215,13 @@ p {
     font-size: var(--text-base);
     color: var(--color-ink);
     text-decoration: none;
-    border: 1px solid var(--color-ink);
+    border: 0.0625rem solid var(--color-ink);
     border-radius: var(--radius-pill);
     padding: var(--space-2xs) var(--space-md);
     white-space: nowrap;
     transition: background-color var(--dur-short) var(--ease-out);
 }
 
-/* En móvil el CTA queda solo con el icono; la etiqueta completa aparece desde
- * 48rem (nunca se parte en dos líneas). */
 .nav-edge__cta-full,
 .nav-edge__cta-short {
     display: none;
@@ -195,11 +242,9 @@ p {
 }
 
 .nav-edge__cta:active {
-    transform: translateY(1px);
+    transform: translateY(0.0625rem);
 }
 
-/* Móvil: el wordmark reduce un paso para que quepa entero en 320–414px.
- * Desde 48rem vuelve el tamaño completo. */
 .nav-edge__wordmark {
     font-size: var(--text-base);
 }
@@ -220,8 +265,6 @@ p {
     }
 }
 
-/* Por debajo de 416px el header se pasa del ancho: el nombre y el logo
- * reducen un paso (medido: a 360px sobraban 12px). */
 @media (width < 26rem) {
     .nav-edge__wordmark {
         font-size: var(--text-sm);
@@ -233,8 +276,6 @@ p {
     }
 }
 
-/* Extremo estrecho (≤340px, p. ej. 320): se aprietan padding y gaps, y el
- * nombre se oculta (solo el logo) porque no cabe junto a ES/EN y el CTA. */
 @media (width < 21.25rem) {
     .nav-edge {
         padding-inline: var(--space-md);
@@ -253,31 +294,36 @@ p {
     }
 }
 
-/* ── Cuerpo del documento largo ───────────────────────────── */
 .doc {
     display: grid;
     gap: var(--space-xl);
-    /* Ancho fijo al viewport: con margin auto es un ítem flex y se encogía a su
-     * ancho mínimo, dejando el texto pegado al borde derecho. */
+
     width: 100%;
     min-width: 0;
-    /* Una sola columna que nunca pasa del ancho disponible: sin esto la pista
-     * crecía hasta el min-content y el texto se comía el padding derecho. */
+
     grid-template-columns: minmax(0, 1fr);
     padding: var(--space-xl) var(--page-gutter) var(--space-3xl);
     max-width: 72rem;
     margin-inline: auto;
 }
 
-/* Página corta (404, memoria): el footer se ancla al fondo del viewport aunque
- * el contenido no llegue, y su sección central se centra en la pantalla. La
- * forma "safe center" evita el clásico recorte superior cuando el documento
- * es más alto que el viewport (curriculum). */
 .doc--fill {
     flex: 1;
     align-content: center;
     align-content: safe center;
     padding-block: var(--space-xl) var(--space-3xl);
+}
+
+.doc__section[data-i="0"] {
+    --i: 0;
+}
+
+.doc__section[data-i="1"] {
+    --i: 1;
+}
+
+.doc__section[data-i="3"] {
+    --i: 3;
 }
 
 .doc__section {
@@ -294,7 +340,6 @@ p {
     padding-top: var(--space-4xl);
 }
 
-/* Hero: manifiesto con guion colgando que rompe la retícula */
 .manifesto {
     font-family: var(--font-display);
     font-size: var(--text-display);
@@ -309,10 +354,9 @@ p {
     text-indent: -1.5em;
 }
 
-/* Subrayados de cera por categoría */
 .uw {
     text-decoration-line: underline;
-    text-decoration-thickness: 2px;
+    text-decoration-thickness: 0.125rem;
     text-decoration-skip-ink: none;
     text-underline-offset: 0.18em;
 }
@@ -345,9 +389,6 @@ p {
     color: var(--color-muted);
 }
 
-/* ── Índice del curso (rejilla asimétrica) ────────────────── */
-/* El catálogo es una lista real (ul.modules > li) para que los lectores de
- * pantalla anuncien el recuento de lecciones de cada módulo. */
 .modules {
     display: grid;
     gap: var(--space-md);
@@ -363,8 +404,6 @@ p {
     }
 }
 
-/* Catálogo por módulos (ADN Aave): cabecera con contador en píldora y
- * rejilla de tarjetas blancas con anillo hairline. */
 .catalog__module {
     display: grid;
     gap: var(--space-md);
@@ -396,11 +435,10 @@ p {
     color: var(--color-accent-strong);
     background-color: var(--color-accent-soft);
     border-radius: var(--radius-pill);
-    padding: 2px var(--space-sm);
+    padding: 0.125rem var(--space-sm);
     white-space: nowrap;
 }
 
-/* Tarjeta que enlaza a la lección publicada (es un <a>) */
 .card-lesson--link {
     color: inherit;
     text-decoration: none;
@@ -409,8 +447,8 @@ p {
 .card-lesson {
     display: grid;
     gap: var(--space-xs);
-    background-color: var(--color-paper-2); /* fondo de tarjeta: gris papel Aave sobre blanco */
-    box-shadow: var(--color-ring) 0 0 0 1px; /* anillo hairline Aave, sin borde duro */
+    background-color: var(--color-paper-2);
+    box-shadow: var(--color-ring) 0 0 0 0.0625rem;
     border-radius: var(--radius-card);
     padding: var(--space-lg) var(--space-lg) var(--space-md);
     min-width: 0;
@@ -449,17 +487,15 @@ p {
 }
 
 .card-lesson:hover {
-    transform: translateY(-2px);
+    transform: translateY(-0.125rem);
     box-shadow:
-        var(--color-ring) 0 0 0 1px,
+        var(--color-ring) 0 0 0 0.0625rem,
         var(--shadow-whisper);
 }
 
-/* El foco de teclado se ve a través de toda la tarjeta (no solo el borde):
- * además del outline del enlace, la tarjeta entera respira. */
 .card-lesson--link:focus-visible {
-    outline: 2px solid var(--color-accent-strong);
-    outline-offset: 3px;
+    outline: 0.125rem solid var(--color-accent-strong);
+    outline-offset: 0.1875rem;
 }
 
 .card-lesson {
@@ -468,7 +504,6 @@ p {
         box-shadow var(--dur-short) var(--ease-out);
 }
 
-/* ── Hero centrado (ADN Aave: badge + título + acciones apiladas) ── */
 .hero-center {
     justify-items: center;
     text-align: center;
@@ -510,8 +545,6 @@ p {
     color: var(--color-accent-strong);
 }
 
-/* ── Cabecera de sección centrada (patrón Aave: kicker + título + lede).
- * El centrado SOLO aplica a la cabecera: el catálogo que sigue queda alineado. */
 .section-center > .section-center__kicker,
 .section-center > .section-center__title,
 .section-center > .section-center__lede {
@@ -537,7 +570,6 @@ p {
     max-width: 56ch;
 }
 
-/* Contadores del hero (estado real del curso, cero decoración) */
 .doc__stats {
     display: flex;
     flex-wrap: wrap;
@@ -554,7 +586,6 @@ p {
     margin-inline-end: 0.35em;
 }
 
-/* ── Split: academia / proyecto (dos tarjetas blancas, ADN Aave) ── */
 .section-split {
     display: grid;
     gap: var(--space-md);
@@ -573,7 +604,7 @@ p {
     gap: var(--space-md);
     align-content: start;
     background-color: var(--color-paper);
-    box-shadow: var(--color-ring) 0 0 0 1px;
+    box-shadow: var(--color-ring) 0 0 0 0.0625rem;
     border-radius: var(--radius-card);
     padding: var(--space-xl) var(--space-xl) var(--space-lg);
 }
@@ -591,10 +622,9 @@ p {
 }
 
 .split-card__link .btn {
-    min-height: 2.75rem; /* target táctil 44px (WCAG 2.5.8) */
+    min-height: 2.75rem;
 }
 
-/* ── Filtro del catálogo por estado (píldoras estilo Aave) ── */
 .catalog-filter {
     display: flex;
     flex-wrap: wrap;
@@ -631,7 +661,6 @@ p {
     color: var(--color-on-accent);
 }
 
-/* ── Buscador del curso (portada) ─────────────────────────── */
 .search {
     display: grid;
     gap: var(--space-sm);
@@ -643,7 +672,7 @@ p {
     align-items: center;
     gap: var(--space-sm);
     background-color: var(--color-paper-2);
-    border: 1px solid var(--color-rule);
+    border: 0.0625rem solid var(--color-rule);
     border-radius: var(--radius-pill);
     padding: 0 var(--space-md);
     transition: border-color var(--dur-short) var(--ease-out);
@@ -659,7 +688,7 @@ p {
 
 .search__input {
     flex: 1;
-    min-width: 0; /* permite encoger junto al kbd en 360px */
+    min-width: 0;
     min-height: 2.75rem;
     border: 0;
     background: transparent;
@@ -678,7 +707,7 @@ p {
     line-height: 1.4;
     color: var(--color-muted);
     border: var(--rule-hair) solid var(--color-rule);
-    border-radius: var(--radius-2xs, 6px);
+    border-radius: var(--radius-2xs, 0.375rem);
     padding: 0 var(--space-2xs);
 }
 
@@ -700,8 +729,8 @@ p {
     gap: var(--space-3xs);
     padding: var(--space-sm) var(--space-md);
     background-color: var(--color-paper-2);
-    border: 1px solid var(--color-rule);
-    border-radius: var(--radius-2xs, 6px);
+    border: 0.0625rem solid var(--color-rule);
+    border-radius: var(--radius-2xs, 0.375rem);
     color: inherit;
     text-decoration: none;
 }
@@ -711,8 +740,8 @@ p {
 }
 
 .search__result a:focus-visible {
-    outline: 2px solid var(--color-accent);
-    outline-offset: 2px;
+    outline: 0.125rem solid var(--color-accent);
+    outline-offset: 0.125rem;
 }
 
 .search__result-title {
@@ -739,7 +768,7 @@ p {
     color: var(--color-ink);
     font-weight: 600;
     padding: 0 0.15em;
-    border-radius: 4px;
+    border-radius: 0.25rem;
 }
 
 .search__result-module {
@@ -753,15 +782,9 @@ p {
     padding: var(--space-sm) var(--space-md);
 }
 
-/* ── Skeleton de carga (patrón global del sitio) ─────────── */
-/* Filas fantasma con shimmer mientras carga contenido asíncrono: comunican
-   progreso sin saltos de layout (CLS) y sin texto falso. Los colores salen de
-   tokens (paper-2 / rule / accent-soft), así que funciona en claro y oscuro.
-   Hoy lo usa el buscador de la portada; reusable en cualquier superficie futura. */
-
 .skeleton {
-    border: 1px solid var(--color-rule);
-    border-radius: var(--radius-2xs, 6px);
+    border: 0.0625rem solid var(--color-rule);
+    border-radius: var(--radius-2xs, 0.375rem);
     background-color: var(--color-paper-2);
     padding: var(--space-sm) var(--space-md);
     display: grid;
@@ -770,7 +793,7 @@ p {
 
 .skeleton__line {
     height: 0.85rem;
-    border-radius: var(--radius-2xs, 6px);
+    border-radius: var(--radius-2xs, 0.375rem);
     background: linear-gradient(
         90deg,
         var(--color-rule) 25%,
@@ -805,7 +828,6 @@ p {
     }
 }
 
-/* ── Chips de estado ──────────────────────────────────────── */
 .chip {
     display: inline-flex;
     align-items: center;
@@ -818,14 +840,14 @@ p {
     color: var(--color-ink);
     border: var(--rule-hair) solid var(--color-rule);
     border-radius: var(--radius-pill);
-    padding: 2px var(--space-sm);
+    padding: 0.125rem var(--space-sm);
     white-space: nowrap;
 }
 
 .chip::before {
     content: "";
-    inline-size: 8px;
-    block-size: 8px;
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
     border-radius: 50%;
     background-color: var(--color-ink);
 }
@@ -838,11 +860,6 @@ p {
     background-color: var(--color-accent);
 }
 
-/* ── Código en línea y bloques ───────────────────────────── */
-
-/* ── Página de lección ─────────────────────────────────────── */
-
-/* Cabecera de la lección: módulo, título, estado y pestañas de documentos */
 .lesson-hero {
     display: grid;
     gap: var(--space-md);
@@ -871,7 +888,6 @@ p {
     gap: var(--space-sm);
 }
 
-/* Pestañas Lección / Ejercicios / Soluciones */
 .lesson-tabs {
     display: flex;
     flex-wrap: wrap;
@@ -912,7 +928,6 @@ p {
     cursor: not-allowed;
 }
 
-/* Prosa pre-renderizada del Markdown */
 .prose {
     display: grid;
     gap: var(--space-md);
@@ -938,13 +953,13 @@ p {
     color: var(--color-ink);
     text-decoration: underline;
     text-decoration-color: var(--color-accent);
-    text-decoration-thickness: 2px;
+    text-decoration-thickness: 0.125rem;
     text-decoration-skip-ink: none;
     text-underline-offset: 0.2em;
 }
 
 .prose a:hover {
-    text-decoration-thickness: 3px;
+    text-decoration-thickness: 0.1875rem;
 }
 
 .prose ul,
@@ -956,7 +971,7 @@ p {
 }
 
 .prose .prose__note {
-    border-inline-start: 3px solid var(--color-accent);
+    border-inline-start: 0.1875rem solid var(--color-accent);
     background-color: var(--color-paper-2);
     border-radius: 0 var(--space-2xs) var(--space-2xs) 0;
     padding: var(--space-sm) var(--space-md);
@@ -979,7 +994,6 @@ p {
     padding: 0 var(--space-2xs);
 }
 
-/* Bloque de código: isla oscura Monokai sobre el papel */
 .prose__code {
     position: relative;
     margin: 0;
@@ -1012,7 +1026,6 @@ p {
     color: var(--tok-com);
 }
 
-/* Resaltado Monokai: valores vía tokens (gate 48), sin itálicas */
 .tok-kw {
     color: var(--tok-kw);
 }
@@ -1039,7 +1052,6 @@ p {
     font-weight: 600;
 }
 
-/* Tablas de datos (trade-offs, códigos HTTP) */
 .prose__table-wrap {
     overflow-x: auto;
     border: var(--rule-hair) solid var(--color-rule);
@@ -1073,7 +1085,6 @@ p {
     border-bottom: 0;
 }
 
-/* Pager anterior/siguiente entre lecciones */
 .lesson-pager {
     display: grid;
     gap: var(--space-sm);
@@ -1101,7 +1112,7 @@ p {
 }
 
 .lesson-pager__link:hover {
-    transform: translateY(-2px);
+    transform: translateY(-0.125rem);
     box-shadow: var(--shadow-whisper);
 }
 
@@ -1133,7 +1144,6 @@ p {
     white-space: nowrap;
 }
 
-/* ── Footer marino Ft5 ────────────────────────────────────── */
 .ocean {
     background-color: var(--color-ocean);
     color: var(--color-ocean-muted);
@@ -1149,7 +1159,7 @@ p {
     line-height: 1.05;
     letter-spacing: -0.015em;
     max-width: 24ch;
-    color: var(--color-on-ocean); /* AAA sobre ocean en ambos temas */
+    color: var(--color-on-ocean);
 }
 
 .ocean__statement .uw--blue {
@@ -1165,7 +1175,7 @@ p {
 .ocean__link {
     color: var(--color-on-ocean);
     text-decoration: none;
-    border-bottom: 2px solid transparent;
+    border-bottom: 0.125rem solid transparent;
     white-space: nowrap;
     transition: border-color var(--dur-short) var(--ease-out);
 }
@@ -1200,9 +1210,6 @@ p {
     block-size: 1.5rem;
 }
 
-/* Fila dos columnas del footer, espejo del header:
-   izquierda statement + enlaces (como el wordmark + CTA del nav)
-   derecha memoria (bloque denso, contrapeso visual) */
 .ocean__row {
     display: grid;
     gap: var(--space-xl);
@@ -1221,7 +1228,6 @@ p {
         align-items: start;
     }
 
-    /* La columna izquierda respira verticalmente hasta igualar la memoria */
     .ocean__col .ocean__statement {
         min-block-size: clamp(7rem, 18vw, 11rem);
     }
@@ -1242,12 +1248,10 @@ p {
     font-size: var(--text-sm);
     line-height: 1.7;
     color: var(--color-ocean-muted);
-    /* Sin tope: el bloque llega hasta el borde derecho del contenedor,
-     alineado con el CTA del header (simetría horizontal). */
+
     max-width: none;
 }
 
-/* Código en línea dentro de la banda marina: tarjeta clara legible */
 .ocean__memory-body .code-line {
     background-color: oklch(97.5% 0.008 250 / 0.12);
     border-color: var(--color-ocean-rule);
@@ -1255,7 +1259,6 @@ p {
     white-space: normal;
 }
 
-/* Marquee de la banda (primitiva 3) */
 .ocean__marquee {
     display: flex;
     overflow: hidden;
@@ -1287,7 +1290,6 @@ p {
     }
 }
 
-/* ── Botones ─────────────────────────────────────────────── */
 .btn {
     display: inline-flex;
     align-items: center;
@@ -1313,7 +1315,7 @@ p {
 }
 
 .btn:active {
-    transform: translateY(1px);
+    transform: translateY(0.0625rem);
 }
 
 .btn:disabled {
@@ -1321,15 +1323,11 @@ p {
     cursor: not-allowed;
 }
 
-/* ── Estados y accesibilidad ─────────────────────────────── */
 :focus-visible {
-    outline: 2px solid var(--color-accent-strong);
-    outline-offset: 3px;
+    outline: 0.125rem solid var(--color-accent-strong);
+    outline-offset: 0.1875rem;
 }
 
-/* Skip-link: invisible hasta que recibe foco (navegación por teclado).
- * Se esconde con translateY(-100%), no con top negativo: su altura real
- * (padding + línea) asomaba 1–2px por el borde superior en móvil. */
 .skip-link {
     position: absolute;
     inset-inline-start: var(--space-md);
@@ -1348,7 +1346,6 @@ p {
     transform: translateY(0);
 }
 
-/* Tabla de contenidos: acordeón en móvil, abierto en escritorio */
 .toc {
     margin-top: var(--space-xs);
     border: var(--rule-hair) solid var(--color-rule);
@@ -1402,17 +1399,15 @@ p {
 .toc__list a:hover {
     text-decoration: underline;
     text-decoration-color: var(--color-accent);
-    text-decoration-thickness: 2px;
+    text-decoration-thickness: 0.125rem;
 }
 
 @media (min-width: 64rem) {
-    /* En escritorio el índice vive abierto: la lección se lee con mapa en mano */
     .toc__summary::after {
         display: none;
     }
 }
 
-/* Volver arriba al final de la lección */
 .top-link {
     margin-top: var(--space-md);
     font-family: var(--font-outlier);
@@ -1428,7 +1423,6 @@ p {
     color: var(--color-ink);
 }
 
-/* ── Sesión 6: migas de pan (breadcrumb accesible) ─────────── */
 .crumbs {
     padding-top: var(--space-sm);
 }
@@ -1446,8 +1440,6 @@ p {
     color: var(--color-muted);
 }
 
-/* La barra va detrás de cada elemento (no delante): si la fila parte en dos
- * líneas no aparece una barra suelta al principio. */
 .crumbs__item {
     display: inline-flex;
     align-items: center;
@@ -1467,7 +1459,7 @@ p {
     color: var(--color-ink);
     text-decoration: underline;
     text-decoration-color: var(--color-accent);
-    text-decoration-thickness: 2px;
+    text-decoration-thickness: 0.125rem;
     text-underline-offset: 0.18em;
 }
 
@@ -1476,23 +1468,20 @@ p {
     font-weight: 600;
 }
 
-/* ── Scrollspy del TOC: el apartado visible se marca con tinta y cera ── */
 .toc__list a.is-current {
     color: var(--color-ink);
     font-weight: 600;
     text-decoration: underline;
     text-decoration-color: var(--color-accent);
-    text-decoration-thickness: 2px;
+    text-decoration-thickness: 0.125rem;
     text-underline-offset: 0.18em;
 }
 
-/* ── Sesión 6: título del bloque de enlaces del footer (visually-hidden:
-   estructura para lectores de pantalla sin peso visual) ────────── */
 .ocean__links-title {
     position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
+    width: 0.0625rem;
+    height: 0.0625rem;
+    margin: -0.0625rem;
     padding: 0;
     overflow: hidden;
     clip: rect(0 0 0 0);
@@ -1500,13 +1489,12 @@ p {
     border: 0;
 }
 
-/* ── Sesión 6: a11y — foco visible reforzado y anclas sin nav encima ── */
 .prose :target {
-    scroll-margin-top: 5.5rem; /* el nav-edge es sticky: la ancla respira */
+    scroll-margin-top: 5.5rem;
     background-color: var(--color-accent-soft);
-    outline: 2px solid var(--color-accent-strong);
-    outline-offset: 4px;
-    border-radius: var(--radius-2xs, 4px);
+    outline: 0.125rem solid var(--color-accent-strong);
+    outline-offset: 0.25rem;
+    border-radius: var(--radius-2xs, 0.25rem);
 }
 
 .toc__list :target,
@@ -1515,20 +1503,18 @@ p {
     outline: none;
 }
 
-/* Chips de estado: mínimo 3:1 sobre papel (AA para elementos gráficos) */
 .chip {
-    min-height: 1.625rem; /* táctil-friendly junto al texto */
+    min-height: 1.625rem;
 }
 
 .chip--done::before,
 .chip--active::before {
-    box-shadow: 0 0 0 1px var(--color-paper); /* contorno: el punto no desaparece */
+    box-shadow: 0 0 0 0.0625rem var(--color-paper);
 }
 
 @media (prefers-reduced-motion: reduce) {
 }
 
-/* Botón "Configuración de cookies" del footer (presente en toda la web). */
 .cookie-settings {
     border: 0;
     background: none;
@@ -1545,12 +1531,11 @@ p {
     color: var(--color-paper);
 }
 
-/* Utilidad para mensajes de estado (role=status) sin peso visual */
 .visually-hidden {
     position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
+    width: 0.0625rem;
+    height: 0.0625rem;
+    margin: -0.0625rem;
     padding: 0;
     overflow: hidden;
     clip: rect(0 0 0 0);
@@ -1558,7 +1543,6 @@ p {
     border: 0;
 }
 
-/* Área táctil mínima 44×44 en todo objetivo interactivo (WCAG 2.5.8 AAA) */
 .toc__list a,
 .top-link a,
 .crumbs__link,
@@ -1580,15 +1564,11 @@ p {
     align-items: center;
 }
 
-/* Pestañas y pager: pilares del flujo de lectura, se hacen grandes siempre */
 .lesson-tabs__tab {
     padding: var(--space-xs) var(--space-md);
 }
 
 .material-symbols-outlined {
-    /* font-family también aquí: el CSS de iconos carga async (media=print → all)
-     y sin esta declaración el nombre de la ligadura ("school", "dark_mode")
-     se vería como texto del cuerpo hasta que llegue la fuente. */
     font-family: "Material Symbols Outlined", monospace;
     font-variation-settings:
         "FILL" 0,
@@ -1601,10 +1581,9 @@ p {
     vertical-align: -0.12em;
 }
 
-/* Reveal de carga: una sola orquestación con stagger */
 .reveal {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(0.5rem);
     animation: reveal var(--dur-long) var(--ease-out) forwards;
     animation-delay: calc(var(--i, 0) * 60ms);
 }
@@ -1616,7 +1595,6 @@ p {
     }
 }
 
-/* Reduced motion: todo colapsa a crossfade y el marquee se detiene */
 @media (prefers-reduced-motion: reduce) {
     .card-lesson,
     .nav-edge__cta,
@@ -1642,16 +1620,15 @@ p {
     }
 
     .crumbs__item + .crumbs__item::before {
-        content: "\2192"; /* menos movimiento: flecha en vez de transición */
+        content: "\2192";
     }
 }
 
-/* Enlaces de prosa: lavanda profundo AA sobre blanco (la voz de color de la marca) */
 .prose a {
     color: var(--color-accent-strong);
     text-decoration: underline;
     text-decoration-color: var(--color-accent);
-    text-decoration-thickness: 2px;
+    text-decoration-thickness: 0.125rem;
     text-decoration-skip-ink: none;
     text-underline-offset: 0.2em;
 }
@@ -1660,7 +1637,6 @@ p {
     color: var(--color-ink);
 }
 
-/* Sesión 6 · a11y: contraste reforzado voluntario (prefers-contrast: more) */
 @media (prefers-contrast: more) {
     .prose p,
     .prose li {
@@ -1679,7 +1655,6 @@ p {
     }
 }
 
-/* El atributo hidden gana a cualquier display de componente: va al final. */
 [hidden] {
     display: none;
 }

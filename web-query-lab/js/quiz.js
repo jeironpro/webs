@@ -134,7 +134,6 @@ const responder = (elegido) => {
     actualizarMarcador();
 };
 
-/** Letras A–F para responder y Enter para pasar, sin pisar el foco de los botones. */
 const atajoTeclado = (evento) => {
     if (evento.ctrlKey || evento.metaKey || evento.altKey) {
         return;
@@ -288,11 +287,10 @@ const cargar = async () => {
         estado.preguntas = await respuesta.json();
         prepararPista();
         mostrarPregunta();
-    } catch (error) {
+    } catch {
         elementos.preguntaTexto.textContent = "No se pudieron cargar las preguntas.";
         elementos.aviso.textContent =
             "Revisa que data/preguntas.json exista y sirve la web desde un servidor local.";
-        console.error("Error cargando el banco de preguntas:", error);
     }
 };
 

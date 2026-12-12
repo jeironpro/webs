@@ -64,7 +64,6 @@ function readQuoted(source, start, quote, closing = quote) {
     return { value, end: index };
 }
 
-/** Split SQL into tokens while preserving strings, comments and quoted identifiers. */
 export function tokenizeSql(source) {
     const tokens = [];
     let index = 0;
@@ -164,7 +163,6 @@ export function tokenizeSql(source) {
     return tokens;
 }
 
-/** Split tokens at top-level semicolons, ignoring empty statements. */
 export function splitStatements(tokens) {
     const statements = [];
     let current = [];
@@ -197,7 +195,6 @@ function displayToken(token) {
     return token.value;
 }
 
-/** Render a token run with compact punctuation and uppercase SQL words. */
 export function renderTokens(tokens) {
     let output = "";
 
@@ -450,10 +447,6 @@ function formatStatement(tokens) {
     return comments.length > 0 ? `${comments.join("\n")}\n${formatted}` : formatted;
 }
 
-/**
- * Format SQL statements with one clause per line and two-space indentation.
- * The formatter is intentionally conservative: it never changes values or identifiers.
- */
 export function formatSql(source) {
     const statements = splitStatements(tokenizeSql(source));
     if (statements.length === 0) return { ok: true, output: "", statements: 0 };

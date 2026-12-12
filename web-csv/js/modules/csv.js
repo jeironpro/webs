@@ -1,6 +1,5 @@
 const CANDIDATES = [",", ";", "\t"];
 
-/** Count delimiters outside quotes and return the most likely separator. */
 export function detectDelimiter(text) {
     const source = String(text ?? "").slice(0, 4096);
     const counts = new Map(CANDIDATES.map((candidate) => [candidate, 0]));
@@ -44,7 +43,6 @@ function uniqueHeaders(raw) {
     });
 }
 
-/** Parse CSV text with quoted fields, CRLF and delimiter detection. */
 export function parseCsv(text) {
     const source = String(text ?? "").replace(/^\uFEFF/, "");
     if (source.trim() === "") {
@@ -133,7 +131,6 @@ export function parseCsv(text) {
     };
 }
 
-/** Remove accents and case so searches work with natural Spanish text. */
 export function normalizeSearch(value) {
     return String(value ?? "")
         .normalize("NFD")
@@ -141,7 +138,6 @@ export function normalizeSearch(value) {
         .toLowerCase();
 }
 
-/** Filter rows by a global query and one substring filter per column. */
 export function filterRows(rows, headers, { query = "", filters = [] } = {}) {
     const needle = normalizeSearch(query.trim());
     const columnNeedles = headers.map((_, index) => normalizeSearch((filters[index] ?? "").trim()));
@@ -165,7 +161,6 @@ function numericValue(value) {
     return Number.isFinite(number) ? number : null;
 }
 
-/** Sort rows by a column, keeping empty cells at the end and preserving ties. */
 export function sortRows(rows, column, direction = "asc") {
     const multiplier = direction === "desc" ? -1 : 1;
     const indexed = rows.map((row, index) => ({ row, index }));
@@ -198,7 +193,6 @@ export function sortRows(rows, column, direction = "asc") {
     return indexed.map((entry) => entry.row);
 }
 
-/** Serialize headers and rows as RFC-style CSV, quoting when needed. */
 export function toCsv(headers, rows, delimiter = ",") {
     const escape = (value) => {
         const text = String(value ?? "");
@@ -211,7 +205,6 @@ export function toCsv(headers, rows, delimiter = ",") {
     return [headers, ...rows].map((row) => row.map(escape).join(delimiter)).join("\r\n");
 }
 
-/** Return one page and the clamped page number. */
 export function paginateRows(rows, page, pageSize) {
     const size = Math.max(1, Number(pageSize) || 25);
     const totalPages = Math.max(1, Math.ceil(rows.length / size));
