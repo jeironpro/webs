@@ -1,4 +1,3 @@
-/** Convert editable header rows into a plain object, skipping empty entries. */
 export function headersFromRows(rows) {
     const headers = {};
 
@@ -12,7 +11,6 @@ export function headersFromRows(rows) {
     return headers;
 }
 
-/** Pretty-print a JSON request body and report parse errors. */
 export function formatJsonBody(text) {
     if (String(text ?? "").trim() === "") {
         return { ok: false, error: "El cuerpo está vacío." };
@@ -28,7 +26,6 @@ export function formatJsonBody(text) {
     }
 }
 
-/** Choose a readable representation for a response body. */
 export function formatResponseBody(text, contentType = "") {
     const body = String(text ?? "");
     if (body === "") return { kind: "empty", text: "(respuesta vacía)" };
@@ -65,7 +62,6 @@ export function formatDuration(milliseconds) {
     return `${(value / 1000).toFixed(2)} s`;
 }
 
-/** Accept full URLs or bare hosts; local hosts default to http and the rest to https. */
 export function normalizeUrl(input) {
     const trimmed = String(input ?? "").trim();
     if (trimmed === "") return "";

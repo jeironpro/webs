@@ -53,7 +53,6 @@ export const PRESETS = [
     },
 ];
 
-/** Return a deep copy so the UI can edit headers and body without touching the catalog. */
 export function getPreset(id) {
     const preset = PRESETS.find((item) => item.id === id);
     if (!preset) return null;

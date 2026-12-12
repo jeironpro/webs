@@ -99,6 +99,11 @@ export default [
     },
     js.configs.recommended,
     {
+        rules: {
+            "no-empty": ["error", { allowEmptyCatch: true }],
+        },
+    },
+    {
         files: ["**/*.js", "**/*.mjs"],
         languageOptions: {
             ecmaVersion: 2023,

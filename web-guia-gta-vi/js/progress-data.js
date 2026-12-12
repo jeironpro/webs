@@ -1,5 +1,3 @@
-/* Guía GTA VI · Progreso: doce categorías y contador de fichas */
-
 import { loadJSON } from "./data.js";
 
 const catalog = await loadJSON("progreso.json", []);

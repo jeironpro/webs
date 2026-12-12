@@ -29,8 +29,6 @@ function createElement(tag, className, text) {
     return element;
 }
 
-/* Progreso del curso -------------------------------------------------------- */
-
 const validVisitedKeys = new Set(
     allLessons.flatMap((lesson) => lesson.steps.map((_, index) => `${lesson.id}:${index}`))
 );
@@ -61,9 +59,7 @@ let progress = readProgress();
 function saveProgress() {
     try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
-    } catch {
-        /* El navegador puede bloquear el almacenamiento; el curso sigue funcionando. */
-    }
+    } catch {}
 }
 
 function completedLessonIds() {
@@ -132,8 +128,6 @@ function markSolved(index) {
     updateProgress();
 }
 
-/* Navegación ---------------------------------------------------------------- */
-
 function closeMenu() {
     sidebar.classList.remove("is-open");
     menuToggle.setAttribute("aria-expanded", "false");
@@ -151,9 +145,7 @@ function openMenu() {
 function writeHash(hash) {
     try {
         window.history.replaceState(null, "", hash);
-    } catch {
-        /* file:// puede bloquear history; la navegación sigue funcionando. */
-    }
+    } catch {}
 }
 
 function setView(name, { updateHash = true } = {}) {
@@ -179,8 +171,6 @@ function setView(name, { updateHash = true } = {}) {
         writeHash(target === "learn" ? `#/${currentLesson.id}` : `#${target}`);
     }
 }
-
-/* Índice del curso ---------------------------------------------------------- */
 
 function renderSidebar() {
     courseNav.replaceChildren();
@@ -254,8 +244,6 @@ function markActiveLesson() {
     });
 }
 
-/* Chuleta ------------------------------------------------------------------- */
-
 function renderCheatsheet() {
     cheatsheetGrid.replaceChildren();
 
@@ -276,8 +264,6 @@ function renderCheatsheet() {
         cheatsheetGrid.append(article);
     });
 }
-
-/* Lección ------------------------------------------------------------------ */
 
 let currentLesson = allLessons[0];
 let stepIndex = 0;
@@ -592,8 +578,6 @@ document.addEventListener("keydown", (event) => {
     }
 });
 
-/* Laboratorio --------------------------------------------------------------- */
-
 const labState = { ...DEFAULTS };
 const trafficInput = $("#traffic");
 const cacheInput = $("#cache");
@@ -736,8 +720,6 @@ $("#lab-reset").addEventListener("click", () => {
     renderLab();
 });
 
-/* Checkpoint ---------------------------------------------------------------- */
-
 const quizState = {
     index: 0,
     correct: 0,
@@ -864,13 +846,9 @@ $("#quiz-reset").addEventListener("click", resetQuiz);
 $("#reset-progress")?.addEventListener("click", () => {
     try {
         localStorage.removeItem(STORAGE_KEY);
-    } catch {
-        /* Sin almacenamiento no hay nada que borrar. */
-    }
+    } catch {}
     window.location.reload();
 });
-
-/* Inicio -------------------------------------------------------------------- */
 
 trafficInput.value = String(labState.traffic);
 cacheInput.value = String(labState.cache);

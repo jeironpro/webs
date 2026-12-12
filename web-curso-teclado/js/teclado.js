@@ -1,39 +1,24 @@
-/**
- * Teclado y manos en SVG, a partir de la distribución elegida.
- *
- * Todo se genera en un mismo sistema de coordenadas: las teclas se colocan por
- * columnas (una unidad = el ancho de una tecla) y cada dedo se dibuja como una
- * cápsula cuyo nudillo es el origen de su propio grupo. Al pulsar, el grupo
- * gira hacia la tecla y se estira un poco, así que el dedo no salta: apunta.
- *
- * El pivote se consigue con `transform-box: fill-box` y
- * `transform-origin: 50% 100%`, que en una cápsula dibujada de y = -largo a
- * y = 0 cae justo en el nudillo.
- */
-
 import { ANCHO_FILA, filasDe } from "./teclados.js";
 
 const NS = "http://www.w3.org/2000/svg";
 
-/** Ancho de una tecla, en unidades del dibujo. */
 const UNIDAD = 46;
-/** Separación entre teclas. */
+
 const HUECO = 5;
-/** Alto de una tecla. */
+
 const ALTO = 46;
-/** Separación entre filas. */
+
 const SEPARACION = 5;
-/** Y del nudillo de cada dedo: cae dentro de la palma. */
+
 const NUDILLO = 262;
-/** Y de la palma y la muñeca, bajo las teclas. */
+
 const PALMA_ARRIBA = 240;
 const PALMA_ABAJO = 422;
-/** Alto total del dibujo. */
+
 export const LIENZO_ALTO = 430;
-/** Y de la fila guía (centro de las teclas). */
+
 const FILA_GUIA = ALTO * 2 + SEPARACION * 2 + ALTO / 2;
 
-/** Dedos: posición en la fila guía, ancho y desnivel del nudillo. */
 const DEDOS = [
     { id: "i-menique", posicion: 0, ancho: 27, desnivel: 24 },
     { id: "i-anular", posicion: 1, ancho: 29, desnivel: 10 },
@@ -59,7 +44,6 @@ const crear = (etiqueta, atributos) => {
 const grados = (radianes) => (radianes * 180) / Math.PI;
 const limitar = (valor, minimo, maximo) => Math.min(maximo, Math.max(minimo, valor));
 
-/** Geometría de una fila: posición y ancho de cada tecla. */
 function geometria(filas) {
     return filas.map((fila, indiceFila) => {
         let columna = 0;
@@ -81,7 +65,6 @@ function geometria(filas) {
     });
 }
 
-/** Silueta de una mano: palma y muñeca, entre x0 y x1. */
 function silueta(x0, x1) {
     const ancho = x1 - x0;
     const cintura = Math.min(30, ancho * 0.17);
@@ -95,10 +78,6 @@ function silueta(x0, x1) {
     );
 }
 
-/**
- * Dibuja el teclado y las manos dentro de `svg`.
- * Devuelve los métodos para pulsar, marcar la siguiente tecla y limpiar.
- */
 export function crearTeclado(svg, teclado) {
     const filas = geometria(filasDe(teclado));
     const clavePorCaracter = new Map();
@@ -156,8 +135,6 @@ export function crearTeclado(svg, teclado) {
         });
     });
 
-    /* La fila guía empieza con Bloq (1,75 teclas): los dedos cuentan desde la
-     * primera tecla de letra, no desde el borde de la fila. */
     const filaGuia = filas[2];
     const inicioGuia = filaGuia.findIndex((tecla) => tecla.base !== undefined);
 
@@ -192,7 +169,6 @@ export function crearTeclado(svg, teclado) {
         dibujarDedo(capaManos, dedo.id, teclaCasa.cx, y, y - FILA_GUIA, dedo.ancho, 0);
     });
 
-    /* La barra espaciadora se toca con los pulgares. */
     const espacio = filas[4].find((tecla) => tecla.base === " ");
     const izq = DEDOS.filter((dedo) => dedo.id.startsWith("i-")).map((dedo) => casas.get(dedo.id));
     const der = DEDOS.filter((dedo) => dedo.id.startsWith("d-")).map((dedo) => casas.get(dedo.id));
@@ -227,7 +203,6 @@ export function crearTeclado(svg, teclado) {
 
     const sueltas = new Map();
 
-    /** Pulsa una tecla: la tapa baja y el dedo de turno la señala. */
     function pulsar(caracter) {
         const tecla = clavePorCaracter.get(caracter);
         if (!tecla) return false;
@@ -262,7 +237,6 @@ export function crearTeclado(svg, teclado) {
         return true;
     }
 
-    /** Marca la tecla que toca ahora. */
     function marcarSiguiente(caracter) {
         svg.querySelectorAll(".tecla.is-siguiente").forEach((nodo) => {
             nodo.classList.remove("is-siguiente");
@@ -272,14 +246,12 @@ export function crearTeclado(svg, teclado) {
         return Boolean(tecla);
     }
 
-    /** Quita cualquier marca de la siguiente tecla. */
     function limpiar() {
         svg.querySelectorAll(".tecla.is-siguiente").forEach((nodo) => {
             nodo.classList.remove("is-siguiente");
         });
     }
 
-    /** Suelta todas las teclas y los dedos (al terminar o cambiar de lección). */
     function soltarTodo() {
         svg.querySelectorAll(".tecla.is-pulsada").forEach((nodo) => {
             nodo.classList.remove("is-pulsada");

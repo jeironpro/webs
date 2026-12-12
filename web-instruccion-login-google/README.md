@@ -4,7 +4,7 @@ Web estática que **instruye paso a paso a cualquier programador** para implemen
 el login con Google (OAuth 2.0 · flujo Authorization Code) en una aplicación Flask.
 
 Cada fase de la guía corresponde a un archivo real del proyecto de referencia, que
-viaja junto a la web en `codigo/` (y en `codigo.zip` para descargarlo) para
+viaja junto a la web en `codigo/` (y en `assets/codigo.zip` para descargarlo) para
 consultarlo desde la propia página.
 
 ## Estructura
@@ -47,7 +47,7 @@ python3 -m http.server 8080
 # http://127.0.0.1:8080
 ```
 
-Para probar la implementación Flask, sigue el `README.md` incluido en `codigo.zip`
+Para probar la implementación Flask, sigue el `README.md` incluido en `assets/codigo.zip`
 (archivos `.env` con `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET`).
 
 ## Licencia

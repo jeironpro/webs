@@ -1,8 +1,3 @@
-/**
- * Planificador de repetición espaciada inspirado en SM-2.
- * Las tarjetas son objetos inmutables: cada calificación devuelve una copia.
- */
-
 export const DAY_MS = 86_400_000;
 export const GRADES = ["again", "hard", "good", "easy"];
 
@@ -11,7 +6,6 @@ const MAX_EASE = 3;
 const MAX_INTERVAL = 3650;
 const AGAIN_MINUTES = 10;
 
-/** Crea una tarjeta nueva, pendiente para ahora mismo. */
 export function createCard(id, front, back, now = Date.now()) {
     return {
         id,
@@ -27,12 +21,6 @@ export function createCard(id, front, back, now = Date.now()) {
     };
 }
 
-/**
- * Aplica una calificación y devuelve la tarjeta reprogramada.
- * @param {object} card
- * @param {"again"|"hard"|"good"|"easy"} grade
- * @param {number} now
- */
 export function scheduleCard(card, grade, now = Date.now()) {
     if (!GRADES.includes(grade)) {
         throw new Error("La calificación no es válida.");
@@ -76,7 +64,6 @@ export function isDue(card, now = Date.now()) {
     return card.due <= now;
 }
 
-/** Ids de las tarjetas pendientes, en orden estable de vencimiento. */
 export function buildQueue(cards, now = Date.now()) {
     return cards
         .filter((card) => isDue(card, now))
@@ -84,7 +71,6 @@ export function buildQueue(cards, now = Date.now()) {
         .map((card) => card.id);
 }
 
-/** Resumen del mazo para la barra lateral. */
 export function deckStats(cards, now = Date.now()) {
     return cards.reduce(
         (stats, card) => {
@@ -99,13 +85,11 @@ export function deckStats(cards, now = Date.now()) {
     );
 }
 
-/** Primera tarjeta cuyo repaso aún no ha vencido. */
 export function nextDue(cards, now = Date.now()) {
     const future = cards.filter((card) => card.due > now).sort((a, b) => a.due - b.due);
     return future[0] ?? null;
 }
 
-/** Convierte una intervalo en días a una etiqueta breve. */
 export function formatInterval(days) {
     if (!Number.isFinite(days) || days < 0) return "—";
 

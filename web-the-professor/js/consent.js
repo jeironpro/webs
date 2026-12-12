@@ -1,8 +1,3 @@
-/**
- * Aviso de almacenamiento: el progreso y el tema usan localStorage, así que el
- * usuario decide antes. Sigue el mismo patrón que el resto del catálogo
- * (aceptar, ahora no, retirar consentimiento y borrar datos).
- */
 (() => {
     const CLAVE_CONSENTIMIENTO = "the-professor:storage-consent";
     const CLAVES_APP = ["the-professor:progreso", "professor-theme"];
@@ -59,14 +54,12 @@
 
     const t = () => TEXTOS[idioma()];
 
-    /** Carpeta del sitio, deducida del src de este mismo script ("../../../js/consent.js"). */
     const base = () => {
         const script = document.querySelector('script[src$="js/consent.js"]');
         const src = script?.getAttribute("src") ?? "js/consent.js";
         return src.endsWith("js/consent.js") ? src.slice(0, -"js/consent.js".length) : "";
     };
 
-    /** "granted", "denied" o null si aún no ha decidido (o no se puede leer). */
     const leerDecision = () => {
         try {
             return window.localStorage.getItem(CLAVE_CONSENTIMIENTO);
@@ -168,7 +161,6 @@
 
         piezas.rechazar.addEventListener("click", () => {
             if (fase === "inicial") {
-                // La negativa también se recuerda: el aviso no vuelve en cada página.
                 try {
                     window.localStorage.setItem(CLAVE_CONSENTIMIENTO, "denied");
                 } catch {

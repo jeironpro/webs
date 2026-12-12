@@ -44,7 +44,6 @@ const NS = "http://www.w3.org/2000/svg";
 const NOMBRE_MEDALLA = { bronce: "Bronce", plata: "Plata", oro: "Oro" };
 const CLAVE_TECLADO = "diez-dedos:teclado";
 
-/** localStorage si el navegador lo permite; null si no. */
 function almacen() {
     try {
         const prueba = "diez-dedos:prueba";
@@ -78,8 +77,6 @@ let tramo = 0;
 let bucle = 0;
 let demo = 0;
 
-/* ------------------------------------------------------------- teclado */
-
 function pintarSelector() {
     el.selector.replaceChildren();
     const grupos = new Map();
@@ -106,9 +103,7 @@ function cambiarTeclado(id) {
     tecladoActual = nuevo;
     try {
         almacenamiento?.setItem(CLAVE_TECLADO, nuevo.id);
-    } catch {
-        /* sin almacenamiento: la elección dura la sesión */
-    }
+    } catch {}
     dibujo = crearTeclado(svg, tecladoActual);
     pintarSelector();
     if (faltaEnTeclado(leccion.texto, tecladoActual).length > 0) {
@@ -124,8 +119,6 @@ function cambiarTeclado(id) {
 function estaDisponible(item) {
     return faltaEnTeclado(item.texto, tecladoActual).length === 0;
 }
-
-/* ---------------------------------------------------------------- lista */
 
 function medallasDe(id) {
     const guardada = progreso.lecciones[id];
@@ -236,8 +229,6 @@ function pintarLista() {
             : `${conMedalla}/${LECCIONES.length} · ${cuenta.bronce} bronce · ${cuenta.plata} plata · ${cuenta.oro} oro`;
 }
 
-/* ------------------------------------------------------------- lección */
-
 function pintarTexto() {
     el.tipo.replaceChildren();
     const fragmento = document.createDocumentFragment();
@@ -303,8 +294,6 @@ function iniciarMarcadores() {
     el.porcentaje.textContent = "—";
 }
 
-/* ---------------------------------------------------------------- reloj */
-
 function arrancarReloj() {
     inicio = performance.now();
     cancelAnimationFrame(bucle);
@@ -317,8 +306,6 @@ function arrancarReloj() {
     };
     bucle = requestAnimationFrame(paso);
 }
-
-/* ------------------------------------------------------------ resultado */
 
 function crearEstrella() {
     const estrella = document.createElementNS(NS, "svg");
@@ -394,8 +381,6 @@ function terminar() {
     pintarLista();
     el.resultado.scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
-
-/* ---------------------------------------------------------- interacción */
 
 function escribir(caracter) {
     const nodos = letras();
@@ -506,8 +491,6 @@ function alTeclear(evento) {
     if (estado === "listo") empezar();
     escribir(evento.key);
 }
-
-/* ------------------------------------------------------------- arranque */
 
 el.selector.addEventListener("change", (evento) => cambiarTeclado(evento.target.value));
 el.demostrar.addEventListener("click", demostrar);

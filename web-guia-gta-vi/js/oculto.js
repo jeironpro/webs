@@ -1,5 +1,3 @@
-/* Guía GTA VI · Oculto: secretos, misiones, vehículos, armas y lugares */
-
 import { loadJSON } from "./data.js";
 
 const grid = document.getElementById("oculto-grid");

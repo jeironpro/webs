@@ -1,9 +1,3 @@
-/**
- * Conversiones puras de texto: Base64, URL y entidades HTML.
- * Las funciones lanzan errores con mensajes en español cuando la entrada no
- * se puede interpretar; la interfaz decide cómo mostrarlos.
- */
-
 const HTML_ENTITIES = Object.freeze({
     amp: "&",
     lt: "<",
@@ -170,7 +164,6 @@ const ESSENTIAL_REPLACEMENTS = [
     ["'", "&#39;"],
 ];
 
-/** Decodifica una referencia numérica válida; si no lo es, la deja intacta. */
 function numericEntity(value, radix, original) {
     const codePoint = Number.parseInt(value, radix);
     const isSurrogate = codePoint >= 0xd800 && codePoint <= 0xdfff;
@@ -181,11 +174,6 @@ function numericEntity(value, radix, original) {
     return String.fromCodePoint(codePoint);
 }
 
-/**
- * Codifica texto como Base64 estándar (RFC 4648) usando UTF-8.
- * @param {string} text
- * @returns {string}
- */
 export function encodeBase64(text) {
     const bytes = new TextEncoder().encode(text);
     let binary = "";
@@ -198,11 +186,6 @@ export function encodeBase64(text) {
     return btoa(binary);
 }
 
-/**
- * Decodifica Base64 estándar como texto UTF-8. Ignora espacios y saltos de línea.
- * @param {string} value
- * @returns {string}
- */
 export function decodeBase64(value) {
     const compact = value.replace(/\s+/g, "");
     if (compact === "") return "";
@@ -227,22 +210,10 @@ export function decodeBase64(value) {
     }
 }
 
-/**
- * Codifica texto para una URL.
- * @param {string} text
- * @param {{scope?: "component"|"full"}} [options]
- * @returns {string}
- */
 export function encodeUrl(text, { scope = "component" } = {}) {
     return scope === "full" ? encodeURI(text) : encodeURIComponent(text);
 }
 
-/**
- * Decodifica una URL o uno de sus componentes.
- * @param {string} text
- * @param {{scope?: "component"|"full"}} [options]
- * @returns {string}
- */
 export function decodeUrl(text, { scope = "component" } = {}) {
     try {
         return scope === "full" ? decodeURI(text) : decodeURIComponent(text);
@@ -251,13 +222,6 @@ export function decodeUrl(text, { scope = "component" } = {}) {
     }
 }
 
-/**
- * Escapa los caracteres que tienen significado en HTML.
- * Con `scope: "all"` también convierte a entidad numérica todo lo que no sea ASCII.
- * @param {string} text
- * @param {{scope?: "essential"|"all"}} [options]
- * @returns {string}
- */
 export function encodeHtmlEntities(text, { scope = "essential" } = {}) {
     const escaped = ESSENTIAL_REPLACEMENTS.reduce(
         (result, [character, entity]) => result.replaceAll(character, entity),
@@ -275,12 +239,6 @@ export function encodeHtmlEntities(text, { scope = "essential" } = {}) {
         .join("");
 }
 
-/**
- * Convierte entidades HTML nombradas y numéricas de vuelta a texto.
- * Las entidades desconocidas o inválidas se conservan tal cual.
- * @param {string} text
- * @returns {string}
- */
 export function decodeHtmlEntities(text) {
     return text.replace(
         /&(?:#([0-9]+)|#[xX]([0-9a-fA-F]+)|([a-zA-Z][a-zA-Z0-9]+));/g,
@@ -292,14 +250,6 @@ export function decodeHtmlEntities(text) {
     );
 }
 
-/**
- * Aplica el códec y el sentido indicados.
- * @param {string} text
- * @param {"base64"|"url"|"html"} codec
- * @param {"encode"|"decode"} direction
- * @param {{scope?: string}} [options]
- * @returns {string}
- */
 export function transformText(text, codec, direction, options = {}) {
     if (direction !== "encode" && direction !== "decode") {
         throw new Error("El sentido de la conversión no es válido.");

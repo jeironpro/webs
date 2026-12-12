@@ -5,12 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Memoria · Progress log · The Professor</title>
   <meta name="theme-color" content="#252228">
-  <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+  <link rel="icon" type="image/svg+xml" href="../../assets/icons/favicon.svg">
   <link rel="alternate icon" type="image/png" sizes="32x32" href="../../assets/favicon-32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="../../assets/apple-touch-icon.png">
-    <!-- Fuentes autohospedadas (site/css/fonts.css + site/assets/fonts/):
-       same-origin, cero dependencia de Google Fonts/Fontshare. Los woff2 del
-       primer render se precargan; licencias en fonts.css. -->
+    
   <link rel="preload" href="../../assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../../assets/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../../assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin>
@@ -27,7 +25,7 @@
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
 
   <header class="nav-edge">
-    <a class="nav-edge__wordmark" href="../../"><img class="nav-edge__logo" src="../../favicon.svg" alt="" width="28" height="28">The Professor</a>
+    <a class="nav-edge__wordmark" href="../../"><img class="nav-edge__logo" src="../../assets/icons/favicon.svg" alt="" width="28" height="28">The Professor</a>
     <div class="nav-edge__actions">
       <nav class="nav-edge__lang" aria-label="Language / Idioma">
         <a href="../../memory/progress-log/" data-lang-es hreflang="es" aria-current="true">ES</a>
@@ -49,7 +47,7 @@
       <p class="u-label">memory del curso</p>
       <h1 class="lesson-hero__title" id="page-title">Memoria · Progress log</h1>
     </section>
-        <section class="doc__section lesson-body" aria-label="Contenido" id="contenido"><article class="prose" tabindex="-1"><!--TITLE:Bitácora del curso--><h2 id="bitacora-del-curso">Bitácora del curso</h2>
+        <section class="doc__section lesson-body" aria-label="Contenido" id="contenido"><article class="prose" tabindex="-1"><h2 id="bitacora-del-curso">Bitácora del curso</h2>
 <blockquote class="prose__note"><p>Historia cronológica de las sesiones. La más reciente arriba. La escribe el profesor al final de cada sesión.</p></blockquote>
 <hr class="prose__hr">
 <h2 id="2026-09-30-sesion-12-28-cierre-v1-el-proyecto-se-da-por-term">2026-09-30 — Sesión 12.28 · CIERRE V1: el proyecto se da por terminado en su versión 1.0</h2>
@@ -192,7 +190,7 @@
 <hr class="prose__hr">
 <h2 id="2026-09-30-sesion-12-5-build-estatico-lighthouse-en-ci-y-aud">2026-09-30 — Sesión 12.5 · Build estático, Lighthouse en CI y auditoría ampliada</h2>
 <p><strong>Qué se hizo:</strong></p>
-<ul><li><strong>Congelador estático <code>site/tools/build_static.py</code></strong>: recorre las mismas rutas que <code>serve.py</code> (Handler sin socket, normalizando la barra final) y escribe un <code>dist/</code> servible por GitHub/Cloudflare Pages: 249 páginas (59 lecciones × docs + portada + curriculum/readme/memory/docs + 404), <code>search-index.json</code>, JSON de memoria, css/js/assets, <code>favicon.svg</code>, <code>manifest.webmanifest</code> y <code>sw.js</code> en la raíz (scope del SW). Cordura integrada: 59 fichas, cero &quot;Pendiente&quot;, <code>/esta-pagina-no-existe/</code> debe seguir siendo 404. Fijado con <code>TestBuildStatico</code> (+1 → 65).</li><li><strong><code>serve_static.py</code></strong>: sirve el dist con el CONTRATO DE PAGES (404.html con estado 404 real), imprescindible para auditar el despliegue y no solo el renderizador.</li><li><strong><code>lh_check.mjs</code> (Lighthouse en CI, sin devDependencies)</strong>: la CLI oficial vía <code>npx --yes lighthouse@12</code> + decisión propia del repo. Gate de línea base MEDIDA: performance ≥ 0.6 (hoy 0.68–0.73: el CSS de Google Fonts/Fontshare bloquea el primer render y el LCP espera a Instrument Serif con throttling móvil), best-practices ≥ 0.9 (hoy 1.00). Audita portada, requisitos y una lección contra el dist congelado; la 404 no va (LH se niega a auditar no-200; la cubren axe y el link checker). Subir el gate pasa por preload de fuentes.</li><li><strong>Auditoría ampliada</strong>: <code>check_links.py</code> ahora resuelve rutas relativas como el navegador (urljoin), añade semillas (readme, memoria+doc, lección 00b entera, lesson de 01) y vigila rutas que DEBEN ser 404; <code>axe_audit.mjs</code> sube a 8 páginas (00b completa, curriculum, memoria y la 404).</li><li><strong>Dos bugs reales cazados por las auditorías ampliadas:</strong> 1) los enlaces del README a <code>CURRICULUM.md</code> y <code>memory/README.md</code> se reescribían a lecciones inexistentes (<code>/lessons//CURRICULUM/</code>) — <code>rewrite_md_link</code> ahora mapea docs de la raíz y de memoria a sus rutas reales; 2) el skip-link del 404 y del offline apuntaba a <code>#contenido</code> sin que existiera ese id — ancla rota + axe <code>region</code>/<code>skip-link</code>; arreglado añadiendo el id a la sección de contenido.</li></ul>
+<ul><li><strong>Congelador estático <code>site/tools/build_static.py</code></strong>: recorre las mismas rutas que <code>serve.py</code> (Handler sin socket, normalizando la barra final) y escribe un <code>dist/</code> servible por GitHub/Cloudflare Pages: 249 páginas (59 lecciones × docs + portada + curriculum/readme/memory/docs + 404), <code>search-index.json</code>, JSON de memoria, css/js/assets, <code>assets/icons/favicon.svg</code>, <code>manifest.webmanifest</code> y <code>sw.js</code> en la raíz (scope del SW). Cordura integrada: 59 fichas, cero &quot;Pendiente&quot;, <code>/esta-pagina-no-existe/</code> debe seguir siendo 404. Fijado con <code>TestBuildStatico</code> (+1 → 65).</li><li><strong><code>serve_static.py</code></strong>: sirve el dist con el CONTRATO DE PAGES (404.html con estado 404 real), imprescindible para auditar el despliegue y no solo el renderizador.</li><li><strong><code>lh_check.mjs</code> (Lighthouse en CI, sin devDependencies)</strong>: la CLI oficial vía <code>npx --yes lighthouse@12</code> + decisión propia del repo. Gate de línea base MEDIDA: performance ≥ 0.6 (hoy 0.68–0.73: el CSS de Google Fonts/Fontshare bloquea el primer render y el LCP espera a Instrument Serif con throttling móvil), best-practices ≥ 0.9 (hoy 1.00). Audita portada, requisitos y una lección contra el dist congelado; la 404 no va (LH se niega a auditar no-200; la cubren axe y el link checker). Subir el gate pasa por preload de fuentes.</li><li><strong>Auditoría ampliada</strong>: <code>check_links.py</code> ahora resuelve rutas relativas como el navegador (urljoin), añade semillas (readme, memoria+doc, lección 00b entera, lesson de 01) y vigila rutas que DEBEN ser 404; <code>axe_audit.mjs</code> sube a 8 páginas (00b completa, curriculum, memoria y la 404).</li><li><strong>Dos bugs reales cazados por las auditorías ampliadas:</strong> 1) los enlaces del README a <code>CURRICULUM.md</code> y <code>memory/README.md</code> se reescribían a lecciones inexistentes (<code>/lessons//CURRICULUM/</code>) — <code>rewrite_md_link</code> ahora mapea docs de la raíz y de memoria a sus rutas reales; 2) el skip-link del 404 y del offline apuntaba a <code>#contenido</code> sin que existiera ese id — ancla rota + axe <code>region</code>/<code>skip-link</code>; arreglado añadiendo el id a la sección de contenido.</li></ul>
 <p><strong>Verificación:</strong> 65 tests verdes, ruff OK, YAML del workflow OK; dist congelado validado con link checker (83 enlaces, 0 rotos), axe (8 páginas, 0 violaciones, claro/oscuro, 360px) y Lighthouse (0.68–0.73 / 1.00); CI con humo del congelado en el job site y Lighthouse en web-audit.</p>
 <p><strong>Siguiente paso:</strong> desplegar a Cloudflare Pages (build <code>python3 site/tools/build_static.py --out dist</code>, output <code>dist</code>) — el repo ya está listo; y preload de fuentes si se quiere subir el gate de performance.</p>
 <hr class="prose__hr">

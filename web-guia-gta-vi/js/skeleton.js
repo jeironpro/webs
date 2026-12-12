@@ -1,5 +1,3 @@
-/* Guía GTA VI · skeletons de carga para los paneles que se pintan con datos */
-
 (() => {
     const box = (tag, className, children = []) => {
         const node = document.createElement(tag);

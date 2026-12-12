@@ -8,9 +8,9 @@ resultsElement.id = "results";
 let catalog = null;
 
 const state = {
-    collection: "exercises", // clave de la colección activa
+    collection: "exercises",
     page: 1,
-    level: "all", // número de nivel o "all"
+    level: "all",
     query: "",
 };
 

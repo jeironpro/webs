@@ -1,7 +1,3 @@
-// Tema visual compartido del CV (diseño de dos columnas)
-// Fuente única de colores, dimensiones y fuentes.
-// Lo usan tanto el renderizador web (jsPDF) como la CLI (PDFKit).
-
 export const theme = {
     page: {
         size: "A4",

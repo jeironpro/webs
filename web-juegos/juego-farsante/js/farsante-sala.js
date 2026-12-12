@@ -52,10 +52,6 @@ export function mensajeErrorSala(error) {
     }
 }
 
-/**
- * Sala en estrella: el anfitrión mantiene el historial y retransmite los
- * mensajes a todos los invitados. No hay servidor propio ni cuentas.
- */
 export class SalaRemota {
     constructor({ onEstado, onMensaje, onConexiones, onLimpiar, historial, PeerClass } = {}) {
         this.onEstado = onEstado ?? (() => {});
@@ -110,9 +106,7 @@ export class SalaRemota {
             this.onEstado("desconectado", "Conexión perdida. Reconectando…");
             try {
                 this.peer.reconnect();
-            } catch {
-                /* PeerJS reintentará en la próxima acción */
-            }
+            } catch {}
         });
         this.programarTimeout();
     }
@@ -155,9 +149,7 @@ export class SalaRemota {
             try {
                 conexion.send({ tipo: "historial", mensajes: this.obtenerHistorial() });
                 conexion.send({ tipo: "latido" });
-            } catch {
-                /* la conexión se cerró antes de saludar */
-            }
+            } catch {}
             this.onConexiones(this.conexiones.length);
         });
         conexion.on("data", (datos) => {
@@ -178,9 +170,7 @@ export class SalaRemota {
         if (anterior && anterior !== conexion) {
             try {
                 anterior.close();
-            } catch {
-                /* el canal anterior ya estaba cerrado */
-            }
+            } catch {}
         }
         this.detectadoCorte = false;
         this.ultimaSenal = Date.now();
@@ -223,9 +213,7 @@ export class SalaRemota {
                 if (!conexion.open) return;
                 try {
                     conexion.send({ tipo: "latido" });
-                } catch {
-                    /* el invitado se está desconectando */
-                }
+                } catch {}
             });
         }, 8000);
     }
@@ -303,9 +291,7 @@ export class SalaRemota {
             if (!conexion.open) return;
             try {
                 conexion.send({ tipo: "pista", mensaje });
-            } catch {
-                /* el invitado se está desconectando */
-            }
+            } catch {}
         });
     }
 
@@ -314,9 +300,7 @@ export class SalaRemota {
             if (!conexion.open) return;
             try {
                 conexion.send({ tipo: "limpiar" });
-            } catch {
-                /* el invitado se está desconectando */
-            }
+            } catch {}
         });
     }
 
@@ -358,25 +342,19 @@ export class SalaRemota {
         this.conexiones.forEach((conexion) => {
             try {
                 conexion.close();
-            } catch {
-                /* ya estaba cerrada */
-            }
+            } catch {}
         });
         this.conexiones = [];
         if (this.conexion) {
             try {
                 this.conexion.close();
-            } catch {
-                /* ya estaba cerrada */
-            }
+            } catch {}
         }
         this.conexion = null;
         if (this.peer) {
             try {
                 this.peer.destroy();
-            } catch {
-                /* ya estaba destruido */
-            }
+            } catch {}
         }
         this.peer = null;
         this.modo = null;

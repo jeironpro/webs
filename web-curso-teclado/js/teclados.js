@@ -1,17 +1,3 @@
-/**
- * Catálogo de teclados.
- *
- * Hay dos cosas distintas que la gente llama «teclado»:
- *  - la forma física: ANSI (Enter de una fila), ISO (Enter alto y una tecla
- *    extra junto al Shift izquierdo), JIS (japonés) y ABNT2 (brasileño);
- *  - la distribución de las letras: QWERTY, QWERTZ, AZERTY, ЙЦУКЕН, Dvorak...
- *
- * Cada entrada combina las dos y describe sus filas con dos cadenas por fila:
- * la primera sin Shift y la segunda con Shift. De ahí salen las teclas, el
- * dibujo y la lista de caracteres que ese teclado puede escribir.
- */
-
-/** Formas físicas y su rasgo distintivo. */
 export const FISICOS = {
     ansi: {
         nombre: "ANSI",
@@ -35,11 +21,6 @@ export const FISICOS = {
     },
 };
 
-/**
- * Teclados disponibles. `filas` lleva cuatro pares [sin Shift, con Shift]:
- * números, superior, guía e inferior. `extra` es la tecla que solo existe en
- * ISO, ABNT2 y JIS, con su lado.
- */
 export const TECLADOS = [
     {
         id: "es",
@@ -235,13 +216,9 @@ export const TECLADOS = [
     },
 ];
 
-/** Ancho total de una fila, en unidades de tecla. */
 export const ANCHO_FILA = 15;
 
-/** Dedo de cada posición, de meñique izquierdo a meñique derecho. */
 const DEDOS = {
-    /* La fila de números empieza con dos teclas del meñique izquierdo
-     * (º y 1, o ` y 1): el resto va un dedo a la derecha. */
     numeros: [
         "i-menique",
         "i-menique",
@@ -300,7 +277,6 @@ const DEDOS = {
     ],
 };
 
-/** Convierte un par de cadenas en teclas con letra y dedo. */
 function letras(fila, nombreFila) {
     const [base, mayus] = fila;
     return [...base].map((caracter, posicion) => ({
@@ -311,17 +287,12 @@ function letras(fila, nombreFila) {
     }));
 }
 
-/** Reparte el ancho que sobra en una tecla de la derecha. */
 function relleno(teclas, usado, etiqueta, codigo, minimo = 1) {
     const ancho = ANCHO_FILA - usado;
     if (ancho < minimo) return teclas;
     return [...teclas, { codigo, etiqueta, ancho }];
 }
 
-/**
- * Filas completas de un teclado: teclas con su ancho y su dedo.
- * Devuelve un arreglo de filas; cada fila es un arreglo de teclas.
- */
 export function filasDe(teclado) {
     const { filas, fisico } = teclado;
     const numeros = letras(filas.numeros, "numeros");
@@ -391,7 +362,6 @@ export function filasDe(teclado) {
     return [filaNumeros, filaSuperior, filaGuia, filaInferior, ultima];
 }
 
-/** Todos los caracteres que el teclado puede escribir. */
 export function caracteresDe(teclado) {
     const conjunto = new Set([" "]);
     Object.values(teclado.filas).forEach((fila) => {
@@ -403,12 +373,10 @@ export function caracteresDe(teclado) {
     return conjunto;
 }
 
-/** Devuelve el teclado por id, o el español si no existe. */
 export function tecladoPorId(id) {
     return TECLADOS.find((teclado) => teclado.id === id) ?? TECLADOS[0];
 }
 
-/** Caracteres de un texto que el teclado no puede escribir. */
 export function faltaEnTeclado(texto, teclado) {
     const disponibles = caracteresDe(teclado);
     const faltan = new Set();

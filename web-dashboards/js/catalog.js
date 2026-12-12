@@ -279,8 +279,7 @@ async function iniciar() {
     renderizar();
 }
 
-iniciar().catch((error) => {
+iniciar().catch(() => {
     elGraella.replaceChildren();
     elComptador.textContent = "No se pudo cargar el catálogo.";
-    console.error(error);
 });

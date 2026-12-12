@@ -1,5 +1,3 @@
-/* Utilidades puras del test: letras de opción, porcentaje y mensaje final. */
-
 export const LETRAS = ["A", "B", "C", "D", "E", "F"];
 
 export function letraDe(indice) {

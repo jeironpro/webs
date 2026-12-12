@@ -46,7 +46,7 @@ export function splitTopics(value) {
 
 export function buildBlocks(lines) {
     const blocks = [];
-    let stack = null; // bloque abierto (code, example o hint)
+    let stack = null;
     let paragraph = [];
     let list = null;
 

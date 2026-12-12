@@ -1,4 +1,3 @@
-/* Shell común del arcade: portada, marcador y salida al menú. */
 (() => {
     const THEMES = {
         "juego-7-letras": {
@@ -418,9 +417,7 @@
         };
         try {
             window.localStorage.setItem(storageKey, JSON.stringify(next));
-        } catch {
-            /* Sin almacenamiento: la partida se abre igualmente. */
-        }
+        } catch {}
     };
 
     const createNode = (tag, className, text) => {
@@ -593,9 +590,7 @@
         let savedMode = null;
         try {
             savedMode = window.localStorage.getItem(`arcade:${gameId}:mode`);
-        } catch {
-            /* Sin almacenamiento: se usa el modo central. */
-        }
+        } catch {}
         const fallback = gameModes.opciones[Math.min(1, gameModes.opciones.length - 1)].id;
         selectedMode = gameModes.opciones.some((opcion) => opcion.id === savedMode)
             ? savedMode
@@ -677,9 +672,7 @@
         if (selectedMode) {
             try {
                 window.localStorage.setItem(`arcade:${gameId}:mode`, selectedMode);
-            } catch {
-                /* Sin almacenamiento: el modo viaja en la URL. */
-            }
+            } catch {}
         }
         const target = new URL(playUrl, window.location.href);
         if (selectedMode) {

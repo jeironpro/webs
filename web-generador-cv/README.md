@@ -17,8 +17,8 @@ JavaScript, sin framework ni proceso de compilación.
 
 ```
 index.html        Estructura del asistente
-app.js            Estado, vistas y generación del PDF
-styles.css        Estilos propios de la aplicación
+js/app.js         Estado, vistas y generación del PDF
+css/styles.css    Estilos propios de la aplicación
 css/react.css     Hoja compilada del diseño original
 shared/           Tema, etiquetas i18n e idiomas
 vendor/           jsPDF vendorizado
