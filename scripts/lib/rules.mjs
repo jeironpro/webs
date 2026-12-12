@@ -28,6 +28,14 @@ export const REGLAS = {
         tipo: "css",
         descripcion: "color hex fuera de :root, debería ser un token",
     },
+    "css-cero-sin-unidad": {
+        tipo: "css",
+        descripcion: "variable con 0 sin unidad usada dentro de calc() (el navegador la descarta)",
+    },
+    "css-reinicio-incompleto": {
+        tipo: "css",
+        descripcion: "el reinicio de box-sizing no cubre etiquetas que usa el HTML",
+    },
     "js-innerhtml": {
         tipo: "js",
         descripcion: "innerHTML/outerHTML/insertAdjacentHTML (inyección de HTML)",
@@ -123,6 +131,48 @@ export function enmascararCss(texto) {
         inicio = salida.indexOf("/*", inicio + hueco.length);
     }
     return salida;
+}
+
+/** Índice del paréntesis que cierra el abierto en `desde`. */
+function cierreDeParentesis(texto, desde) {
+    let profundidad = 0;
+    for (let i = desde; i < texto.length; i += 1) {
+        if (texto[i] === "(") profundidad += 1;
+        else if (texto[i] === ")") {
+            profundidad -= 1;
+            if (profundidad === 0) return i;
+        }
+    }
+    return texto.length - 1;
+}
+
+/** Unidades de longitud que delatan una suma de medidas. */
+const UNIDADES = /(px|rem|em|ex|ch|vw|vh|vmin|vmax|svh|dvh|lvh|%|pt|pc|in|cm|mm)\b/i;
+
+/**
+ * ¿La variable se suma o se resta a una medida dentro del calc()? Los ceros
+ * que acompañan a un número (por ejemplo `calc(1 - var(--x))`) son válidos.
+ */
+function ceroSumaLongitud(cuerpo, nombre) {
+    const regex = new RegExp(`var\\(\\s*--${nombre}\\s*[,)]`, "g");
+    let coincidencia = regex.exec(cuerpo);
+    while (coincidencia !== null) {
+        const antes = cuerpo.slice(0, coincidencia.index).trimEnd();
+        const despues = cuerpo.slice(coincidencia.index + coincidencia[0].length).trimStart();
+        if (despues.startsWith("+") || despues.startsWith("-")) {
+            const operando = despues.slice(1).split(/[+\-*/)]/)[0];
+            if (UNIDADES.test(operando)) return true;
+        }
+        if (antes.endsWith("+") || antes.endsWith("-")) {
+            const operando = antes
+                .slice(0, -1)
+                .split(/[+\-*/(]/)
+                .pop();
+            if (UNIDADES.test(operando)) return true;
+        }
+        coincidencia = regex.exec(cuerpo);
+    }
+    return false;
 }
 
 /** Convierte una lista de índices en hallazgos con línea y fragmento. */
@@ -253,6 +303,28 @@ export function analizarCss(texto) {
         });
     });
 
+    // Variable con valor 0 suelto usada en calc(): un número no se suma a una
+    // longitud, así que el navegador descarta la declaración entera.
+    const ceros = new Map();
+    for (const coincidencia of limpio.matchAll(/--([a-zA-Z0-9-]+)\s*:\s*0\s*(?:;|!)/g)) {
+        ceros.set(coincidencia[1].toLowerCase(), coincidencia.index);
+    }
+    const avisadas = new Set();
+    for (const coincidencia of limpio.matchAll(/calc\s*\(/gi)) {
+        const abre = coincidencia.index + coincidencia[0].length - 1;
+        const cuerpo = limpio.slice(abre, cierreDeParentesis(limpio, abre) + 1);
+        for (const [nombre, indice] of ceros) {
+            if (avisadas.has(nombre)) continue;
+            if (!ceroSumaLongitud(cuerpo, nombre)) continue;
+            avisadas.add(nombre);
+            hallazgos.push({
+                regla: "css-cero-sin-unidad",
+                linea: lineaDe(lineas, indice),
+                fragmento: fragmento(limpio, indice),
+            });
+        }
+    }
+
     for (let i = 0; i < limpio.length; i += 1) {
         const caracter = limpio[i];
         if (caracter === "{") {
@@ -286,6 +358,101 @@ export function analizarCss(texto) {
         }
     }
     return hallazgos;
+}
+
+/**
+ * Etiquetas que no se comprueban en el reinicio: no generan caja CSS (html,
+ * metadatos, saltos) o son formas de SVG, donde box-sizing no interviene.
+ */
+const SIN_CAJA = new Set([
+    "html",
+    "head",
+    "body",
+    "script",
+    "style",
+    "link",
+    "meta",
+    "title",
+    "template",
+    "noscript",
+    "br",
+    "svg",
+    "path",
+    "circle",
+    "rect",
+    "g",
+    "use",
+    "symbol",
+    "polygon",
+    "polyline",
+    "line",
+    "ellipse",
+    "defs",
+    "clippath",
+    "lineargradient",
+    "radialgradient",
+    "stop",
+    "text",
+    "tspan",
+    "desc",
+    "image",
+    "mask",
+    "pattern",
+    "filter",
+    "marker",
+]);
+
+/** Etiquetas que usa un documento HTML, sin las que no generan caja. */
+export function etiquetasDeHtml(texto) {
+    const limpio = texto.replace(/<!--[\s\S]*?-->/g, " ");
+    const etiquetas = new Set();
+    for (const coincidencia of limpio.matchAll(/<([a-zA-Z][a-zA-Z0-9]*)\b/g)) {
+        const tag = coincidencia[1].toLowerCase();
+        if (!SIN_CAJA.has(tag)) etiquetas.add(tag);
+    }
+    return [...etiquetas];
+}
+
+/** Listas de etiquetas que aplican `box-sizing: border-box` en un CSS. */
+export function reiniciosDeCss(texto) {
+    const limpio = enmascararCss(texto);
+    const lineas = indicesDeLineas(limpio);
+    const reinicios = [];
+    const regex = /([^{}]*)\{([^{}]*box-sizing\s*:\s*border-box[^{}]*)\}/g;
+    for (const coincidencia of limpio.matchAll(regex)) {
+        const preludio = coincidencia[1].trim();
+        if (preludio.startsWith("@")) continue;
+        const etiquetas = new Set();
+        for (const parte of preludio.split(",")) {
+            const tag = parte.trim().toLowerCase();
+            if (/^[a-z][a-z0-9]*$/.test(tag)) etiquetas.add(tag);
+        }
+        if (etiquetas.size < 5) continue;
+        reinicios.push({
+            etiquetas,
+            linea: lineaDe(lineas, coincidencia.index),
+            inicio: coincidencia.index,
+            fin: coincidencia.index + coincidencia[1].length,
+        });
+    }
+    return reinicios;
+}
+
+/** Hallazgos de reinicios que no cubren las etiquetas que usa el HTML. */
+export function comprobarReinicio(css, etiquetas) {
+    const utiles = etiquetas.filter((tag) => !SIN_CAJA.has(tag));
+    if (utiles.length === 0) return [];
+    return reiniciosDeCss(css).flatMap((reinicio) => {
+        const faltan = utiles.filter((tag) => !reinicio.etiquetas.has(tag)).sort();
+        if (faltan.length === 0) return [];
+        return [
+            {
+                regla: "css-reinicio-incompleto",
+                linea: reinicio.linea,
+                fragmento: `faltan ${faltan.join(", ")}`,
+            },
+        ];
+    });
 }
 
 /** Reglas de JavaScript sobre el texto ya enmascarado. */

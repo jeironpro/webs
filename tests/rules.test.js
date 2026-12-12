@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { analizarCss, analizarHtml, analizarJs } from "../scripts/lib/rules.mjs";
+import { analizarCss, analizarHtml, analizarJs, comprobarReinicio } from "../scripts/lib/rules.mjs";
 
 /** Reglas detectadas, ordenadas, para comparar de un vistazo. */
 const reglasDe = (hallazgos) => hallazgos.map((hallazgo) => hallazgo.regla).sort();
@@ -88,6 +88,39 @@ describe("reglas de CSS", () => {
     test("ignora comentarios", () => {
         const css = `/* .a { color: #fff !important; } */\n.b { color: var(--c); }`;
         expect(analizarCss(css)).toEqual([]);
+    });
+
+    test("señala una variable con 0 suelto sumada a una medida", () => {
+        const css = `:root { --header-h: 0; }\n.hero { padding-top: calc(var(--header-h) + 4rem); }`;
+        expect(reglasDe(analizarCss(css))).toEqual(["css-cero-sin-unidad"]);
+    });
+
+    test("acepta un 0 que opera con números o con unidad", () => {
+        const numeros = `:root { --resto: 0; }\n.a { margin: calc(1 - var(--resto)); }`;
+        const conUnidad = `:root { --header-h: 0rem; }\n.a { padding: calc(var(--header-h) + 4rem); }`;
+        expect(analizarCss(numeros)).toEqual([]);
+        expect(analizarCss(conUnidad)).toEqual([]);
+    });
+});
+
+describe("reinicio de box-sizing", () => {
+    const reinicio = (etiquetas) => `${etiquetas.join(",\n")} {\n    box-sizing: border-box;\n}`;
+
+    test("un reinicio que cubre las etiquetas no genera hallazgos", () => {
+        const css = reinicio(["html", "body", "div", "p", "strong", "i", "*::before"]);
+        expect(comprobarReinicio(css, ["div", "p", "strong"])).toEqual([]);
+    });
+
+    test("señala las etiquetas que faltan", () => {
+        const css = reinicio(["html", "body", "div", "p", "span", "a"]);
+        const hallazgos = comprobarReinicio(css, ["div", "strong", "i"]);
+        expect(hallazgos.map((hallazgo) => hallazgo.regla)).toEqual(["css-reinicio-incompleto"]);
+        expect(hallazgos[0].fragmento).toBe("faltan i, strong");
+    });
+
+    test("no revisa SVG ni etiquetas sin caja", () => {
+        const css = reinicio(["html", "body", "div", "p", "span", "a"]);
+        expect(comprobarReinicio(css, ["div", "path", "svg", "br", "html"])).toEqual([]);
     });
 });
 
