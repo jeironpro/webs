@@ -25,6 +25,7 @@ const WEBS_CANONICAS = [
     "web-curso-dcs",
     "web-curso-git",
     "web-curso-sql",
+    "web-curso-teclado",
     "web-cursos-cpnl",
     "web-dados",
     "web-daw",
