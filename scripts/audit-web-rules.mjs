@@ -13,7 +13,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { REGLAS, analizarArchivo } from "./lib/rules.mjs";
+import { REGLAS, analizarArchivo, comprobarReinicio, etiquetasDeHtml } from "./lib/rules.mjs";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
 const GRUPO_RAIZ = "(raíz)";
@@ -22,6 +22,8 @@ const GRUPO_RAIZ = "(raíz)";
 function esCssGenerado(contenido) {
     const cabecera = contenido.slice(0, 300);
     if (/tailwindcss/i.test(cabecera) || contenido.includes("@layer properties{")) return true;
+    // Las variables --tw-* solo las genera el compilador de Tailwind.
+    if (contenido.includes("--tw-")) return true;
     const lineaMasLarga = contenido
         .split("\n")
         .reduce((maximo, linea) => Math.max(maximo, linea.length), 0);
@@ -63,11 +65,37 @@ function grupoDe(ruta) {
     return primera.startsWith("web-") ? primera : GRUPO_RAIZ;
 }
 
+/**
+ * Etiquetas que usa el HTML de cada carpeta. Un CSS se compara con el HTML de
+ * su carpeta y con el de la carpeta padre (la web suele tener el HTML arriba
+ * y el CSS en `css/`).
+ */
+function etiquetasPorCarpeta(ficheros) {
+    const porCarpeta = new Map();
+    ficheros.forEach((ruta) => {
+        if (!/\.html?$/i.test(ruta)) return;
+        let contenido;
+        try {
+            contenido = readFileSync(join(RAIZ, ruta), "utf8");
+        } catch {
+            return;
+        }
+        if (MARCA_SPHINX.test(contenido)) return;
+        const carpeta = dirname(ruta);
+        const previas = porCarpeta.get(carpeta) ?? new Set();
+        etiquetasDeHtml(contenido).forEach((tag) => previas.add(tag));
+        porCarpeta.set(carpeta, previas);
+    });
+    return porCarpeta;
+}
+
 function auditar() {
     const porWeb = new Map();
     const resumenReglas = new Map();
+    const ficheros = ficherosVersionados();
+    const etiquetas = etiquetasPorCarpeta(ficheros);
 
-    ficherosVersionados().forEach((ruta) => {
+    ficheros.forEach((ruta) => {
         let contenido;
         try {
             contenido = readFileSync(join(RAIZ, ruta), "utf8");
@@ -77,6 +105,14 @@ function auditar() {
         if (/\.css$/i.test(ruta) && esCssGenerado(contenido)) return;
         if (/\.html?$/i.test(ruta) && MARCA_SPHINX.test(contenido)) return;
         const hallazgos = analizarArchivo(ruta, contenido);
+        if (/\.css$/i.test(ruta)) {
+            const carpeta = dirname(ruta);
+            const usadas = new Set([
+                ...(etiquetas.get(carpeta) ?? []),
+                ...(etiquetas.get(dirname(carpeta)) ?? []),
+            ]);
+            hallazgos.push(...comprobarReinicio(contenido, [...usadas]));
+        }
         if (hallazgos.length === 0) return;
 
         const grupo = grupoDe(ruta);
