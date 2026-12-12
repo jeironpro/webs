@@ -1,8 +1,6 @@
 /**
  * Teclado y manos en SVG, a partir de la distribución elegida.
  *
- * Las manos van por debajo del teclado: la palma y la muñeca quedan fuera de
- * las teclas y solo los dedos suben hasta la fila guía.
  * Todo se genera en un mismo sistema de coordenadas: las teclas se colocan por
  * columnas (una unidad = el ancho de una tecla) y cada dedo se dibuja como una
  * cápsula cuyo nudillo es el origen de su propio grupo. Al pulsar, el grupo
@@ -27,11 +25,11 @@ const ALTO = 46;
 const SEPARACION = 5;
 /** Y del nudillo de cada dedo: cae dentro de la palma. */
 const NUDILLO = 262;
-/** Y de la palma y la muñeca, por debajo de la última fila de teclas. */
-const PALMA_ARRIBA = 256;
-const PALMA_ABAJO = 438;
-/** Alto total del dibujo: el teclado y las manos que salen por debajo. */
-export const LIENZO_ALTO = 440;
+/** Y de la palma y la muñeca, bajo las teclas. */
+const PALMA_ARRIBA = 240;
+const PALMA_ABAJO = 422;
+/** Alto total del dibujo. */
+export const LIENZO_ALTO = 430;
 /** Y de la fila guía (centro de las teclas). */
 const FILA_GUIA = ALTO * 2 + SEPARACION * 2 + ALTO / 2;
 
@@ -110,15 +108,11 @@ export function crearTeclado(svg, teclado) {
     while (svg.firstChild) svg.removeChild(svg.firstChild);
     svg.setAttribute("viewBox", `0 0 ${ANCHO_FILA * UNIDAD} ${LIENZO_ALTO}`);
 
-    const capaArriba = crear("g", { class: "teclado__teclas" });
-    const capaPalmas = crear("g", { class: "teclado__palmas" });
-    const capaDedos = crear("g", { class: "teclado__dedos" });
-    const capaAbajo = crear("g", { class: "teclado__teclas" });
-    const capaPulgares = crear("g", { class: "teclado__pulgares" });
-    svg.append(capaArriba, capaPalmas, capaDedos, capaAbajo, capaPulgares);
+    const capaTeclas = crear("g", { class: "teclado__teclas" });
+    const capaManos = crear("g", { class: "teclado__manos" });
+    svg.append(capaTeclas, capaManos);
 
-    filas.forEach((fila, indiceFila) => {
-        const capaTeclas = indiceFila < 3 ? capaArriba : capaAbajo;
+    filas.forEach((fila) => {
         fila.forEach((tecla) => {
             const grupo = crear("g", {
                 class: "tecla",
@@ -195,44 +189,39 @@ export function crearTeclado(svg, teclado) {
         if (!teclaCasa) return;
         const y = NUDILLO + dedo.desnivel;
         casas.set(dedo.id, teclaCasa.cx);
-        dibujarDedo(capaDedos, dedo.id, teclaCasa.cx, y, y - FILA_GUIA, dedo.ancho, 0);
+        dibujarDedo(capaManos, dedo.id, teclaCasa.cx, y, y - FILA_GUIA, dedo.ancho, 0);
     });
 
-    /* La palma y la muñeca se dibujan por debajo del teclado, así que no tapan
-     * ninguna tecla. Los pulgares son lo único que sube hasta la barra. */
+    /* La barra espaciadora se toca con los pulgares. */
     const espacio = filas[4].find((tecla) => tecla.base === " ");
     const izq = DEDOS.filter((dedo) => dedo.id.startsWith("i-")).map((dedo) => casas.get(dedo.id));
     const der = DEDOS.filter((dedo) => dedo.id.startsWith("d-")).map((dedo) => casas.get(dedo.id));
 
     if (espacio && izq.length && der.length) {
+        const x0 = Math.min(...izq) - 34;
         const x1 = Math.max(...izq) + 34;
         const x2 = Math.min(...der) - 34;
-        const palmas = [silueta(Math.min(...izq) - 34, x1), silueta(x2, Math.max(...der) + 34)];
-        palmas.forEach((d) => capaPalmas.append(crear("path", { class: "mano__silueta", d })));
-
-        [
-            {
-                id: "i-pulgar",
-                base: { x: x1 - 14, y: PALMA_ARRIBA + 30 },
-                punta: { x: espacio.cx - 58, y: 236 },
-            },
-            {
-                id: "d-pulgar",
-                base: { x: x2 + 14, y: PALMA_ARRIBA + 30 },
-                punta: { x: espacio.cx + 58, y: 236 },
-            },
-        ].forEach((pulgar) => {
+        const x3 = Math.max(...der) + 34;
+        const pulgares = [
+            { id: "i-pulgar", base: { x: x1 - 12, y: 304 }, punta: { x: espacio.cx - 46, y: 231 } },
+            { id: "d-pulgar", base: { x: x2 + 12, y: 304 }, punta: { x: espacio.cx + 46, y: 231 } },
+        ];
+        pulgares.forEach((pulgar) => {
             const dx = pulgar.punta.x - pulgar.base.x;
             const dy = pulgar.punta.y - pulgar.base.y;
             dibujarDedo(
-                capaPulgares,
+                capaManos,
                 pulgar.id,
                 pulgar.base.x,
                 pulgar.base.y,
                 Math.hypot(dx, dy),
-                30,
+                34,
                 grados(Math.atan2(dx, -dy))
             );
+        });
+
+        [silueta(x0, x1), silueta(x2, x3)].forEach((d) => {
+            capaManos.append(crear("path", { class: "mano__silueta", d }));
         });
     }
 

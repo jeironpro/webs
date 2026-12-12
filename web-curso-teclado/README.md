@@ -2,9 +2,7 @@
 
 Curso de teclado de 100 lecciones. Cada lección tiene su texto, un tiempo
 objetivo y una demostración animada: el teclado y los dedos se mueven tecla a
-tecla. `js/teclado.js` dibuja las dos manos por debajo del teclado: la palma y la
-muñeca no tapan ninguna tecla, y los dedos suben hasta su tecla guía. El dedo
-que toca cada tecla se estira hacia ella.
+tecla, y el dedo que toca cada tecla se estira desde su nudillo hasta ella.
 
 ## Teclados
 
