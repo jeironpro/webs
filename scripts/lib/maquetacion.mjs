@@ -3,9 +3,11 @@ import { createServer } from "node:http";
 import { existsSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { extname, join, normalize } from "node:path";
-import { RAIZ } from "./huella.mjs";
 
-/** Anchos de ventana que se comparan, en píxeles CSS. */
+/**
+ * Anchos de ventana que se comparan, en píxeles CSS. El de 390 px equivale a
+ * un móvil; el de 1280 px, a un portátil.
+ */
 const ANCHOS = [390, 1280];
 
 /** Diferencia máxima tolerada en cualquier borde o tamaño, en píxeles. */
@@ -35,7 +37,7 @@ const MIME = {
     ".xml": "application/xml; charset=utf-8",
 };
 
-const CHROME =
+export const CHROME =
     process.env.CHROME_PATH ??
     [
         "/usr/bin/google-chrome",
@@ -46,8 +48,9 @@ const CHROME =
     "google-chrome";
 
 /**
- * Página que mide. Carga la web en un iframe del ancho pedido y escribe la
- * caja de cada elemento en un <pre>, que `--dump-dom` devuelve como texto.
+ * Página que mide. Carga la web en un iframe del ancho pedido, espera a las
+ * fuentes, para las animaciones y escribe la caja de cada elemento en un
+ * <pre>, que `--dump-dom` devuelve como texto.
  */
 const MEDIDOR = `<!doctype html>
 <html lang="es">
@@ -119,8 +122,8 @@ const MEDIDOR = `<!doctype html>
 </html>
 `;
 
-/** Servidor estático del repo, con la ruta /__cajas__/ para medir. */
-export function servir() {
+/** Servidor estático de una carpeta del repo, con la ruta /__cajas__/ para medir. */
+export function servir(raiz) {
     const server = createServer((req, res) => {
         const url = new URL(req.url, "http://127.0.0.1");
         if (url.pathname === "/__cajas__/") {
@@ -130,8 +133,8 @@ export function servir() {
         }
         let ruta = decodeURIComponent(url.pathname);
         if (ruta.endsWith("/")) ruta += "index.html";
-        const archivo = normalize(join(RAIZ, ruta));
-        if (!archivo.startsWith(RAIZ) || !existsSync(archivo)) {
+        const archivo = normalize(join(raiz, ruta));
+        if (!archivo.startsWith(raiz) || !existsSync(archivo)) {
             res.writeHead(404, { "content-type": MIME[".txt"] });
             res.end("404");
             return;
@@ -154,14 +157,14 @@ export function servir() {
     });
 }
 
-/** Caja de cada elemento de una web a un ancho dado. */
+/**
+ * Caja de cada elemento de una web a un ancho dado. Bloquea los hosts
+ * externos: solo carga el repo, así el resultado no depende de internet.
+ */
 export function medir(base, web, ancho) {
     return new Promise((listo, fallo) => {
-        const perfil = join(
-            tmpdir(),
-            `cajas-${process.pid}-${web.replace(/[^a-z0-9]/gi, "-")}-${ancho}`
-        );
-        rmSync(perfil, { recursive: true, force: true });
+        const nombre = web.replace(/[^a-z0-9]/gi, "-");
+        const perfil = join(tmpdir(), `cajas-${process.pid}-${nombre}-${ancho}-${Date.now()}`);
         const destino = `${base.url}/__cajas__/?url=${encodeURIComponent(`/${web}/index.html`)}&ancho=${ancho}`;
         const chrome = spawn(
             CHROME,

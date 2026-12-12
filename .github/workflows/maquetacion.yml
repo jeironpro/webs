@@ -1,11 +1,9 @@
 name: maquetacion
 
-# Mide la caja de cada elemento a 390 px y a 1280 px y la compara con la base
-# guardada en assets/maquetacion/cajas.json, que sale de main. Falla si algo
+# Mide la caja de cada elemento a 390 px y a 1280 px en las webs con más CSS
+# cambiado. Mide la rama y el commit base en la misma máquina y falla si algo
 # se mueve más de 1 px, aunque el CSS sea válido.
 on:
-  push:
-    branches: [main]
   pull_request:
 
 jobs:
@@ -14,6 +12,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v5
+        with:
+          # hace falta el commit base para montar su árbol de trabajo
+          fetch-depth: 0
 
       - name: Setup Node
         uses: actions/setup-node@v5

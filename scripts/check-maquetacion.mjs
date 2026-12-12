@@ -1,4 +1,6 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { ANCHOS, TOLERANCIA, comparar, medir, servir } from "./lib/maquetacion.mjs";
 import { RAIZ } from "./lib/huella.mjs";
@@ -20,12 +22,63 @@ const WEBS = [
     "web-the-professor",
 ];
 
-const BASE = join(RAIZ, "assets", "maquetacion", "cajas.json");
-const CONCURRENCIA = 4;
+const CONCURRENCIA = 3;
 const INTENTOS = 3;
-const ACTUALIZAR = process.argv.includes("--update");
-const SOLO = process.argv.slice(2).filter((arg) => !arg.startsWith("--"));
-const webs = SOLO.length > 0 ? SOLO : WEBS;
+
+function arg(nombre) {
+    const i = process.argv.indexOf(nombre);
+    return i > -1 ? process.argv[i + 1] : undefined;
+}
+
+/** Commit base con el que se compara: el punto donde nace la rama. */
+function baseDeGit() {
+    const pedida =
+        arg("--base") ??
+        (process.env.GITHUB_BASE_REF ? `origin/${process.env.GITHUB_BASE_REF}` : "origin/main");
+    const candidatas = [pedida, "origin/main", "main", "HEAD~1"];
+    for (const candidata of candidatas) {
+        try {
+            const sha = execFileSync("git", ["rev-parse", "--verify", `${candidata}^{commit}`], {
+                cwd: RAIZ,
+                stdio: ["ignore", "pipe", "ignore"],
+            })
+                .toString()
+                .trim();
+            if (!sha) continue;
+            const punto = execFileSync("git", ["merge-base", "HEAD", sha], {
+                cwd: RAIZ,
+                stdio: ["ignore", "pipe", "ignore"],
+            })
+                .toString()
+                .trim();
+            return { ref: candidata, sha: punto || sha };
+        } catch {
+            /* prueba la siguiente */
+        }
+    }
+    return null;
+}
+
+function montarBase(sha) {
+    const dir = mkdtempSync(join(tmpdir(), "maquetacion-"));
+    execFileSync("git", ["worktree", "add", "--detach", dir, sha], {
+        cwd: RAIZ,
+        stdio: "ignore",
+    });
+    return {
+        dir,
+        quitar() {
+            try {
+                execFileSync("git", ["worktree", "remove", "--force", dir], {
+                    cwd: RAIZ,
+                    stdio: "ignore",
+                });
+            } catch {
+                rmSync(dir, { recursive: true, force: true });
+            }
+        },
+    };
+}
 
 async function cola(items, concurrency, trabajo) {
     const resultados = new Array(items.length);
@@ -40,100 +93,66 @@ async function cola(items, concurrency, trabajo) {
     return resultados;
 }
 
-const firma = (medida) => JSON.stringify(medida);
-
-function diferenciasDe(referencia, actual) {
-    const diferencias = comparar(referencia.filas, actual.filas);
-    const salto = Math.abs(actual.alto - referencia.alto);
+function diferenciasDe(antes, ahora) {
+    const diferencias = comparar(antes.filas, ahora.filas);
+    const salto = Math.abs(ahora.alto - antes.alto);
     if (salto > TOLERANCIA) {
         diferencias.push({
             indice: -1,
             motivo: "alto del documento",
-            antes: `${referencia.alto}px`,
-            ahora: `${actual.alto}px`,
+            antes: `${antes.alto}px`,
+            ahora: `${ahora.alto}px`,
             delta: salto,
         });
     }
     return diferencias;
 }
 
-/** Mide hasta encontrar un resultado repetido: descarta estados de animación. */
-async function medirEstable(base, web, ancho) {
-    const vistas = [];
-    for (let intento = 0; intento < INTENTOS; intento++) {
-        const medida = await medir(base, web, ancho);
-        const repetida = vistas.find((vista) => firma(vista.medida) === firma(medida));
-        if (repetida) return repetida.medida;
-        vistas.push({ medida });
-    }
-    return vistas[0].medida;
-}
-
-/** Mide y repite solo si el resultado no cuadra con la base. */
-async function medirYComparar(base, web, ancho, referencia) {
-    let diferencias = [];
-    for (let intento = 0; intento < INTENTOS; intento++) {
-        const medida = await medir(base, web, ancho);
-        diferencias = diferenciasDe(referencia, medida);
-        if (diferencias.length === 0) return { diferencias, inestable: intento > 0 };
-    }
-    return { diferencias, inestable: false };
-}
-
 async function main() {
+    const solo = process.argv.slice(2).filter((a) => !a.startsWith("--") && !/^origin\//.test(a));
+    const webs = solo.length > 0 ? solo : WEBS;
     const ausentes = webs.filter((web) => !existsSync(join(RAIZ, web, "index.html")));
     if (ausentes.length > 0) {
         console.error(`Sin index.html: ${ausentes.join(", ")}`);
         process.exit(1);
     }
 
-    const casos = webs.flatMap((web) => ANCHOS.map((ancho) => ({ web, ancho })));
-    const base = await servir();
-    let resultado;
-    try {
-        resultado = await cola(casos, CONCURRENCIA, async ({ web, ancho }) => {
-            try {
-                if (ACTUALIZAR) return { medida: await medirEstable(base, web, ancho) };
-                const referencia = esperado?.webs?.[web]?.[ancho];
-                if (!referencia) return { sinReferencia: true };
-                const { diferencias, inestable } = await medirYComparar(
-                    base,
-                    web,
-                    ancho,
-                    referencia
-                );
-                return { diferencias, inestable };
-            } catch (error) {
-                return { error: error.message };
-            }
-        });
-    } finally {
-        await base.cerrar();
-    }
-
-    if (resultado.some((r) => r.error)) {
-        for (const r of resultado.filter((x) => x.error)) console.error(`  x ${r.error}`);
+    const base = baseDeGit();
+    if (!base) {
+        console.error("No encuentro el commit base. Pasa uno con --base <ref>.");
         process.exit(1);
     }
 
-    if (ACTUALIZAR) {
-        const nuevo = {};
-        casos.forEach(({ web, ancho }, i) => {
-            nuevo[web] ??= {};
-            nuevo[web][ancho] = resultado[i].medida;
+    const arbol = montarBase(base.sha);
+    const rama = await servir(RAIZ);
+    const contra = await servir(arbol.dir);
+    const casos = webs.flatMap((web) => ANCHOS.map((ancho) => ({ web, ancho })));
+    let resultados;
+    try {
+        resultados = await cola(casos, CONCURRENCIA, async ({ web, ancho }) => {
+            let diferencias = [];
+            try {
+                for (let intento = 0; intento < INTENTOS; intento++) {
+                    const antes = await medir(contra, web, ancho);
+                    const ahora = await medir(rama, web, ancho);
+                    diferencias = diferenciasDe(antes, ahora);
+                    if (diferencias.length === 0) return { diferencias, inestable: intento > 0 };
+                }
+            } catch (error) {
+                return { error: error.message };
+            }
+            return { diferencias, inestable: false };
         });
-        const ordenado = {};
-        for (const web of [...webs].sort()) {
-            ordenado[web] = {};
-            for (const ancho of ANCHOS) ordenado[web][ancho] = nuevo[web][ancho];
-        }
-        mkdirSync(join(RAIZ, "assets", "maquetacion"), { recursive: true });
-        writeFileSync(
-            BASE,
-            `${JSON.stringify({ version: 1, tolerancia: TOLERANCIA, anchos: ANCHOS, webs: ordenado })}\n`
-        );
-        console.log(`Base escrita en assets/maquetacion/cajas.json (${webs.length} webs).`);
-        return;
+    } finally {
+        await rama.cerrar();
+        await contra.cerrar();
+        arbol.quitar();
+    }
+
+    const errores = resultados.filter((r) => r.error);
+    if (errores.length > 0) {
+        for (const r of errores) console.error(`  x ${r.error}`);
+        process.exit(1);
     }
 
     const enCI = Boolean(process.env.GITHUB_ACTIONS);
@@ -141,15 +160,8 @@ async function main() {
     let cajas = 0;
 
     casos.forEach(({ web, ancho }, i) => {
-        const { diferencias, sinReferencia, inestable } = resultado[i];
-        if (sinReferencia) {
-            const detalle = `${web} @${ancho}px: no está en la base`;
-            console.log(`  ! ${detalle}`);
-            if (enCI) console.log(`::error file=${web}/index.html::${detalle}`);
-            movidas++;
-            return;
-        }
-        if (inestable) console.log(`  ~ ${web} @${ancho}px: estable tras repetir la medida`);
+        const { diferencias, inestable } = resultados[i];
+        if (inestable) console.log(`  ~ ${web} @${ancho}px: sin cambios tras repetir la medida`);
         if (diferencias.length === 0) return;
         movidas++;
         cajas += diferencias.length;
@@ -167,23 +179,12 @@ async function main() {
     });
 
     console.log(
-        `maquetacion: ${webs.length} webs, ${casos.length} vistas, ${movidas} con cambios${
-            cajas > 0 ? `, ${cajas} cajas movidas` : ""
-        } (tolerancia ${TOLERANCIA}px).`
+        `maquetacion: ${webs.length} webs, ${casos.length} vistas contra ${base.ref} (${base.sha.slice(
+            0,
+            7
+        )}), ${movidas} con cambios${cajas > 0 ? `, ${cajas} cajas movidas` : ""} (tolerancia ${TOLERANCIA}px).`
     );
-    if (movidas > 0) {
-        console.log("Si el cambio es intencionado, regenera la base:");
-        console.log(`  npm run maquetacion:base -- ${webs.join(" ")}`);
-    }
     process.exitCode = movidas > 0 ? 1 : 0;
-}
-
-const esperado = ACTUALIZAR || !existsSync(BASE) ? null : JSON.parse(readFileSync(BASE, "utf8"));
-
-if (!esperado && !ACTUALIZAR) {
-    console.error("Falta assets/maquetacion/cajas.json. Genera la base con:");
-    console.error("  npm run maquetacion:base");
-    process.exit(1);
 }
 
 main();

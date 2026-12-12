@@ -107,8 +107,7 @@ La fuente de verdad es `projects.yml` en la raíz. Los artefactos se regeneran c
 - `npm run data:build` valida el esquema y genera `assets/projects.json` (datos ordenados que consume el catálogo).
 - `npm run data:screenshots` captura las 73 webs en `assets/screenshots/*.webp` (Chrome headless sobre un servidor local); con ids detrás (`npm run data:screenshots -- web-apis`) regenera solo esas.
 - `npm run capturas:check` falla si una captura está desfasada (incluidos cambios en sus CSS/JS locales), falta o está vacía, usando el manifiesto y las fechas de git; el workflow `capturas` lo trata como bloqueante.
-- `npm run maquetacion:check` mide la caja de cada elemento a 390 px y a 1280 px en las webs con más CSS cambiado y la compara con `assets/maquetacion/cajas.json`; falla si algo se mueve más de 1 px. Mide sin fuentes ni scripts remotos y con las animaciones paradas, para que el resultado se repita en cada ejecución. El workflow `maquetacion` lo trata como bloqueante.
-- `npm run maquetacion:base` reescribe esa base cuando el cambio de maquetación es intencionado.
+- `npm run maquetacion:check` mide la caja de cada elemento a 390 px y a 1280 px en las webs con más CSS cambiado, en la rama y en el commit base a la vez, y falla si algo se mueve más de 1 px. Las dos medidas se hacen en la misma máquina, así que las fuentes no alteran el resultado; bloquea los recursos externos y para las animaciones antes de medir. El workflow `maquetacion` lo trata como bloqueante.
 - `npm test` valida integridad de datos, esquema y generador.
 
 ## Añadir una nueva web
