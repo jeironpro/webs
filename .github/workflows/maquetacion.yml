@@ -1,0 +1,24 @@
+name: maquetacion
+
+# Mide la caja de cada elemento a 390 px y a 1280 px y la compara con la base
+# guardada en assets/maquetacion/cajas.json, que sale de main. Falla si algo
+# se mueve más de 1 px, aunque el CSS sea válido.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  cajas:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+
+      - name: Comprobar maquetación
+        run: node scripts/check-maquetacion.mjs

@@ -1,0 +1,260 @@
+import { spawn } from "node:child_process";
+import { createServer } from "node:http";
+import { existsSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { extname, join, normalize } from "node:path";
+import { RAIZ } from "./huella.mjs";
+
+/** Anchos de ventana que se comparan, en píxeles CSS. */
+const ANCHOS = [390, 1280];
+
+/** Diferencia máxima tolerada en cualquier borde o tamaño, en píxeles. */
+const TOLERANCIA = 1;
+
+const ALTO = 1000;
+
+const MIME = {
+    ".html": "text/html; charset=utf-8",
+    ".css": "text/css; charset=utf-8",
+    ".js": "text/javascript; charset=utf-8",
+    ".mjs": "text/javascript; charset=utf-8",
+    ".json": "application/json; charset=utf-8",
+    ".svg": "image/svg+xml",
+    ".png": "image/png",
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".webp": "image/webp",
+    ".gif": "image/gif",
+    ".ico": "image/x-icon",
+    ".woff": "font/woff",
+    ".woff2": "font/woff2",
+    ".ttf": "font/ttf",
+    ".mp3": "audio/mpeg",
+    ".mp4": "video/mp4",
+    ".txt": "text/plain; charset=utf-8",
+    ".xml": "application/xml; charset=utf-8",
+};
+
+const CHROME =
+    process.env.CHROME_PATH ??
+    [
+        "/usr/bin/google-chrome",
+        "/usr/bin/google-chrome-stable",
+        "/usr/bin/chromium",
+        "/usr/bin/chromium-browser",
+    ].find((ruta) => existsSync(ruta)) ??
+    "google-chrome";
+
+/**
+ * Página que mide. Carga la web en un iframe del ancho pedido y escribe la
+ * caja de cada elemento en un <pre>, que `--dump-dom` devuelve como texto.
+ */
+const MEDIDOR = `<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>cajas</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <pre id="datos"></pre>
+    <script>
+      (async () => {
+        const params = new URLSearchParams(location.search);
+        const url = params.get("url");
+        const ancho = Number(params.get("ancho"));
+        const marco = document.createElement("iframe");
+        marco.style.cssText =
+          "width:" + ancho + "px;height:${ALTO}px;border:0;position:fixed;left:0;top:0";
+        document.body.appendChild(marco);
+        await new Promise((listo) => {
+          marco.onload = listo;
+          marco.onerror = listo;
+          setTimeout(listo, 15000);
+          marco.src = url;
+        });
+        await new Promise((listo) => setTimeout(listo, 800));
+        const doc = marco.contentDocument;
+        try {
+          await doc.fonts.ready;
+        } catch {
+          /* sin fuentes que esperar */
+        }
+        const quieto = doc.createElement("style");
+        quieto.textContent =
+          "*, *::before, *::after { animation: none !important; transition: none !important; }";
+        doc.head.appendChild(quieto);
+        await new Promise((listo) => setTimeout(listo, 200));
+        const filas = [];
+        for (const el of doc.querySelectorAll("body *")) {
+          const tag = el.tagName;
+          if (/^(SCRIPT|STYLE|LINK|META|BR|TEMPLATE|NOSCRIPT)$/.test(tag)) continue;
+          if (el.tagName.toLowerCase() !== "svg" && el.closest("svg")) continue;
+          const r = el.getBoundingClientRect();
+          const clase =
+            typeof el.className === "string" ? el.className.replace(/\\s+/g, " ").trim() : "";
+          filas.push([
+            tag,
+            clase.slice(0, 60),
+            Math.round(r.x),
+            Math.round(r.y),
+            Math.round(r.width),
+            Math.round(r.height),
+          ]);
+        }
+        document.getElementById("datos").textContent = JSON.stringify({
+          ancho: doc.documentElement.clientWidth,
+          alto: doc.documentElement.scrollHeight,
+          filas,
+        });
+      })();
+    </script>
+  </body>
+</html>
+`;
+
+/** Servidor estático del repo, con la ruta /__cajas__/ para medir. */
+export function servir() {
+    const server = createServer((req, res) => {
+        const url = new URL(req.url, "http://127.0.0.1");
+        if (url.pathname === "/__cajas__/") {
+            res.writeHead(200, { "content-type": MIME[".html"], "cache-control": "no-store" });
+            res.end(MEDIDOR);
+            return;
+        }
+        let ruta = decodeURIComponent(url.pathname);
+        if (ruta.endsWith("/")) ruta += "index.html";
+        const archivo = normalize(join(RAIZ, ruta));
+        if (!archivo.startsWith(RAIZ) || !existsSync(archivo)) {
+            res.writeHead(404, { "content-type": MIME[".txt"] });
+            res.end("404");
+            return;
+        }
+        res.writeHead(200, {
+            "content-type": MIME[extname(archivo)] ?? "application/octet-stream",
+            "cache-control": "no-store",
+        });
+        res.end(readFileSync(archivo));
+    });
+
+    return new Promise((listo) => {
+        server.listen(0, "127.0.0.1", () => {
+            const { port } = server.address();
+            listo({
+                url: `http://127.0.0.1:${port}`,
+                cerrar: () => new Promise((fin) => server.close(fin)),
+            });
+        });
+    });
+}
+
+/** Caja de cada elemento de una web a un ancho dado. */
+export function medir(base, web, ancho) {
+    return new Promise((listo, fallo) => {
+        const perfil = join(
+            tmpdir(),
+            `cajas-${process.pid}-${web.replace(/[^a-z0-9]/gi, "-")}-${ancho}`
+        );
+        rmSync(perfil, { recursive: true, force: true });
+        const destino = `${base.url}/__cajas__/?url=${encodeURIComponent(`/${web}/index.html`)}&ancho=${ancho}`;
+        const chrome = spawn(
+            CHROME,
+            [
+                "--headless=new",
+                "--disable-gpu",
+                "--no-first-run",
+                "--no-default-browser-check",
+                "--hide-scrollbars",
+                "--force-prefers-reduced-motion",
+                "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1",
+                `--user-data-dir=${perfil}`,
+                `--window-size=${Math.max(ancho, 640)},${ALTO}`,
+                "--virtual-time-budget=10000",
+                "--dump-dom",
+                destino,
+            ],
+            { stdio: ["ignore", "pipe", "ignore"] }
+        );
+        let salida = "";
+        chrome.stdout.on("data", (trozo) => {
+            salida += trozo;
+        });
+        const limite = setTimeout(() => chrome.kill("SIGKILL"), 90000);
+        chrome.on("close", () => {
+            clearTimeout(limite);
+            rmSync(perfil, { recursive: true, force: true });
+            const cuerpo = salida.match(/<pre id="datos">([\s\S]*?)<\/pre>/);
+            if (!cuerpo) {
+                fallo(new Error(`${web} a ${ancho}px no devolvió medidas`));
+                return;
+            }
+            const texto = cuerpo[1]
+                .replace(/&lt;/g, "<")
+                .replace(/&gt;/g, ">")
+                .replace(/&quot;/g, '"')
+                .replace(/&amp;/g, "&");
+            try {
+                listo(JSON.parse(texto));
+            } catch {
+                fallo(new Error(`${web} a ${ancho}px devolvió medidas ilegibles`));
+            }
+        });
+    });
+}
+
+/**
+ * Diferencias entre dos listas de cajas. Compara por orden y exige la misma
+ * etiqueta: un elemento nuevo o reordenado también cuenta como cambio.
+ */
+export function comparar(esperado, actual, tolerancia = TOLERANCIA) {
+    const diferencias = [];
+    const total = Math.max(esperado.length, actual.length);
+    for (let i = 0; i < total; i++) {
+        const antes = esperado[i];
+        const ahora = actual[i];
+        if (!antes || !ahora) {
+            diferencias.push({
+                indice: i,
+                motivo: antes ? "falta" : "anade",
+                antes: antes ? `${antes[0]}.${antes[1]}` : "",
+                ahora: ahora ? `${ahora[0]}.${ahora[1]}` : "",
+                delta: 0,
+            });
+            continue;
+        }
+        if (antes[0] !== ahora[0]) {
+            diferencias.push({
+                indice: i,
+                motivo: "etiqueta",
+                antes: `${antes[0]}.${antes[1]}`,
+                ahora: `${ahora[0]}.${ahora[1]}`,
+                delta: 0,
+            });
+            continue;
+        }
+        const delta = Math.max(
+            Math.abs(antes[2] - ahora[2]),
+            Math.abs(antes[3] - ahora[3]),
+            Math.abs(antes[4] - ahora[4]),
+            Math.abs(antes[5] - ahora[5])
+        );
+        if (delta > tolerancia) {
+            diferencias.push({
+                indice: i,
+                motivo: "caja",
+                antes: `${antes[0]}.${antes[1]}`,
+                ahora: `${ahora[0]}.${ahora[1]}`,
+                delta,
+            });
+        }
+    }
+    return diferencias;
+}
+
+export { ANCHOS, TOLERANCIA };
