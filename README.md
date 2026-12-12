@@ -46,6 +46,7 @@ Abre `index.html` de la raíz (o despliega el repositorio en GitHub Pages: el ca
 | [web-curso-dcs](./web-curso-dcs/)                               | Curso DCS                      | Curricular      | html, css, javascript        |
 | [web-curso-git](./web-curso-git/)                               | Curso de Git                   | Educación       | html, css, javascript        |
 | [web-curso-sql](./web-curso-sql/)                               | Curso de SQL                   | Educación       | html, css, javascript        |
+| [web-curso-teclado](./web-curso-teclado/)                       | Curso de teclado               | Educación       | html, css, javascript        |
 | [web-sql](./web-sql/)                                           | Taller SQL                     | Utilidades      | html, css, javascript        |
 | [web-cursos-cpnl](./web-cursos-cpnl/)                           | Cursos CPNL                    | Curricular      | html, css, javascript        |
 | [web-dashboards](./web-dashboards/)                             | Dashboards _(sub-catálogo)_    | Productividad   | html, css, javascript        |
