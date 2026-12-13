@@ -178,8 +178,9 @@ export function inyectarEnHead(html, codigo) {
 /**
  * Servidor estático de una carpeta del repo, con la ruta /__cajas__/ para
  * medir. `inyectar(html, url)` puede cambiar las páginas antes de servirlas.
+ * `faltas` recibe la ruta de cada petición que devuelve 404.
  */
-export function servir(raiz, { inyectar } = {}) {
+export function servir(raiz, { inyectar, faltas } = {}) {
     const server = createServer((req, res) => {
         const url = new URL(req.url, "http://127.0.0.1");
         if (url.pathname === "/__cajas__/") {
@@ -191,6 +192,7 @@ export function servir(raiz, { inyectar } = {}) {
         if (ruta.endsWith("/")) ruta += "index.html";
         const archivo = normalize(join(raiz, ruta));
         if (!archivo.startsWith(raiz) || !existsSync(archivo)) {
+            if (faltas) faltas.push(ruta);
             res.writeHead(404, { "content-type": MIME[".txt"] });
             res.end("404");
             return;
