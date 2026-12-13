@@ -1,0 +1,104 @@
+# Cómo contribuir
+
+Este repositorio es un monorepo de webs estáticas: el catálogo de la raíz y una carpeta `web-<slug>` por proyecto. No hay build por web: el HTML, el CSS y el JS se publican tal cual desde su carpeta.
+
+## Antes de empezar
+
+Requisito: Node 24 (ver `.nvmrc`) y Chrome o Chromium en la máquina, porque los checks de maquetación, humo y accesibilidad abren un navegador headless.
+
+```sh
+npm install
+pre-commit install
+```
+
+## Añadir una web
+
+1. **Crea la carpeta** `web-<slug>` en la raíz. Solo minúsculas y guiones. Debe tener su `index.html` y usar rutas relativas, porque cada web se sirve desde su subruta.
+2. **Vendoriza las dependencias** de terceros dentro de la web (`vendor/`, `assets/`) y referéncialas con rutas relativas. GitHub Pages no reescribe rutas internas.
+3. **Añade la entrada en `projects.yml`** en orden alfabético por `id`. Los campos y sus reglas están en la tabla de [README.md](README.md#añadir-una-nueva-web).
+4. **Regenera los datos y la captura**:
+
+   ```sh
+   npm run data:build
+   npm run data:screenshots -- web-<slug>
+   ```
+
+5. **Pasa los checks** de la lista de abajo.
+
+## Cambiar una web
+
+- **HTML, CSS o JS**: haz el cambio en la carpeta de la web. Si cambia el CSS o el JS, la captura queda desfasada y `capturas:check` pide regenerarla:
+
+  ```sh
+  npm run data:screenshots -- --force web-<slug>
+  ```
+
+- **Maqueta**: `maquetacion:check` mide la caja de cada elemento a 390 px y a 1280 px y falla si algo se mueve más de 1 px respecto a `main`. Un cambio de color o de texto no lo mueve; uno de márgenes, tamaños o estructura sí. Es a propósito: evita que una web se rompa sin que nadie lo vea.
+- **Una web nueva en un PR**: si no existe en la rama base, el check avisa y no la compara.
+- **Varias webs**: si tocas una pieza compartida, cambia solo lo necesario y regenera las capturas de todas las webs afectadas.
+
+## Reglas del código
+
+`npm run audit:rules -- --fail` revisa el HTML, el CSS y el JS versionados. Lo que no se permite:
+
+| Regla                     | Qué evita                                                      |
+| ------------------------- | -------------------------------------------------------------- |
+| `html-lang`               | Un documento sin `<html lang>`.                                |
+| `html-charset`            | Un documento sin `<meta charset>`.                             |
+| `html-viewport`           | Un documento sin `<meta name="viewport">`.                     |
+| `html-title`              | Un documento sin `<title>`.                                    |
+| `html-img-alt`            | Un `<img>` sin `alt` (vacío si es decorativa).                 |
+| `html-control-label`      | Un campo sin `label` ni `aria-label`.                          |
+| `html-div-interactivo`    | Un `div` o `span` con manejador en vez de un botón nativo.     |
+| `css-important`           | `!important`.                                                  |
+| `css-media-max`           | `max-width` en media queries: el CSS es mobile-first.          |
+| `css-hex-suelto`          | Un color hex fuera de `:root`: usa un token.                   |
+| `css-cero-sin-unidad`     | Un `0` sin unidad dentro de `calc()`: el navegador lo ignora.  |
+| `css-reinicio-incompleto` | Un reinicio de `box-sizing` que no cubre las etiquetas usadas. |
+| `js-innerhtml`            | `innerHTML`, `outerHTML` o `insertAdjacentHTML`.               |
+| `js-var`                  | `var`: usa `const` o `let`.                                    |
+| `js-igualdad`             | `==` y `!=`: usa `===` y `!==`.                                |
+| `js-then`                 | Cadenas `.then()`: usa `async`/`await`.                        |
+| `js-require`              | `require()`: usa `import`.                                     |
+
+Las dependencias de terceros y el CSS generado (Tailwind, bundles, salidas de Sphinx) quedan fuera de la auditoría.
+
+## Checks antes del PR
+
+Todos deben pasar en local antes de abrir el PR. CI vuelve a pasarlos.
+
+| Comando                         | Qué comprueba                                                                                                                         |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run audit:rules -- --fail` | Las reglas de la tabla anterior. Sale con código 1 si hay algún hallazgo.                                                             |
+| `npm run capturas:check`        | Que cada captura existe, no está vacía y no está desfasada respecto al HTML, el CSS y el JS locales.                                  |
+| `npm run maquetacion:check`     | Que la caja de cada elemento a 390 px y 1280 px no se mueve más de 1 px respecto a `main`.                                            |
+| `npm run humo:navegador`        | Que cada web carga en Chrome con sus scripts, sin errores de consola, excepciones, promesas rechazadas ni peticiones locales con 404. |
+| `npm test`                      | Integridad de datos, esquema del catálogo, generador y un humo por web en jsdom.                                                      |
+| `npm run lint`                  | ESLint sobre el HTML, el CSS y el JS propios.                                                                                         |
+| `npm run format:check`          | Prettier sobre todo el repositorio.                                                                                                   |
+
+```sh
+npm run audit:rules -- --fail &&
+npm run capturas:check &&
+npm run maquetacion:check &&
+npm run humo:navegador &&
+npm test &&
+npm run lint &&
+npm run format:check
+```
+
+Si algo falla:
+
+- **Formato**: `npm run format` y vuelve a pasar `format:check`.
+- **Capturas desfasadas**: `npm run data:screenshots -- --force web-<slug>`.
+- **Maqueta movida**: revisa el cambio. Si el movimiento es intencionado, dilo en el PR; el check compara con `main` y lo seguirá marcando hasta que el cambio entre.
+- **404**: falta un fichero local, normalmente un CSS, una imagen o un script mal referenciado.
+
+CI también pasa `npm run links:check`, `npm run accesibilidad:check` y comprueba que `assets/projects.json` está sincronizado con `projects.yml`. Conviene lanzarlos si tocas enlaces, colores, textos o el catálogo.
+
+## Flujo del PR
+
+1. Crea una rama desde `main`: `git switch -c <tema>`.
+2. Haz el cambio y pasa los checks en local.
+3. Abre el PR y espera a que los checks de CI estén en verde. `main` está protegida: no se fusiona nada en rojo.
+4. Fusiona con squash y borra la rama. El título del PR es el mensaje del commit.
