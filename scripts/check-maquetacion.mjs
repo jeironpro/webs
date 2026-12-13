@@ -2,27 +2,19 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ANCHOS, TOLERANCIA, comparar, medir, servir } from "./lib/maquetacion.mjs";
+import { leerProjects } from "./lib/data.mjs";
+import { ANCHOS, LOTE, TOLERANCIA, comparar, medir, servir } from "./lib/maquetacion.mjs";
 import { RAIZ } from "./lib/huella.mjs";
 
 /**
- * Webs que se comparan, de más a menos CSS cambiado en la auditoría. Se
- * pueden añadir más: cada entrada es una carpeta con su index.html.
+ * Webs que se comparan: todas las del catálogo. Con argumentos se miden solo
+ * esas (`npm run maquetacion:check -- web-csv`).
  */
-const WEBS = [
-    "web-guia-gta-vi",
-    "web-dashboards/dashboard-administrador",
-    "web-diseno-sistemas",
-    "web-dashboards/dashboard-soporte",
-    "web-csv",
-    "web-sql",
-    "web-http",
-    "web-pomodoro",
-    "web-flashcards",
-    "web-the-professor",
-];
+const WEBS = leerProjects()
+    .map((web) => web.id)
+    .sort();
 
-const CONCURRENCIA = 3;
+const CONCURRENCIA = 2;
 const INTENTOS = 3;
 
 function arg(nombre) {
@@ -108,6 +100,13 @@ function diferenciasDe(antes, ahora) {
     return diferencias;
 }
 
+/** Reparte las webs en lotes: cada arranque del navegador mide uno por ancho. */
+function enLotes(webs) {
+    const lotes = [];
+    for (let i = 0; i < webs.length; i += LOTE) lotes.push(webs.slice(i, i + LOTE));
+    return lotes;
+}
+
 async function main() {
     const solo = process.argv.slice(2).filter((a) => !a.startsWith("--") && !/^origin\//.test(a));
     const webs = solo.length > 0 ? solo : WEBS;
@@ -124,18 +123,27 @@ async function main() {
     }
 
     const arbol = montarBase(base.sha);
+    const nuevas = webs.filter((web) => !existsSync(join(arbol.dir, web, "index.html")));
+    const comunes = webs.filter((web) => !nuevas.includes(web));
+    if (nuevas.length > 0) {
+        console.log(`  + sin base con la que comparar: ${nuevas.join(", ")}`);
+    }
+
     const rama = await servir(RAIZ);
     const contra = await servir(arbol.dir);
-    const casos = webs.flatMap((web) => ANCHOS.map((ancho) => ({ web, ancho })));
+    const casos = ANCHOS.flatMap((ancho) => enLotes(comunes).map((lote) => ({ ancho, lote })));
     let resultados;
     try {
-        resultados = await cola(casos, CONCURRENCIA, async ({ web, ancho }) => {
+        resultados = await cola(casos, CONCURRENCIA, async ({ lote, ancho }) => {
             let diferencias = [];
             try {
                 for (let intento = 0; intento < INTENTOS; intento++) {
-                    const antes = await medir(contra, web, ancho);
-                    const ahora = await medir(rama, web, ancho);
-                    diferencias = diferenciasDe(antes, ahora);
+                    const antes = await medir(contra, lote, ancho);
+                    const ahora = await medir(rama, lote, ancho);
+                    diferencias = lote.flatMap((web, i) => {
+                        const cambios = diferenciasDe(antes[i], ahora[i]);
+                        return cambios.map((cambio) => ({ web, ...cambio }));
+                    });
                     if (diferencias.length === 0) return { diferencias, inestable: intento > 0 };
                 }
             } catch (error) {
@@ -156,16 +164,26 @@ async function main() {
     }
 
     const enCI = Boolean(process.env.GITHUB_ACTIONS);
-    let movidas = 0;
+    const porVista = new Map();
     let cajas = 0;
 
-    casos.forEach(({ web, ancho }, i) => {
+    casos.forEach(({ ancho, lote }, i) => {
         const { diferencias, inestable } = resultados[i];
-        if (inestable) console.log(`  ~ ${web} @${ancho}px: sin cambios tras repetir la medida`);
-        if (diferencias.length === 0) return;
-        movidas++;
-        cajas += diferencias.length;
-        const detalle = `${web} @${ancho}px: ${diferencias.length} cajas se mueven`;
+        if (inestable)
+            console.log(
+                `  ~ lote de ${lote.length} webs @${ancho}px: sin cambios tras repetir la medida`
+            );
+        for (const diferencia of diferencias) {
+            const clave = `${diferencia.web} @${ancho}px`;
+            if (!porVista.has(clave)) porVista.set(clave, []);
+            porVista.get(clave).push(diferencia);
+            cajas++;
+        }
+    });
+
+    for (const [vista, diferencias] of porVista) {
+        const web = vista.split(" ")[0];
+        const detalle = `${vista}: ${diferencias.length} cajas se mueven`;
         console.log(`  ! ${detalle}`);
         if (enCI) console.log(`::error file=${web}/index.html::${detalle}`);
         for (const diferencia of diferencias.slice(0, 5)) {
@@ -176,15 +194,15 @@ async function main() {
                 } (${diferencia.motivo}${sufijo})`
             );
         }
-    });
+    }
 
     console.log(
-        `maquetacion: ${webs.length} webs, ${casos.length} vistas contra ${base.ref} (${base.sha.slice(
+        `maquetacion: ${comunes.length} webs, ${casos.length * 2} vistas contra ${base.ref} (${base.sha.slice(
             0,
             7
-        )}), ${movidas} con cambios${cajas > 0 ? `, ${cajas} cajas movidas` : ""} (tolerancia ${TOLERANCIA}px).`
+        )}), ${porVista.size} con cambios${cajas > 0 ? `, ${cajas} cajas movidas` : ""} (tolerancia ${TOLERANCIA}px).`
     );
-    process.exitCode = movidas > 0 ? 1 : 0;
+    process.exitCode = porVista.size > 0 ? 1 : 0;
 }
 
 main();

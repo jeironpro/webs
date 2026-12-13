@@ -1,7 +1,7 @@
 name: maquetacion
 
-# Mide la caja de cada elemento a 390 px y a 1280 px en las webs con más CSS
-# cambiado. Mide la rama y el commit base en la misma máquina y falla si algo
+# Mide la caja de cada elemento a 390 px y a 1280 px en las 74 webs del
+# catálogo. Mide la rama y el commit base en la misma máquina y falla si algo
 # se mueve más de 1 px, aunque el CSS sea válido.
 on:
   pull_request:
@@ -9,6 +9,9 @@ on:
 jobs:
   cajas:
     runs-on: ubuntu-latest
+    # Cada arranque del navegador mide 6 webs; la pasada completa tarda unos
+    # minutos. Este tope solo evita un trabajo colgado.
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v5
