@@ -160,6 +160,9 @@ async function main() {
             const errores = await cargar(base, web);
             for (const ruta of faltas) {
                 if (RUIDO.has(ruta)) continue;
+                // el 404 de un <img> o un <script> ya llega como "recurso: url"
+                const url = base.url + ruta;
+                if (errores.some((mensaje) => mensaje.includes(url))) continue;
                 const aviso = `falta (404): ${ruta}`;
                 if (!errores.includes(aviso)) errores.push(aviso);
             }
