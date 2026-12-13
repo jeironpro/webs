@@ -21,7 +21,8 @@ const CONCURRENCIA = 3;
  * web. Apunta los errores de consola, las excepciones y las promesas que
  * fallan, y los va escribiendo en un <pre> oculto que `--dump-dom` devuelve.
  * Solo cuenta los recursos del propio servidor: las fuentes y los CDN de
- * fuera están bloqueados a propósito.
+ * fuera están bloqueados a propósito. Un recurso que el servidor no encuentra
+ * (404) no dispara `error` en un <link>, así que el servidor los apunta aparte.
  */
 const SONDA = `<script>(() => {
     const errores = [];
@@ -67,6 +68,12 @@ const SONDA = `<script>(() => {
     pintar();
     setInterval(pintar, 100);
 })();</script>`;
+
+/**
+ * Piezas que el navegador pide por su cuenta y que no salen de la página.
+ * Un 404 aquí no es un recurso roto del repo.
+ */
+const RUIDO = new Set(["/favicon.ico"]);
 
 function ancho(web) {
     return web.replace(/[^a-z0-9]/gi, "-");
@@ -142,19 +149,27 @@ async function main() {
         console.error(`Sin index.html: ${ausentes.join(", ")}`);
         process.exit(1);
     }
-    const base = await servir(RAIZ, { inyectar: (html) => inyectarEnHead(html, SONDA) });
     let resultados;
-    try {
-        resultados = await cola(webs, CONCURRENCIA, async (web) => {
-            try {
-                return { web, errores: await cargar(base, web) };
-            } catch (error) {
-                return { web, error: error.message };
-            }
+    resultados = await cola(webs, CONCURRENCIA, async (web) => {
+        const faltas = [];
+        const base = await servir(RAIZ, {
+            inyectar: (html) => inyectarEnHead(html, SONDA),
+            faltas,
         });
-    } finally {
-        await base.cerrar();
-    }
+        try {
+            const errores = await cargar(base, web);
+            for (const ruta of faltas) {
+                if (RUIDO.has(ruta)) continue;
+                const aviso = `falta (404): ${ruta}`;
+                if (!errores.includes(aviso)) errores.push(aviso);
+            }
+            return { web, errores };
+        } catch (error) {
+            return { web, error: error.message };
+        } finally {
+            await base.cerrar();
+        }
+    });
 
     const enCI = Boolean(process.env.GITHUB_ACTIONS);
     let fallos = 0;
@@ -167,7 +182,7 @@ async function main() {
         }
         if (errores.length === 0) continue;
         fallos++;
-        console.log(`  ! ${web}: ${errores.length} errores en consola`);
+        console.log(`  ! ${web}: ${errores.length} errores`);
         if (enCI) console.log(`::error file=${web}/index.html::${errores.join(" | ")}`);
         for (const mensaje of errores.slice(0, 5)) console.log(`      ${mensaje}`);
     }
