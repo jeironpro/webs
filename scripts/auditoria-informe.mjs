@@ -299,6 +299,26 @@ async function generar(opciones = {}) {
         fila.consola = humo.get(fila.id) ?? null;
     }
 
+    // Una pasada con varias páginas a la vez puede fallar por carga del
+    // navegador. Las entradas que salen mal se revisan otra vez, una a una.
+    const sospechosas = filas.filter((fila) => fila.a11y > 0 || fila.consola).map((f) => f.id);
+    if (sospechosas.length > 0) {
+        process.stderr.write(`Repitiendo ${sospechosas.length} entradas con avisos...\n`);
+        const [a11yRepetida, humoRepetido] = await Promise.all([
+            ejecutarCheck("check-accesibilidad.mjs", sospechosas),
+            ejecutarCheck("check-humo-navegador.mjs", sospechosas),
+        ]);
+        const a11yMapa = parsearA11y(a11yRepetida);
+        const humoMapa = parsearHumo(humoRepetido);
+        for (const fila of filas) {
+            if (!sospechosas.includes(fila.id)) continue;
+            const hallazgos = a11yMapa.get(fila.id) ?? { n: 0, mensajes: [] };
+            fila.a11y = hallazgos.n;
+            fila.a11yMensajes = hallazgos.mensajes.slice(0, 12);
+            fila.consola = humoMapa.get(fila.id) ?? null;
+        }
+    }
+
     const commit =
         opciones.commit ??
         execFileSync("git", ["log", "-1", "--format=%h %cs", "HEAD"], {
