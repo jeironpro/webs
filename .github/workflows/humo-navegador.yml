@@ -1,0 +1,28 @@
+name: humo-navegador
+
+# Carga las 74 webs en Chrome headless con sus scripts reales y falla si la
+# consola da errores. El test de humo de `npm test` usa jsdom, que no ejecuta
+# los ficheros externos ni implementa toda la API del navegador.
+on:
+  pull_request:
+
+jobs:
+  consola:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      # la lista de webs sale de projects.yml, que se lee con el paquete yaml
+      - name: Install
+        run: npm ci
+
+      - name: Comprobar la consola de cada web
+        run: node scripts/check-humo-navegador.mjs

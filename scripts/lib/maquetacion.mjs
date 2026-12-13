@@ -165,18 +165,21 @@ const SELLO = `<script>(() => {
     window.Date = Quieto;
 })();</script>`;
 
-/** Mete el sello al principio del <head>, antes que los scripts de la web. */
-function sellar(html) {
+/** Mete un script al principio del <head>, antes que los scripts de la web. */
+export function inyectarEnHead(html, codigo) {
     const cabeza = html.match(/<head[^>]*>/i);
     if (cabeza) {
         const corte = cabeza.index + cabeza[0].length;
-        return html.slice(0, corte) + SELLO + html.slice(corte);
+        return html.slice(0, corte) + codigo + html.slice(corte);
     }
-    return SELLO + html;
+    return codigo + html;
 }
 
-/** Servidor estático de una carpeta del repo, con la ruta /__cajas__/ para medir. */
-export function servir(raiz) {
+/**
+ * Servidor estático de una carpeta del repo, con la ruta /__cajas__/ para
+ * medir. `inyectar(html, url)` puede cambiar las páginas antes de servirlas.
+ */
+export function servir(raiz, { inyectar } = {}) {
     const server = createServer((req, res) => {
         const url = new URL(req.url, "http://127.0.0.1");
         if (url.pathname === "/__cajas__/") {
@@ -194,8 +197,14 @@ export function servir(raiz) {
         }
         const tipo = MIME[extname(archivo)] ?? "application/octet-stream";
         res.writeHead(200, { "content-type": tipo, "cache-control": "no-store" });
-        const medida = tipo.startsWith("text/html") && url.searchParams.has("cajas");
-        res.end(medida ? sellar(readFileSync(archivo, "utf8")) : readFileSync(archivo));
+        if (!tipo.startsWith("text/html")) {
+            res.end(readFileSync(archivo));
+            return;
+        }
+        let html = readFileSync(archivo, "utf8");
+        if (url.searchParams.has("cajas")) html = inyectarEnHead(html, SELLO);
+        if (inyectar) html = inyectar(html, url);
+        res.end(html);
     });
 
     return new Promise((listo) => {

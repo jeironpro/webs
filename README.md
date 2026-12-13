@@ -109,6 +109,7 @@ La fuente de verdad es `projects.yml` en la raíz. Los artefactos se regeneran c
 - `npm run capturas:check` falla si una captura está desfasada (incluidos cambios en sus CSS/JS locales), falta o está vacía, usando el manifiesto y las fechas de git; el workflow `capturas` lo trata como bloqueante.
 - `npm run maquetacion:check` mide la caja de cada elemento a 390 px y a 1280 px en las 74 webs, en la rama y en el commit base a la vez, y falla si algo se mueve más de 1 px. Las dos medidas se hacen en la misma máquina, así que las fuentes no alteran el resultado; bloquea los recursos externos, para las animaciones y fija el azar y el reloj antes de medir. Cada arranque del navegador mide 6 webs en paralelo, así que la pasada completa tarda alrededor de un minuto en local. Con ids detrás (`npm run maquetacion:check -- web-csv`) mide solo esas webs. El workflow `maquetacion` lo trata como bloqueante.
 - `npm test` valida integridad de datos, esquema y generador, y ejecuta un test de humo por web: que carga en jsdom, que tiene `<main>`, `<h1>` y título, y que no suelta errores de consola.
+- `npm run humo:navegador` carga las 74 webs en Chrome headless con sus scripts reales (jsdom no ejecuta los ficheros externos) y falla si la consola da errores, si una excepción se escapa o si una promesa queda rechazada. Bloquea los hosts externos: las fuentes y los CDN de fuera no cuentan. Con ids detrás (`npm run humo:navegador -- web-csv`) prueba solo esas webs. El workflow `humo-navegador` lo trata como bloqueante.
 
 ## Añadir una nueva web
 
@@ -167,6 +168,7 @@ npm run audit:rules -- --fail
 npm run links:check
 npm run capturas:check
 npm run maquetacion:check
+npm run humo:navegador
 ```
 
 `pre-commit` se instala con `pre-commit install`; todas las webs `web-*` se lintan y formatean. Solo quedan fuera las dependencias de terceros en `vendor/` y los binarios de `assets/`.
