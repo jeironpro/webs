@@ -15,6 +15,13 @@ const TOLERANCIA = 1;
 
 const ALTO = 1000;
 
+/**
+ * Webs que se miden en cada arranque del navegador. Arrancar Chrome cuesta
+ * más que medir, así que cada proceso mide varias webs a la vez en iframes
+ * paralelos y el total de las 74 webs cabe en una decena de arranques.
+ */
+const LOTE = 6;
+
 const MIME = {
     ".html": "text/html; charset=utf-8",
     ".css": "text/css; charset=utf-8",
@@ -48,7 +55,7 @@ export const CHROME =
     "google-chrome";
 
 /**
- * Página que mide. Carga la web en un iframe del ancho pedido, espera a las
+ * Página que mide. Carga cada web en un iframe del ancho pedido, espera a las
  * fuentes, para las animaciones y escribe la caja de cada elemento en un
  * <pre>, que `--dump-dom` devuelve como texto.
  */
@@ -70,57 +77,103 @@ const MEDIDOR = `<!doctype html>
     <script>
       (async () => {
         const params = new URLSearchParams(location.search);
-        const url = params.get("url");
+        const urls = JSON.parse(params.get("urls"));
         const ancho = Number(params.get("ancho"));
-        const marco = document.createElement("iframe");
-        marco.style.cssText =
-          "width:" + ancho + "px;height:${ALTO}px;border:0;position:fixed;left:0;top:0";
-        document.body.appendChild(marco);
-        await new Promise((listo) => {
-          marco.onload = listo;
-          marco.onerror = listo;
-          setTimeout(listo, 15000);
-          marco.src = url;
+        const marcos = urls.map((url) => {
+          const marco = document.createElement("iframe");
+          marco.style.cssText =
+            "width:" + ancho + "px;height:${ALTO}px;border:0;position:fixed;left:0;top:0";
+          document.body.appendChild(marco);
+          const cargado = new Promise((listo) => {
+            marco.onload = listo;
+            marco.onerror = listo;
+            setTimeout(listo, 15000);
+            marco.src = url;
+          });
+          return { marco, cargado };
         });
+        await Promise.all(marcos.map((m) => m.cargado));
         await new Promise((listo) => setTimeout(listo, 800));
-        const doc = marco.contentDocument;
-        try {
-          await doc.fonts.ready;
-        } catch {
-          /* sin fuentes que esperar */
+        const quieto = "* { animation: none !important; transition: none !important; }";
+        for (const { marco } of marcos) {
+          const doc = marco.contentDocument;
+          if (!doc) continue;
+          try {
+            await doc.fonts.ready;
+          } catch {
+            /* sin fuentes que esperar */
+          }
+          const estilo = doc.createElement("style");
+          estilo.textContent = quieto;
+          (doc.head || doc.documentElement).appendChild(estilo);
         }
-        const quieto = doc.createElement("style");
-        quieto.textContent =
-          "*, *::before, *::after { animation: none !important; transition: none !important; }";
-        doc.head.appendChild(quieto);
         await new Promise((listo) => setTimeout(listo, 200));
-        const filas = [];
-        for (const el of doc.querySelectorAll("body *")) {
-          const tag = el.tagName;
-          if (/^(SCRIPT|STYLE|LINK|META|BR|TEMPLATE|NOSCRIPT)$/.test(tag)) continue;
-          if (el.tagName.toLowerCase() !== "svg" && el.closest("svg")) continue;
-          const r = el.getBoundingClientRect();
-          const clase =
-            typeof el.className === "string" ? el.className.replace(/\\s+/g, " ").trim() : "";
-          filas.push([
-            tag,
-            clase.slice(0, 60),
-            Math.round(r.x),
-            Math.round(r.y),
-            Math.round(r.width),
-            Math.round(r.height),
-          ]);
-        }
-        document.getElementById("datos").textContent = JSON.stringify({
-          ancho: doc.documentElement.clientWidth,
-          alto: doc.documentElement.scrollHeight,
-          filas,
+        const datos = marcos.map(({ marco }) => {
+          const doc = marco.contentDocument;
+          const filas = [];
+          for (const el of doc.querySelectorAll("body *")) {
+            const tag = el.tagName;
+            if (/^(SCRIPT|STYLE|LINK|META|BR|TEMPLATE|NOSCRIPT)$/.test(tag)) continue;
+            if (el.tagName.toLowerCase() !== "svg" && el.closest("svg")) continue;
+            const r = el.getBoundingClientRect();
+            const clase =
+              typeof el.className === "string" ? el.className.replace(/\\\\s+/g, " ").trim() : "";
+            filas.push([
+              tag,
+              clase.slice(0, 60),
+              Math.round(r.x),
+              Math.round(r.y),
+              Math.round(r.width),
+              Math.round(r.height),
+            ]);
+          }
+          return {
+            ancho: doc.documentElement.clientWidth,
+            alto: doc.documentElement.scrollHeight,
+            filas,
+          };
         });
+        document.getElementById("datos").textContent = JSON.stringify(datos);
       })();
     </script>
   </body>
 </html>
 `;
+
+/**
+ * Sello que se inyecta solo en las páginas medidas: fija el azar y el reloj
+ * para que dos medidas de la misma web den el mismo contenido. Sin esto, una
+ * web que sortea palabras o escribe la hora cambia de cajas sin tocar el CSS.
+ */
+const SELLO = `<script>(() => {
+    const fijo = Date.parse("2026-01-01T00:00:00Z");
+    let semilla = 1;
+    Math.random = () => {
+        semilla = (semilla * 16807) % 2147483647;
+        return (semilla - 1) / 2147483646;
+    };
+    const Reloj = Date;
+    class Quieto extends Reloj {
+        constructor(...args) {
+            if (args.length === 0) super(fijo);
+            else super(...args);
+        }
+        static now() {
+            return fijo;
+        }
+    }
+    window.Date = Quieto;
+})();</script>`;
+
+/** Mete el sello al principio del <head>, antes que los scripts de la web. */
+function sellar(html) {
+    const cabeza = html.match(/<head[^>]*>/i);
+    if (cabeza) {
+        const corte = cabeza.index + cabeza[0].length;
+        return html.slice(0, corte) + SELLO + html.slice(corte);
+    }
+    return SELLO + html;
+}
 
 /** Servidor estático de una carpeta del repo, con la ruta /__cajas__/ para medir. */
 export function servir(raiz) {
@@ -139,11 +192,10 @@ export function servir(raiz) {
             res.end("404");
             return;
         }
-        res.writeHead(200, {
-            "content-type": MIME[extname(archivo)] ?? "application/octet-stream",
-            "cache-control": "no-store",
-        });
-        res.end(readFileSync(archivo));
+        const tipo = MIME[extname(archivo)] ?? "application/octet-stream";
+        res.writeHead(200, { "content-type": tipo, "cache-control": "no-store" });
+        const medida = tipo.startsWith("text/html") && url.searchParams.has("cajas");
+        res.end(medida ? sellar(readFileSync(archivo, "utf8")) : readFileSync(archivo));
     });
 
     return new Promise((listo) => {
@@ -157,15 +209,29 @@ export function servir(raiz) {
     });
 }
 
+function desescapar(texto) {
+    return texto
+        .replace(/&lt;/g, "<")
+        .replace(/&gt;/g, ">")
+        .replace(/&quot;/g, '"')
+        .replace(/&amp;/g, "&");
+}
+
 /**
- * Caja de cada elemento de una web a un ancho dado. Bloquea los hosts
- * externos: solo carga el repo, así el resultado no depende de internet.
+ * Caja de cada elemento de varias webs a un ancho dado, en el mismo arranque
+ * del navegador. Bloquea los hosts externos: solo carga el repo, así el
+ * resultado no depende de internet. Devuelve una lista en el mismo orden.
  */
-export function medir(base, web, ancho) {
+export function medir(base, webs, ancho) {
     return new Promise((listo, fallo) => {
-        const nombre = web.replace(/[^a-z0-9]/gi, "-");
-        const perfil = join(tmpdir(), `cajas-${process.pid}-${nombre}-${ancho}-${Date.now()}`);
-        const destino = `${base.url}/__cajas__/?url=${encodeURIComponent(`/${web}/index.html`)}&ancho=${ancho}`;
+        const perfil = join(
+            tmpdir(),
+            `cajas-${process.pid}-${ancho}-${Date.now()}-${Math.random()}`
+        );
+        const urls = webs.map((web) => `/${web}/index.html?cajas=1`);
+        const destino = `${base.url}/__cajas__/?urls=${encodeURIComponent(
+            JSON.stringify(urls)
+        )}&ancho=${ancho}`;
         const chrome = spawn(
             CHROME,
             [
@@ -178,7 +244,7 @@ export function medir(base, web, ancho) {
                 "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1",
                 `--user-data-dir=${perfil}`,
                 `--window-size=${Math.max(ancho, 640)},${ALTO}`,
-                "--virtual-time-budget=10000",
+                "--virtual-time-budget=40000",
                 "--dump-dom",
                 destino,
             ],
@@ -188,25 +254,39 @@ export function medir(base, web, ancho) {
         chrome.stdout.on("data", (trozo) => {
             salida += trozo;
         });
-        const limite = setTimeout(() => chrome.kill("SIGKILL"), 90000);
+        const limite = setTimeout(() => chrome.kill("SIGKILL"), 120000);
         chrome.on("close", () => {
             clearTimeout(limite);
             rmSync(perfil, { recursive: true, force: true });
             const cuerpo = salida.match(/<pre id="datos">([\s\S]*?)<\/pre>/);
             if (!cuerpo) {
-                fallo(new Error(`${web} a ${ancho}px no devolvió medidas`));
+                fallo(new Error(`lote de ${webs.length} webs a ${ancho}px no devolvió medidas`));
                 return;
             }
-            const texto = cuerpo[1]
-                .replace(/&lt;/g, "<")
-                .replace(/&gt;/g, ">")
-                .replace(/&quot;/g, '"')
-                .replace(/&amp;/g, "&");
+            let datos;
             try {
-                listo(JSON.parse(texto));
+                datos = JSON.parse(desescapar(cuerpo[1]));
             } catch {
-                fallo(new Error(`${web} a ${ancho}px devolvió medidas ilegibles`));
+                fallo(
+                    new Error(`lote de ${webs.length} webs a ${ancho}px devolvió medidas ilegibles`)
+                );
+                return;
             }
+            if (!Array.isArray(datos) || datos.length !== webs.length) {
+                fallo(
+                    new Error(
+                        `lote de ${webs.length} webs a ${ancho}px devolvió otro número de webs`
+                    )
+                );
+                return;
+            }
+            for (let i = 0; i < webs.length; i++) {
+                if (!datos[i] || !Array.isArray(datos[i].filas) || datos[i].filas.length === 0) {
+                    fallo(new Error(`${webs[i]} a ${ancho}px no tiene cajas`));
+                    return;
+                }
+            }
+            listo(datos);
         });
     });
 }
@@ -260,4 +340,4 @@ export function comparar(esperado, actual, tolerancia = TOLERANCIA) {
     return diferencias;
 }
 
-export { ANCHOS, TOLERANCIA };
+export { ANCHOS, TOLERANCIA, LOTE };
