@@ -292,7 +292,13 @@ async function main() {
             },
         });
         try {
-            return { web, hallazgos: await revisar(base, web) };
+            try {
+                return { web, hallazgos: await revisar(base, web) };
+            } catch {
+                // Sin GPU, un navegador headless a veces no devuelve el DOM de
+                // una página que pinta con WebGL. Se prueba una segunda vez.
+                return { web, hallazgos: await revisar(base, web) };
+            }
         } catch (error) {
             return { web, error: error.message };
         } finally {

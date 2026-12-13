@@ -57,4 +57,4 @@ Esta estructura que utiliza services (post, get, patch, delete) para las operaci
 ## Licencia
 
 Este proyecto está bajo la licencia **MIT**.  
-Consulta el archivo [LICENSE](LICENSE) para más detalles.
+Consulta el archivo [LICENSE](../../../LICENSE) para más detalles.

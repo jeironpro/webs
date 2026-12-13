@@ -6,7 +6,7 @@ Monorepo que agrupa las webs estáticas de jeironpro. En la raíz vive un **cat�
 
 - **74 webs** y **5 sub-catálogos** publicados como sitios estáticos, sin paso de build por web.
 - **99 capturas** mantenidas en el repositorio: 74 del catálogo raíz, 5 de dashboards y 20 de juegos.
-- **127 entradas** en el informe de auditoría (`audit.html`): 74 webs del catálogo y 53 de los subcatálogos. Las 122 páginas pasan accesibilidad y consola sin hallazgos.
+- **127 entradas** en el informe de auditoría (`audit.html`): 74 webs del catálogo y 53 de los subcatálogos. Las 122 páginas pasan accesibilidad y consola, y las 127 entradas pasan las reglas de HTML, CSS y JS, sin hallazgos.
 - **568 pruebas** automatizadas y comprobaciones de formato, lint, enlaces internos, datos y capturas.
 - Ocho workflows: `ci`, `enlaces`, `capturas`, `maquetacion`, `humo-navegador`, `accesibilidad`, `gta-parches` y `deploy`; este último publica el sitio en GitHub Pages excluyendo dependencias, perfiles de navegador y el ZIP grande de Git LFS.
 

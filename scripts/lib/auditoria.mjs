@@ -79,11 +79,18 @@ function enlacesRotos(archivo, texto) {
     return rotos;
 }
 
-/** IDs repetidos dentro de un documento. */
+/**
+ * IDs repetidos dentro de un documento. Ignora lo que va dentro de `pre` y
+ * `code`, que son ejemplos de código, y solo cuenta el atributo `id` real
+ * (no `data-...-id`, que también termina en `id`).
+ */
 function idsDuplicados(texto) {
+    const marcado = texto
+        .replace(/<pre\b[\s\S]*?<\/pre>/gi, " ")
+        .replace(/<code\b[\s\S]*?<\/code>/gi, " ");
     const vistos = new Set();
     const repetidos = new Set();
-    for (const m of texto.matchAll(/\bid\s*=\s*["']([^"']+)["']/gi)) {
+    for (const m of marcado.matchAll(/(?<![\w-])id\s*=\s*["']([^"']+)["']/gi)) {
         const id = m[1];
         if (vistos.has(id)) repetidos.add(id);
         vistos.add(id);

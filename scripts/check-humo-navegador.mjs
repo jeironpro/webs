@@ -157,7 +157,14 @@ async function main() {
             faltas,
         });
         try {
-            const errores = await cargar(base, web);
+            let errores;
+            try {
+                errores = await cargar(base, web);
+            } catch {
+                // Sin GPU, un navegador headless a veces no devuelve el DOM de
+                // una página que pinta con WebGL. Se prueba una segunda vez.
+                errores = await cargar(base, web);
+            }
             for (const ruta of faltas) {
                 if (RUIDO.has(ruta)) continue;
                 // el 404 de un <img> o un <script> ya llega como "recurso: url"

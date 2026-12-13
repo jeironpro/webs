@@ -65,4 +65,4 @@ curl -X POST http://localhost:5000/enviar_correo_html -H "Content-Type: applicat
 ## Licencia
 
 Este proyecto está bajo la licencia **MIT**.  
-Consulta el archivo [LICENSE](LICENSE) para más detalles.
+Consulta el archivo [LICENSE](../../../LICENSE) para más detalles.
