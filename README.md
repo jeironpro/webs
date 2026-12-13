@@ -105,6 +105,7 @@ Las 5 webs marcadas _(sub-catálogo)_ son hubs con catálogo propio: `web-apis` 
 
 La fuente de verdad es `projects.yml` en la raíz. Los artefactos se regeneran con comandos npm:
 
+- `npm run auditoria:informe:check` genera la página y falla si no coincide con la versionada; el workflow `auditoria` lo pasa en cada PR.
 - `npm run auditoria:informe` regenera [`audit.html`](./audit.html): abre cada página con Chrome headless, aplica los checks del repositorio y escribe la tabla de las 127 entradas (catálogo y subcatálogos).
 - `npm run data:build` valida el esquema y genera `assets/projects.json` (datos ordenados que consume el catálogo).
 - `npm run data:screenshots` captura las 74 webs en `assets/screenshots/*.webp` (Chrome headless sobre un servidor local); con ids detrás (`npm run data:screenshots -- web-apis`) regenera solo esas.

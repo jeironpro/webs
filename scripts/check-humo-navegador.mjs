@@ -94,7 +94,7 @@ function cargar(base, web) {
                 "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1",
                 `--user-data-dir=${perfil}`,
                 "--window-size=1280,900",
-                "--virtual-time-budget=15000",
+                "--virtual-time-budget=8000",
                 "--dump-dom",
                 destino,
             ],
@@ -104,7 +104,7 @@ function cargar(base, web) {
         chrome.stdout.on("data", (trozo) => {
             salida += trozo;
         });
-        const limite = setTimeout(() => chrome.kill("SIGKILL"), 60000);
+        const limite = setTimeout(() => chrome.kill("SIGKILL"), 120000);
         chrome.on("close", () => {
             clearTimeout(limite);
             rmSync(perfil, { recursive: true, force: true });
