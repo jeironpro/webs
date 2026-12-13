@@ -17,6 +17,7 @@ let svCtx;
 let hueCtx;
 let colorDisplay;
 let hexDisplay;
+let labelDisplay;
 let formatInput;
 let formatLabel;
 let redSlider;
@@ -52,6 +53,7 @@ function getDomReferences() {
     hueCtx = hueCanvas.getContext("2d");
     colorDisplay = $("#colorDisplay");
     hexDisplay = $("#hexValue");
+    labelDisplay = document.querySelector(".color-display__label");
     formatInput = $("#formatInput");
     formatLabel = $("#formatLabel");
     redSlider = $("#redSlider");
@@ -226,6 +228,7 @@ function updateWholeInterface(r, g, b) {
 
     const luminance = getLuminance(r, g, b);
     hexDisplay.classList.toggle("color-display__hex--dark", luminance > 0.5);
+    labelDisplay.classList.toggle("color-display__label--dark", luminance > 0.18);
 
     const hex = rgbToHex(r, g, b);
     hexDisplay.textContent = hex;

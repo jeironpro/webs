@@ -14,6 +14,7 @@ if (!modal) {
     modalContent.appendChild(closeButton);
 
     const modalImage = document.createElement("img");
+    modalImage.alt = "Imatge del dia";
     modalImage.classList.add("modal-image");
     modalContent.appendChild(modalImage);
 
