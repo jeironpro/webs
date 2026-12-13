@@ -235,12 +235,11 @@ function filaHtml(fila) {
         : fila.consola
           ? `<span class="marca marca--mal" title="${esc(fila.consola)}">error</span>`
           : marca(0);
+    // El inglés es una estimación del código, no una regla: se muestra en gris.
     const ingles =
         !fila.ingles || fila.ingles.clase === "na"
             ? marcaNo
-            : fila.ingles.clase === "si"
-              ? '<span class="marca marca--bien" title="Sin identificadores en español">sí</span>'
-              : `<span class="marca marca--${fila.ingles.clase === "parcial" ? "aviso" : "mal"}" title="Identificadores con palabras en español">${fila.ingles.porcentaje} %</span>`;
+            : `<span class="marca marca--na" title="Identificadores con palabras en español (estimación)">${fila.ingles.porcentaje} %</span>`;
 
     const numero = (n) => `<td class="audit__num">${marca(n)}</td>`;
 
