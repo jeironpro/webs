@@ -5,8 +5,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
     switch (pagina) {
         case "index.html":
-            contenedor_navegacion.style.backgroundColor = "#4CAF50";
-            agregar.style.backgroundColor = "#4CAF50";
+            contenedor_navegacion.style.backgroundColor = "#2e7d32";
+            agregar.style.backgroundColor = "#2e7d32";
             break;
         case "descargas.html":
             contenedor_navegacion.style.backgroundColor = "#2196F3";
