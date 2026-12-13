@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { execFileSync } from "node:child_process";
-import { dirname, join } from "node:path";
+import { dirname, join, relative } from "node:path";
 import { parse } from "yaml";
 
 const ARCHIVO_YM = join(join(dirname(fileURLToPath(import.meta.url)), ".."), "..", "projects.yml");
@@ -39,6 +39,60 @@ const CATEGORIAS_PERMITIDAS = [
 ];
 const ESTADOS_PERMITIDOS = ["live", "pendiente", "externo"];
 const ID_REGEX = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
+const RAIZ_CATALOGO = dirname(ARCHIVO_YM);
+const EXCLUIR_ENTRADA =
+    /(^|\/)(node_modules|vendor|dist|site|\.git|\.rea|coverage|build|\.next)(\/|$)/;
+
+/**
+ * Carpetas con `index.html` dentro de un sub-catálogo. No baja dentro de una
+ * carpeta que ya es una entrada.
+ */
+function entradasDeSubcatalogo(base) {
+    const salida = [];
+    const andar = (dir) => {
+        if (dir !== base && existsSync(join(dir, "index.html"))) {
+            salida.push(relative(RAIZ_CATALOGO, dir));
+            return;
+        }
+        let contenido;
+        try {
+            contenido = readdirSync(dir, { withFileTypes: true });
+        } catch {
+            return;
+        }
+        for (const entrada of contenido) {
+            if (!entrada.isDirectory()) continue;
+            if (entrada.name.startsWith(".")) continue;
+            if (EXCLUIR_ENTRADA.test(entrada.name + "/")) continue;
+            andar(join(dir, entrada.name));
+        }
+    };
+    andar(base);
+    return salida;
+}
+
+/** Entradas del catálogo y de sus subcatálogos (las 127 del informe). */
+export function entradas() {
+    const proyectos = leerProjects();
+    const catalogo = proyectos.map((proyecto) => proyecto.id);
+    const subs = [];
+    for (const proyecto of proyectos.filter((p) => p.subcatalogo)) {
+        const base = join(RAIZ_CATALOGO, proyecto.id);
+        if (proyecto.id === "web-apis") {
+            // Las APIs no tienen index.html: son carpetas descargables.
+            const catalog = join(base, "catalog");
+            if (existsSync(catalog)) {
+                readdirSync(catalog, { withFileTypes: true })
+                    .filter((entrada) => entrada.isDirectory())
+                    .forEach((entrada) => subs.push(`web-apis/catalog/${entrada.name}`));
+            }
+            continue;
+        }
+        subs.push(...entradasDeSubcatalogo(base));
+    }
+    return [...catalogo, ...subs.sort()];
+}
 
 export function leerProjects() {
     const doc = parse(readFileSync(ARCHIVO_YM, "utf8"));

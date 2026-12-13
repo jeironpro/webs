@@ -2,16 +2,16 @@ import { spawn } from "node:child_process";
 import { existsSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { leerProjects } from "./lib/data.mjs";
+import { entradas } from "./lib/data.mjs";
 import { CHROME, servir } from "./lib/maquetacion.mjs";
 import { RAIZ } from "./lib/huella.mjs";
 
 /**
- * Webs que se revisan: todas las del catálogo. Con argumentos se prueban solo
- * esas (`npm run accesibilidad:check -- web-csv`).
+ * Webs que se revisan: el catálogo y las páginas de sus subcatálogos. Con
+ * argumentos se prueban solo esas (`npm run accesibilidad:check -- web-csv`).
  */
-const WEBS = leerProjects()
-    .map((web) => web.id)
+const WEBS = entradas()
+    .filter((web) => existsSync(join(RAIZ, web, "index.html")))
     .sort();
 
 const CONCURRENCIA = 3;
