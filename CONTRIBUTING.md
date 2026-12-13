@@ -98,7 +98,8 @@ CI también pasa `npm run links:check`, `npm run accesibilidad:check` y comprueb
 
 Para revisar todas las webs a la vez, `npm run auditoria:informe` regenera
 `audit.html` en la raíz: el informe de las 127 entradas (catálogo y subcatálogos)
-con el mismo diseño del catálogo.
+con el mismo diseño del catálogo. CI pasa `npm run auditoria:informe:check`, que
+falla si la página versionada no coincide con la que se genera.
 
 ## Flujo del PR
 

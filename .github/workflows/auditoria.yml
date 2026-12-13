@@ -1,0 +1,28 @@
+name: auditoria
+
+# Genera audit.html con el mismo script que se usa en local y falla si no
+# coincide con la página versionada. Así la auditoría no se queda desfasada
+# cuando cambia una web y nadie regenera el informe.
+on:
+  pull_request:
+
+jobs:
+  desfase:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      # la lista de webs sale de projects.yml, que se lee con el paquete yaml
+      - name: Install
+        run: npm ci
+
+      - name: Comprobar que audit.html está al día
+        run: npm run auditoria:informe:check

@@ -4,8 +4,11 @@
  *
  * Uso:
  *   npm run auditoria:informe
+ *   npm run auditoria:informe -- --check
  *
- * Escribe `audit.html` en la raíz del repositorio. Reutiliza el diseño del
+ * Sin argumentos escribe `audit.html` en la raíz del repositorio. Con `--check`
+ * no escribe nada: genera la página y falla si no coincide con la que hay
+ * versionada, para que CI avise cuando la web cambia y la página no. Reutiliza el diseño del
  * catálogo (css/tokens.css, css/styles.css y css/audit.css) y los filtros de
  * js/audit.js, así que la página se sirve junto al catálogo.
  *
@@ -15,7 +18,7 @@
  * use los mismos criterios que CI.
  */
 import { execFileSync, spawn, spawnSync } from "node:child_process";
-import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { analizarEntrada } from "./lib/auditoria.mjs";
@@ -267,7 +270,8 @@ function filaHtml(fila) {
 </tr>`;
 }
 
-async function generar() {
+async function generar(opciones = {}) {
+    const destino = opciones.destino ?? join(RAIZ, "audit.html");
     const ids = entradas();
     const filas = construirFilas(ids);
     const conPagina = ids.filter((id) => existsSync(join(RAIZ, id, "index.html")));
@@ -295,17 +299,21 @@ async function generar() {
         fila.consola = humo.get(fila.id) ?? null;
     }
 
-    const commit = execFileSync("git", ["log", "-1", "--format=%h %cs", "HEAD"], {
-        cwd: RAIZ,
-        encoding: "utf8",
-    })
-        .trim()
-        .split(" ")[0];
-    const hoy = new Date().toLocaleDateString("es-ES", {
-        day: "2-digit",
-        month: "long",
-        year: "numeric",
-    });
+    const commit =
+        opciones.commit ??
+        execFileSync("git", ["log", "-1", "--format=%h %cs", "HEAD"], {
+            cwd: RAIZ,
+            encoding: "utf8",
+        })
+            .trim()
+            .split(" ")[0];
+    const hoy =
+        opciones.hoy ??
+        new Date().toLocaleDateString("es-ES", {
+            day: "2-digit",
+            month: "long",
+            year: "numeric",
+        });
 
     const resumen = {
         filas: filas.length,
@@ -324,7 +332,7 @@ async function generar() {
         peso: filas.reduce((suma, f) => suma + f.kb, 0),
     };
 
-    const salida = join(RAIZ, "audit.html");
+    const salida = destino;
     const cuerpoFilas = filas.map((fila) => filaHtml(fila)).join("\n");
 
     const html = `<!doctype html>
@@ -478,15 +486,76 @@ ${cuerpoFilas}
 
     const prettier = join(RAIZ, "node_modules", "prettier", "bin", "prettier.cjs");
     if (existsSync(prettier)) {
-        spawnSync(process.execPath, [prettier, "--write", salida], { cwd: RAIZ, stdio: "ignore" });
+        spawnSync(process.execPath, [prettier, "--write", salida], {
+            cwd: RAIZ,
+            stdio: "ignore",
+        });
     }
 
     process.stdout.write(`Informe escrito en ${salida} (${filas.length} entradas)\n`);
     return resumen;
 }
 
+/**
+ * En `--check` el commit y la fecha salen de la página versionada, porque son
+ * lo único que cambia sin que cambien las webs. Así la comparación es exacta.
+ */
+function leerEncabezado(texto) {
+    const m = /jeironpro · auditoría · commit ([0-9a-f]+) · ([^<]+)</.exec(texto);
+    if (!m) return null;
+    return { commit: m[1], hoy: m[2].trim() };
+}
+
+async function comprobar() {
+    const versionada = join(RAIZ, "audit.html");
+    if (!existsSync(versionada)) {
+        process.stderr.write("audit.html no existe: ejecuta npm run auditoria:informe\n");
+        process.exitCode = 1;
+        return;
+    }
+    const esperado = leerEncabezado(readFileSync(versionada, "utf8"));
+    if (!esperado) {
+        process.stderr.write("No se pudo leer el commit de audit.html\n");
+        process.exitCode = 1;
+        return;
+    }
+
+    // El temporal va dentro del repositorio para que Prettier use el mismo
+    // `.editorconfig` que con audit.html.
+    const temporal = join(RAIZ, "audit-check.tmp.html");
+    try {
+        await generar({ destino: temporal, commit: esperado.commit, hoy: esperado.hoy });
+        const generada = readFileSync(temporal, "utf8");
+        const actual = readFileSync(versionada, "utf8");
+        if (generada === actual) {
+            process.stdout.write("audit.html está al día.\n");
+            return;
+        }
+        const lineasGeneradas = generada.split("\n");
+        const lineasActuales = actual.split("\n");
+        const total = Math.max(lineasGeneradas.length, lineasActuales.length);
+        let primera = -1;
+        for (let i = 0; i < total; i += 1) {
+            if (lineasGeneradas[i] !== lineasActuales[i]) {
+                primera = i;
+                break;
+            }
+        }
+        process.stderr.write(
+            `audit.html no coincide con el informe generado (primera diferencia en la línea ${primera + 1}).\n` +
+                `  generado: ${(lineasGeneradas[primera] ?? "").trim()}\n` +
+                `  versionado: ${(lineasActuales[primera] ?? "").trim()}\n` +
+                "Ejecuta npm run auditoria:informe y commitea audit.html.\n"
+        );
+        process.exitCode = 1;
+    } finally {
+        rmSync(temporal, { force: true });
+    }
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-    generar().catch((error) => {
+    const tarea = process.argv.includes("--check") ? comprobar() : generar();
+    tarea.catch((error) => {
         process.stderr.write(`${error.stack ?? error}\n`);
         process.exit(1);
     });
