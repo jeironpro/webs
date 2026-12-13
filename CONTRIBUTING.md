@@ -96,6 +96,10 @@ Si algo falla:
 
 CI también pasa `npm run links:check`, `npm run accesibilidad:check` y comprueba que `assets/projects.json` está sincronizado con `projects.yml`. Conviene lanzarlos si tocas enlaces, colores, textos o el catálogo.
 
+Para revisar todas las webs a la vez, `npm run auditoria:informe -- <carpeta>`
+escribe `<carpeta>/index.html` con el informe de las 127 entradas (catálogo y
+subcatálogos). La carpeta se crea si no existe.
+
 ## Flujo del PR
 
 1. Crea una rama desde `main`: `git switch -c <tema>`.
