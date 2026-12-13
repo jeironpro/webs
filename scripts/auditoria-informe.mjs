@@ -3,18 +3,19 @@
  * Genera el informe HTML de auditoría de las webs del monorepo.
  *
  * Uso:
- *   node scripts/auditoria-informe.mjs <carpeta>
- *   npm run auditoria:informe -- ../auditoria
+ *   npm run auditoria:informe
  *
- * Escribe `<carpeta>/index.html`. La carpeta se crea si no existe.
+ * Escribe `audit.html` en la raíz del repositorio. Reutiliza el diseño del
+ * catálogo (css/tokens.css, css/styles.css y css/audit.css) y los filtros de
+ * js/audit.js, así que la página se sirve junto al catálogo.
  *
  * Las entradas salen de `entradas()` en `scripts/lib/data.mjs`, la misma lista
  * que usan los checks del repositorio. Los checks de accesibilidad y de consola
  * se piden a los scripts del repositorio (Chrome headless) para que el informe
  * use los mismos criterios que CI.
  */
-import { execFileSync, spawn } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { execFileSync, spawn, spawnSync } from "node:child_process";
+import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { analizarEntrada } from "./lib/auditoria.mjs";
@@ -186,7 +187,88 @@ function construirFilas(ids) {
     return filas;
 }
 
-async function generar(destino) {
+const esc = (valor) =>
+    String(valor)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+
+const marca = (n) => `<span class="marca marca--${n === 0 ? "bien" : "mal"}">${n}</span>`;
+const marcaNo = '<span class="marca marca--na">—</span>';
+
+const celdaSiNo = (estado, detalle) => {
+    if (estado === "na") return marcaNo;
+    const clase = estado === "si" ? "bien" : "mal";
+    const texto = estado === "si" ? "sí" : "no";
+    return `<span class="marca marca--${clase}" title="${esc(detalle)}">${texto}</span>`;
+};
+
+/** Una fila de la tabla de auditoría, ya en HTML. */
+function filaHtml(fila) {
+    const c = fila.estatico;
+    const estaticos = c.html + c.css + c.js + c.limpieza;
+    const mal =
+        fila.a11y > 0 ||
+        Boolean(fila.consola) ||
+        estaticos > 0 ||
+        fila.favicon === "no" ||
+        fila.readme === "no";
+    const grupo = fila.tipo === "catalogo" ? "Catálogo" : fila.grupo;
+    const subgrupo = fila.subgrupo && fila.subgrupo !== fila.grupo ? ` · ${fila.subgrupo}` : "";
+
+    const detalles = [...(fila.mensajes ?? [])];
+    if (fila.a11yMensajes.length) {
+        for (const mensaje of fila.a11yMensajes) detalles.push(`a11y: ${mensaje}`);
+    }
+    const bloqueDetalles = detalles.length
+        ? '<details class="audit__detalles"><summary>' +
+          `${detalles.length} ${detalles.length === 1 ? "detalle" : "detalles"}</summary><ul>` +
+          detalles.map((mensaje) => `<li>${esc(mensaje)}</li>`).join("") +
+          "</ul></details>"
+        : "";
+
+    const sinPagina = !fila.pagina;
+    const accesibilidad = sinPagina ? marcaNo : marca(fila.a11y);
+    const consola = sinPagina
+        ? marcaNo
+        : fila.consola
+          ? `<span class="marca marca--mal" title="${esc(fila.consola)}">error</span>`
+          : marca(0);
+    const ingles =
+        !fila.ingles || fila.ingles.clase === "na"
+            ? marcaNo
+            : fila.ingles.clase === "si"
+              ? '<span class="marca marca--bien" title="Sin identificadores en español">sí</span>'
+              : `<span class="marca marca--${fila.ingles.clase === "parcial" ? "aviso" : "mal"}" title="Identificadores con palabras en español">${fila.ingles.porcentaje} %</span>`;
+
+    const numero = (n) => `<td class="audit__num">${marca(n)}</td>`;
+
+    const nombre = fila.pagina
+        ? `<a class="audit__web" href="./${esc(fila.id)}/">${esc(fila.titulo)}</a>`
+        : `<span class="audit__web">${esc(fila.titulo)}</span>`;
+
+    return `<tr data-grupo="${esc(grupo)}" data-estado="${mal ? "mal" : "bien"}">
+    <td>
+        ${nombre}
+        <span class="audit__ruta">${esc(fila.id)}</span>
+        ${bloqueDetalles}
+    </td>
+    <td class="oculta-movil"><span class="audit__grupo">${esc(grupo + subgrupo)}</span></td>
+    <td class="audit__num">${fila.paginas}</td>
+    ${numero(c.html)}
+    <td class="audit__num oculta-movil">${marca(c.css)}</td>
+    <td class="audit__num oculta-movil">${marca(c.js)}</td>
+    <td class="audit__num oculta-movil">${marca(c.limpieza)}</td>
+    <td>${sinPagina ? marcaNo : celdaSiNo(fila.favicon, fila.faviconDetalle)}</td>
+    <td>${celdaSiNo(fila.readme, fila.readmeDetalle)}</td>
+    <td class="oculta-movil">${ingles}</td>
+    <td>${accesibilidad}</td>
+    <td>${consola}</td>
+</tr>`;
+}
+
+async function generar() {
     const ids = entradas();
     const filas = construirFilas(ids);
     const conPagina = ids.filter((id) => existsSync(join(RAIZ, id, "index.html")));
@@ -217,7 +299,9 @@ async function generar(destino) {
     const commit = execFileSync("git", ["log", "-1", "--format=%h %cs", "HEAD"], {
         cwd: RAIZ,
         encoding: "utf8",
-    }).trim();
+    })
+        .trim()
+        .split(" ")[0];
     const hoy = new Date().toLocaleDateString("es-ES", {
         day: "2-digit",
         month: "long",
@@ -241,581 +325,169 @@ async function generar(destino) {
         peso: filas.reduce((suma, f) => suma + f.kb, 0),
     };
 
-    const datos = JSON.stringify({ resumen, filas }).replace(/</g, "\\u003c");
+    const salida = join(RAIZ, "audit.html");
+    const cuerpoFilas = filas.map((fila) => filaHtml(fila)).join("\n");
 
     const html = `<!doctype html>
 <html lang="es">
     <head>
         <meta charset="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>Auditoría de las webs — ${hoy}</title>
-        <style>
-            :root {
-                --papel: #f7f6f2;
-                --superficie: #ffffff;
-                --tinta: #1d1c19;
-                --tinta-suave: #5c5850;
-                --linea: #e3e0d8;
-                --verde: #17683f;
-                --verde-fondo: #e6f2ea;
-                --ambar: #7a4d05;
-                --ambar-fondo: #fbf0d9;
-                --rojo: #8c2b1c;
-                --rojo-fondo: #fbe8e3;
-                --acento: #1d4ed8;
-                --radio: 0.75rem;
-                --sombra: 0 1px 2px rgb(0 0 0 / 6%), 0 8px 24px rgb(0 0 0 / 4%);
-                --fuente: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-                --mono: ui-monospace, "SFMono-Regular", Menlo, monospace;
-            }
-
-            * {
-                box-sizing: border-box;
-            }
-
-            body {
-                margin: 0;
-                padding: 2.5rem 1.25rem 4rem;
-                background: var(--papel);
-                color: var(--tinta);
-                font-family: var(--fuente);
-                line-height: 1.5;
-            }
-
-            .lienzo {
-                max-width: 78rem;
-                margin: 0 auto;
-            }
-
-            header h1 {
-                margin: 0 0 0.35rem;
-                font-size: clamp(1.6rem, 4vw, 2.3rem);
-                letter-spacing: -0.02em;
-            }
-
-            header p {
-                margin: 0;
-                color: var(--tinta-suave);
-            }
-
-            header code,
-            .nota code {
-                font-family: var(--mono);
-                font-size: 0.85em;
-                background: var(--superficie);
-                border: 1px solid var(--linea);
-                border-radius: 0.35rem;
-                padding: 0.05rem 0.3rem;
-            }
-
-            .tarjetas {
-                display: grid;
-                grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
-                gap: 0.75rem;
-                margin: 1.75rem 0;
-            }
-
-            .tarjeta {
-                background: var(--superficie);
-                border: 1px solid var(--linea);
-                border-radius: var(--radio);
-                box-shadow: var(--sombra);
-                padding: 0.9rem 1rem;
-            }
-
-            .tarjeta b {
-                display: block;
-                font-size: 1.7rem;
-                line-height: 1.1;
-                font-variant-numeric: tabular-nums;
-            }
-
-            .tarjeta span {
-                color: var(--tinta-suave);
-                font-size: 0.82rem;
-            }
-
-            .controles {
-                display: flex;
-                flex-wrap: wrap;
-                gap: 0.6rem;
-                align-items: center;
-                margin-bottom: 0.9rem;
-            }
-
-            .controles input,
-            .controles select {
-                font: inherit;
-                font-size: 0.9rem;
-                padding: 0.45rem 0.6rem;
-                border: 1px solid var(--linea);
-                border-radius: 0.5rem;
-                background: var(--superficie);
-                color: inherit;
-            }
-
-            .controles input {
-                flex: 1 1 16rem;
-            }
-
-            .controles output {
-                color: var(--tinta-suave);
-                font-size: 0.85rem;
-                font-variant-numeric: tabular-nums;
-            }
-
-            table {
-                width: 100%;
-                border-collapse: collapse;
-                background: var(--superficie);
-                border: 1px solid var(--linea);
-                border-radius: var(--radio);
-                overflow: hidden;
-                box-shadow: var(--sombra);
-                font-size: 0.88rem;
-            }
-
-            thead th {
-                position: sticky;
-                top: 0;
-                z-index: 1;
-                background: #efece4;
-                text-align: left;
-                font-size: 0.74rem;
-                letter-spacing: 0.06em;
-                text-transform: uppercase;
-                color: var(--tinta-suave);
-                padding: 0.6rem 0.7rem;
-                border-bottom: 1px solid var(--linea);
-            }
-
-            tbody td {
-                padding: 0.6rem 0.7rem;
-                border-bottom: 1px solid var(--linea);
-                vertical-align: top;
-            }
-
-            tbody tr:hover {
-                background: #fbfaf6;
-            }
-
-            tbody tr:last-child td {
-                border-bottom: 0;
-            }
-
-            .web {
-                display: block;
-                font-weight: 600;
-                color: var(--tinta);
-                text-decoration-color: var(--linea);
-                text-underline-offset: 0.15em;
-            }
-
-            .web:hover {
-                color: var(--acento);
-            }
-
-            .ruta {
-                display: block;
-                font-family: var(--mono);
-                font-size: 0.72rem;
-                color: var(--tinta-suave);
-            }
-
-            .grupo {
-                display: inline-block;
-                font-size: 0.72rem;
-                color: var(--tinta-suave);
-                background: var(--papel);
-                border: 1px solid var(--linea);
-                border-radius: 999px;
-                padding: 0.05rem 0.45rem;
-            }
-
-            .num {
-                font-variant-numeric: tabular-nums;
-                text-align: right;
-                white-space: nowrap;
-            }
-
-            .marca {
-                display: inline-block;
-                border-radius: 999px;
-                padding: 0.1rem 0.5rem;
-                font-size: 0.78rem;
-                font-weight: 600;
-                white-space: nowrap;
-            }
-
-            .marca--bien {
-                background: var(--verde-fondo);
-                color: var(--verde);
-            }
-
-            .marca--mal {
-                background: var(--rojo-fondo);
-                color: var(--rojo);
-            }
-
-            .marca--aviso {
-                background: var(--ambar-fondo);
-                color: var(--ambar);
-            }
-
-            .marca--na {
-                background: var(--papel);
-                color: var(--tinta-suave);
-                border: 1px solid var(--linea);
-                font-weight: 500;
-            }
-
-            details summary {
-                cursor: pointer;
-                color: var(--tinta-suave);
-                font-size: 0.8rem;
-            }
-
-            details ul {
-                margin: 0.4rem 0 0;
-                padding-left: 1.1rem;
-            }
-
-            details li {
-                font-family: var(--mono);
-                font-size: 0.74rem;
-                color: var(--tinta-suave);
-                margin-bottom: 0.15rem;
-            }
-
-            .nota {
-                margin-top: 1.5rem;
-                color: var(--tinta-suave);
-                font-size: 0.85rem;
-                max-width: 60rem;
-            }
-
-            .nota h2 {
-                font-size: 1rem;
-                color: var(--tinta);
-                margin: 1.6rem 0 0.4rem;
-            }
-
-            .nota ul {
-                padding-left: 1.1rem;
-            }
-
-            @media (max-width: 46rem) {
-                .oculta-movil {
-                    display: none;
-                }
-
-                body {
-                    padding: 1.5rem 0.75rem 3rem;
-                }
-            }
-        </style>
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Auditoría de las webs · webs</title>
+        <meta
+            name="description"
+            content="Estado de las ${filas.length} entradas del monorepo: accesibilidad, consola y reglas de HTML, CSS y JS, medidas con los mismos checks que CI."
+        />
+        <meta name="color-scheme" content="light" />
+        <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap"
+            rel="stylesheet"
+        />
+        <link rel="stylesheet" href="./css/tokens.css" />
+        <link rel="stylesheet" href="./css/styles.css" />
+        <link rel="stylesheet" href="./css/audit.css" />
     </head>
     <body>
-        <div class="lienzo">
-            <header>
-                <h1>Auditoría de las webs</h1>
-                <p>
-                    ${resumen.filas} entradas y ${resumen.paginas} páginas: ${resumen.catalogo} webs del
-                    catálogo y ${resumen.subcatalogo} de los subcatálogos. Datos del ${hoy}, sobre el
-                    commit <code>${commit}</code>
+        <a class="salto" href="#auditoria">Saltar a la auditoría</a>
+
+        <header class="masthead">
+            <a class="masthead__marca" href="./index.html" aria-label="Inicio: catálogo de webs">
+                <span class="ms" aria-hidden="true">apps</span>
+                <span class="masthead__nombre">webs</span>
+            </a>
+            <a class="btn btn--secundario btn--compacto" href="./index.html">
+                <span class="ms" aria-hidden="true">grid_view</span>
+                Catálogo
+            </a>
+        </header>
+
+        <main id="principal">
+            <section class="hero" aria-labelledby="hero-titulo">
+                <p class="hero__meta">
+                    jeironpro · auditoría · commit ${esc(commit)} · ${hoy}
                 </p>
-            </header>
-
-            <section class="tarjetas" aria-label="Resumen">
-                <div class="tarjeta"><b id="t-total">0</b><span>páginas revisadas</span></div>
-                <div class="tarjeta"><b id="t-estaticos">0</b><span>con hallazgos de HTML, CSS o JS</span></div>
-                <div class="tarjeta"><b id="t-favicon">0</b><span>sin favicon local</span></div>
-                <div class="tarjeta"><b id="t-readme">0</b><span>sin README válido</span></div>
-                <div class="tarjeta"><b id="t-a11y">0</b><span>con hallazgos de accesibilidad</span></div>
-                <div class="tarjeta"><b id="t-consola">0</b><span>con errores en consola</span></div>
-                <div class="tarjeta"><b id="t-peso">0</b><span>GB de ficheros</span></div>
-            </section>
-
-            <div class="controles">
-                <input id="buscar" type="search" placeholder="Buscar por nombre, ruta o título" />
-                <select id="grupo">
-                    <option value="">Todos los grupos</option>
-                    <option value="catalogo">Solo el catálogo</option>
-                </select>
-                <select id="estado">
-                    <option value="">Todo el estado</option>
-                    <option value="mal">Con algún hallazgo</option>
-                    <option value="bien">Sin hallazgos</option>
-                </select>
-                <output id="cuenta"></output>
-            </div>
-
-            <table>
-                <thead>
-                    <tr>
-                        <th scope="col">Web</th>
-                        <th scope="col" class="oculta-movil">Grupo</th>
-                        <th scope="col" class="num">Páginas</th>
-                        <th scope="col" class="num oculta-movil">Peso</th>
-                        <th scope="col" class="num">HTML</th>
-                        <th scope="col" class="num">CSS</th>
-                        <th scope="col" class="num">JS</th>
-                        <th scope="col" class="num">Limpieza</th>
-                        <th scope="col">Favicon</th>
-                        <th scope="col">README</th>
-                        <th scope="col">Inglés</th>
-                        <th scope="col">Accesibilidad</th>
-                        <th scope="col">Consola</th>
-                    </tr>
-                </thead>
-                <tbody id="filas"></tbody>
-            </table>
-
-            <div class="nota">
-                <h2>Cómo se ha medido</h2>
-                <ul>
+                <div class="hero__cuadricula">
+                    <h1 id="hero-titulo" class="hero__titulo">${filas.length} entradas, una revisión.</h1>
+                    <p class="hero__lede">
+                        Accesibilidad, consola y reglas de HTML, CSS y JS de todo el monorepo,
+                        medidas con los mismos checks que CI. Los datos salen de
+                        <code>npm run auditoria:informe</code>.
+                    </p>
+                </div>
+                <ul class="hero__stats" aria-label="Resumen de la auditoría">
                     <li>
-                        <strong>HTML</strong>: por página, las reglas de <code>audit:rules</code>
-                        (lang, charset, viewport, title, alt, labels y elementos interactivos) y
-                        además doctype, <code>main</code>, un solo <code>h1</code>, IDs únicos y
-                        enlaces locales que resuelven.
+                        <strong>${resumen.paginas}</strong><span>páginas revisadas</span>
                     </li>
                     <li>
-                        <strong>CSS</strong>: <code>!important</code>, colores hex fuera de
-                        <code>:root</code>, <code>max-width</code> en media queries, <code>0</code>
-                        sin unidad en <code>calc()</code> y medidas en <code>px</code>.
+                        <strong>${resumen.conA11y}</strong><span>con accesibilidad</span>
                     </li>
                     <li>
-                        <strong>JS</strong>: <code>innerHTML</code>/<code>outerHTML</code>,
-                        <code>var</code>, <code>==</code>/<code>!=</code>, <code>.then()</code>,
-                        <code>require()</code> y <code>console</code>.
+                        <strong>${resumen.conConsola}</strong><span>con consola</span>
                     </li>
                     <li>
-                        <strong>Limpieza</strong>: comentarios en el código propio, estilos inline
-                        y scripts inline.
-                    </li>
-                    <li>
-                        <strong>Favicon</strong>: el HTML principal enlaza un icono local y el
-                        fichero existe.
-                    </li>
-                    <li>
-                        <strong>README</strong>: existe en la carpeta de la entrada o en su web raíz,
-                        y sus enlaces locales resuelven.
-                    </li>
-                    <li>
-                        <strong>Inglés</strong> (informativo): porcentaje de identificadores de
-                        HTML, CSS y JS que usan palabras españolas. Mide el código, no los textos
-                        visibles.
-                    </li>
-                    <li>
-                        <strong>Accesibilidad</strong>: Chrome headless sobre cada página, con sus
-                        scripts. Cuenta un hallazgo si no hay un solo <code>h1</code>, si una imagen no
-                        tiene <code>alt</code>, si un control no tiene nombre accesible o si el texto no
-                        llega a 4.5:1 de contraste (3:1 en texto grande).
-                    </li>
-                    <li>
-                        <strong>Consola</strong>: Chrome headless con los scripts reales. Falla si hay
-                        errores de consola, excepciones, promesas rechazadas o una petición local con 404.
-                    </li>
-                    <li>
-                        <strong>KB</strong>: peso de los ficheros de la web, sin dependencias de
-                        terceros ni artefactos.
+                        <strong>${resumen.conEstaticos}</strong><span>con estáticos</span>
                     </li>
                 </ul>
-                <p>
-                    Las ${resumen.catalogo} webs del catálogo pasan los checks del repositorio
-                    (<code>audit:rules</code>, <code>capturas:check</code>,
-                    <code>maquetacion:check</code>, <code>npm test</code>, <code>lint</code> y
-                    <code>format:check</code>). Las ${resumen.subcatalogo} entradas de los
-                    subcatálogos se revisan aquí con los mismos criterios estáticos, además de
-                    accesibilidad y consola. La columna de inglés es una estimación y no computa
-                    como deuda técnica. El informe se regenera con
-                    <code>npm run auditoria:informe -- &lt;carpeta&gt;</code>.
-                </p>
-            </div>
-        </div>
+            </section>
 
-        <script>
-            const { resumen, filas } = ${datos};
+            <section id="auditoria" class="catalogo" aria-labelledby="auditoria-titulo">
+                <h2 class="sr-only" id="auditoria-titulo">Resultados de la auditoría</h2>
+                <div class="barra-filtros" role="search">
+                    <div class="cercador">
+                        <label class="sr-only" for="cerca">Buscar por nombre o ruta</label>
+                        <span class="ms cercador__icona" aria-hidden="true">search</span>
+                        <input
+                            id="cerca"
+                            type="search"
+                            placeholder="Buscar entradas…"
+                            autocomplete="off"
+                        />
+                    </div>
+                    <div class="controles">
+                        <label class="sr-only" for="grupo">Filtrar por grupo</label>
+                        <select id="grupo" class="ordenador__select">
+                            <option value="">Todos los grupos</option>
+                            <option value="catalogo">Solo el catálogo</option>
+                        </select>
+                        <label class="sr-only" for="estado">Filtrar por estado</label>
+                        <select id="estado" class="ordenador__select">
+                            <option value="">Todo el estado</option>
+                            <option value="mal">Con algún hallazgo</option>
+                            <option value="bien">Sin hallazgos</option>
+                        </select>
+                        <p class="comptador" id="contador" aria-live="polite"></p>
+                    </div>
+                </div>
 
-            document.getElementById("t-total").textContent = resumen.paginas;
-            document.getElementById("t-estaticos").textContent = resumen.conEstaticos;
-            document.getElementById("t-favicon").textContent = resumen.sinFavicon;
-            document.getElementById("t-readme").textContent = resumen.sinReadme;
-            document.getElementById("t-a11y").textContent = resumen.conA11y;
-            document.getElementById("t-consola").textContent = resumen.conConsola;
-            document.getElementById("t-peso").textContent = (resumen.peso / 1048576).toFixed(2);
+                <div
+                    class="audit-marco"
+                    role="region"
+                    aria-label="Tabla de la auditoría"
+                    tabindex="0"
+                >
+                    <table class="audit">
+                        <thead>
+                            <tr>
+                                <th scope="col">Web</th>
+                                <th scope="col" class="oculta-movil">Grupo</th>
+                                <th scope="col" class="audit__num">Páginas</th>
+                                <th scope="col" class="audit__num">HTML</th>
+                                <th scope="col" class="audit__num oculta-movil">CSS</th>
+                                <th scope="col" class="audit__num oculta-movil">JS</th>
+                                <th scope="col" class="audit__num oculta-movil">Limpieza</th>
+                                <th scope="col">Favicon</th>
+                                <th scope="col">README</th>
+                                <th scope="col" class="oculta-movil">Inglés</th>
+                                <th scope="col">Accesibilidad</th>
+                                <th scope="col">Consola</th>
+                            </tr>
+                        </thead>
+                        <tbody id="filas">
+${cuerpoFilas}
+                        </tbody>
+                    </table>
+                </div>
 
-            const grupos = [...new Set(filas.map((f) => f.grupo))].sort();
-            for (const grupo of grupos) {
-                if (grupo === "Catálogo") continue;
-                const opcion = document.createElement("option");
-                opcion.value = grupo;
-                opcion.textContent = grupo;
-                document.getElementById("grupo").append(opcion);
-            }
+                <div class="vacio" id="vacio" hidden>
+                    <p class="vacio__text" id="vacio-mensaje"></p>
+                    <button class="btn btn--secundario" type="button" id="vacio-reset">
+                        Limpiar filtros
+                    </button>
+                </div>
+            </section>
+        </main>
 
-            const cuerpo = document.getElementById("filas");
-            const buscar = document.getElementById("buscar");
-            const porGrupo = document.getElementById("grupo");
-            const porEstado = document.getElementById("estado");
-            const cuenta = document.getElementById("cuenta");
-            const simbolos = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" };
-            const escapar = (texto) => String(texto).replace(/[&<>"]/g, (c) => simbolos[c]);
-            const marca = (estado, texto) =>
-                '<span class="marca marca--' + estado + '">' + texto + "</span>";
-            const numero = (n) => marca(n === 0 ? "bien" : "mal", n);
-            const conTitulo = (estado, texto, titulo) =>
-                '<span class="marca marca--' +
-                estado +
-                '" title="' +
-                escapar(titulo || "") +
-                '">' +
-                texto +
-                "</span>";
-            const siNo = (estado, bueno, malo, titulo) =>
-                estado === "na"
-                    ? marca("na", "—")
-                    : estado === "si"
-                      ? conTitulo("bien", bueno, titulo)
-                      : conTitulo("mal", malo, titulo);
+        <footer class="pie">
+            <p class="pie__linea">
+                <span>webs · auditoría de jeironpro</span>
+                <span class="pie__medio">Datos del ${hoy}, commit ${esc(commit)}</span>
+                <a href="https://github.com/jeironpro/webs" rel="noreferrer" target="_blank"
+                    >github.com/jeironpro/webs</a
+                >
+            </p>
+        </footer>
 
-            function pintar(fila) {
-                const tr = document.createElement("tr");
-                const grupo = fila.tipo === "catalogo" ? "Catálogo" : fila.grupo;
-                const subgrupo = fila.subgrupo && fila.subgrupo !== fila.grupo ? " · " + fila.subgrupo : "";
-                const c = fila.estatico || { html: 0, css: 0, js: 0, limpieza: 0 };
-                const accesibilidad = !fila.pagina
-                    ? marca("na", "sin página")
-                    : fila.a11y === 0
-                      ? marca("bien", "0")
-                      : marca("mal", fila.a11y);
-                const consola = !fila.pagina
-                    ? marca("na", "sin página")
-                    : fila.consola
-                      ? conTitulo("mal", "error", fila.consola)
-                      : marca("bien", "0");
-                const ingles =
-                    !fila.ingles || fila.ingles.clase === "na"
-                        ? marca("na", "—")
-                        : fila.ingles.clase === "si"
-                          ? conTitulo("bien", "sí", "Sin identificadores en español")
-                          : marca(
-                                fila.ingles.clase === "parcial" ? "aviso" : "mal",
-                                fila.ingles.porcentaje + " %"
-                            );
-                const lineas = [...(fila.mensajes || [])];
-                if (fila.a11yMensajes.length)
-                    lineas.push(...fila.a11yMensajes.map((m) => "a11y: " + m));
-                const detalles = lineas.length
-                    ? "<details><summary>" +
-                      lineas.length +
-                      (lineas.length === 1 ? " detalle" : " detalles") +
-                      "</summary><ul>" +
-                      lineas.map((m) => "<li>" + escapar(m) + "</li>").join("") +
-                      "</ul></details>"
-                    : "";
-                tr.innerHTML =
-                    "<td>" +
-                    '<a class="web" href="https://github.com/jeironpro/webs/tree/main/' +
-                    escapar(fila.id) +
-                    '">' +
-                    escapar(fila.titulo) +
-                    "</a>" +
-                    '<span class="ruta">' +
-                    escapar(fila.id) +
-                    "</span>" +
-                    detalles +
-                    "</td>" +
-                    '<td class="oculta-movil"><span class="grupo">' +
-                    escapar(grupo) +
-                    escapar(subgrupo) +
-                    "</span></td>" +
-                    '<td class="num">' +
-                    fila.paginas +
-                    "</td>" +
-                    '<td class="num oculta-movil">' +
-                    (fila.kb >= 1024 ? (fila.kb / 1024).toFixed(1) + " MB" : fila.kb + " KB") +
-                    "</td>" +
-                    '<td class="num">' +
-                    numero(c.html) +
-                    "</td>" +
-                    '<td class="num">' +
-                    numero(c.css) +
-                    "</td>" +
-                    '<td class="num">' +
-                    numero(c.js) +
-                    "</td>" +
-                    '<td class="num">' +
-                    numero(c.limpieza) +
-                    "</td>" +
-                    "<td>" +
-                    siNo(fila.favicon, "sí", "no", fila.faviconDetalle) +
-                    "</td>" +
-                    "<td>" +
-                    siNo(fila.readme, "sí", "no", fila.readmeDetalle) +
-                    "</td>" +
-                    "<td>" +
-                    ingles +
-                    "</td>" +
-                    "<td>" +
-                    accesibilidad +
-                    "</td>" +
-                    "<td>" +
-                    consola +
-                    "</td>";
-                return tr;
-            }
-
-            function filtrar() {
-                const texto = buscar.value.trim().toLowerCase();
-                const grupo = porGrupo.value;
-                const estado = porEstado.value;
-                const visibles = filas.filter((fila) => {
-                    const c = fila.estatico || {};
-                    const conFallos =
-                        fila.a11y > 0 ||
-                        Boolean(fila.consola) ||
-                        (c.html || 0) + (c.css || 0) + (c.js || 0) + (c.limpieza || 0) > 0 ||
-                        fila.favicon === "no" ||
-                        fila.readme === "no";
-                    if (estado === "mal" && !conFallos) return false;
-                    if (estado === "bien" && conFallos) return false;
-                    if (grupo === "catalogo" && fila.tipo !== "catalogo") return false;
-                    if (grupo && grupo !== "catalogo" && fila.grupo !== grupo) return false;
-                    if (!texto) return true;
-                    return (fila.id + " " + fila.titulo + " " + fila.descripcion)
-                        .toLowerCase()
-                        .includes(texto);
-                });
-                cuerpo.replaceChildren(...visibles.map(pintar));
-                cuenta.textContent = visibles.length + " de " + filas.length;
-            }
-
-            buscar.addEventListener("input", filtrar);
-            porGrupo.addEventListener("change", filtrar);
-            porEstado.addEventListener("change", filtrar);
-            filtrar();
-        </script>
+        <script type="module" src="./js/audit.js"></script>
     </body>
 </html>
 `;
 
-    mkdirSync(destino, { recursive: true });
-    writeFileSync(join(destino, "index.html"), html);
-    process.stdout.write(
-        `Informe escrito en ${join(destino, "index.html")} (${filas.length} entradas)\n`
-    );
+    writeFileSync(salida, html, "utf8");
+
+    const prettier = join(RAIZ, "node_modules", "prettier", "bin", "prettier.cjs");
+    if (existsSync(prettier)) {
+        spawnSync(process.execPath, [prettier, "--write", salida], { cwd: RAIZ, stdio: "ignore" });
+    }
+
+    process.stdout.write(`Informe escrito en ${salida} (${filas.length} entradas)\n`);
     return resumen;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-    const destino = process.argv[2];
-    if (!destino) {
-        process.stderr.write("Uso: node scripts/auditoria-informe.mjs <carpeta>\n");
-        process.exit(1);
-    }
-    generar(destino).catch((error) => {
+    generar().catch((error) => {
         process.stderr.write(`${error.stack ?? error}\n`);
         process.exit(1);
     });
