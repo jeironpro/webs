@@ -493,7 +493,7 @@ ${cuerpoFilas}
     }
 
     process.stdout.write(`Informe escrito en ${salida} (${filas.length} entradas)\n`);
-    return resumen;
+    return { resumen, salidaA11y, salidaHumo };
 }
 
 /**
@@ -524,7 +524,11 @@ async function comprobar() {
     // `.editorconfig` que con audit.html.
     const temporal = join(RAIZ, "audit-check.tmp.html");
     try {
-        await generar({ destino: temporal, commit: esperado.commit, hoy: esperado.hoy });
+        const resultado = await generar({
+            destino: temporal,
+            commit: esperado.commit,
+            hoy: esperado.hoy,
+        });
         const generada = readFileSync(temporal, "utf8");
         const actual = readFileSync(versionada, "utf8");
         if (generada === actual) {
@@ -547,6 +551,12 @@ async function comprobar() {
                 `  versionado: ${(lineasActuales[primera] ?? "").trim()}\n` +
                 "Ejecuta npm run auditoria:informe y commitea audit.html.\n"
         );
+        const avisos = `${resultado.salidaA11y}\n${resultado.salidaHumo}`
+            .split("\n")
+            .filter((linea) => /^\s+[x!] /.test(linea));
+        if (avisos.length > 0) {
+            process.stderr.write(`Avisos de los checks en esta ejecución:\n${avisos.join("\n")}\n`);
+        }
         process.exitCode = 1;
     } finally {
         rmSync(temporal, { force: true });
