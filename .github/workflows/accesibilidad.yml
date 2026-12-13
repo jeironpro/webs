@@ -1,0 +1,28 @@
+name: accesibilidad
+
+# Carga las 74 webs en Chrome headless y falla si una página no tiene un solo
+# h1, si una imagen no tiene alt, si un control no tiene nombre accesible o si
+# el texto no llega al contraste mínimo de WCAG AA sobre su fondo.
+on:
+  pull_request:
+
+jobs:
+  accesibilidad:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      # la lista de webs sale de projects.yml, que se lee con el paquete yaml
+      - name: Install
+        run: npm ci
+
+      - name: Comprobar la accesibilidad de cada web
+        run: node scripts/check-accesibilidad.mjs
