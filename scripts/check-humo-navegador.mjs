@@ -1,0 +1,179 @@
+import { spawn } from "node:child_process";
+import { existsSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { leerProjects } from "./lib/data.mjs";
+import { CHROME, inyectarEnHead, servir } from "./lib/maquetacion.mjs";
+import { RAIZ } from "./lib/huella.mjs";
+
+/**
+ * Webs que se cargan: todas las del catálogo. Con argumentos se prueban solo
+ * esas (`npm run humo:navegador -- web-csv`).
+ */
+const WEBS = leerProjects()
+    .map((web) => web.id)
+    .sort();
+
+const CONCURRENCIA = 3;
+
+/**
+ * Sonda que se inyecta al principio del <head>, antes de los scripts de la
+ * web. Apunta los errores de consola, las excepciones y las promesas que
+ * fallan, y los va escribiendo en un <pre> oculto que `--dump-dom` devuelve.
+ * Solo cuenta los recursos del propio servidor: las fuentes y los CDN de
+ * fuera están bloqueados a propósito.
+ */
+const SONDA = `<script>(() => {
+    const errores = [];
+    const pintar = () => {
+        let muro = document.getElementById("sonda");
+        if (!muro) {
+            muro = document.createElement("pre");
+            muro.id = "sonda";
+            muro.hidden = true;
+            document.documentElement.appendChild(muro);
+        }
+        muro.textContent = JSON.stringify(errores);
+    };
+    const apuntar = (texto) => {
+        const limpio = String(texto).replace(/\\\\s+/g, " ").trim().slice(0, 300);
+        if (limpio && !errores.includes(limpio)) errores.push(limpio);
+        pintar();
+    };
+    console.error = (...args) => apuntar("consola: " + args.map(String).join(" "));
+    window.addEventListener(
+        "error",
+        (evento) => {
+            const objetivo = evento.target;
+            if (objetivo && objetivo !== window && objetivo.tagName) {
+                const src = objetivo.currentSrc || objetivo.src || objetivo.href || "";
+                if (!src || src.indexOf(location.origin) !== 0) return;
+                // una hoja que cargó y solo falló en un @import de fuera no cuenta
+                if (objetivo.tagName === "LINK" && objetivo.sheet) return;
+                setTimeout(() => {
+                    if (objetivo.tagName === "LINK" && objetivo.sheet) return;
+                    apuntar("recurso: " + src);
+                }, 0);
+                return;
+            }
+            apuntar("excepcion: " + (evento.message || evento.error));
+        },
+        true
+    );
+    window.addEventListener("unhandledrejection", (evento) => {
+        const razon = evento.reason;
+        apuntar("promesa: " + ((razon && (razon.message || razon)) || "sin motivo"));
+    });
+    pintar();
+    setInterval(pintar, 100);
+})();</script>`;
+
+function ancho(web) {
+    return web.replace(/[^a-z0-9]/gi, "-");
+}
+/** Carga una web en Chrome headless con sus scripts y devuelve lo que falla. */
+function cargar(base, web) {
+    return new Promise((listo, fallo) => {
+        const perfil = join(tmpdir(), `humo-${process.pid}-${ancho(web)}-${Date.now()}`);
+        const destino = `${base.url}/${web}/index.html?sonda=1`;
+        const chrome = spawn(
+            CHROME,
+            [
+                "--headless=new",
+                "--disable-gpu",
+                "--no-first-run",
+                "--no-default-browser-check",
+                "--hide-scrollbars",
+                "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1",
+                `--user-data-dir=${perfil}`,
+                "--window-size=1280,900",
+                "--virtual-time-budget=15000",
+                "--dump-dom",
+                destino,
+            ],
+            { stdio: ["ignore", "pipe", "ignore"] }
+        );
+        let salida = "";
+        chrome.stdout.on("data", (trozo) => {
+            salida += trozo;
+        });
+        const limite = setTimeout(() => chrome.kill("SIGKILL"), 60000);
+        chrome.on("close", () => {
+            clearTimeout(limite);
+            rmSync(perfil, { recursive: true, force: true });
+            const muro = salida.match(/<pre[^>]*id="sonda"[^>]*>([\s\S]*?)<\/pre>/);
+            if (!muro) {
+                fallo(new Error(`${web}: la página no se cargó`));
+                return;
+            }
+            const texto = muro[1]
+                .replace(/&lt;/g, "<")
+                .replace(/&gt;/g, ">")
+                .replace(/&quot;/g, '"')
+                .replace(/&amp;/g, "&");
+            try {
+                listo(JSON.parse(texto));
+            } catch {
+                fallo(new Error(`${web}: la sonda devolvió un texto ilegible`));
+            }
+        });
+    });
+}
+
+async function cola(items, concurrency, trabajo) {
+    const resultados = new Array(items.length);
+    let indice = 0;
+    async function obrero() {
+        while (indice < items.length) {
+            const pos = indice++;
+            resultados[pos] = await trabajo(items[pos]);
+        }
+    }
+    await Promise.all(Array.from({ length: concurrency }, obrero));
+    return resultados;
+}
+
+async function main() {
+    const opciones = process.argv.slice(2);
+    const solo = opciones.filter((a) => !a.startsWith("--"));
+    const webs = solo.length > 0 ? solo : WEBS;
+    const ausentes = webs.filter((web) => !existsSync(join(RAIZ, web, "index.html")));
+    if (ausentes.length > 0) {
+        console.error(`Sin index.html: ${ausentes.join(", ")}`);
+        process.exit(1);
+    }
+    const base = await servir(RAIZ, { inyectar: (html) => inyectarEnHead(html, SONDA) });
+    let resultados;
+    try {
+        resultados = await cola(webs, CONCURRENCIA, async (web) => {
+            try {
+                return { web, errores: await cargar(base, web) };
+            } catch (error) {
+                return { web, error: error.message };
+            }
+        });
+    } finally {
+        await base.cerrar();
+    }
+
+    const enCI = Boolean(process.env.GITHUB_ACTIONS);
+    let fallos = 0;
+    for (const { web, errores, error } of resultados) {
+        if (error) {
+            fallos++;
+            console.log(`  x ${web}: ${error}`);
+            if (enCI) console.log(`::error file=${web}/index.html::${error}`);
+            continue;
+        }
+        if (errores.length === 0) continue;
+        fallos++;
+        console.log(`  ! ${web}: ${errores.length} errores en consola`);
+        if (enCI) console.log(`::error file=${web}/index.html::${errores.join(" | ")}`);
+        for (const mensaje of errores.slice(0, 5)) console.log(`      ${mensaje}`);
+    }
+
+    console.log(`humo:navegador: ${webs.length} webs en Chrome headless, ${fallos} con errores.`);
+    process.exitCode = fallos > 0 ? 1 : 0;
+}
+
+main();
