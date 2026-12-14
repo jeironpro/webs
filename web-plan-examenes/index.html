@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="es">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Plan de exámenes</title>
+        <meta
+            name="description"
+            content="Planifica los examenes y las entregas de cada modulo del ciclo DAW, con cuenta atras y estado de estudio. Los datos se guardan solo en tu navegador."
+        />
+        <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Sora:wght@400;500;600;700&display=swap"
+            rel="stylesheet"
+        />
+        <link rel="stylesheet" href="css/tokens.css" />
+        <link rel="stylesheet" href="css/styles.css" />
+    </head>
+
+    <body>
+        <header class="site-header">
+            <p class="site-header__eyebrow">ciclo daw</p>
+            <h1 class="site-header__title">Plan de exámenes</h1>
+            <p class="site-header__subtitle">
+                Apunta los exámenes y las entregas de cada módulo, mira cuánto falta y marca lo que
+                ya está hecho. Los datos se guardan solo en este navegador.
+            </p>
+        </header>
+
+        <main class="site-main">
+            <div class="columna">
+                <section class="panel" aria-labelledby="nueva-titulo">
+                    <h2 class="panel__title" id="nueva-titulo">Nueva prueba</h2>
+                    <form class="formulario" id="formulario-nueva" novalidate>
+                        <label class="campo">
+                            <span class="campo__label">Título</span>
+                            <input
+                                class="campo__control"
+                                id="campo-titulo"
+                                name="titulo"
+                                type="text"
+                                maxlength="60"
+                                placeholder="Examen tema 4"
+                                autocomplete="off"
+                                required
+                            />
+                        </label>
+                        <div class="fila">
+                            <label class="campo campo--ancho">
+                                <span class="campo__label">Módulo</span>
+                                <select
+                                    class="campo__control"
+                                    id="campo-modulo"
+                                    name="modulo"
+                                ></select>
+                            </label>
+                            <label class="campo">
+                                <span class="campo__label">Tipo</span>
+                                <select class="campo__control" id="campo-tipo" name="tipo">
+                                    <option value="examen">Examen</option>
+                                    <option value="entrega">Entrega</option>
+                                    <option value="practica">Práctica</option>
+                                </select>
+                            </label>
+                            <label class="campo">
+                                <span class="campo__label">Fecha</span>
+                                <input
+                                    class="campo__control"
+                                    id="campo-fecha"
+                                    name="fecha"
+                                    type="date"
+                                    required
+                                />
+                            </label>
+                        </div>
+                        <button class="btn btn--primary" type="submit">Añadir al plan</button>
+                        <p class="estado" id="estado" role="status" aria-live="polite"></p>
+                    </form>
+                </section>
+
+                <section class="panel" aria-labelledby="siguiente-titulo">
+                    <h2 class="panel__title" id="siguiente-titulo">Siguiente prueba</h2>
+                    <div id="siguiente">
+                        <p class="resumen__texto" id="siguiente-texto">
+                            Todavía no hay pruebas pendientes.
+                        </p>
+                        <p class="resumen__cuenta" id="siguiente-cuenta"></p>
+                    </div>
+                </section>
+            </div>
+
+            <section class="panel panel--lista" aria-labelledby="lista-titulo">
+                <div class="lista__cabeza">
+                    <h2 class="panel__title" id="lista-titulo">Pruebas pendientes</h2>
+                    <label class="campo campo--filtro">
+                        <span class="campo__label">Módulo</span>
+                        <select class="campo__control" id="filtro-modulo"></select>
+                    </label>
+                </div>
+
+                <div class="vacio" id="vacio">
+                    <svg
+                        class="vacio__icono"
+                        viewBox="0 0 48 48"
+                        width="48"
+                        height="48"
+                        role="img"
+                        aria-label="Hoja de calendario vacía"
+                    >
+                        <rect
+                            x="6"
+                            y="9"
+                            width="36"
+                            height="33"
+                            rx="5"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2.5"
+                        />
+                        <path d="M6 19h36" stroke="currentColor" stroke-width="2.5" />
+                        <path d="M16 5v8M32 5v8" stroke="currentColor" stroke-width="2.5" />
+                    </svg>
+                    <p class="vacio__texto">
+                        No hay pruebas en esta vista. Añade la primera con el formulario.
+                    </p>
+                </div>
+
+                <ul class="pruebas" id="pendientes"></ul>
+
+                <details class="hechas" id="hechas-caja">
+                    <summary class="hechas__titulo" id="hechas-titulo">Hechas (0)</summary>
+                    <p class="hechas__nota">Marca una prueba como hecha para verla aquí.</p>
+                    <ul class="pruebas" id="hechas"></ul>
+                </details>
+            </section>
+        </main>
+
+        <footer class="site-footer">
+            <p class="site-footer__text">
+                &copy; Todos los derechos reservados <span data-year>2026</span> - JeironPro
+            </p>
+        </footer>
+
+        <script type="module" src="js/app.js"></script>
+    </body>
+</html>

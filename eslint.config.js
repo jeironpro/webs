@@ -59,6 +59,7 @@ const WEBS_CANONICAS = [
     "web-naruto",
     "web-oracle-academy-dpsql",
     "web-paises-visitados",
+    "web-plan-examenes",
     "web-pokemon",
     "web-pomodoro",
     "web-pythoncises",
