@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync, unlinkSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, test } from "vitest";
-import { construirJSON, generar, leerProjects, validar } from "../scripts/lib/data.mjs";
+import { construirJSON, generar, leerProjects, validar, validarWeb } from "../scripts/lib/data.mjs";
 
 const raiz = fileURLToPath(new URL("..", import.meta.url));
 const proyectos = leerProjects();
@@ -31,6 +31,32 @@ describe("projects.yml", () => {
 
     test("pasa todas las validaciones de esquema", () => {
         expect(validar(proyectos)).toEqual([]);
+    });
+
+    test("cada web explica su motivo", () => {
+        proyectos.forEach((w) => {
+            expect(typeof w.motivo, w.id).toBe("string");
+            expect(w.motivo.length, w.id).toBeGreaterThanOrEqual(20);
+        });
+    });
+
+    test("el motivo debe ser una frase con sentido", () => {
+        const base = { ...proyectos[0] };
+        const erroresDe = (motivo) => {
+            const errores = [];
+            validarWeb({ ...base, motivo }, errores);
+            return errores;
+        };
+        expect(erroresDe(undefined).join(" ")).toContain("motivo: obligatorio");
+        expect(erroresDe("corta").join(" ")).toContain("motivo:");
+        expect(erroresDe("sin punto final y con muchas palabras de sobra").join(" ")).toContain(
+            "terminar en punto"
+        );
+        expect(erroresDe("Pendiente; ya lo escribire manana con calma.").join(" ")).toContain(
+            "relleno"
+        );
+        expect(erroresDe(base.descripcion).join(" ")).toContain("descripcion copiada");
+        expect(erroresDe(base.motivo)).toEqual([]);
     });
 
     test("destaca al menos una web", () => {
