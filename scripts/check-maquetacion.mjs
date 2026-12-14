@@ -1,10 +1,20 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { leerProjects } from "./lib/data.mjs";
-import { ANCHOS, LOTE, TOLERANCIA, comparar, medir, servir } from "./lib/maquetacion.mjs";
-import { RAIZ } from "./lib/huella.mjs";
+import {
+    ANCHOS,
+    DECLARACIONES,
+    LOTE,
+    TOLERANCIA,
+    comparar,
+    declaracionVigente,
+    medir,
+    nombreDeclaracion,
+    servir,
+} from "./lib/maquetacion.mjs";
+import { RAIZ, huellaDe } from "./lib/huella.mjs";
 
 /**
  * Webs que se comparan: todas las del catálogo. Con argumentos se miden solo
@@ -83,6 +93,17 @@ async function cola(items, concurrency, trabajo) {
     }
     await Promise.all(Array.from({ length: concurrency }, obrero));
     return resultados;
+}
+
+/** Maqueta declarada de una web, o null si no hay fichero. */
+function leerDeclaracion(web) {
+    const ruta = join(RAIZ, DECLARACIONES, nombreDeclaracion(web));
+    if (!existsSync(ruta)) return null;
+    try {
+        return JSON.parse(readFileSync(ruta, "utf8"));
+    } catch {
+        return null;
+    }
 }
 
 function diferenciasDe(antes, ahora) {
@@ -165,7 +186,9 @@ async function main() {
 
     const enCI = Boolean(process.env.GITHUB_ACTIONS);
     const porVista = new Map();
+    const declaradas = [];
     let cajas = 0;
+    let declaracionRota = false;
 
     casos.forEach(({ ancho, lote }, i) => {
         const { diferencias, inestable } = resultados[i];
@@ -181,8 +204,21 @@ async function main() {
         }
     });
 
-    for (const [vista, diferencias] of porVista) {
+    for (const [vista, diferencias] of [...porVista]) {
         const web = vista.split(" ")[0];
+        const declaracion = leerDeclaracion(web);
+        if (declaracionVigente(declaracion, base.sha)) {
+            if (declaracion.huella === huellaDe(web)) {
+                porVista.delete(vista);
+                declaradas.push({ vista, cajas: diferencias.length });
+                cajas -= diferencias.length;
+                continue;
+            }
+            declaracionRota = true;
+            console.log(
+                `  x ${vista}: la maqueta declarada de ${web} no coincide con sus ficheros actuales`
+            );
+        }
         const detalle = `${vista}: ${diferencias.length} cajas se mueven`;
         console.log(`  ! ${detalle}`);
         if (enCI) console.log(`::error file=${web}/index.html::${detalle}`);
@@ -196,13 +232,19 @@ async function main() {
         }
     }
 
+    for (const { vista, cajas: movidas } of declaradas) {
+        console.log(`  + ${vista}: maqueta declarada, ${movidas} cajas aprobadas en el PR`);
+    }
+
     console.log(
         `maquetacion: ${comunes.length} webs, ${casos.length * 2} vistas contra ${base.ref} (${base.sha.slice(
             0,
             7
-        )}), ${porVista.size} con cambios${cajas > 0 ? `, ${cajas} cajas movidas` : ""} (tolerancia ${TOLERANCIA}px).`
+        )}), ${porVista.size} con cambios${
+            cajas > 0 ? `, ${cajas} cajas movidas` : ""
+        }${declaradas.length > 0 ? `, ${declaradas.length} declaradas` : ""} (tolerancia ${TOLERANCIA}px).`
     );
-    process.exitCode = porVista.size > 0 ? 1 : 0;
+    process.exitCode = porVista.size > 0 || declaracionRota ? 1 : 0;
 }
 
 main();

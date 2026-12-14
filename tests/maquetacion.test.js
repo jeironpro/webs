@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { comparar } from "../scripts/lib/maquetacion.mjs";
+import { comparar, declaracionVigente, nombreDeclaracion } from "../scripts/lib/maquetacion.mjs";
 
 const caja = (tag, x, y, ancho, alto) => [tag, "", x, y, ancho, alto];
 
@@ -34,5 +34,19 @@ describe("comparar cajas", () => {
         const ahora = [caja("P", 0, 0, 100, 20)];
         expect(comparar(antes, ahora)[0].motivo).toBe("falta");
         expect(comparar(ahora, antes)[0].motivo).toBe("anade");
+    });
+});
+
+describe("maqueta declarada", () => {
+    it("nombra el fichero con la web", () => {
+        expect(nombreDeclaracion("web-csv")).toBe("web-csv.json");
+    });
+
+    it("solo vale para el commit base con el que se registró", () => {
+        const declaracion = { base: "abc123", huella: "0123456789abcdef" };
+        expect(declaracionVigente(declaracion, "abc123")).toBe(true);
+        expect(declaracionVigente(declaracion, "def456")).toBe(false);
+        expect(declaracionVigente(null, "abc123")).toBe(false);
+        expect(declaracionVigente(declaracion, undefined)).toBe(false);
     });
 });

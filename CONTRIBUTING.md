@@ -33,7 +33,7 @@ pre-commit install
   npm run data:screenshots -- --force web-<slug>
   ```
 
-- **Maqueta**: `maquetacion:check` mide la caja de cada elemento a 390 px y a 1280 px y falla si algo se mueve más de 1 px respecto a `main`. Un cambio de color o de texto no lo mueve; uno de márgenes, tamaños o estructura sí. Es a propósito: evita que una web se rompa sin que nadie lo vea.
+- **Maqueta**: `maquetacion:check` mide la caja de cada elemento a 390 px y a 1280 px y falla si algo se mueve más de 1 px respecto a `main`. Un cambio de color o de texto no lo mueve; uno de márgenes, tamaños o estructura sí. Es a propósito: evita que una web se rompa sin que nadie lo vea. Si el cambio es intencionado (por ejemplo, arreglar un desbordamiento), declara la maqueta nueva con `npm run maquetacion:declarar -- web-<slug>`: escribe `assets/maquetacion/<web>.json` con la huella de sus ficheros y el commit base. El check acepta el movimiento solo si esa huella coincide, y el fichero deja de aplicarse cuando el cambio entra en `main`.
 - **Una web nueva en un PR**: si no existe en la rama base, el check avisa y no la compara.
 - **Varias webs**: si tocas una pieza compartida, cambia solo lo necesario y regenera las capturas de todas las webs afectadas.
 
@@ -72,6 +72,7 @@ Todos deben pasar en local antes de abrir el PR. CI vuelve a pasarlos.
 | `npm run audit:rules -- --fail` | Las reglas de la tabla anterior. Sale con código 1 si hay algún hallazgo.                                                             |
 | `npm run capturas:check`        | Que cada captura existe, no está vacía y no está desfasada respecto al HTML, el CSS y el JS locales.                                  |
 | `npm run maquetacion:check`     | Que la caja de cada elemento a 390 px y 1280 px no se mueve más de 1 px respecto a `main`.                                            |
+| `npm run maquetacion:declarar`  | Declara en `assets/maquetacion/` la maqueta nueva de las webs con un cambio intencionado.                                             |
 | `npm run humo:navegador`        | Que cada web carga en Chrome con sus scripts, sin errores de consola, excepciones, promesas rechazadas ni peticiones locales con 404. |
 | `npm test`                      | Integridad de datos, esquema del catálogo, generador y un humo por web en jsdom.                                                      |
 | `npm run lint`                  | ESLint sobre el HTML, el CSS y el JS propios.                                                                                         |
@@ -91,7 +92,7 @@ Si algo falla:
 
 - **Formato**: `npm run format` y vuelve a pasar `format:check`.
 - **Capturas desfasadas**: `npm run data:screenshots -- --force web-<slug>`.
-- **Maqueta movida**: revisa el cambio. Si el movimiento es intencionado, dilo en el PR; el check compara con `main` y lo seguirá marcando hasta que el cambio entre.
+- **Maqueta movida**: revisa el cambio. Si no es intencionado, corrige el CSS. Si lo es, declara la maqueta nueva con `npm run maquetacion:declarar -- web-<slug>` y commitea `assets/maquetacion/*.json`: el check acepta el movimiento, pero solo mientras la huella de la web coincida, y deja de aplicarlo cuando el cambio entra en `main`.
 - **404**: falta un fichero local, normalmente un CSS, una imagen o un script mal referenciado.
 
 CI también pasa `npm run links:check`, `npm run accesibilidad:check` y comprueba que `assets/projects.json` está sincronizado con `projects.yml`. Conviene lanzarlos si tocas enlaces, colores, textos o el catálogo.

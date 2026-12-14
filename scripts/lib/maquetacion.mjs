@@ -351,4 +351,26 @@ export function comparar(esperado, actual, tolerancia = TOLERANCIA) {
     return diferencias;
 }
 
+/**
+ * Carpeta de las maquetas declaradas: una por web. Sirve para los cambios de
+ * maqueta que se hacen a propósito (por ejemplo, arreglar un desbordamiento).
+ * El fichero guarda la huella de los ficheros de la web y el commit base con
+ * el que se registró; se revisa en el PR como cualquier otro cambio.
+ */
+export const DECLARACIONES = "assets/maquetacion";
+
+/** Nombre del fichero de una declaración. */
+export function nombreDeclaracion(web) {
+    return `${web}.json`;
+}
+
+/**
+ * Una declaración solo vale para el commit base con el que se registró. Así
+ * no tapa cambios posteriores: al entrar en `main`, el base cambia y la
+ * declaración deja de aplicarse.
+ */
+export function declaracionVigente(declaracion, base) {
+    return Boolean(declaracion) && Boolean(base) && declaracion.base === base;
+}
+
 export { ANCHOS, TOLERANCIA, LOTE };
