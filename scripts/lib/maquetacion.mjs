@@ -118,6 +118,14 @@ const MEDIDOR = `<!doctype html>
             const r = el.getBoundingClientRect();
             const clase =
               typeof el.className === "string" ? el.className.replace(/\\\\s+/g, " ").trim() : "";
+            let recortado = 0;
+            for (let padre = el.parentElement; padre; padre = padre.parentElement) {
+              const estiloPadre = doc.defaultView.getComputedStyle(padre);
+              if (/(auto|scroll|hidden|clip)/.test(estiloPadre.overflowX + estiloPadre.overflow)) {
+                recortado = 1;
+                break;
+              }
+            }
             filas.push([
               tag,
               clase.slice(0, 60),
@@ -125,11 +133,13 @@ const MEDIDOR = `<!doctype html>
               Math.round(r.y),
               Math.round(r.width),
               Math.round(r.height),
+              recortado,
             ]);
           }
           return {
             ancho: doc.documentElement.clientWidth,
             alto: doc.documentElement.scrollHeight,
+            scroll: doc.documentElement.scrollWidth,
             filas,
           };
         });
@@ -371,6 +381,26 @@ export function nombreDeclaracion(web) {
  */
 export function declaracionVigente(declaracion, base) {
     return Boolean(declaracion) && Boolean(base) && declaracion.base === base;
+}
+
+/**
+ * Problemas de desbordamiento horizontal de una medida: barra en la página o
+ * cajas que se salen por la derecha. Se saltan las cajas que viven dentro de
+ * un contenedor con scroll propio (`pre` de código, tablas anchas), porque
+ * ahí el desplazamiento es a propósito, y las que están a la izquierda del
+ * todo (menús fuera de pantalla que se abren con un botón).
+ */
+export function desbordes(medido, tolerancia = TOLERANCIA) {
+    const ancho = medido.ancho ?? 0;
+    const fuera = (medido.filas ?? []).filter(
+        (fila) => fila[6] !== 1 && fila[2] + fila[4] > ancho + tolerancia
+    );
+    return {
+        barra: (medido.scroll ?? 0) - ancho > tolerancia,
+        barraPx: Math.max(0, (medido.scroll ?? 0) - ancho),
+        fuera,
+        ancho,
+    };
 }
 
 export { ANCHOS, TOLERANCIA, LOTE };
