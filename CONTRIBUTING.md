@@ -25,6 +25,18 @@ pre-commit install
 
 5. **Pasa los checks** de la lista de abajo.
 
+## Una web, un diseño
+
+El catálogo no es una plantilla repetida: cada web tiene que tener su propia identidad. **Ninguna web puede compartir el diseño ni la estructura de otra**. Cambiar textos, colores o el icono no basta.
+
+Cuenta como repetición:
+
+- **La estructura**: el mismo esqueleto de página (`header` + `main` + `footer` con las mismas secciones y la misma rejilla). Si dos webs se ordenan igual, es la misma web.
+- **El diseño**: la misma hoja de tokens, la misma paleta o la misma pareja tipográfica que otra web. No copies `tokens.css` de otra carpeta.
+- **El código**: se puede reutilizar una técnica suelta (un `<dialog>`, un canvas, una rejilla), nunca un bloque de maquetación completo.
+
+Antes de dar una web por buena, compara su `index.html` y su CSS con los del catálogo: si el esqueleto y las fuentes coinciden con otra, rehazla.
+
 ## Cambiar una web
 
 - **HTML, CSS o JS**: haz el cambio en la carpeta de la web. Si cambia el CSS o el JS, la captura queda desfasada y `capturas:check` pide regenerarla:
