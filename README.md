@@ -158,6 +158,18 @@ La fuente de verdad es `projects.yml` en la raíz. Los artefactos se regeneran c
 
 5. **Confirma y publica**: todo se commitea en `main`; el workflow de CI valida formato, lint, auditoría de reglas, tests y la sincronización de datos, y el workflow de `deploy` copia el repositorio y despliega el sitio a GitHub Pages. La web queda visible en `https://jeironpro.github.io/webs/<id>/`. Si la carpeta no tiene su entrada en `projects.yml`, las validaciones fallan: el dataset y las carpetas locales deben estar en sintonía.
 
+### Criterio para sumar otra web
+
+El catálogo crece por valor, no por número. Antes de crear la carpeta, la web propuesta debe pasar los cinco filtros:
+
+1. **Uso repetido**: la usarías más de una vez, tú o alguien que la necesite.
+2. **Mejor aquí que fuera**: no hay una herramienta pública que ya lo resuelva mejor.
+3. **No duplica**: no repite lo que ya hace otra web del catálogo con otro acabado.
+4. **Se mantiene sola**: no depende de una API con clave, de un servicio de pago ni de un build en CI.
+5. **Cabe en el catálogo**: tiene una categoría clara y se explica en el título y en una línea de descripción.
+
+El orden también cuenta: antes de sumar otra web a una categoría con más de 15, añade una a las que tienen menos de 7. Así el catálogo se equilibra y no se llena solo de utilidades.
+
 ## Desarrollo
 
 Requisito: Node 24 (ver `.nvmrc`).
