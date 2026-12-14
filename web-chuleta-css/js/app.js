@@ -1,0 +1,160 @@
+import { PROPIEDADES } from "./datos.js";
+
+const grupos = document.getElementById("grupos");
+const buscador = document.getElementById("buscador");
+const cuenta = document.getElementById("cuenta");
+const aviso = document.getElementById("aviso");
+const sinResultados = document.getElementById("sin-resultados");
+
+const fichas = [];
+const secciones = [];
+
+function crearFicha(dato, indice) {
+    const ficha = document.createElement("article");
+    ficha.className = "ficha";
+
+    const nombre = document.createElement("h3");
+    nombre.className = "ficha__nombre";
+    const codigoNombre = document.createElement("code");
+    codigoNombre.textContent = dato.propiedad;
+    nombre.append(codigoNombre);
+
+    const texto = document.createElement("p");
+    texto.className = "ficha__texto";
+    texto.textContent = dato.descripcion;
+
+    const bloque = document.createElement("div");
+    bloque.className = "ficha__codigo";
+
+    const pre = document.createElement("pre");
+    const codigo = document.createElement("code");
+    codigo.textContent = dato.ejemplo;
+    pre.append(codigo);
+
+    const boton = document.createElement("button");
+    boton.type = "button";
+    boton.className = "btn btn--copiar";
+    boton.dataset.indice = String(indice);
+    boton.textContent = "Copiar";
+    boton.setAttribute("aria-label", `Copiar el ejemplo de ${dato.propiedad}`);
+
+    bloque.append(pre, boton);
+    ficha.append(nombre, texto, bloque);
+
+    fichas.push({
+        elemento: ficha,
+        busqueda: `${dato.grupo} ${dato.propiedad} ${dato.descripcion}`.toLowerCase(),
+    });
+    return ficha;
+}
+
+function pintar() {
+    const nombres = [...new Set(PROPIEDADES.map((dato) => dato.grupo))];
+    nombres.forEach((nombre, posicion) => {
+        const seccion = document.createElement("section");
+        seccion.className = "grupo";
+        seccion.setAttribute("aria-labelledby", `grupo-${posicion}`);
+
+        const titulo = document.createElement("h2");
+        titulo.className = "grupo__titulo";
+        titulo.id = `grupo-${posicion}`;
+        titulo.textContent = nombre;
+
+        const contenedor = document.createElement("div");
+        contenedor.className = "fichas";
+
+        PROPIEDADES.forEach((dato, indice) => {
+            if (dato.grupo === nombre) contenedor.append(crearFicha(dato, indice));
+        });
+
+        seccion.append(titulo, contenedor);
+        grupos.append(seccion);
+        secciones.push({ elemento: seccion, contenedor });
+    });
+    actualizarCuenta(PROPIEDADES.length);
+}
+
+function actualizarCuenta(visibles) {
+    const total = PROPIEDADES.length;
+    cuenta.textContent =
+        visibles === total ? `${total} propiedades` : `${visibles} de ${total} propiedades`;
+}
+
+function filtrar() {
+    const termino = buscador.value.trim().toLowerCase();
+    let visibles = 0;
+
+    secciones.forEach(({ elemento, contenedor }) => {
+        let enSeccion = 0;
+        [...contenedor.children].forEach((ficha) => {
+            const indice = fichas.findIndex((item) => item.elemento === ficha);
+            const coincide = termino === "" || fichas[indice].busqueda.includes(termino);
+            ficha.hidden = !coincide;
+            if (coincide) enSeccion += 1;
+        });
+        elemento.hidden = enSeccion === 0;
+        visibles += enSeccion;
+    });
+
+    sinResultados.hidden = visibles > 0;
+    actualizarCuenta(visibles);
+}
+
+function copiarConTextarea(texto) {
+    const area = document.createElement("textarea");
+    area.className = "clipboard-helper";
+    area.value = texto;
+    document.body.append(area);
+    area.select();
+    area.setSelectionRange(0, texto.length);
+    let copiado = false;
+    try {
+        copiado = document.execCommand("copy");
+    } catch {
+        copiado = false;
+    }
+    area.remove();
+    return copiado;
+}
+
+async function copiarTexto(texto) {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        try {
+            await navigator.clipboard.writeText(texto);
+            return true;
+        } catch {
+            return copiarConTextarea(texto);
+        }
+    }
+    return copiarConTextarea(texto);
+}
+
+async function copiar(indice, boton) {
+    const { propiedad, ejemplo } = PROPIEDADES[indice];
+    const copiado = await copiarTexto(ejemplo);
+    if (!copiado) {
+        aviso.textContent = "El navegador no dejó copiar. Selecciona el código a mano.";
+        return;
+    }
+    boton.textContent = "Copiado";
+    boton.dataset.copiado = "si";
+    aviso.textContent = `Ejemplo de ${propiedad} copiado.`;
+    setTimeout(() => {
+        boton.textContent = "Copiar";
+        delete boton.dataset.copiado;
+    }, 1600);
+}
+
+grupos.addEventListener("click", (evento) => {
+    const boton = evento.target.closest("button[data-indice]");
+    if (boton) copiar(Number(boton.dataset.indice), boton);
+});
+
+buscador.addEventListener("input", filtrar);
+
+document.querySelectorAll("[data-year]").forEach((nodo) => {
+    nodo.textContent = String(new Date().getFullYear());
+});
+
+pintar();
+filtrar();
