@@ -16,6 +16,13 @@ const WEBS = entradas()
 
 const CONCURRENCIA = 3;
 
+/**
+ * Intentos por web. En CI, con el runner cargado, un arranque de Chrome puede
+ * morir sin devolver el DOM; se reintenta con un perfil nuevo antes de dar la
+ * web por rota.
+ */
+const INTENTOS = 3;
+
 /** Avisos que se listan por web y por tipo, para que la salida no se desborde. */
 const TOPE = 20;
 
@@ -218,6 +225,9 @@ function revisar(base, web) {
             [
                 "--headless=new",
                 "--disable-gpu",
+                // los runners de CI dan 64 MB a /dev/shm; sin esto, una página
+                // pesada agota la memoria compartida y el renderer muere
+                "--disable-dev-shm-usage",
                 "--no-first-run",
                 "--no-default-browser-check",
                 "--hide-scrollbars",
@@ -228,19 +238,29 @@ function revisar(base, web) {
                 "--dump-dom",
                 destino,
             ],
-            { stdio: ["ignore", "pipe", "ignore"] }
+            { stdio: ["ignore", "pipe", "pipe"] }
         );
         let salida = "";
+        let avisos = "";
         chrome.stdout.on("data", (trozo) => {
             salida += trozo;
         });
+        chrome.stderr.on("data", (trozo) => {
+            // solo la cola: sirve para saber por qué murió el navegador
+            avisos = (avisos + trozo).slice(-600);
+        });
         const limite = setTimeout(() => chrome.kill("SIGKILL"), 120000);
-        chrome.on("close", () => {
+        chrome.on("close", (codigo, senal) => {
             clearTimeout(limite);
             rmSync(perfil, { recursive: true, force: true });
             const muro = salida.match(/<pre[^>]*id="accesibilidad"[^>]*>([\s\S]*?)<\/pre>/);
             if (!muro) {
-                fallo(new Error(`${web}: la página no se cargó`));
+                // el detalle separa una página lenta de un navegador que murió
+                const causa = senal ? `señal ${senal}` : `código ${codigo}`;
+                const cola = avisos.trim().split("\n").filter(Boolean).slice(-2).join(" | ");
+                fallo(
+                    new Error(`la página no se cargó (chrome: ${causa}${cola ? `; ${cola}` : ""})`)
+                );
                 return;
             }
             const texto = muro[1]
@@ -251,10 +271,34 @@ function revisar(base, web) {
             try {
                 listo(JSON.parse(texto));
             } catch {
-                fallo(new Error(`${web}: la sonda devolvió un texto ilegible`));
+                fallo(new Error("la sonda devolvió un texto ilegible"));
             }
         });
     });
+}
+
+/**
+ * Revisa la web y, si Chrome no devuelve el DOM, lo intenta otra vez con un
+ * perfil limpio. Cada reintento se avisa, para que un fallo intermitente no pase
+ * desapercibido en el log del check.
+ */
+async function revisarConReintentos(base, web) {
+    let ultimo = null;
+    for (let intento = 1; intento <= INTENTOS; intento++) {
+        try {
+            return await revisar(base, web);
+        } catch (error) {
+            ultimo = error;
+            if (intento === INTENTOS) break;
+            const aviso = `${web}: ${error.message} (intento ${intento}/${INTENTOS})`;
+            console.log(`  … ${aviso}`);
+            if (process.env.GITHUB_ACTIONS) {
+                console.log(`::warning file=${web}/index.html::${error.message}`);
+            }
+            await new Promise((listo) => setTimeout(listo, 500 * intento));
+        }
+    }
+    throw ultimo;
 }
 
 async function cola(items, concurrency, trabajo) {
@@ -292,13 +336,7 @@ async function main() {
             },
         });
         try {
-            try {
-                return { web, hallazgos: await revisar(base, web) };
-            } catch {
-                // Sin GPU, un navegador headless a veces no devuelve el DOM de
-                // una página que pinta con WebGL. Se prueba una segunda vez.
-                return { web, hallazgos: await revisar(base, web) };
-            }
+            return { web, hallazgos: await revisarConReintentos(base, web) };
         } catch (error) {
             return { web, error: error.message };
         } finally {
