@@ -48,6 +48,7 @@ const WEBS_CANONICAS = [
     "web-generador-favicon",
     "web-gestiona-presupuesto",
     "web-guia-gta-vi",
+    "web-habitos",
     "web-lector-archivo",
     "web-lexaro",
     "web-mandala",
