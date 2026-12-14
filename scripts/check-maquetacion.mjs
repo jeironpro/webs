@@ -1,9 +1,20 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { leerProjects } from "./lib/data.mjs";
-import { ANCHOS, LOTE, TOLERANCIA, comparar, medir, servir } from "./lib/maquetacion.mjs";
+import {
+    ANCHOS,
+    DECLARACIONES,
+    LOTE,
+    TOLERANCIA,
+    comparar,
+    compararDeclaracion,
+    declaracionVigente,
+    medir,
+    nombreDeclaracion,
+    servir,
+} from "./lib/maquetacion.mjs";
 import { RAIZ } from "./lib/huella.mjs";
 
 /**
@@ -85,6 +96,17 @@ async function cola(items, concurrency, trabajo) {
     return resultados;
 }
 
+/** Maqueta declarada de una web y un ancho, o null si no hay fichero. */
+function leerDeclaracion(web, ancho) {
+    const ruta = join(RAIZ, DECLARACIONES, nombreDeclaracion(web, ancho));
+    if (!existsSync(ruta)) return null;
+    try {
+        return JSON.parse(readFileSync(ruta, "utf8"));
+    } catch {
+        return null;
+    }
+}
+
 function diferenciasDe(antes, ahora) {
     const diferencias = comparar(antes.filas, ahora.filas);
     const salto = Math.abs(ahora.alto - antes.alto);
@@ -136,20 +158,25 @@ async function main() {
     try {
         resultados = await cola(casos, CONCURRENCIA, async ({ lote, ancho }) => {
             let diferencias = [];
+            let ultimas = null;
+            const medidas = () => (ultimas ?? []).map((medido, i) => ({ web: lote[i], medido }));
             try {
                 for (let intento = 0; intento < INTENTOS; intento++) {
                     const antes = await medir(contra, lote, ancho);
                     const ahora = await medir(rama, lote, ancho);
+                    ultimas = ahora;
                     diferencias = lote.flatMap((web, i) => {
                         const cambios = diferenciasDe(antes[i], ahora[i]);
                         return cambios.map((cambio) => ({ web, ...cambio }));
                     });
-                    if (diferencias.length === 0) return { diferencias, inestable: intento > 0 };
+                    if (diferencias.length === 0) {
+                        return { diferencias, medidas: medidas(), inestable: intento > 0 };
+                    }
                 }
             } catch (error) {
                 return { error: error.message };
             }
-            return { diferencias, inestable: false };
+            return { diferencias, medidas: medidas(), inestable: false };
         });
     } finally {
         await rama.cerrar();
@@ -165,9 +192,15 @@ async function main() {
 
     const enCI = Boolean(process.env.GITHUB_ACTIONS);
     const porVista = new Map();
+    const medidoPor = new Map();
+    const declaradas = [];
     let cajas = 0;
+    let declaracionRota = false;
 
     casos.forEach(({ ancho, lote }, i) => {
+        for (const { web, medido } of resultados[i].medidas ?? []) {
+            medidoPor.set(`${web} @${ancho}px`, medido);
+        }
         const { diferencias, inestable } = resultados[i];
         if (inestable)
             console.log(
@@ -181,8 +214,27 @@ async function main() {
         }
     });
 
-    for (const [vista, diferencias] of porVista) {
+    for (const [vista, diferencias] of [...porVista]) {
         const web = vista.split(" ")[0];
+        const ancho = Number(vista.split("@")[1].replace("px", ""));
+        const declaracion = leerDeclaracion(web, ancho);
+        if (declaracionVigente(declaracion, base.sha)) {
+            const medido = medidoPor.get(vista);
+            const resto = medido ? compararDeclaracion(declaracion, medido) : [];
+            if (medido && resto.length === 0) {
+                porVista.delete(vista);
+                declaradas.push({ vista, cajas: diferencias.length });
+                cajas -= diferencias.length;
+                continue;
+            }
+            declaracionRota = true;
+            console.log(`  x ${vista}: la maqueta declarada ya no cuadra (${resto.length} cajas)`);
+            for (const cambio of resto.slice(0, 5)) {
+                console.log(
+                    `      ${cambio.indice} ${cambio.antes || "-"} -> ${cambio.ahora || "-"} (${cambio.motivo})`
+                );
+            }
+        }
         const detalle = `${vista}: ${diferencias.length} cajas se mueven`;
         console.log(`  ! ${detalle}`);
         if (enCI) console.log(`::error file=${web}/index.html::${detalle}`);
@@ -196,13 +248,19 @@ async function main() {
         }
     }
 
+    for (const { vista, cajas: movidas } of declaradas) {
+        console.log(`  + ${vista}: maqueta declarada, ${movidas} cajas aprobadas en el PR`);
+    }
+
     console.log(
         `maquetacion: ${comunes.length} webs, ${casos.length * 2} vistas contra ${base.ref} (${base.sha.slice(
             0,
             7
-        )}), ${porVista.size} con cambios${cajas > 0 ? `, ${cajas} cajas movidas` : ""} (tolerancia ${TOLERANCIA}px).`
+        )}), ${porVista.size} con cambios${
+            cajas > 0 ? `, ${cajas} cajas movidas` : ""
+        }${declaradas.length > 0 ? `, ${declaradas.length} declaradas` : ""} (tolerancia ${TOLERANCIA}px).`
     );
-    process.exitCode = porVista.size > 0 ? 1 : 0;
+    process.exitCode = porVista.size > 0 || declaracionRota ? 1 : 0;
 }
 
 main();
