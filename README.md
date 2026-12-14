@@ -4,10 +4,10 @@ Monorepo que agrupa las webs estáticas de jeironpro. En la raíz vive un **cat�
 
 ## Estado actual
 
-- **77 webs** y **5 sub-catálogos** publicados como sitios estáticos, sin paso de build por web.
-- **102 capturas** mantenidas en el repositorio: 77 del catálogo raíz, 5 de dashboards y 20 de juegos.
-- **130 entradas** en el informe de auditoría (`audit.html`): 77 webs del catálogo y 53 de los subcatálogos. Las 125 páginas pasan accesibilidad y consola, y las 130 entradas pasan las reglas de HTML, CSS y JS, sin hallazgos.
-- **568 pruebas** automatizadas y comprobaciones de formato, lint, enlaces internos, datos y capturas.
+- **78 webs** y **5 sub-catálogos** publicados como sitios estáticos, sin paso de build por web.
+- **103 capturas** mantenidas en el repositorio: 78 del catálogo raíz, 5 de dashboards y 20 de juegos.
+- **131 entradas** en el informe de auditoría (`audit.html`): 78 webs del catálogo y 53 de los subcatálogos. Las 126 páginas pasan accesibilidad y consola, y las 131 entradas pasan las reglas de HTML, CSS y JS, sin hallazgos.
+- **574 pruebas** automatizadas y comprobaciones de formato, lint, enlaces internos, datos y capturas.
 - Ocho workflows: `ci`, `enlaces`, `capturas`, `maquetacion`, `humo-navegador`, `accesibilidad`, `gta-parches` y `deploy`; este último publica el sitio en GitHub Pages excluyendo dependencias, perfiles de navegador y el ZIP grande de Git LFS.
 
 ## Catálogo
@@ -18,7 +18,7 @@ El catálogo es vanilla HTML, CSS y JavaScript (sin frameworks), con diseño def
 - Filtros por categoría y búsqueda por título, descripción, etiquetas o stack.
 - Iconos Material Symbols, sin emojis; accesible y con `prefers-reduced-motion`.
 - Botón **Auditoría** en la cabecera que abre [`audit.html`](./audit.html), el
-  informe de las 130 entradas con el mismo diseño del catálogo.
+  informe de las 131 entradas con el mismo diseño del catálogo.
 
 Abre `index.html` de la raíz (o despliega el repositorio en GitHub Pages: el catálogo queda en `https://jeironpro.github.io/webs/` y cada web en su subruta `./<id>/`).
 
@@ -80,6 +80,7 @@ Abre `index.html` de la raíz (o despliega el repositorio en GitHub Pages: el ca
 | [web-naruto](./web-naruto/)                                     | Naruto                         | Entretenimiento | html, css, javascript        |
 | [web-oracle-academy-dpsql](./web-oracle-academy-dpsql/)         | Oracle Academy DPSQL           | Curricular      | html, css, javascript        |
 | [web-paises-visitados](./web-paises-visitados/)                 | Paises visitados               | Entretenimiento | html, css, javascript, svg   |
+| [web-plan-examenes](./web-plan-examenes/)                       | Plan de examenes               | Curricular      | html, css, javascript        |
 | [web-pokemon](./web-pokemon/)                                   | Pokemon                        | Entretenimiento | html, css, javascript        |
 | [web-pomodoro](./web-pomodoro/)                                 | Pomodoro                       | Productividad   | html, css, javascript        |
 | [web-porcentaje-anual](./web-porcentaje-anual/)                 | Porcentaje anual               | Utilidades      | html, css, javascript        |
@@ -106,13 +107,13 @@ Las 5 webs marcadas _(sub-catálogo)_ son hubs con catálogo propio: `web-apis` 
 La fuente de verdad es `projects.yml` en la raíz. Los artefactos se regeneran con comandos npm:
 
 - `npm run auditoria:informe:check` genera la página y falla si no coincide con la versionada; el workflow `auditoria` lo pasa en cada PR.
-- `npm run auditoria:informe` regenera [`audit.html`](./audit.html): abre cada página con Chrome headless, aplica los checks del repositorio y escribe la tabla de las 130 entradas (catálogo y subcatálogos).
+- `npm run auditoria:informe` regenera [`audit.html`](./audit.html): abre cada página con Chrome headless, aplica los checks del repositorio y escribe la tabla de las 131 entradas (catálogo y subcatálogos).
 - `npm run data:build` valida el esquema y genera `assets/projects.json` (datos ordenados que consume el catálogo).
-- `npm run data:screenshots` captura las 77 webs en `assets/screenshots/*.webp` (Chrome headless sobre un servidor local); con ids detrás (`npm run data:screenshots -- web-apis`) regenera solo esas.
+- `npm run data:screenshots` captura las 78 webs en `assets/screenshots/*.webp` (Chrome headless sobre un servidor local); con ids detrás (`npm run data:screenshots -- web-apis`) regenera solo esas.
 - `npm run capturas:check` falla si una captura está desfasada (incluidos cambios en sus CSS/JS locales), falta o está vacía, usando el manifiesto y las fechas de git; el workflow `capturas` lo trata como bloqueante.
-- `npm run maquetacion:check` mide la caja de cada elemento a 390 px y a 1280 px en las 77 webs, en la rama y en el commit base a la vez, y falla si algo se mueve más de 1 px. Las dos medidas se hacen en la misma máquina, así que las fuentes no alteran el resultado; bloquea los recursos externos, para las animaciones y fija el azar y el reloj antes de medir. Cada arranque del navegador mide 6 webs en paralelo, así que la pasada completa tarda alrededor de un minuto en local. Con ids detrás (`npm run maquetacion:check -- web-csv`) mide solo esas webs. El workflow `maquetacion` lo trata como bloqueante.
+- `npm run maquetacion:check` mide la caja de cada elemento a 390 px y a 1280 px en las 78 webs, en la rama y en el commit base a la vez, y falla si algo se mueve más de 1 px. Las dos medidas se hacen en la misma máquina, así que las fuentes no alteran el resultado; bloquea los recursos externos, para las animaciones y fija el azar y el reloj antes de medir. Cada arranque del navegador mide 6 webs en paralelo, así que la pasada completa tarda alrededor de un minuto en local. Con ids detrás (`npm run maquetacion:check -- web-csv`) mide solo esas webs. El workflow `maquetacion` lo trata como bloqueante.
 - `npm test` valida integridad de datos, esquema y generador, y ejecuta un test de humo por web: que carga en jsdom, que tiene `<main>`, `<h1>` y título, y que no suelta errores de consola.
-- `npm run humo:navegador` carga las 77 webs en Chrome headless con sus scripts reales (jsdom no ejecuta los ficheros externos) y falla si la consola da errores, si una excepción se escapa, si una promesa queda rechazada o si una petición al propio servidor devuelve 404 (un CSS, una imagen o un script que falta; así se ve un CSS ausente, porque Chrome no avisa de eso en el `<link>`). Bloquea los hosts externos: las fuentes y los CDN de fuera no cuentan. Con ids detrás (`npm run humo:navegador -- web-csv`) prueba solo esas webs. El workflow `humo-navegador` lo trata como bloqueante.
+- `npm run humo:navegador` carga las 78 webs en Chrome headless con sus scripts reales (jsdom no ejecuta los ficheros externos) y falla si la consola da errores, si una excepción se escapa, si una promesa queda rechazada o si una petición al propio servidor devuelve 404 (un CSS, una imagen o un script que falta; así se ve un CSS ausente, porque Chrome no avisa de eso en el `<link>`). Bloquea los hosts externos: las fuentes y los CDN de fuera no cuentan. Con ids detrás (`npm run humo:navegador -- web-csv`) prueba solo esas webs. El workflow `humo-navegador` lo trata como bloqueante.
 - `npm run accesibilidad:check` carga las 125 webs con página (77 del catálogo y 48 de los subcatálogos) en Chrome headless y falla si una página no tiene **un solo `h1`** (sin contar los que van dentro de contenido renderizado marcado con `data-documento`, como la vista previa de Markdown, que trae su propia estructura), si una **imagen no tiene `alt`**, si un **control no tiene nombre accesible** (etiqueta, `aria-label`, texto o `title`) o si el **texto no llega al contraste mínimo**: 4.5:1, y 3:1 en texto grande (desde 24 px, o 18.66 px en negrita). Mide el color de texto y el fondo reales de las hojas de estilo, subiendo por los padres hasta un fondo opaco; si detrás hay una imagen o un degradado, no lo cuenta. Bloquea los hosts externos y agrupa el aviso por clase, así que 300 tarjetas iguales son un solo hallazgo. Con ids detrás (`npm run accesibilidad:check -- web-csv`) revisa solo esas webs. El workflow `accesibilidad` lo trata como bloqueante.
 
 ## Añadir una nueva web
