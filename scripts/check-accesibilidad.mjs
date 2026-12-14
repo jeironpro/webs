@@ -22,6 +22,12 @@ const CONCURRENCIA = 3;
  * web por rota.
  */
 const INTENTOS = 3;
+/**
+ * Tope de espera por página. Las webs con 3D en software (sin GPU en el runner)
+ * tardan más de dos minutos en escribir el DOM; con menos se mataba Chrome y el
+ * check fallaba sin que la página tuviera ningún hallazgo.
+ */
+const LIMITE_CARGA = 240000;
 
 /** Avisos que se listan por web y por tipo, para que la salida no se desborde. */
 const TOPE = 20;
@@ -249,14 +255,22 @@ function revisar(base, web) {
             // solo la cola: sirve para saber por qué murió el navegador
             avisos = (avisos + trozo).slice(-600);
         });
-        const limite = setTimeout(() => chrome.kill("SIGKILL"), 120000);
+        let agotado = false;
+        const limite = setTimeout(() => {
+            agotado = true;
+            chrome.kill("SIGKILL");
+        }, LIMITE_CARGA);
         chrome.on("close", (codigo, senal) => {
             clearTimeout(limite);
             rmSync(perfil, { recursive: true, force: true });
             const muro = salida.match(/<pre[^>]*id="accesibilidad"[^>]*>([\s\S]*?)<\/pre>/);
             if (!muro) {
                 // el detalle separa una página lenta de un navegador que murió
-                const causa = senal ? `señal ${senal}` : `código ${codigo}`;
+                const causa = agotado
+                    ? `no respondió en ${LIMITE_CARGA / 1000} s`
+                    : senal
+                      ? `señal ${senal}`
+                      : `código ${codigo}`;
                 const cola = avisos.trim().split("\n").filter(Boolean).slice(-2).join(" | ");
                 fallo(
                     new Error(`la página no se cargó (chrome: ${causa}${cola ? `; ${cola}` : ""})`)
