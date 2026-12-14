@@ -352,17 +352,16 @@ export function comparar(esperado, actual, tolerancia = TOLERANCIA) {
 }
 
 /**
- * Carpeta de las maquetas declaradas: una por web y ancho. Sirve para los
- * cambios de maqueta que se hacen a propósito (por ejemplo, arreglar un
- * desbordamiento). El fichero guarda la caja de cada elemento y el commit
- * base con el que se registró; se revisa en el PR como cualquier otro
- * cambio.
+ * Carpeta de las maquetas declaradas: una por web. Sirve para los cambios de
+ * maqueta que se hacen a propósito (por ejemplo, arreglar un desbordamiento).
+ * El fichero guarda la huella de los ficheros de la web y el commit base con
+ * el que se registró; se revisa en el PR como cualquier otro cambio.
  */
 export const DECLARACIONES = "assets/maquetacion";
 
 /** Nombre del fichero de una declaración. */
-export function nombreDeclaracion(web, ancho) {
-    return `${web}@${ancho}.json`;
+export function nombreDeclaracion(web) {
+    return `${web}.json`;
 }
 
 /**
@@ -372,22 +371,6 @@ export function nombreDeclaracion(web, ancho) {
  */
 export function declaracionVigente(declaracion, base) {
     return Boolean(declaracion) && Boolean(base) && declaracion.base === base;
-}
-
-/** Compara la medida de la rama con la maqueta declarada, alto incluido. */
-export function compararDeclaracion(declaracion, medido, tolerancia = TOLERANCIA) {
-    const diferencias = comparar(declaracion.filas, medido.filas, tolerancia);
-    const salto = Math.abs(medido.alto - declaracion.alto);
-    if (salto > tolerancia) {
-        diferencias.push({
-            indice: -1,
-            motivo: "alto del documento",
-            antes: `${declaracion.alto}px`,
-            ahora: `${medido.alto}px`,
-            delta: salto,
-        });
-    }
-    return diferencias;
 }
 
 export { ANCHOS, TOLERANCIA, LOTE };

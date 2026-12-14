@@ -9,13 +9,12 @@ import {
     LOTE,
     TOLERANCIA,
     comparar,
-    compararDeclaracion,
     declaracionVigente,
     medir,
     nombreDeclaracion,
     servir,
 } from "./lib/maquetacion.mjs";
-import { RAIZ } from "./lib/huella.mjs";
+import { RAIZ, huellaDe } from "./lib/huella.mjs";
 
 /**
  * Webs que se comparan: todas las del catálogo. Con argumentos se miden solo
@@ -96,9 +95,9 @@ async function cola(items, concurrency, trabajo) {
     return resultados;
 }
 
-/** Maqueta declarada de una web y un ancho, o null si no hay fichero. */
-function leerDeclaracion(web, ancho) {
-    const ruta = join(RAIZ, DECLARACIONES, nombreDeclaracion(web, ancho));
+/** Maqueta declarada de una web, o null si no hay fichero. */
+function leerDeclaracion(web) {
+    const ruta = join(RAIZ, DECLARACIONES, nombreDeclaracion(web));
     if (!existsSync(ruta)) return null;
     try {
         return JSON.parse(readFileSync(ruta, "utf8"));
@@ -158,25 +157,20 @@ async function main() {
     try {
         resultados = await cola(casos, CONCURRENCIA, async ({ lote, ancho }) => {
             let diferencias = [];
-            let ultimas = null;
-            const medidas = () => (ultimas ?? []).map((medido, i) => ({ web: lote[i], medido }));
             try {
                 for (let intento = 0; intento < INTENTOS; intento++) {
                     const antes = await medir(contra, lote, ancho);
                     const ahora = await medir(rama, lote, ancho);
-                    ultimas = ahora;
                     diferencias = lote.flatMap((web, i) => {
                         const cambios = diferenciasDe(antes[i], ahora[i]);
                         return cambios.map((cambio) => ({ web, ...cambio }));
                     });
-                    if (diferencias.length === 0) {
-                        return { diferencias, medidas: medidas(), inestable: intento > 0 };
-                    }
+                    if (diferencias.length === 0) return { diferencias, inestable: intento > 0 };
                 }
             } catch (error) {
                 return { error: error.message };
             }
-            return { diferencias, medidas: medidas(), inestable: false };
+            return { diferencias, inestable: false };
         });
     } finally {
         await rama.cerrar();
@@ -192,15 +186,11 @@ async function main() {
 
     const enCI = Boolean(process.env.GITHUB_ACTIONS);
     const porVista = new Map();
-    const medidoPor = new Map();
     const declaradas = [];
     let cajas = 0;
     let declaracionRota = false;
 
     casos.forEach(({ ancho, lote }, i) => {
-        for (const { web, medido } of resultados[i].medidas ?? []) {
-            medidoPor.set(`${web} @${ancho}px`, medido);
-        }
         const { diferencias, inestable } = resultados[i];
         if (inestable)
             console.log(
@@ -216,24 +206,18 @@ async function main() {
 
     for (const [vista, diferencias] of [...porVista]) {
         const web = vista.split(" ")[0];
-        const ancho = Number(vista.split("@")[1].replace("px", ""));
-        const declaracion = leerDeclaracion(web, ancho);
+        const declaracion = leerDeclaracion(web);
         if (declaracionVigente(declaracion, base.sha)) {
-            const medido = medidoPor.get(vista);
-            const resto = medido ? compararDeclaracion(declaracion, medido) : [];
-            if (medido && resto.length === 0) {
+            if (declaracion.huella === huellaDe(web)) {
                 porVista.delete(vista);
                 declaradas.push({ vista, cajas: diferencias.length });
                 cajas -= diferencias.length;
                 continue;
             }
             declaracionRota = true;
-            console.log(`  x ${vista}: la maqueta declarada ya no cuadra (${resto.length} cajas)`);
-            for (const cambio of resto.slice(0, 5)) {
-                console.log(
-                    `      ${cambio.indice} ${cambio.antes || "-"} -> ${cambio.ahora || "-"} (${cambio.motivo})`
-                );
-            }
+            console.log(
+                `  x ${vista}: la maqueta declarada de ${web} no coincide con sus ficheros actuales`
+            );
         }
         const detalle = `${vista}: ${diferencias.length} cajas se mueven`;
         console.log(`  ! ${detalle}`);

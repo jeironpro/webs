@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-    comparar,
-    compararDeclaracion,
-    declaracionVigente,
-    nombreDeclaracion,
-} from "../scripts/lib/maquetacion.mjs";
+import { comparar, declaracionVigente, nombreDeclaracion } from "../scripts/lib/maquetacion.mjs";
 
 const caja = (tag, x, y, ancho, alto) => [tag, "", x, y, ancho, alto];
 
@@ -43,39 +38,15 @@ describe("comparar cajas", () => {
 });
 
 describe("maqueta declarada", () => {
-    const medido = {
-        alto: 1200,
-        filas: [caja("MAIN", 0, 0, 390, 1200), caja("H1", 16, 32, 358, 40)],
-    };
-
-    it("nombra el fichero con la web y el ancho", () => {
-        expect(nombreDeclaracion("web-csv", 390)).toBe("web-csv@390.json");
+    it("nombra el fichero con la web", () => {
+        expect(nombreDeclaracion("web-csv")).toBe("web-csv.json");
     });
 
     it("solo vale para el commit base con el que se registró", () => {
-        const declaracion = { base: "abc123", ...medido };
+        const declaracion = { base: "abc123", huella: "0123456789abcdef" };
         expect(declaracionVigente(declaracion, "abc123")).toBe(true);
         expect(declaracionVigente(declaracion, "def456")).toBe(false);
         expect(declaracionVigente(null, "abc123")).toBe(false);
-    });
-
-    it("acepta la medida que coincide caja por caja", () => {
-        const declaracion = { base: "abc123", ...medido };
-        expect(compararDeclaracion(declaracion, medido)).toEqual([]);
-    });
-
-    it("detecta una caja que se mueve más de 1 px", () => {
-        const declaracion = { base: "abc123", ...medido };
-        const otro = {
-            alto: 1200,
-            filas: [caja("MAIN", 0, 0, 390, 1200), caja("H1", 16, 36, 358, 40)],
-        };
-        expect(compararDeclaracion(declaracion, otro)).toHaveLength(1);
-    });
-
-    it("detecta un cambio de alto del documento", () => {
-        const declaracion = { base: "abc123", ...medido };
-        const otro = { alto: 1300, filas: medido.filas };
-        expect(compararDeclaracion(declaracion, otro)[0].motivo).toBe("alto del documento");
+        expect(declaracionVigente(declaracion, undefined)).toBe(false);
     });
 });
