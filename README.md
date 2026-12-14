@@ -119,7 +119,7 @@ La fuente de verdad es `projects.yml` en la raíz. Los artefactos se regeneran c
 
 ## Añadir una nueva web
 
-1. **Crea la carpeta** en la raíz con el identificador `web-<slug>` (`web-*` es el prefijo convenido; solo minúsculas y guiones).
+1. **Crea la carpeta** en la raíz con el identificador `web-<slug>` (`web-*` es el prefijo convenido; solo minúsculas y guiones). La web tiene que tener **diseño y estructura propios**: no puede repetir el esqueleto, la paleta ni la tipografía de otra web del catálogo (ver [Una web, un diseño](CONTRIBUTING.md#una-web-un-diseño)).
 
 2. **Deja la web lista para servir**. Todo se publica tal cual desde su subdirectorio, sin compilación en CI:
 
