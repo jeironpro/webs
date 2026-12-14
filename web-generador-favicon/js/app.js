@@ -130,16 +130,14 @@ function blobADataUrl(blob) {
     });
 }
 
-function crearIco(pngs) {
-    const datos = TAMANOS_ICO.map((tamano) => ({
-        tamano,
-        bytes: new Uint8Array(pngs[tamano].size),
-    }));
-    return Promise.all(
-        TAMANOS_ICO.map(async (tamano, indice) => {
-            datos[indice].bytes = new Uint8Array(await pngs[tamano].arrayBuffer());
-        })
-    ).then(() => empaquetarIco(datos));
+async function crearIco(pngs) {
+    const datos = await Promise.all(
+        TAMANOS_ICO.map(async (tamano) => ({
+            tamano,
+            bytes: new Uint8Array(await pngs[tamano].arrayBuffer()),
+        }))
+    );
+    return empaquetarIco(datos);
 }
 
 function empaquetarIco(datos) {
