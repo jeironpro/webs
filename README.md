@@ -129,20 +129,21 @@ La fuente de verdad es `projects.yml` en la raíz. Los artefactos se regeneran c
 
 3. **Añade la entrada en `projects.yml`** respetando el orden alfabético por `id` y el esquema de las webs existentes:
 
-   | Campo         | Regla                                                                                                                |
-   | ------------- | -------------------------------------------------------------------------------------------------------------------- |
-   | `id`          | Igual al nombre de la carpeta (`web-<slug>`).                                                                        |
-   | `titulo`      | Título visible en el catálogo.                                                                                       |
-   | `descripcion` | Entre 10 y 240 caracteres, descriptiva y sin acentos.                                                                |
-   | `url`         | El subpath relativo `./<id>/`.                                                                                       |
-   | `repo`        | Enlace a la carpeta en `main` del monorepo.                                                                          |
-   | `screenshot`  | Ruta de la captura en `assets/screenshots/<id>.webp`.                                                                |
-   | `stack`       | Raíces permitidas: html, css, javascript, typescript, react, vite, tailwind, gsap, three, svg, python, sphinx, myst. |
-   | `categorias`  | Una o más de: utilidades, generadores, educacion, entretenimiento, productividad, referencia, curricular.            |
-   | `tags`        | Lista de etiquetas en minúsculas y espacios (sin acentos ni guiones).                                                |
-   | `estado`      | `live`, `pendiente` o `externo`.                                                                                     |
-   | `subcatalogo` | Booleano opcional (`true` solo si la web es un hub con sub-catálogo propio).                                         |
-   | `destacado`   | Booleano (`true` solo para piezas destacadas).                                                                       |
+   | Campo         | Regla                                                                                                                                       |
+   | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+   | `id`          | Igual al nombre de la carpeta (`web-<slug>`).                                                                                               |
+   | `titulo`      | Título visible en el catálogo.                                                                                                              |
+   | `descripcion` | Entre 10 y 240 caracteres, descriptiva y sin acentos.                                                                                       |
+   | `motivo`      | Frase de 20 a 200 caracteres que justifica la web en el catálogo; no repite la descripción. Los cinco filtros están en la sección anterior. |
+   | `url`         | El subpath relativo `./<id>/`.                                                                                                              |
+   | `repo`        | Enlace a la carpeta en `main` del monorepo.                                                                                                 |
+   | `screenshot`  | Ruta de la captura en `assets/screenshots/<id>.webp`.                                                                                       |
+   | `stack`       | Raíces permitidas: html, css, javascript, typescript, react, vite, tailwind, gsap, three, svg, python, sphinx, myst.                        |
+   | `categorias`  | Una o más de: utilidades, generadores, educacion, entretenimiento, productividad, referencia, curricular.                                   |
+   | `tags`        | Lista de etiquetas en minúsculas y espacios (sin acentos ni guiones).                                                                       |
+   | `estado`      | `live`, `pendiente` o `externo`.                                                                                                            |
+   | `subcatalogo` | Booleano opcional (`true` solo si la web es un hub con sub-catálogo propio).                                                                |
+   | `destacado`   | Booleano (`true` solo para piezas destacadas).                                                                                              |
 
 4. **Regenera datos y capturas**, y verifica que todo cuadra:
 

@@ -39,6 +39,7 @@ const CATEGORIAS_PERMITIDAS = [
 ];
 const ESTADOS_PERMITIDOS = ["live", "pendiente", "externo"];
 const ID_REGEX = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+const MOTIVO_RELLENO = /\b(todo|tbd|pendiente|relleno|placeholder|sin motivo|ninguno|n\/a|xxx)\b/i;
 
 const RAIZ_CATALOGO = dirname(ARCHIVO_YM);
 const EXCLUIR_ENTRADA =
@@ -102,6 +103,49 @@ export function leerProjects() {
     return doc.webs;
 }
 
+/**
+ * El motivo es la frase que justifica la entrada en el catálogo. Se exige una
+ * frase legible para que no se rellene con una palabra suelta ni con la
+ * descripción copiada.
+ */
+export function validarMotivo(web, push) {
+    const motivo = web.motivo;
+    if (typeof motivo !== "string" || motivo.trim().length === 0) {
+        push("motivo", "obligatorio: una frase que justifique la web en el catalogo");
+        return;
+    }
+    const texto = motivo.trim();
+    if (texto !== motivo) {
+        push("motivo", "sin espacios al principio ni al final");
+    }
+    if (texto.length < 20) {
+        push("motivo", "debe ser una frase de al menos 20 caracteres");
+    } else if (texto.length > 200) {
+        push("motivo", "no debe superar 200 caracteres");
+    }
+    if (!/^[A-Z]/.test(texto)) {
+        push("motivo", "debe empezar en mayuscula");
+    }
+    if (!/[.!?]$/.test(texto)) {
+        push("motivo", "debe terminar en punto");
+    }
+    if (texto.split(/\s+/).length < 5) {
+        push("motivo", "debe ser una frase de al menos 5 palabras");
+    }
+    if (!/^[\x20-\x7E]+$/.test(texto)) {
+        push("motivo", "solo ASCII: sin acentos ni comillas tipograficas");
+    }
+    if (MOTIVO_RELLENO.test(texto)) {
+        push("motivo", "no vale relleno: escribe el motivo real");
+    }
+    if (typeof web.descripcion === "string" && texto === web.descripcion.trim()) {
+        push("motivo", "no puede ser la descripcion copiada");
+    }
+    if (typeof web.titulo === "string" && texto === web.titulo.trim()) {
+        push("motivo", "no puede ser el titulo copiado");
+    }
+}
+
 export function validarWeb(web, errores) {
     const { id } = web;
     const ref = id ? `[${id}]` : "[?]";
@@ -120,6 +164,7 @@ export function validarWeb(web, errores) {
     } else if (web.descripcion.length > 240) {
         push("descripcion", "no debe superar 240 caracteres");
     }
+    validarMotivo(web, push);
     if (web.url !== `./${id}/`) {
         push("url", `debe ser el subpath relativo "./${id}/"`);
     }
