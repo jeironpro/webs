@@ -1,0 +1,30 @@
+name: desborde
+
+# Mide las 78 webs a 320, 390, 768 y 1280 px y falla si la página saca barra
+# horizontal o si una caja se sale por la derecha. El check `cajas` vigila que
+# la maqueta no se mueva; este vigila que no se rompa en pantallas estrechas.
+on:
+  pull_request:
+
+jobs:
+  desborde:
+    runs-on: ubuntu-latest
+    # Cada arranque del navegador mide 6 webs; la pasada completa tarda unos
+    # minutos. Este tope solo evita un trabajo colgado.
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      # la lista de webs sale de projects.yml, que se lee con el paquete yaml
+      - name: Install
+        run: npm ci
+
+      - name: Comprobar desbordamiento horizontal
+        run: npm run desborde:check
