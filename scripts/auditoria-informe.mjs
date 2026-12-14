@@ -27,6 +27,9 @@ import { entradas, leerProjects } from "./lib/data.mjs";
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
 const EXCLUIR = /(^|\/)(node_modules|vendor|dist|site|\.git|\.rea|coverage|build|\.next)(\/|$)/;
 
+/** Temporal de `--check`: va dentro del repositorio para que Prettier use el mismo `.editorconfig`. */
+const TEMPORAL = "audit-check.tmp.html";
+
 /** Entidades HTML del <title> a texto normal. */
 const ENTIDADES = {
     amp: "&",
@@ -526,8 +529,65 @@ function leerEncabezado(texto) {
     return { commit: m[1], hoy: m[2].trim() };
 }
 
+/**
+ * El temporal vive dentro del repositorio, así que un corte lo deja suelto.
+ * Estos apoyos lo borran al salir por error, excepción o señal.
+ */
+function limpiarAlSalir(temporal) {
+    const senales = ["SIGINT", "SIGTERM", "SIGHUP"];
+    const borrar = () => rmSync(temporal, { force: true });
+    const alSalir = () => borrar();
+    const alRecibir = (senal) => {
+        borrar();
+        dejarDeVigilar(alSalir, senales, alRecibir);
+        // Repite la señal para que el proceso termine como siempre.
+        process.kill(process.pid, senal);
+    };
+    process.on("exit", alSalir);
+    for (const senal of senales) process.on(senal, alRecibir);
+    return () => dejarDeVigilar(alSalir, senales, alRecibir);
+}
+
+function dejarDeVigilar(alSalir, senales, alRecibir) {
+    process.removeListener("exit", alSalir);
+    for (const senal of senales) process.removeListener(senal, alRecibir);
+}
+
+/** Avisa y borra un temporal que dejó una ejecución cortada. */
+function retirarTemporal(temporal) {
+    if (!existsSync(temporal)) return;
+    let versionado = false;
+    try {
+        execFileSync("git", ["ls-files", "--error-unmatch", TEMPORAL], {
+            cwd: RAIZ,
+            stdio: "ignore",
+        });
+        versionado = true;
+    } catch {
+        versionado = false;
+    }
+    rmSync(temporal, { force: true });
+    if (versionado) {
+        process.stderr.write(
+            `Aviso: ${TEMPORAL} está versionado y no debe estarlo; quítalo con git rm --cached ${TEMPORAL}.\n`
+        );
+        process.exitCode = 1;
+        return;
+    }
+    process.stderr.write(
+        `Aviso: había un ${TEMPORAL} suelto, de una ejecución anterior cortada. Se ha borrado.\n`
+    );
+}
+
 async function comprobar() {
     const versionada = join(RAIZ, "audit.html");
+    const temporal = join(RAIZ, TEMPORAL);
+
+    // Un temporal suelto no puede pasar desapercibido: se avisa, se borra y,
+    // si está versionado, la comprobación falla.
+    retirarTemporal(temporal);
+    if (process.exitCode === 1) return;
+
     if (!existsSync(versionada)) {
         process.stderr.write("audit.html no existe: ejecuta npm run auditoria:informe\n");
         process.exitCode = 1;
@@ -540,9 +600,7 @@ async function comprobar() {
         return;
     }
 
-    // El temporal va dentro del repositorio para que Prettier use el mismo
-    // `.editorconfig` que con audit.html.
-    const temporal = join(RAIZ, "audit-check.tmp.html");
+    const dejarDeVigilar = limpiarAlSalir(temporal);
     try {
         const resultado = await generar({
             destino: temporal,
@@ -580,6 +638,7 @@ async function comprobar() {
         process.exitCode = 1;
     } finally {
         rmSync(temporal, { force: true });
+        dejarDeVigilar();
     }
 }
 
