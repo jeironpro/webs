@@ -1,6 +1,6 @@
 # webs
 
-Monorepo que agrupa las webs estáticas de jeironpro. En la raíz vive un **catálogo** que indexa los 77 proyectos; cada proyecto ocupa su propio subdirectorio (`web-*`) y se sirve de forma independiente como página estática. Cinco de ellas son además **sub-catálogos**: hubs con su propio índice de subproyectos (el catálogo raíz las distingue con el filtro y la insignia "Sub-catálogo").
+Monorepo que agrupa las webs estáticas de jeironpro. En la raíz vive un **catálogo** que indexa los 78 proyectos; cada proyecto ocupa su propio subdirectorio (`web-*`) y se sirve de forma independiente como página estática. Cinco de ellas son además **sub-catálogos**: hubs con su propio índice de subproyectos (el catálogo raíz las distingue con el filtro y la insignia "Sub-catálogo").
 
 ## Estado actual
 
@@ -8,7 +8,7 @@ Monorepo que agrupa las webs estáticas de jeironpro. En la raíz vive un **cat�
 - **103 capturas** mantenidas en el repositorio: 78 del catálogo raíz, 5 de dashboards y 20 de juegos.
 - **131 entradas** en el informe de auditoría (`audit.html`): 78 webs del catálogo y 53 de los subcatálogos. Las 126 páginas pasan accesibilidad y consola, y las 131 entradas pasan las reglas de HTML, CSS y JS, sin hallazgos.
 - **574 pruebas** automatizadas y comprobaciones de formato, lint, enlaces internos, datos y capturas.
-- Ocho workflows: `ci`, `enlaces`, `capturas`, `maquetacion`, `humo-navegador`, `accesibilidad`, `gta-parches` y `deploy`; este último publica el sitio en GitHub Pages excluyendo dependencias, perfiles de navegador y el ZIP grande de Git LFS.
+- Nueve workflows: `ci`, `enlaces`, `capturas`, `maquetacion`, `humo-navegador`, `accesibilidad`, `auditoria`, `gta-parches` y `deploy`; este último publica el sitio en GitHub Pages excluyendo dependencias, perfiles de navegador y el ZIP grande de Git LFS.
 
 ## Catálogo
 
@@ -114,7 +114,7 @@ La fuente de verdad es `projects.yml` en la raíz. Los artefactos se regeneran c
 - `npm run maquetacion:check` mide la caja de cada elemento a 390 px y a 1280 px en las 78 webs, en la rama y en el commit base a la vez, y falla si algo se mueve más de 1 px. Las dos medidas se hacen en la misma máquina, así que las fuentes no alteran el resultado; bloquea los recursos externos, para las animaciones y fija el azar y el reloj antes de medir. Cada arranque del navegador mide 6 webs en paralelo, así que la pasada completa tarda alrededor de un minuto en local. Con ids detrás (`npm run maquetacion:check -- web-csv`) mide solo esas webs. El workflow `maquetacion` lo trata como bloqueante.
 - `npm test` valida integridad de datos, esquema y generador, y ejecuta un test de humo por web: que carga en jsdom, que tiene `<main>`, `<h1>` y título, y que no suelta errores de consola.
 - `npm run humo:navegador` carga las 78 webs en Chrome headless con sus scripts reales (jsdom no ejecuta los ficheros externos) y falla si la consola da errores, si una excepción se escapa, si una promesa queda rechazada o si una petición al propio servidor devuelve 404 (un CSS, una imagen o un script que falta; así se ve un CSS ausente, porque Chrome no avisa de eso en el `<link>`). Bloquea los hosts externos: las fuentes y los CDN de fuera no cuentan. Con ids detrás (`npm run humo:navegador -- web-csv`) prueba solo esas webs. El workflow `humo-navegador` lo trata como bloqueante.
-- `npm run accesibilidad:check` carga las 125 webs con página (77 del catálogo y 48 de los subcatálogos) en Chrome headless y falla si una página no tiene **un solo `h1`** (sin contar los que van dentro de contenido renderizado marcado con `data-documento`, como la vista previa de Markdown, que trae su propia estructura), si una **imagen no tiene `alt`**, si un **control no tiene nombre accesible** (etiqueta, `aria-label`, texto o `title`) o si el **texto no llega al contraste mínimo**: 4.5:1, y 3:1 en texto grande (desde 24 px, o 18.66 px en negrita). Mide el color de texto y el fondo reales de las hojas de estilo, subiendo por los padres hasta un fondo opaco; si detrás hay una imagen o un degradado, no lo cuenta. Bloquea los hosts externos y agrupa el aviso por clase, así que 300 tarjetas iguales son un solo hallazgo. Con ids detrás (`npm run accesibilidad:check -- web-csv`) revisa solo esas webs. El workflow `accesibilidad` lo trata como bloqueante.
+- `npm run accesibilidad:check` carga las 126 webs con página (78 del catálogo y 48 de los subcatálogos) en Chrome headless y falla si una página no tiene **un solo `h1`** (sin contar los que van dentro de contenido renderizado marcado con `data-documento`, como la vista previa de Markdown, que trae su propia estructura), si una **imagen no tiene `alt`**, si un **control no tiene nombre accesible** (etiqueta, `aria-label`, texto o `title`) o si el **texto no llega al contraste mínimo**: 4.5:1, y 3:1 en texto grande (desde 24 px, o 18.66 px en negrita). Mide el color de texto y el fondo reales de las hojas de estilo, subiendo por los padres hasta un fondo opaco; si detrás hay una imagen o un degradado, no lo cuenta. Bloquea los hosts externos y agrupa el aviso por clase, así que 300 tarjetas iguales son un solo hallazgo. Con ids detrás (`npm run accesibilidad:check -- web-csv`) revisa solo esas webs. El workflow `accesibilidad` lo trata como bloqueante.
 
 ## Añadir una nueva web
 
@@ -149,7 +149,7 @@ La fuente de verdad es `projects.yml` en la raíz. Los artefactos se regeneran c
 4. **Regenera datos y capturas**, y verifica que todo cuadra:
 
    ```sh
-   npm run data:screenshots -- --force  # regenera las 77 capturas del catálogo
+   npm run data:screenshots -- --force  # regenera las 78 capturas del catálogo
    npm run data:screenshots -- web-apis # regenera solo una
    npm run capturas:check               # falla si hay capturas desfasadas o ausentes
    npm run data:build

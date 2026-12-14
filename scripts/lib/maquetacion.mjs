@@ -18,7 +18,7 @@ const ALTO = 1000;
 /**
  * Webs que se miden en cada arranque del navegador. Arrancar Chrome cuesta
  * más que medir, así que cada proceso mide varias webs a la vez en iframes
- * paralelos y el total de las 74 webs cabe en una decena de arranques.
+ * paralelos y el total de las 78 webs cabe en una decena de arranques.
  */
 const LOTE = 6;
 
