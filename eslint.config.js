@@ -45,6 +45,7 @@ const WEBS_CANONICAS = [
     "web-generador-codigo-qr",
     "web-generador-contrasena",
     "web-generador-crucigramas",
+    "web-generador-favicon",
     "web-gestiona-presupuesto",
     "web-guia-gta-vi",
     "web-lector-archivo",

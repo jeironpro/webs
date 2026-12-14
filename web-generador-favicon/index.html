@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="es">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Generador de favicon</title>
+        <meta
+            name="description"
+            content="Crea el favicon de tu web en PNG, ICO y SVG y su manifest.json desde el navegador, sin subir la imagen a ningun servidor."
+        />
+        <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+            rel="stylesheet"
+        />
+        <link rel="stylesheet" href="css/tokens.css" />
+        <link rel="stylesheet" href="css/styles.css" />
+    </head>
+
+    <body>
+        <header class="site-header">
+            <p class="site-header__eyebrow">herramienta local</p>
+            <h1 class="site-header__title">Generador de favicon</h1>
+            <p class="site-header__subtitle">
+                Saca el icono de tu web en PNG, ICO y SVG, con su manifest.json, sin subir nada a un
+                servidor.
+            </p>
+        </header>
+
+        <main class="site-main">
+            <form class="panel" id="formulario" novalidate>
+                <h2 class="panel__title">1. Elige el origen</h2>
+
+                <fieldset class="grupo">
+                    <legend class="grupo__legend">Origen del icono</legend>
+                    <div class="radios">
+                        <label class="radio">
+                            <input type="radio" name="origen" value="texto" checked />
+                            <span>Texto o emoji</span>
+                        </label>
+                        <label class="radio">
+                            <input type="radio" name="origen" value="imagen" />
+                            <span>Imagen</span>
+                        </label>
+                    </div>
+                </fieldset>
+
+                <div class="grupo" id="grupo-texto">
+                    <label class="campo">
+                        <span class="campo__label">Texto (hasta 3 caracteres)</span>
+                        <input
+                            class="campo__control"
+                            id="campo-texto"
+                            name="texto"
+                            type="text"
+                            maxlength="3"
+                            value="F"
+                            autocomplete="off"
+                        />
+                    </label>
+                    <div class="campos-linea">
+                        <label class="campo">
+                            <span class="campo__label">Fondo</span>
+                            <input
+                                class="campo__color"
+                                id="campo-fondo"
+                                name="fondo"
+                                type="color"
+                                value="#1d4ed8"
+                            />
+                        </label>
+                        <label class="campo">
+                            <span class="campo__label">Tinta</span>
+                            <input
+                                class="campo__color"
+                                id="campo-tinta"
+                                name="tinta"
+                                type="color"
+                                value="#ffffff"
+                            />
+                        </label>
+                    </div>
+                </div>
+
+                <div class="grupo" id="grupo-imagen" hidden>
+                    <label class="campo">
+                        <span class="campo__label">Archivo (PNG, JPG, WEBP o SVG)</span>
+                        <input
+                            class="campo__control"
+                            id="campo-archivo"
+                            name="archivo"
+                            type="file"
+                            accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                        />
+                    </label>
+                    <p class="campo__hint">
+                        La imagen se recorta por el centro y se ajusta al cuadrado del icono.
+                    </p>
+                </div>
+
+                <label class="campo">
+                    <span class="campo__label">Forma</span>
+                    <select class="campo__control" id="campo-forma" name="forma">
+                        <option value="redondeado" selected>Cuadrado redondeado</option>
+                        <option value="cuadrado">Cuadrado</option>
+                        <option value="circulo">Circulo</option>
+                    </select>
+                </label>
+
+                <button class="btn btn--primary" id="boton-generar" type="submit">
+                    Generar archivos
+                </button>
+                <p class="estado" id="estado" role="status" aria-live="polite"></p>
+            </form>
+
+            <section class="panel panel--previa" aria-labelledby="previa-titulo">
+                <h2 class="panel__title" id="previa-titulo">2. Revisa y descarga</h2>
+
+                <div class="previa">
+                    <canvas
+                        class="previa__grande"
+                        id="previa-grande"
+                        width="512"
+                        height="512"
+                        aria-label="Vista previa del icono a 512 pixeles"
+                    ></canvas>
+                    <div class="previa__tamanos" id="previa-tamanos" aria-hidden="true"></div>
+                </div>
+
+                <ul class="descargas" id="descargas"></ul>
+                <p class="descargas__vacio" id="descargas-vacio">
+                    Pulsa «Generar archivos» para preparar el favicon.ico, los PNG, el SVG y el
+                    manifest.json.
+                </p>
+                <button class="btn btn--ghost" id="boton-copiar" type="button">
+                    Copiar las etiquetas HTML
+                </button>
+            </section>
+        </main>
+
+        <footer class="site-footer">
+            <p class="site-footer__text">
+                &copy; Todos los derechos reservados <span data-year>2026</span> - JeironPro
+            </p>
+        </footer>
+
+        <script type="module" src="js/app.js"></script>
+    </body>
+</html>
