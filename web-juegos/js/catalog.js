@@ -7,8 +7,8 @@ const ETIQUETAS_GENERO = {
 };
 
 const ESTADOS = {
-    live: { clase: "trozo--vivo", texto: "en vivo" },
-    pendiente: { clase: "trozo--pendiente", texto: "pendiente" },
+    live: { clase: "sala-etiqueta--vivo", texto: "en vivo" },
+    pendiente: { clase: "sala-etiqueta--pendiente", texto: "pendiente" },
     externo: { clase: "", texto: "externo" },
 };
 
@@ -35,12 +35,12 @@ const estado = {
 
 function icono(nombre, titulo) {
     const span = document.createElement("span");
-    span.className = "ms";
+    span.className = "sala-icono";
     span.setAttribute("aria-hidden", "true");
     span.textContent = nombre;
     if (titulo) {
         const sr = document.createElement("span");
-        sr.className = "sr-only";
+        sr.className = "sala-oculto";
         sr.textContent = titulo;
         span.append(sr);
     }
@@ -49,20 +49,20 @@ function icono(nombre, titulo) {
 
 function chipTrozo(texto, clase = "") {
     const li = document.createElement("li");
-    li.className = `trozo ${clase}`.trim();
+    li.className = `sala-etiqueta ${clase}`.trim();
     li.textContent = texto;
     return li;
 }
 
 function chipGenero(genero) {
-    const li = chipTrozo(ETIQUETAS_GENERO[genero] ?? genero, "trozo--genero");
+    const li = chipTrozo(ETIQUETAS_GENERO[genero] ?? genero, "sala-etiqueta--genero");
     li.dataset.genero = genero;
     return li;
 }
 
 function chipStack(texto) {
     const li = document.createElement("li");
-    li.className = "trozo trozo--stack";
+    li.className = "sala-etiqueta sala-etiqueta--stack";
     li.textContent = texto;
     return li;
 }
@@ -70,18 +70,18 @@ function chipStack(texto) {
 function chipEstado(estadoJuego) {
     const li = chipTrozo(ESTADOS[estadoJuego].texto, ESTADOS[estadoJuego].clase);
     const punto = document.createElement("span");
-    punto.className = "trozo__punto";
+    punto.className = "sala-etiqueta__punto";
     li.prepend(punto);
     return li;
 }
 
 function construirTarjeta(juego) {
     const li = document.createElement("li");
-    li.className = "tarjeta";
+    li.className = "sala-ficha";
     li.dataset.genero = juego.categorias[0];
 
     const media = document.createElement("a");
-    media.className = "tarjeta__media";
+    media.className = "sala-ficha__media";
     media.href = juego.url;
     media.setAttribute("aria-label", `${juego.titulo}: jugar`);
     const img = document.createElement("img");
@@ -94,20 +94,20 @@ function construirTarjeta(juego) {
 
     if (juego.destacado) {
         const insignia = document.createElement("span");
-        insignia.className = "tarjeta__insignia";
+        insignia.className = "sala-ficha__insignia";
         insignia.append(icono("star"));
         insignia.append("Destacado");
         media.append(insignia);
     }
 
     const cuerpo = document.createElement("div");
-    cuerpo.className = "tarjeta__cuerpo";
+    cuerpo.className = "sala-ficha__cuerpo";
 
     const cabecera = document.createElement("div");
-    cabecera.className = "tarjeta__cabecera";
+    cabecera.className = "sala-ficha__cabecera";
 
     const h3 = document.createElement("h3");
-    h3.className = "tarjeta__titulo";
+    h3.className = "sala-ficha__titulo";
     const enlace = document.createElement("a");
     enlace.href = juego.url;
     enlace.textContent = juego.titulo;
@@ -117,24 +117,24 @@ function construirTarjeta(juego) {
     cabecera.append(chipEstado(juego.estado));
 
     const descripcion = document.createElement("p");
-    descripcion.className = "tarjeta__descripcion";
+    descripcion.className = "sala-ficha__descripcion";
     descripcion.textContent = juego.descripcion;
 
     const metas = document.createElement("ul");
-    metas.className = "tarjeta__metas";
+    metas.className = "sala-ficha__metas";
     metas.append(chipGenero(juego.categorias[0]));
     juego.stack.forEach((s) => metas.append(chipStack(s)));
 
     const acciones = document.createElement("div");
-    acciones.className = "tarjeta__acciones";
+    acciones.className = "sala-ficha__acciones";
 
     const jugar = document.createElement("a");
-    jugar.className = "btn btn--primario";
+    jugar.className = "sala-boton sala-boton--jugar";
     jugar.href = juego.url;
     jugar.append("Jugar", icono("sports_esports"));
 
     const codigo = document.createElement("a");
-    codigo.className = "btn btn--secundario";
+    codigo.className = "sala-boton sala-boton--codigo";
     codigo.href = juego.repo;
     codigo.setAttribute("rel", "noreferrer");
     codigo.target = "_blank";
@@ -203,9 +203,9 @@ function construirFiltros() {
     botones.forEach(([valor, etiqueta, genero]) => {
         const boton = document.createElement("button");
         boton.type = "button";
-        boton.className = "chip";
+        boton.className = "sala-chip";
         if (genero) {
-            boton.classList.add("chip--genero");
+            boton.classList.add("sala-chip--genero");
             boton.dataset.genero = genero;
         }
         boton.dataset.generoFiltro = valor;
@@ -214,7 +214,7 @@ function construirFiltros() {
         boton.addEventListener("click", () => {
             estado.genero = valor;
             elFiltros
-                .querySelectorAll(".chip")
+                .querySelectorAll(".sala-chip")
                 .forEach((b) => b.setAttribute("aria-pressed", String(b === boton)));
             renderizar();
         });
@@ -254,7 +254,7 @@ async function iniciar() {
         elBusqueda.value = "";
         elFiltroDestacados.setAttribute("aria-pressed", "false");
         elFiltros
-            .querySelectorAll(".chip")
+            .querySelectorAll(".sala-chip")
             .forEach((b) =>
                 b.setAttribute("aria-pressed", String(b.dataset.generoFiltro === "todas"))
             );
