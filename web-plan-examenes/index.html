@@ -12,7 +12,7 @@
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
         <link
-            href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Sora:wght@400;500;600;700&display=swap"
+            href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=Spline+Sans+Mono:wght@400;500;600&display=swap"
             rel="stylesheet"
         />
         <link rel="stylesheet" href="css/tokens.css" />
@@ -20,89 +20,88 @@
     </head>
 
     <body>
-        <header class="site-header">
-            <p class="site-header__eyebrow">ciclo daw</p>
-            <h1 class="site-header__title">Plan de exámenes</h1>
-            <p class="site-header__subtitle">
-                Apunta los exámenes y las entregas de cada módulo, mira cuánto falta y marca lo que
-                ya está hecho. Los datos se guardan solo en este navegador.
-            </p>
+        <header class="plan-cabecera">
+            <div class="plan-cabecera__inner">
+                <div>
+                    <p class="plan-cabecera__eyebrow">ciclo daw</p>
+                    <h1 class="plan-cabecera__title">Plan de exámenes</h1>
+                </div>
+                <p class="plan-cabecera__sub">
+                    Apunta los exámenes y las entregas de cada módulo, mira cuánto falta y marca lo
+                    que ya está hecho. Los datos se guardan solo en este navegador.
+                </p>
+            </div>
         </header>
 
-        <main class="site-main">
-            <div class="columna">
-                <section class="panel" aria-labelledby="nueva-titulo">
-                    <h2 class="panel__title" id="nueva-titulo">Nueva prueba</h2>
-                    <form class="formulario" id="formulario-nueva" novalidate>
-                        <label class="campo">
-                            <span class="campo__label">Título</span>
-                            <input
-                                class="campo__control"
-                                id="campo-titulo"
-                                name="titulo"
-                                type="text"
-                                maxlength="60"
-                                placeholder="Examen tema 4"
-                                autocomplete="off"
-                                required
-                            />
-                        </label>
-                        <div class="fila">
-                            <label class="campo campo--ancho">
-                                <span class="campo__label">Módulo</span>
-                                <select
-                                    class="campo__control"
-                                    id="campo-modulo"
-                                    name="modulo"
-                                ></select>
-                            </label>
-                            <label class="campo">
-                                <span class="campo__label">Tipo</span>
-                                <select class="campo__control" id="campo-tipo" name="tipo">
-                                    <option value="examen">Examen</option>
-                                    <option value="entrega">Entrega</option>
-                                    <option value="practica">Práctica</option>
-                                </select>
-                            </label>
-                            <label class="campo">
-                                <span class="campo__label">Fecha</span>
-                                <input
-                                    class="campo__control"
-                                    id="campo-fecha"
-                                    name="fecha"
-                                    type="date"
-                                    required
-                                />
-                            </label>
-                        </div>
-                        <button class="btn btn--primary" type="submit">Añadir al plan</button>
-                        <p class="estado" id="estado" role="status" aria-live="polite"></p>
-                    </form>
-                </section>
+        <main class="plan-tablero">
+            <section class="plan-portada" aria-labelledby="siguiente-titulo">
+                <p class="plan-portada__etiqueta">cuenta atrás</p>
+                <h2 class="plan-portada__title" id="siguiente-titulo">Siguiente prueba</h2>
+                <p class="plan-portada__texto" id="siguiente-texto">
+                    Todavía no hay pruebas pendientes.
+                </p>
+                <p class="plan-portada__cuenta" id="siguiente-cuenta"></p>
+            </section>
 
-                <section class="panel" aria-labelledby="siguiente-titulo">
-                    <h2 class="panel__title" id="siguiente-titulo">Siguiente prueba</h2>
-                    <div id="siguiente">
-                        <p class="resumen__texto" id="siguiente-texto">
-                            Todavía no hay pruebas pendientes.
-                        </p>
-                        <p class="resumen__cuenta" id="siguiente-cuenta"></p>
+            <section class="plan-alta" aria-labelledby="nueva-titulo">
+                <h2 class="plan-alta__title" id="nueva-titulo">Nueva prueba</h2>
+                <form class="plan-formulario" id="formulario-nueva" novalidate>
+                    <label class="plan-campo plan-campo--titulo">
+                        <span class="plan-campo__label">Título</span>
+                        <input
+                            class="plan-input"
+                            id="campo-titulo"
+                            name="titulo"
+                            type="text"
+                            maxlength="60"
+                            placeholder="Examen tema 4"
+                            autocomplete="off"
+                            required
+                        />
+                    </label>
+                    <label class="plan-campo">
+                        <span class="plan-campo__label">Módulo</span>
+                        <select class="plan-select" id="campo-modulo" name="modulo"></select>
+                    </label>
+                    <label class="plan-campo">
+                        <span class="plan-campo__label">Tipo</span>
+                        <select class="plan-select" id="campo-tipo" name="tipo">
+                            <option value="examen">Examen</option>
+                            <option value="entrega">Entrega</option>
+                            <option value="practica">Práctica</option>
+                        </select>
+                    </label>
+                    <label class="plan-campo">
+                        <span class="plan-campo__label">Fecha</span>
+                        <input
+                            class="plan-input"
+                            id="campo-fecha"
+                            name="fecha"
+                            type="date"
+                            required
+                        />
+                    </label>
+                    <div class="plan-formulario__pie">
+                        <button class="plan-btn plan-btn--principal" type="submit">
+                            Añadir al plan
+                        </button>
+                        <p class="plan-estado" id="estado" role="status" aria-live="polite"></p>
                     </div>
-                </section>
-            </div>
+                </form>
+            </section>
 
-            <section class="panel panel--lista" aria-labelledby="lista-titulo">
-                <div class="lista__cabeza">
-                    <h2 class="panel__title" id="lista-titulo">Pruebas pendientes</h2>
-                    <label class="campo campo--filtro">
-                        <span class="campo__label">Módulo</span>
-                        <select class="campo__control" id="filtro-modulo"></select>
+            <section class="plan-lista" aria-labelledby="lista-titulo">
+                <div class="plan-lista__cabeza">
+                    <h2 class="plan-lista__title" id="lista-titulo">Pruebas pendientes</h2>
+                    <label class="plan-campo plan-campo--filtro">
+                        <span class="plan-campo__label">Módulo</span>
+                        <select class="plan-select" id="filtro-modulo"></select>
                     </label>
                 </div>
 
-                <div class="vacio" id="vacio">
+                <div class="plan-vacio" id="vacio">
                     <svg
-                        class="vacio__icono"
+                        class="plan-vacio__icono"
                         viewBox="0 0 48 48"
                         width="48"
                         height="48"
@@ -122,23 +121,23 @@
                         <path d="M6 19h36" stroke="currentColor" stroke-width="2.5" />
                         <path d="M16 5v8M32 5v8" stroke="currentColor" stroke-width="2.5" />
                     </svg>
-                    <p class="vacio__texto">
+                    <p class="plan-vacio__texto">
                         No hay pruebas en esta vista. Añade la primera con el formulario.
                     </p>
                 </div>
 
-                <ul class="pruebas" id="pendientes"></ul>
+                <ul class="plan-pruebas" id="pendientes"></ul>
 
-                <details class="hechas" id="hechas-caja">
-                    <summary class="hechas__titulo" id="hechas-titulo">Hechas (0)</summary>
-                    <p class="hechas__nota">Marca una prueba como hecha para verla aquí.</p>
-                    <ul class="pruebas" id="hechas"></ul>
+                <details class="plan-hechas" id="hechas-caja">
+                    <summary class="plan-hechas__titulo" id="hechas-titulo">Hechas (0)</summary>
+                    <p class="plan-hechas__nota">Marca una prueba como hecha para verla aquí.</p>
+                    <ul class="plan-pruebas" id="hechas"></ul>
                 </details>
             </section>
         </main>
 
-        <footer class="site-footer">
-            <p class="site-footer__text">
+        <footer class="plan-pie">
+            <p class="plan-pie__text">
                 &copy; Todos los derechos reservados <span data-year>2026</span> - JeironPro
             </p>
         </footer>

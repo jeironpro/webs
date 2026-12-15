@@ -15,7 +15,7 @@ Generador de patrones de crucigramas que crea y descarga 100 plantillas de cuadr
 - HTML5 semántico
 - CSS3 (tokens, BEM, Grid y Flexbox)
 - JavaScript ES6+ (módulo ES)
-- Google Fonts (Space Grotesk e IBM Plex Mono)
+- Google Fonts (Anton y Courier Prime)
 - ESLint + Prettier
 
 ## Estructura

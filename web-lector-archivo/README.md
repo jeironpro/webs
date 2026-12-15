@@ -15,7 +15,7 @@ Lector de archivos locales en el navegador que muestra el contenido del archivo 
 - HTML5 semántico
 - CSS3 (tokens, BEM, Flexbox)
 - JavaScript ES6+ (módulo ES)
-- Google Fonts (Inter e IBM Plex Mono)
+- Google Fonts (Chivo e Inconsolata)
 - Material Symbols
 - ESLint + Prettier
 

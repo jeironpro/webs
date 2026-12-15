@@ -11,20 +11,20 @@ const secciones = [];
 
 function crearFicha(dato, indice) {
     const ficha = document.createElement("article");
-    ficha.className = "ficha";
+    ficha.className = "css-ficha";
 
     const nombre = document.createElement("h3");
-    nombre.className = "ficha__nombre";
+    nombre.className = "css-ficha__nombre";
     const codigoNombre = document.createElement("code");
     codigoNombre.textContent = dato.propiedad;
     nombre.append(codigoNombre);
 
     const texto = document.createElement("p");
-    texto.className = "ficha__texto";
+    texto.className = "css-ficha__texto";
     texto.textContent = dato.descripcion;
 
     const bloque = document.createElement("div");
-    bloque.className = "ficha__codigo";
+    bloque.className = "css-ficha__codigo";
 
     const pre = document.createElement("pre");
     const codigo = document.createElement("code");
@@ -33,7 +33,7 @@ function crearFicha(dato, indice) {
 
     const boton = document.createElement("button");
     boton.type = "button";
-    boton.className = "btn btn--copiar";
+    boton.className = "css-copiar";
     boton.dataset.indice = String(indice);
     boton.textContent = "Copiar";
     boton.setAttribute("aria-label", `Copiar el ejemplo de ${dato.propiedad}`);
@@ -52,16 +52,16 @@ function pintar() {
     const nombres = [...new Set(PROPIEDADES.map((dato) => dato.grupo))];
     nombres.forEach((nombre, posicion) => {
         const seccion = document.createElement("section");
-        seccion.className = "grupo";
+        seccion.className = "css-grupo";
         seccion.setAttribute("aria-labelledby", `grupo-${posicion}`);
 
         const titulo = document.createElement("h2");
-        titulo.className = "grupo__titulo";
+        titulo.className = "css-grupo__titulo";
         titulo.id = `grupo-${posicion}`;
         titulo.textContent = nombre;
 
         const contenedor = document.createElement("div");
-        contenedor.className = "fichas";
+        contenedor.className = "css-fichas";
 
         PROPIEDADES.forEach((dato, indice) => {
             if (dato.grupo === nombre) contenedor.append(crearFicha(dato, indice));
@@ -102,7 +102,7 @@ function filtrar() {
 
 function copiarConTextarea(texto) {
     const area = document.createElement("textarea");
-    area.className = "clipboard-helper";
+    area.className = "css-portapapeles";
     area.value = texto;
     document.body.append(area);
     area.select();

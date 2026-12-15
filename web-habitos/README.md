@@ -17,7 +17,7 @@ Registro diario de hábitos con rachas y mapa de calor. Los datos se guardan sol
 - HTML5 semántico
 - CSS3 (tokens, BEM, Grid y Flexbox)
 - JavaScript ES6+ (módulo ES y `localStorage`)
-- Google Fonts (Space Grotesk e IBM Plex Mono)
+- Google Fonts (Fraunces y DM Mono)
 
 ## Estructura
 

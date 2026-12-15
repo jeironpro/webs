@@ -17,7 +17,7 @@ Planificador de exámenes y entregas del ciclo DAW por módulo, con cuenta atrá
 - HTML5 semántico
 - CSS3 (tokens, BEM, Grid y Flexbox)
 - JavaScript ES6+ (módulo ES y `localStorage`)
-- Google Fonts (Sora e IBM Plex Mono)
+- Google Fonts (Bricolage Grotesque y Spline Sans Mono)
 
 ## Estructura
 

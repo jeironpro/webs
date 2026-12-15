@@ -99,7 +99,7 @@ function pintarPrevia() {
 
     TAMANOS_MUESTRA.forEach((tamano) => {
         const figura = document.createElement("figure");
-        figura.className = "previa__muestra";
+        figura.className = "fav-muestra__item";
         const canvas = document.createElement("canvas");
         canvas.width = tamano;
         canvas.height = tamano;
@@ -224,14 +224,14 @@ function pintarDescargas(archivos) {
     limpiarDescargas();
     archivos.forEach(({ nombre, blob }) => {
         const elemento = document.createElement("li");
-        elemento.className = "descargas__item";
+        elemento.className = "fav-descarga";
         const enlace = document.createElement("a");
-        enlace.className = "descargas__enlace";
+        enlace.className = "fav-descarga__enlace";
         enlace.href = URL.createObjectURL(blob);
         enlace.download = nombre;
         enlace.textContent = nombre;
         const peso = document.createElement("span");
-        peso.className = "descargas__peso";
+        peso.className = "fav-descarga__peso";
         peso.textContent = formatearPeso(blob.size);
         elemento.append(enlace, peso);
         descargas.append(elemento);

@@ -12,7 +12,7 @@
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
         <link
-            href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+            href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Red+Hat+Mono:wght@400;500;600&display=swap"
             rel="stylesheet"
         />
         <link rel="stylesheet" href="css/tokens.css" />
@@ -20,38 +20,70 @@
     </head>
 
     <body>
-        <header class="site-header">
-            <p class="site-header__eyebrow">herramienta local</p>
-            <h1 class="site-header__title">Generador de favicon</h1>
-            <p class="site-header__subtitle">
-                Saca el icono de tu web en PNG, ICO y SVG, con su manifest.json, sin subir nada a un
-                servidor.
-            </p>
+        <header class="fav-cabecera">
+            <div class="fav-cabecera__inner">
+                <span class="fav-marca" aria-hidden="true">F</span>
+                <div>
+                    <p class="fav-cabecera__eyebrow">herramienta local</p>
+                    <h1 class="fav-cabecera__title">Generador de favicon</h1>
+                    <p class="fav-cabecera__sub">
+                        Saca el icono de tu web en PNG, ICO y SVG, con su manifest.json, sin subir
+                        nada a un servidor.
+                    </p>
+                </div>
+            </div>
         </header>
 
-        <main class="site-main">
-            <form class="panel" id="formulario" novalidate>
-                <h2 class="panel__title">1. Elige el origen</h2>
+        <main class="fav-taller">
+            <section class="fav-escena" aria-labelledby="previa-titulo">
+                <h2 class="fav-escena__title" id="previa-titulo">Vista previa</h2>
 
-                <fieldset class="grupo">
-                    <legend class="grupo__legend">Origen del icono</legend>
-                    <div class="radios">
-                        <label class="radio">
+                <div class="fav-muestra">
+                    <canvas
+                        class="fav-muestra__grande"
+                        id="previa-grande"
+                        width="512"
+                        height="512"
+                        aria-label="Vista previa del icono a 512 pixeles"
+                    ></canvas>
+                </div>
+                <div class="fav-tamanos" id="previa-tamanos" aria-hidden="true"></div>
+
+                <ul class="fav-descargas" id="descargas"></ul>
+                <p class="fav-descargas__vacio" id="descargas-vacio">
+                    Pulsa «Generar archivos» para preparar el favicon.ico, los PNG, el SVG y el
+                    manifest.json.
+                </p>
+                <button class="fav-btn fav-btn--linea" id="boton-copiar" type="button">
+                    Copiar las etiquetas HTML
+                </button>
+            </section>
+
+            <form class="fav-formulario" id="formulario" novalidate>
+                <div class="fav-formulario__cabeza">
+                    <p class="fav-paso" aria-hidden="true">01</p>
+                    <h2 class="fav-formulario__title">Configura el icono</h2>
+                </div>
+
+                <fieldset class="fav-grupo">
+                    <legend class="fav-grupo__legend">Origen del icono</legend>
+                    <div class="fav-radios">
+                        <label class="fav-radio">
                             <input type="radio" name="origen" value="texto" checked />
                             <span>Texto o emoji</span>
                         </label>
-                        <label class="radio">
+                        <label class="fav-radio">
                             <input type="radio" name="origen" value="imagen" />
                             <span>Imagen</span>
                         </label>
                     </div>
                 </fieldset>
 
-                <div class="grupo" id="grupo-texto">
-                    <label class="campo">
-                        <span class="campo__label">Texto (hasta 3 caracteres)</span>
+                <div class="fav-grupo" id="grupo-texto">
+                    <label class="fav-campo">
+                        <span class="fav-campo__label">Texto (hasta 3 caracteres)</span>
                         <input
-                            class="campo__control"
+                            class="fav-campo__control"
                             id="campo-texto"
                             name="texto"
                             type="text"
@@ -60,21 +92,21 @@
                             autocomplete="off"
                         />
                     </label>
-                    <div class="campos-linea">
-                        <label class="campo">
-                            <span class="campo__label">Fondo</span>
+                    <div class="fav-campos-linea">
+                        <label class="fav-campo">
+                            <span class="fav-campo__label">Fondo</span>
                             <input
-                                class="campo__color"
+                                class="fav-campo__color"
                                 id="campo-fondo"
                                 name="fondo"
                                 type="color"
                                 value="#1d4ed8"
                             />
                         </label>
-                        <label class="campo">
-                            <span class="campo__label">Tinta</span>
+                        <label class="fav-campo">
+                            <span class="fav-campo__label">Tinta</span>
                             <input
-                                class="campo__color"
+                                class="fav-campo__color"
                                 id="campo-tinta"
                                 name="tinta"
                                 type="color"
@@ -84,64 +116,40 @@
                     </div>
                 </div>
 
-                <div class="grupo" id="grupo-imagen" hidden>
-                    <label class="campo">
-                        <span class="campo__label">Archivo (PNG, JPG, WEBP o SVG)</span>
+                <div class="fav-grupo" id="grupo-imagen" hidden>
+                    <label class="fav-campo">
+                        <span class="fav-campo__label">Archivo (PNG, JPG, WEBP o SVG)</span>
                         <input
-                            class="campo__control"
+                            class="fav-campo__control"
                             id="campo-archivo"
                             name="archivo"
                             type="file"
                             accept="image/png,image/jpeg,image/webp,image/svg+xml"
                         />
                     </label>
-                    <p class="campo__hint">
+                    <p class="fav-campo__hint">
                         La imagen se recorta por el centro y se ajusta al cuadrado del icono.
                     </p>
                 </div>
 
-                <label class="campo">
-                    <span class="campo__label">Forma</span>
-                    <select class="campo__control" id="campo-forma" name="forma">
+                <label class="fav-campo">
+                    <span class="fav-campo__label">Forma</span>
+                    <select class="fav-campo__control" id="campo-forma" name="forma">
                         <option value="redondeado" selected>Cuadrado redondeado</option>
                         <option value="cuadrado">Cuadrado</option>
                         <option value="circulo">Circulo</option>
                     </select>
                 </label>
 
-                <button class="btn btn--primary" id="boton-generar" type="submit">
+                <button class="fav-btn fav-btn--principal" id="boton-generar" type="submit">
                     Generar archivos
                 </button>
-                <p class="estado" id="estado" role="status" aria-live="polite"></p>
+                <p class="fav-estado" id="estado" role="status" aria-live="polite"></p>
             </form>
-
-            <section class="panel panel--previa" aria-labelledby="previa-titulo">
-                <h2 class="panel__title" id="previa-titulo">2. Revisa y descarga</h2>
-
-                <div class="previa">
-                    <canvas
-                        class="previa__grande"
-                        id="previa-grande"
-                        width="512"
-                        height="512"
-                        aria-label="Vista previa del icono a 512 pixeles"
-                    ></canvas>
-                    <div class="previa__tamanos" id="previa-tamanos" aria-hidden="true"></div>
-                </div>
-
-                <ul class="descargas" id="descargas"></ul>
-                <p class="descargas__vacio" id="descargas-vacio">
-                    Pulsa «Generar archivos» para preparar el favicon.ico, los PNG, el SVG y el
-                    manifest.json.
-                </p>
-                <button class="btn btn--ghost" id="boton-copiar" type="button">
-                    Copiar las etiquetas HTML
-                </button>
-            </section>
         </main>
 
-        <footer class="site-footer">
-            <p class="site-footer__text">
+        <footer class="fav-pie">
+            <p class="fav-pie__text">
                 &copy; Todos los derechos reservados <span data-year>2026</span> - JeironPro
             </p>
         </footer>

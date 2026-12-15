@@ -33,7 +33,7 @@ const vacio = document.getElementById("vacio");
 const listaPendientes = document.getElementById("pendientes");
 const listaHechas = document.getElementById("hechas");
 const tituloHechas = document.getElementById("hechas-titulo");
-const notaLleno = document.querySelector(".hechas__nota");
+const notaLleno = document.querySelector(".plan-hechas__nota");
 const siguienteTexto = document.getElementById("siguiente-texto");
 const siguienteCuenta = document.getElementById("siguiente-cuenta");
 
@@ -137,40 +137,40 @@ function ordenar(lista) {
 
 function construirPrueba(prueba) {
     const elemento = document.createElement("li");
-    elemento.className = "prueba";
+    elemento.className = "plan-prueba";
     elemento.dataset.id = prueba.id;
 
     const dias = diasHasta(prueba.fecha);
     if (prueba.hecha) {
-        elemento.classList.add("prueba--hecha");
+        elemento.classList.add("plan-prueba--hecha");
     } else if (dias < 0) {
-        elemento.classList.add("prueba--pasada");
+        elemento.classList.add("plan-prueba--pasada");
     } else if (dias <= 3) {
-        elemento.classList.add("prueba--urgente");
+        elemento.classList.add("plan-prueba--urgente");
     }
 
     const cuerpo = document.createElement("div");
-    cuerpo.className = "prueba__cuerpo";
+    cuerpo.className = "plan-prueba__cuerpo";
 
     const titulo = document.createElement("h3");
-    titulo.className = "prueba__titulo";
+    titulo.className = "plan-prueba__titulo";
     titulo.textContent = prueba.titulo;
 
     const meta = document.createElement("p");
-    meta.className = "prueba__meta";
+    meta.className = "plan-prueba__meta";
 
     const modulo = moduloDe(prueba.modulo);
     const chipModulo = document.createElement("span");
-    chipModulo.className = "chip";
+    chipModulo.className = "plan-chip";
     chipModulo.textContent = modulo.codigo;
     chipModulo.title = modulo.nombre;
 
     const chipTipo = document.createElement("span");
-    chipTipo.className = "chip chip--tipo";
+    chipTipo.className = "plan-chip plan-chip--tipo";
     chipTipo.textContent = TIPOS[prueba.tipo];
 
     const fecha = document.createElement("time");
-    fecha.className = "prueba__fecha";
+    fecha.className = "plan-prueba__fecha";
     fecha.dateTime = prueba.fecha;
     fecha.textContent = textoFecha(prueba.fecha);
 
@@ -178,16 +178,16 @@ function construirPrueba(prueba) {
     cuerpo.append(titulo, meta);
 
     const cuenta = document.createElement("span");
-    cuenta.className = "cuenta";
+    cuenta.className = "plan-cuenta";
     cuenta.textContent = textoCuenta(prueba.fecha, prueba.hecha);
-    if (prueba.hecha) cuenta.classList.add("cuenta--hecha");
-    else if (dias <= 3) cuenta.classList.add("cuenta--urgente");
+    if (prueba.hecha) cuenta.classList.add("plan-cuenta--hecha");
+    else if (dias <= 3) cuenta.classList.add("plan-cuenta--urgente");
 
     const acciones = document.createElement("div");
-    acciones.className = "prueba__acciones";
+    acciones.className = "plan-prueba__acciones";
 
     const marcar = document.createElement("button");
-    marcar.className = "btn btn--ghost";
+    marcar.className = "plan-btn plan-btn--ghost";
     marcar.type = "button";
     marcar.dataset.accion = "marcar";
     marcar.textContent = prueba.hecha ? "Deshacer" : "Hecha";
@@ -197,7 +197,7 @@ function construirPrueba(prueba) {
     );
 
     const borrar = document.createElement("button");
-    borrar.className = "btn btn--ghost";
+    borrar.className = "plan-btn plan-btn--ghost";
     borrar.type = "button";
     borrar.dataset.accion = "borrar";
     borrar.textContent = "Borrar";
@@ -219,7 +219,7 @@ function render() {
 
     vacio.hidden = pendientes.length > 0;
     if (pendientes.length === 0) {
-        const texto = vacio.querySelector(".vacio__texto");
+        const texto = vacio.querySelector(".plan-vacio__texto");
         texto.textContent = filtro
             ? "No hay pruebas pendientes en este módulo."
             : "No hay pruebas pendientes. Añade la primera con el formulario.";
@@ -244,7 +244,7 @@ function render() {
 
 function avisar(texto, error = false) {
     mensaje.textContent = texto;
-    mensaje.classList.toggle("estado--error", error);
+    mensaje.classList.toggle("plan-estado--error", error);
 }
 
 function anadir(evento) {
@@ -307,7 +307,7 @@ function borrar(id) {
 function accionar(evento) {
     const boton = evento.target.closest("button[data-accion]");
     if (!boton) return;
-    const elemento = boton.closest(".prueba");
+    const elemento = boton.closest(".plan-prueba");
     if (!elemento) return;
     if (boton.dataset.accion === "marcar") cambiarEstado(elemento.dataset.id);
     else borrar(elemento.dataset.id);
