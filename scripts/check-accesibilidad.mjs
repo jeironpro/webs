@@ -23,9 +23,8 @@ const CONCURRENCIA = 3;
  */
 const INTENTOS = 3;
 /**
- * Tope de espera por página. Las webs con 3D en software (sin GPU en el runner)
- * tardan más de dos minutos en escribir el DOM; con menos se mataba Chrome y el
- * check fallaba sin que la página tuviera ningún hallazgo.
+ * Tope de espera por página. Queda alto por si una web lenta tarda en escribir
+ * el DOM; con el 3D desactivado (ver `revisar`) ya no se alcanza.
  */
 const LIMITE_CARGA = 240000;
 
@@ -231,6 +230,10 @@ function revisar(base, web) {
             [
                 "--headless=new",
                 "--disable-gpu",
+                // el check solo mira el DOM y los estilos: sin WebGL ni WebGPU
+                // una máquina sin GPU no se cuelga dibujando en software; las
+                // webs con 3D muestran su aviso de respaldo
+                "--disable-3d-apis",
                 // los runners de CI dan 64 MB a /dev/shm; sin esto, una página
                 // pesada agota la memoria compartida y el renderer muere
                 "--disable-dev-shm-usage",
