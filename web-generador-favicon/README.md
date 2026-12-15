@@ -16,7 +16,7 @@ Crea el favicon de una web en PNG, ICO y SVG, más su `manifest.json`, sin subir
 - HTML5 semántico
 - CSS3 (tokens, BEM, Grid y Flexbox)
 - JavaScript ES6+ (módulo ES, Canvas y `FileReader`)
-- Google Fonts (Space Grotesk e IBM Plex Mono)
+- Google Fonts (Manrope y Red Hat Mono)
 
 ## Estructura
 

@@ -93,7 +93,7 @@ function mejorRacha(dias) {
 
 function construirMapa(habito) {
     const mapa = document.createElement("div");
-    mapa.className = "mapa";
+    mapa.className = "hab-mapa";
     const marcados = new Set(habito.dias);
     const diaDeHoy = claveDeHoy();
     const inicio = new Date();
@@ -107,9 +107,9 @@ function construirMapa(habito) {
         const dia = clave(fecha);
         const hecho = marcados.has(dia);
         const celda = document.createElement("span");
-        celda.className = "mapa__celda";
-        if (hecho) celda.classList.add("mapa__celda--hecho");
-        if (dia === diaDeHoy) celda.classList.add("mapa__celda--hoy");
+        celda.className = "hab-celda";
+        if (hecho) celda.classList.add("hab-celda--hecho");
+        if (dia === diaDeHoy) celda.classList.add("hab-celda--hoy");
         celda.title = `${fecha.toLocaleDateString("es-ES", { day: "numeric", month: "long" })}: ${
             hecho ? "hecho" : "sin marcar"
         }`;
@@ -120,17 +120,17 @@ function construirMapa(habito) {
 
 function construirTarjeta(habito) {
     const elemento = document.createElement("li");
-    elemento.className = "tarjeta";
+    elemento.className = "hab-registro";
 
     const cabeza = document.createElement("div");
-    cabeza.className = "tarjeta__cabeza";
+    cabeza.className = "hab-registro__cabeza";
 
     const nombre = document.createElement("h3");
-    nombre.className = "tarjeta__nombre";
+    nombre.className = "hab-registro__nombre";
     nombre.textContent = habito.nombre;
 
     const racha = document.createElement("p");
-    racha.className = "tarjeta__racha";
+    racha.className = "hab-registro__racha";
     const numero = document.createElement("strong");
     numero.textContent = String(contarSeguidos(habito.dias));
     racha.append(numero, " días seguidos");
@@ -141,16 +141,16 @@ function construirTarjeta(habito) {
     mapa.setAttribute("aria-hidden", "true");
 
     const detalle = document.createElement("p");
-    detalle.className = "tarjeta__detalle";
+    detalle.className = "hab-registro__detalle";
     detalle.textContent = `Mejor racha: ${mejorRacha(habito.dias)} días · ${habito.dias.length} días marcados`;
 
     const acciones = document.createElement("div");
-    acciones.className = "tarjeta__acciones";
+    acciones.className = "hab-registro__acciones";
 
     const hecho = estaHecho(habito, claveDeHoy());
     const botonHecho = document.createElement("button");
     botonHecho.type = "button";
-    botonHecho.className = `btn ${hecho ? "btn--hecho" : "btn--pendiente"}`;
+    botonHecho.className = `hab-btn ${hecho ? "hab-btn--hecho" : "hab-btn--pendiente"}`;
     botonHecho.dataset.accion = "alternar";
     botonHecho.dataset.id = habito.id;
     botonHecho.setAttribute("aria-pressed", String(hecho));
@@ -158,7 +158,7 @@ function construirTarjeta(habito) {
 
     const botonBorrar = document.createElement("button");
     botonBorrar.type = "button";
-    botonBorrar.className = "btn btn--borrar";
+    botonBorrar.className = "hab-btn hab-btn--borrar";
     botonBorrar.dataset.accion = "borrar";
     botonBorrar.dataset.id = habito.id;
     botonBorrar.textContent = "Borrar";

@@ -14,7 +14,7 @@ Propiedades de CSS moderno explicadas en una línea, cada una con un ejemplo lis
 - HTML5 semántico
 - CSS3 (tokens, BEM, Grid y Flexbox)
 - JavaScript ES6+ (módulo ES)
-- Google Fonts (Space Grotesk e IBM Plex Mono)
+- Google Fonts (Host Grotesk y Space Mono)
 
 ## Estructura
 
