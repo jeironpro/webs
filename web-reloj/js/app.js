@@ -24233,11 +24233,14 @@ function ql(e, t, n) {
 function Jl(e) {
     let t = window.matchMedia(`(prefers-reduced-motion: reduce)`).matches,
         n = null;
+    let errorOriginal = console.error;
+    console.error = () => {};
     try {
-        document.createElement(`canvas`).getContext(`webgl2`) &&
-            (n = new Il({ antialias: !0, alpha: !0 }));
+        n = new Il({ antialias: !0, alpha: !0 });
     } catch {
         n = null;
+    } finally {
+        console.error = errorOriginal;
     }
     if (!n) {
         let a = document.getElementById(`clockTime`),
