@@ -37,7 +37,7 @@ Cuenta como repetición:
 
 Antes de dar una web por buena, compara su `index.html` y su CSS con los del catálogo: si el esqueleto y las fuentes coinciden con otra, rehazla.
 
-El check `npm run diseno:check` lo vigila en las 78 webs del catálogo. Calcula un puntaje con el peso de cada medida (0,5 del esqueleto de página, 0,3 de las clases del HTML y del JS y 0,2 de las fuentes) y falla a partir de 0,70, o antes si el esqueleto llega a 0,90 o las clases a 0,75. Copiar la estructura y las clases de otra web, aunque cambien los textos o la tipografía, no pasa.
+El check `npm run diseno:check` lo vigila en las 79 webs del catálogo. Calcula un puntaje con el peso de cada medida (0,5 del esqueleto de página, 0,3 de las clases del HTML y del JS y 0,2 de las fuentes) y falla a partir de 0,70, o antes si el esqueleto llega a 0,90 o las clases a 0,75. Copiar la estructura y las clases de otra web, aunque cambien los textos o la tipografía, no pasa.
 
 ## Cambiar una web
 
@@ -118,7 +118,7 @@ Si algo falla:
 CI también pasa `npm run links:check`, `npm run accesibilidad:check` y comprueba que `assets/projects.json` está sincronizado con `projects.yml`. Conviene lanzarlos si tocas enlaces, colores, textos o el catálogo.
 
 Para revisar todas las webs a la vez, `npm run auditoria:informe` regenera
-`audit.html` en la raíz: el informe de las 131 entradas (catálogo y subcatálogos)
+`audit.html` en la raíz: el informe de las 132 entradas (catálogo y subcatálogos)
 con el mismo diseño del catálogo. CI pasa `npm run auditoria:informe:check`, que
 falla si la página versionada no coincide con la que se genera.
 

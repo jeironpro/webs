@@ -24232,7 +24232,44 @@ function ql(e, t, n) {
 }
 function Jl(e) {
     let t = window.matchMedia(`(prefers-reduced-motion: reduce)`).matches,
+        n = null;
+    let errorOriginal = console.error;
+    console.error = () => {};
+    try {
         n = new Il({ antialias: !0, alpha: !0 });
+    } catch {
+        n = null;
+    } finally {
+        console.error = errorOriginal;
+    }
+    if (!n) {
+        let a = document.getElementById(`clockTime`),
+            o = document.getElementById(`clockDate`);
+        o.textContent = new Intl.DateTimeFormat(`es-ES`, {
+            weekday: `long`,
+            day: `numeric`,
+            month: `long`,
+            year: `numeric`,
+        }).format(new Date());
+        let s = 0,
+            c = !1,
+            l = () => {
+                if (!c) return;
+                s = requestAnimationFrame(l);
+                let e = new Date(),
+                    t = `${Ll(e.getHours())}:${Ll(e.getMinutes())}:${Ll(e.getSeconds())}`;
+                a.textContent !== t &&
+                    ((a.textContent = t), a.setAttribute(`datetime`, e.toTimeString().slice(0, 8)));
+            };
+        return {
+            start() {
+                c || ((c = !0), (s = requestAnimationFrame(l)));
+            },
+            stop() {
+                ((c = !1), cancelAnimationFrame(s));
+            },
+        };
+    }
     (n.setPixelRatio(Math.min(window.devicePixelRatio, 2)),
         (n.outputColorSpace = Ne),
         (n.toneMapping = 4),
