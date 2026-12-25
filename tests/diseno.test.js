@@ -7,6 +7,7 @@ import {
     UMBRALES,
     buscarDuplicados,
     clasesDe,
+    duplicadosConRaiz,
     compartenDiseno,
     esqueletoDe,
     fuentesDe,
@@ -119,5 +120,13 @@ describe("catálogo", () => {
         const { analizadas, duplicados } = buscarDuplicados(RAIZ, webs);
         expect(analizadas).toBeGreaterThanOrEqual(78);
         expect(duplicados.map((par) => `${par.a} ~ ${par.b}`)).toEqual([]);
+    });
+
+    test("ningún sub-catálogo repite el diseño del índice raíz", () => {
+        const subcatalogos = leerProjects()
+            .filter((web) => web.subcatalogo)
+            .map((web) => web.id);
+        expect(subcatalogos.length).toBeGreaterThanOrEqual(5);
+        expect(duplicadosConRaiz(RAIZ, subcatalogos).map((par) => par.b)).toEqual([]);
     });
 });

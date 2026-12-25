@@ -4,7 +4,7 @@ Monorepo que agrupa los dashboards de jeironpro como una **sala de control**. En
 
 ## Catálogo
 
-El catálogo es vanilla HTML, CSS y JavaScript (sin frameworks), con la identidad de consola de control sobre panel claro definida en [docs/style-guide.md](docs/style-guide.md):
+El catálogo es vanilla HTML, CSS y JavaScript (sin frameworks), con una identidad propia de puesto de mando nocturno (consola oscura con riel de filtros y filas de paneles):
 
 - Tarjetas (paneles) por dashboard con captura, dominio, stack y estado.
 - Filtros por dominio, destacados y búsqueda por título, descripción, etiquetas o stack.

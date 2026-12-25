@@ -349,7 +349,7 @@ test("el pie de página usa el aviso de Jeironpro con año dinámico y sin la li
     const footer = footerMatch[0];
     assert.match(
         footer,
-        /© Todos los derechos reservados - Jeironpro\s*<span data-year>\d{4}<\/span>/
+        /© Todos los derechos reservados\s*<span data-year>\d{4}<\/span>\s*-\s*JeironPro/
     );
     assert.ok(!footer.includes("Licencia MIT"), "El pie no debe mostrar la licencia MIT");
     assert.ok(
