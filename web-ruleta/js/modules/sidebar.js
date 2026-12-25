@@ -111,6 +111,14 @@ export class SidebarManager {
         this._setStatus("");
     }
 
+    removeSegment(value) {
+        const index = this.names.indexOf(String(value));
+        if (index >= 0) {
+            this.names.splice(index, 1);
+            this._renderNames();
+        }
+    }
+
     _applyNumbers(closeSidebar = true) {
         const from = Number.parseInt(this.rangeFrom.value, 10);
         const to = Number.parseInt(this.rangeTo.value, 10);

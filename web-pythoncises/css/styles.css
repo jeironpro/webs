@@ -1344,6 +1344,7 @@ html.js .stage__panel {
     }
 }
 .card {
+    position: relative;
     min-width: 0;
     padding: 1.4rem 1.5rem;
     border-radius: var(--radius-card);
@@ -1408,6 +1409,20 @@ html.js .stage__panel {
 }
 .card-title a {
     transition: color 160ms ease;
+}
+.card-title a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    z-index: 1;
+}
+.card:has(.card-title a:focus-visible) {
+    outline: 0.125rem solid var(--color-ink);
+    outline-offset: 0.15rem;
+}
+.card-title a:focus-visible {
+    outline: none;
 }
 .card-title a:hover {
     color: color-mix(in oklch, var(--tc-deep) 55%, var(--color-ink));
