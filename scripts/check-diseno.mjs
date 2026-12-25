@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { leerProjects } from "./lib/data.mjs";
-import { UMBRALES, buscarDuplicados } from "./lib/diseno.mjs";
+import { UMBRALES, buscarDuplicados, duplicadosConRaiz } from "./lib/diseno.mjs";
 import { RAIZ } from "./lib/huella.mjs";
 
 /**
@@ -24,6 +24,10 @@ if (ausentes.length > 0) {
 }
 
 const { analizadas, duplicados } = buscarDuplicados(RAIZ, webs);
+const subcatalogos = leerProjects()
+    .filter((web) => web.subcatalogo && (solo.length === 0 || solo.includes(web.id)))
+    .map((web) => web.id);
+const contraRaiz = duplicadosConRaiz(RAIZ, subcatalogos);
 const pares = (analizadas * (analizadas - 1)) / 2;
 const enCI = Boolean(process.env.GITHUB_ACTIONS);
 const tanto = (valor) => valor.toFixed(2).replace(".", ",");
@@ -45,8 +49,28 @@ for (const { a, b, medidas } of duplicados) {
     }
 }
 
+for (const { a, b, medidas } of contraRaiz) {
+    const detalle =
+        `esqueleto ${tanto(medidas.esqueleto)}, clases ${tanto(medidas.clases)}, ` +
+        `fuentes ${tanto(medidas.fuentes)}, puntaje ${tanto(medidas.puntaje)}`;
+    console.log(`  ! ${a} ~ ${b}`);
+    console.log(
+        `      ${detalle} (umbrales: puntaje ${tanto(UMBRALES.puntaje)}, ` +
+            `esqueleto ${tanto(UMBRALES.esqueleto)}, clases ${tanto(UMBRALES.clases)})`
+    );
+    if (enCI) {
+        console.log(
+            `::error file=${b}/index.html::el sub-catálogo repite el diseño del índice raíz ` +
+                `(${detalle}); cambia el esqueleto, las clases o las fuentes`
+        );
+    }
+}
+
+const totalDuplicados = duplicados.length + contraRaiz.length;
 console.log(
     `diseño: ${analizadas} webs y ${pares} pares comparados, ${duplicados.length} ` +
-        `${duplicados.length === 1 ? "par" : "pares"} con el mismo diseño.`
+        `${duplicados.length === 1 ? "par" : "pares"} repetidos; ` +
+        `${subcatalogos.length} sub-catálogos comparados con el índice raíz, ` +
+        `${contraRaiz.length} repetidos.`
 );
-process.exitCode = duplicados.length > 0 ? 1 : 0;
+process.exitCode = totalDuplicados > 0 ? 1 : 0;

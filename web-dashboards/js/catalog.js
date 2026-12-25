@@ -1,4 +1,4 @@
-const ETIQUETAS_DOMINIO = {
+const DOMINIOS = {
     administracion: "Admin",
     finanzas: "Finanzas",
     monitoreo: "Monitoreo",
@@ -7,20 +7,20 @@ const ETIQUETAS_DOMINIO = {
 };
 
 const ESTADOS = {
-    live: { clase: "trozo--vivo", texto: "en vivo" },
-    pendiente: { clase: "trozo--pendiente", texto: "pendiente" },
-    externo: { clase: "", texto: "externo" },
+    live: "en vivo",
+    pendiente: "pendiente",
+    externo: "externo",
 };
 
 const $ = (id) => document.getElementById(id);
-const elGraella = $("graella");
-const elComptador = $("contador");
-const elFiltros = $("filtros");
-const elBusqueda = $("cerca");
-const elVacio = $("vacio");
-const elVacioMensaje = $("vacio-mensaje");
-const elFiltroDestacados = $("filtro-destacados");
-const elOrden = $("orden");
+const elLista = $("noc-lista");
+const elContador = $("noc-contador");
+const elDominios = $("noc-dominios");
+const elBusqueda = $("noc-cerca");
+const elVacio = $("noc-vacio");
+const elVacioMensaje = $("noc-vacio-mensaje");
+const elDestacados = $("noc-destacados");
+const elOrden = $("noc-orden");
 
 const colacion = new Intl.Collator("es", { numeric: true, sensitivity: "base" });
 
@@ -33,118 +33,80 @@ const estado = {
     orden: "az",
 };
 
-function icono(nombre, titulo) {
-    const span = document.createElement("span");
-    span.className = "ms";
+function nodo(tag, clase, texto) {
+    const elemento = document.createElement(tag);
+    if (clase) elemento.setAttribute("class", clase);
+    if (texto !== undefined) elemento.textContent = texto;
+    return elemento;
+}
+
+function icono(nombre) {
+    const span = nodo("span", "material-symbols-outlined", nombre);
     span.setAttribute("aria-hidden", "true");
-    span.textContent = nombre;
-    if (titulo) {
-        const sr = document.createElement("span");
-        sr.className = "sr-only";
-        sr.textContent = titulo;
-        span.append(sr);
-    }
     return span;
 }
 
-function chipTrozo(texto, clase = "") {
-    const li = document.createElement("li");
-    li.className = `trozo ${clase}`.trim();
-    li.textContent = texto;
-    return li;
+function etiqueta(texto, clase) {
+    return nodo("span", `noc-etiqueta ${clase}`.trim(), texto);
 }
 
-function chipDominio(dominio) {
-    const li = chipTrozo(ETIQUETAS_DOMINIO[dominio] ?? dominio, "trozo--dominio");
-    li.dataset.dominio = dominio;
-    return li;
-}
+function construirFila(dashboard, indice) {
+    const fila = nodo("li", "noc-fila");
+    fila.dataset.dominio = dashboard.categorias[0];
 
-function chipStack(texto) {
-    const li = document.createElement("li");
-    li.className = "trozo trozo--stack";
-    li.textContent = texto;
-    return li;
-}
+    const numero = nodo("span", "noc-fila__num", String(indice + 1).padStart(2, "0"));
 
-function chipEstado(estadoDashboard) {
-    const li = chipTrozo(ESTADOS[estadoDashboard].texto, ESTADOS[estadoDashboard].clase);
-    const punto = document.createElement("span");
-    punto.className = "trozo__punto";
-    li.prepend(punto);
-    return li;
-}
-
-function construirTarjeta(dashboard) {
-    const li = document.createElement("li");
-    li.className = "tarjeta";
-    li.dataset.dominio = dashboard.categorias[0];
-
-    const media = document.createElement("a");
-    media.className = "tarjeta__media";
+    const media = nodo("a", "noc-fila__media");
     media.href = dashboard.url;
     media.setAttribute("aria-label", `Abrir ${dashboard.titulo}`);
-    const img = document.createElement("img");
-    img.src = dashboard.screenshot;
-    img.alt = "";
-    img.width = 1280;
-    img.height = 800;
-    img.loading = "lazy";
-    media.append(img);
+    const imagen = document.createElement("img");
+    imagen.src = dashboard.screenshot;
+    imagen.alt = "";
+    imagen.width = 1280;
+    imagen.height = 800;
+    imagen.loading = "lazy";
+    media.append(imagen);
 
+    const cuerpo = nodo("div", "noc-fila__cuerpo");
+
+    const cabecera = nodo("div", "noc-fila__cabecera");
+    const titulo = nodo("h3", "noc-fila__titulo");
+    const enlace = nodo("a", "", dashboard.titulo);
+    enlace.href = dashboard.url;
+    titulo.append(enlace);
+    cabecera.append(titulo);
+
+    const estadoClase = dashboard.estado === "live" ? "noc-etiqueta--vivo" : "";
+    cabecera.append(etiqueta(ESTADOS[dashboard.estado] ?? dashboard.estado, estadoClase));
     if (dashboard.destacado) {
-        const insignia = document.createElement("span");
-        insignia.className = "tarjeta__insignia";
-        insignia.append(icono("star"));
-        insignia.append("Destacado");
-        media.append(insignia);
+        cabecera.append(icono("star"));
     }
 
-    const cuerpo = document.createElement("div");
-    cuerpo.className = "tarjeta__cuerpo";
+    const descripcion = nodo("p", "noc-fila__desc", dashboard.descripcion);
 
-    const cabecera = document.createElement("div");
-    cabecera.className = "tarjeta__cabecera";
+    const etiquetas = nodo("div", "noc-etiquetas");
+    etiquetas.append(
+        etiqueta(
+            DOMINIOS[dashboard.categorias[0]] ?? dashboard.categorias[0],
+            "noc-etiqueta--dominio"
+        )
+    );
+    dashboard.stack.forEach((stack) => etiquetas.append(etiqueta(stack, "")));
 
-    const h3 = document.createElement("h3");
-    h3.className = "tarjeta__titulo";
-    const enlace = document.createElement("a");
-    enlace.href = dashboard.url;
-    enlace.textContent = dashboard.titulo;
-    h3.append(enlace);
-
-    cabecera.append(h3);
-    cabecera.append(chipEstado(dashboard.estado));
-
-    const descripcion = document.createElement("p");
-    descripcion.className = "tarjeta__descripcion";
-    descripcion.textContent = dashboard.descripcion;
-
-    const metas = document.createElement("ul");
-    metas.className = "tarjeta__metas";
-    metas.append(chipDominio(dashboard.categorias[0]));
-    dashboard.stack.forEach((s) => metas.append(chipStack(s)));
-
-    const acciones = document.createElement("div");
-    acciones.className = "tarjeta__acciones";
-
-    const abrir = document.createElement("a");
-    abrir.className = "btn btn--primario";
+    const acciones = nodo("div", "noc-fila__acciones");
+    const abrir = nodo("a", "noc-btn");
     abrir.href = dashboard.url;
-    abrir.append("Abrir", icono("open_in_new"));
-
-    const codigo = document.createElement("a");
-    codigo.className = "btn btn--secundario";
+    abrir.append("Abrir", icono("arrow_forward"));
+    const codigo = nodo("a", "noc-btn noc-btn--fantasma");
     codigo.href = dashboard.repo;
     codigo.setAttribute("rel", "noreferrer");
     codigo.target = "_blank";
     codigo.append(icono("code"), "Código");
-
     acciones.append(abrir, codigo);
 
-    cuerpo.append(cabecera, descripcion, metas, acciones);
-    li.append(media, cuerpo);
-    return li;
+    cuerpo.append(cabecera, descripcion, etiquetas, acciones);
+    fila.append(numero, media, cuerpo);
+    return fila;
 }
 
 function filtrar() {
@@ -153,9 +115,7 @@ function filtrar() {
         if (estado.dominio !== "todas" && !dashboard.categorias.includes(estado.dominio)) {
             return false;
         }
-        if (estado.destacados && !dashboard.destacado) {
-            return false;
-        }
+        if (estado.destacados && !dashboard.destacado) return false;
         if (!consulta) return true;
         const texto = `${dashboard.titulo} ${dashboard.descripcion} ${dashboard.tags.join(
             " "
@@ -176,96 +136,81 @@ function ordenar(lista) {
 
 function renderizar() {
     const resultados = ordenar(filtrar());
-    elGraella.replaceChildren(...resultados.map(construirTarjeta));
+    elLista.replaceChildren(...resultados.map(construirFila));
+    elLista.removeAttribute("data-esqueleto-carga");
+    elLista.removeAttribute("aria-busy");
 
     const total = estado.dashboards.length;
-    elComptador.textContent =
+    elContador.textContent =
         resultados.length === total
-            ? `${total} dashboards`
-            : `${resultados.length} de ${total} dashboards`;
+            ? `${total} paneles`
+            : `${resultados.length} de ${total} paneles`;
 
-    const mostrarVacio = resultados.length === 0;
-    elVacio.hidden = !mostrarVacio;
-    if (mostrarVacio) {
+    const vacio = resultados.length === 0;
+    elVacio.hidden = !vacio;
+    if (vacio) {
         const motivos = [];
         if (estado.consulta) motivos.push(`«${estado.consulta}»`);
-        if (estado.dominio !== "todas") motivos.push(ETIQUETAS_DOMINIO[estado.dominio]);
+        if (estado.dominio !== "todas") motivos.push(DOMINIOS[estado.dominio] ?? estado.dominio);
         if (estado.destacados) motivos.push("destacados");
         elVacioMensaje.textContent = motivos.length
-            ? `Sin resultados para ${motivos.join(" y ")}.`
-            : "Sin resultados.";
+            ? `Sin paneles para ${motivos.join(" y ")}.`
+            : "Sin paneles.";
     }
 }
 
 function construirFiltros() {
     const botones = [
-        ["todas", "Todas", ""],
-        ...estado.dominios.map((d) => [d, ETIQUETAS_DOMINIO[d] ?? d, d]),
+        ["todas", "Todos"],
+        ...estado.dominios.map((dominio) => [dominio, DOMINIOS[dominio] ?? dominio]),
     ];
-    botones.forEach(([valor, etiqueta, dominio]) => {
-        const boton = document.createElement("button");
+    botones.forEach(([valor, texto]) => {
+        const boton = nodo("button", "noc-chip", texto);
         boton.type = "button";
-        boton.className = "chip";
-        if (dominio) {
-            boton.classList.add("chip--dominio");
-            boton.dataset.dominio = dominio;
-        }
-        boton.dataset.dominioFiltro = valor;
         boton.setAttribute("aria-pressed", String(valor === estado.dominio));
-        boton.textContent = etiqueta;
         boton.addEventListener("click", () => {
             estado.dominio = valor;
-            elFiltros
-                .querySelectorAll(".chip")
-                .forEach((b) => b.setAttribute("aria-pressed", String(b === boton)));
+            elDominios
+                .querySelectorAll(".noc-chip")
+                .forEach((otro) => otro.setAttribute("aria-pressed", String(otro === boton)));
             renderizar();
         });
-        elFiltros.append(boton);
+        elDominios.append(boton);
     });
 }
 
-function rellenarStats() {
-    const stats = {
+function rellenarMarcador() {
+    const datos = {
         total: estado.dashboards.length,
         dominios: estado.dominios.length,
-        destacados: estado.dashboards.filter((j) => j.destacado).length,
+        destacados: estado.dashboards.filter((dashboard) => dashboard.destacado).length,
     };
-    document.querySelectorAll("[data-stats]").forEach((nodo) => {
-        nodo.textContent = stats[nodo.dataset.stats];
+    document.querySelectorAll("[data-stats]").forEach((elemento) => {
+        elemento.textContent = String(datos[elemento.dataset.stats] ?? 0);
+    });
+}
+
+function actualizarAnio() {
+    const anio = String(new Date().getFullYear());
+    document.querySelectorAll("[data-year]").forEach((elemento) => {
+        elemento.textContent = anio;
     });
 }
 
 async function iniciar() {
-    const respuesta = await fetch("./assets/projects.json");
-    const datos = await respuesta.json();
-    estado.dashboards = datos.dashboards;
-    estado.dominios = [...new Set(estado.dashboards.flatMap((j) => j.categorias))];
+    actualizarAnio();
 
     elBusqueda.addEventListener("input", () => {
-        clearTimeout(estado._temporizador);
-        estado._temporizador = setTimeout(() => {
+        clearTimeout(estado.temporizador);
+        estado.temporizador = setTimeout(() => {
             estado.consulta = elBusqueda.value;
             renderizar();
         }, 150);
     });
 
-    $("vacio-reset").addEventListener("click", () => {
-        estado.consulta = "";
-        estado.dominio = "todas";
-        estado.destacados = false;
-        elBusqueda.value = "";
-        elFiltroDestacados.setAttribute("aria-pressed", "false");
-        elFiltros
-            .querySelectorAll(".chip")
-            .forEach((b) =>
-                b.setAttribute("aria-pressed", String(b.dataset.dominioFiltro === "todas"))
-            );
-        renderizar();
-    });
-
-    elFiltroDestacados.addEventListener("click", () => {
+    elDestacados.addEventListener("click", () => {
         estado.destacados = !estado.destacados;
-        elFiltroDestacados.setAttribute("aria-pressed", String(estado.destacados));
+        elDestacados.setAttribute("aria-pressed", String(estado.destacados));
         renderizar();
     });
 
@@ -274,12 +219,32 @@ async function iniciar() {
         renderizar();
     });
 
+    $("noc-reset").addEventListener("click", () => {
+        estado.consulta = "";
+        estado.dominio = "todas";
+        estado.destacados = false;
+        elBusqueda.value = "";
+        elDestacados.setAttribute("aria-pressed", "false");
+        elDominios
+            .querySelectorAll(".noc-chip")
+            .forEach((boton) => boton.setAttribute("aria-pressed", "false"));
+        elDominios.querySelector(".noc-chip").setAttribute("aria-pressed", "true");
+        renderizar();
+    });
+
+    const respuesta = await fetch("./assets/projects.json");
+    const datos = await respuesta.json();
+    estado.dashboards = datos.dashboards;
+    estado.dominios = [...new Set(estado.dashboards.flatMap((d) => d.categorias))];
+
     construirFiltros();
-    rellenarStats();
+    rellenarMarcador();
     renderizar();
 }
 
 iniciar().catch(() => {
-    elGraella.replaceChildren();
-    elComptador.textContent = "No se pudo cargar el catálogo.";
+    elLista.replaceChildren();
+    elLista.removeAttribute("data-esqueleto-carga");
+    elLista.removeAttribute("aria-busy");
+    elContador.textContent = "No se pudo cargar la sala.";
 });

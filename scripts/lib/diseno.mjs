@@ -205,6 +205,35 @@ export function compartenDiseno(medidas) {
 }
 
 /** Compara todas las parejas de las webs indicadas y devuelve las copias. */
+/** Mide una página concreta (el índice raíz o el de un sub-catálogo). */
+export function analizarPagina(raiz, htmlRelativo, carpetaJs, nombre) {
+    const texto = readFileSync(join(raiz, htmlRelativo), "utf8");
+    return {
+        web: nombre,
+        esqueleto: esqueletoDe(texto),
+        clases: clasesDe(texto, carpetaJs),
+        fuentes: fuentesDe(texto),
+    };
+}
+
+/** Sub-catálogos que repiten el diseño del índice raíz del catálogo. */
+export function duplicadosConRaiz(raiz, subcatalogos) {
+    const indice = join(raiz, "index.html");
+    if (!existsSync(indice)) return [];
+    const raizMedida = analizarPagina(raiz, "index.html", join(raiz, "js"), "raíz");
+    const duplicados = [];
+    for (const web of subcatalogos) {
+        const html = join(web, "index.html");
+        if (!existsSync(join(raiz, html))) continue;
+        const medidas = similitud(
+            raizMedida,
+            analizarPagina(raiz, html, join(raiz, web, "js"), web)
+        );
+        if (compartenDiseno(medidas)) duplicados.push({ a: "raíz", b: web, medidas });
+    }
+    return duplicados;
+}
+
 export function buscarDuplicados(raiz, webs) {
     const analizadas = [];
     for (const web of webs) {

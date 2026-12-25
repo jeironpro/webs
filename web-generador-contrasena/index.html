@@ -12,13 +12,49 @@
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
         <link
-            href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+            href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap"
             rel="stylesheet"
         />
         <link rel="stylesheet" href="css/tokens.css" />
         <link rel="stylesheet" href="css/styles.css" />
     </head>
     <body>
+        <script>
+            (() => {
+                const marca = "data-esqueleto-carga";
+                if (document.querySelector(`[${marca}]`)) return;
+                const estilo = document.createElement("style");
+                estilo.textContent = `
+            [data-esqueleto-carga] { position: fixed; inset: 0; z-index: 9999; display: grid; gap: 1rem; padding: clamp(1rem, 4vw, 3rem); background: Canvas; color: CanvasText; overflow: hidden; }
+            [data-esqueleto-carga] > [data-esqueleto-pieza] { border-radius: 0.75rem; background: color-mix(in srgb, CanvasText 12%, Canvas); animation: esqueleto-latido 1.4s ease-in-out infinite; }
+            [data-esqueleto-carga] > [data-esqueleto-pieza]:nth-child(1) { height: 2.75rem; width: min(16rem, 45%); }
+            [data-esqueleto-carga] > [data-esqueleto-pieza]:nth-child(2) { height: clamp(2rem, 6vw, 3.5rem); width: min(30rem, 85%); }
+            [data-esqueleto-carga] > [data-esqueleto-pieza]:nth-child(n + 3) { height: clamp(4rem, 12vw, 7rem); width: 100%; }
+            @keyframes esqueleto-latido { 50% { opacity: 0.45; } }
+            @media (prefers-reduced-motion: reduce) { [data-esqueleto-carga] > [data-esqueleto-pieza] { animation: none; } }
+        `;
+                document.head.append(estilo);
+                const caja = document.createElement("div");
+                caja.setAttribute(marca, "");
+                caja.setAttribute("aria-hidden", "true");
+                for (let i = 0; i < 5; i += 1) {
+                    const pieza = document.createElement("div");
+                    pieza.setAttribute("data-esqueleto-pieza", "");
+                    caja.append(pieza);
+                }
+                document.body.append(caja);
+                let listo = false;
+                const quitar = () => {
+                    if (listo) return;
+                    listo = true;
+                    caja.remove();
+                    estilo.remove();
+                };
+                if (document.readyState === "complete") quitar();
+                else window.addEventListener("load", quitar, { once: true });
+                setTimeout(quitar, 8000);
+            })();
+        </script>
         <main class="page">
             <section class="generator" aria-labelledby="generator-title">
                 <header class="generator__header">
