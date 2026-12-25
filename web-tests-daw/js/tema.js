@@ -1,5 +1,7 @@
 try {
-    if (localStorage.getItem("testsDawTheme") === "light") {
+    if (localStorage.getItem("testsDawTheme") !== "dark") {
         document.documentElement.dataset.theme = "light";
     }
-} catch {}
+} catch {
+    document.documentElement.dataset.theme = "light";
+}
