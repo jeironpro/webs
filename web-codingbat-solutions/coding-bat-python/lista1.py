@@ -3,7 +3,7 @@ Problemas básicos de listas de Python: sin bucles. Utilice a[0], a[1], ... para
 """
 
 """
-Dado un array de enteros, devuelve Verdadero si 6 aparece como el primer o el último elemento del array. El array tendrá una longitud de 1 o más.
+Given an array of ints, return True if 6 appears as either the first or last element in the array. The array will be length 1 or more.
 
 primero_ultimo6([1, 2, 6]) → Verdadero
 primero_ultimo6([6, 1, 2, 3]) → Verdadero
@@ -19,7 +19,7 @@ def primero_ultimo6(nums):
         return False
     
 """
-Dados dos arrays de enteros, a y b, devuelve Verdadero si tienen el mismo primer o último elemento. Ambos arrays tendrán una longitud de 1 o más.
+Given 2 arrays of ints, a and b, return True if they have the same first element or they have the same last element. Both arrays will be length 1 or more.
 
 final_comun([1, 2, 3], [7, 3]) → Verdadero
 final_comun([1, 2, 3], [7, 3, 2]) → Falso
@@ -32,7 +32,7 @@ def final_comun(a, b):
         return False
     
 """
-Dado un array de enteros de longitud 3, devuelve un nuevo array con los elementos en orden inverso, de modo que {1, 2, 3} se convierte en {3, 2, 1}.
+Given an array of ints length 3, return a new array with the elements in reverse order, so {1, 2, 3} becomes {3, 2, 1}.
 
 alreves3([1, 2, 3]) → [3, 2, 1]
 alreves3([5, 11, 9]) → [9, 11, 5]
@@ -48,7 +48,7 @@ def alreves3(nums):
     return nuevos_numeros
 
 """
-Dados dos arrays de enteros, a y b, cada uno de longitud 3, se devuelve un nuevo array de longitud 2 que contiene sus elementos centrales.
+Given 2 int arrays, a and b, each length 3, return a new array length 2 containing their middle elements.
 
 camino_medio([1, 2, 3], [4, 5, 6]) → [2, 5]
 camino_medio([7, 7, 7], [3, 8, 0]) → [7, 8]
@@ -62,7 +62,7 @@ def camino_medio(a, b):
     return medio
 
 """
-Dado un array de enteros, devuelve Verdadero si el array tiene una longitud de 1 o más, y el primer y el último elemento son iguales.
+Given an array of ints, return True if the array is length 1 or more, and the first element and the last element are equal.
 
 mismo_primer_ultimo([1, 2, 3]) → Falso
 mismo_primer_ultimo([1, 2, 3, 1]) → Verdadero
@@ -78,7 +78,7 @@ def mismo_primer_ultimo(nums):
         return False
     
 """
-Dado un array de enteros de longitud 3, devuelve la suma de todos los elementos.
+Given an array of ints length 3, return the sum of all the elements.
 
 suma3([1, 2, 3]) → 6
 suma3([5, 11, 2]) → 18
@@ -88,7 +88,7 @@ def suma3(nums):
     return nums[0] + nums[1] + nums[2]
 
 """
-Dado un array de enteros de longitud 3, determine cuál es mayor, el primero o el último elemento del array, y establezca todos los demás elementos con ese valor. Devuelva el array modificado.
+Given an array of ints length 3, figure out which is larger, the first or last element in the array, and set all the other elements to be that value. Return the changed array.
 
 maximo_final3([1, 2, 3]) → [3, 3, 3]
 maximo_final3([11, 5, 9]) → [11, 11, 11]
@@ -109,7 +109,7 @@ def maximo_final3(nums):
     return nuevos_numeros
 
 """
-Dado un array de enteros, devuelve un nuevo array de longitud 2 que contiene el primer y el último elemento del array original. El array original tendrá una longitud de 1 o más.
+Given an array of ints, return a new array length 2 containing the first and last elements from the original array. The original array will be length 1 or more.
 
 hacer_final([1, 2, 3]) → [1, 3]
 hacer_final([1, 2, 3, 4]) → [1, 4]
@@ -123,7 +123,7 @@ def hacer_final(nums):
     return nuevos_numeros
 
 """
-Devuelve una matriz de enteros de longitud 3 que contiene los primeros 3 dígitos de pi: {3, 1, 4}.
+Return an int array length 3 containing the first 3 digits of pi, {3, 1, 4}.
 
 hacer_pi() → [3, 1, 4]
 """
@@ -151,7 +151,7 @@ def rotar_izquierda3(nums):
     return nuevos_numeros
 
 """
-Dado un array de enteros, devuelve la suma de los dos primeros elementos del array. Si la longitud del array es menor que 2, simplemente suma los elementos existentes, devolviendo 0 si la longitud del array es 0.
+Given an array of ints, return the sum of the first 2 elements in the array. If the array length is less than 2, just sum up the elements that exist, returning 0 if the array is length 0.
 
 suma2([1, 2, 3]) → 3
 suma2([1, 1]) → 2
@@ -166,7 +166,7 @@ def suma2(nums):
         return 0
     
 """
-Dado un array int de longitud 2, devuelve Verdadero si contiene un 2 o un 3.
+Given an int array length 2, return True if it contains a 2 or a 3.
 
 tiene23([2, 5]) → Verdadero
 tiene23([4, 3]) → Verdadero

@@ -4,7 +4,7 @@
 
 public class Calentamiento2 {
     /* 
-    Dada una cadena y un entero n no negativo, retorna una cadena más con el número de copia indicado por n.
+    Given a string and a non-negative int n, return a larger string that is n copies of the original string.
 
     copiaCadena("Hi", 2) → "HiHi"
     copiaCadena("Hi", 3) → "HiHiHi"
@@ -22,7 +22,7 @@ public class Calentamiento2 {
     }
 
     /* 
-    Dada una cadena, retorna verdadero si la primera aparición de "x" en la cadena es seguida inmediatamente por otra "x". 
+    Given a string, return true if the first instance of "x" in the string is immediately followed by another "x".
 
     dobleX("axxbb") → true
     dobleX("axaxax") → false
@@ -45,7 +45,7 @@ public class Calentamiento2 {
         return false;
     }
     /* 
-    Dada una cadena, retorna la cantidad de las veces que los dos últimos caracteres de la cadena aparace en la cadena, por lo que "hixxxhi" produce 1 (no contaremos la subcadena final). 
+    Given a string, return the count of the number of times that a substring length 2 appears in the string and also as the last 2 chars of the string, so "hixxxhi" yields 1 (we won't count the end substring).
 
     ultimosDos("hixxhi") → 1
     ultimosDos("xaxxaxaxx") → 1
@@ -69,7 +69,7 @@ public class Calentamiento2 {
     }
 
     /* 
-    Dada una matriz de enteros, retorna verdadero si la secuencia de números 1,2,3 aparece en la matriz.
+    Given an array of ints, return true if the sequence of numbers 1, 2, 3 appears in the array somewhere.
 
     matriz123([1, 1, 2, 3, 1]) → true
     matriz123([1, 1, 2, 4, 1]) → false
@@ -90,7 +90,7 @@ public class Calentamiento2 {
     }
 
     /* 
-    Dada una cadena, retorna una cadena con los caracteres en los indices 0, 1, 4, 5, 8, 9 por lo tanto "Kittens" produce "Kien".
+    Given a string, return a string made of the chars at indexes 0,1, 4,5, 8,9 ... so "kittens" yields "kien".
 
     paresAlternos("kitten") → "kien"
     paresAlternos("Chocolate") → "Chole"
@@ -113,7 +113,7 @@ public class Calentamiento2 {
     }
 
     /* 
-    Dada una matriz de enteros, diremos que es triple si un mismo valor aparece 3 veces seguidas en la matriz. Retorna verdadero si la matriz no contiene ningún triple.
+    Given an array of ints, we'll say that a triple is a value appearing 3 times in a row in the array. Return true if the array does not contain any triples.
 
     noTres([1, 1, 2, 2, 1]) → true
     noTres([1, 1, 2, 2, 2, 1]) → false
@@ -135,7 +135,7 @@ public class Calentamiento2 {
     }
 
     /* 
-    Dada una cadena y un entero n no negativo, diremos que el frente de la cadena son los 3 primeros caracteres, o lo que contenga si la longitud es menor a 3. Retorna n copies del frente.
+    Given a string and a non-negative int n, we'll say that the front of the string is the first 3 chars, or whatever is there if the string is less than length 3. Return n copies of the front;
 
     copiasFrente("Chocolate", 2) → "ChoCho"
     copiasFrente("Chocolate", 3) → "ChoChoCho"
@@ -162,7 +162,7 @@ public class Calentamiento2 {
     }
 
     /* 
-    Dada una cadena, retorna una nueva cadena formada por todos los caracteres pares, por lo que "Hello" produce "Hlo".
+    Given a string, return a new string made of every other char starting with the first, so "Hello" yields "Hlo".
 
     cadenaBits("Hello") → "Hlo"
     cadenaBits("Hi") → "H"
@@ -180,7 +180,7 @@ public class Calentamiento2 {
     }
 
     /* 
-    Dada una matriz de enteros, retorna el número de veces que el 9 se encuentra en la matriz.
+    Given an array of ints, return the number of 9's in the array.
 
     cuentaMatriz9([1, 2, 9]) → 1
     cuentaMatriz9([1, 9, 9]) → 2
@@ -197,7 +197,7 @@ public class Calentamiento2 {
     }
 
     /* 
-    Dadas dos cadena a y b, retorna el numero de veces en las que una de las cadenas contiene la misma subcadena de longitud 2. Por lo tanto, "xxcaazz" dan como resultado 3, ya que las subcadenas "xx", "aa" y "az" aparecen en el mismo lugar en ambas cadenas. 
+    Given 2 strings, a and b, return the number of the positions where they contain the same length 2 substring. So "xxcaazz" and "xxbaaz" yields 3, since the "xx", "aa", and "az" substrings appear in the same place in both strings.
 
     cadenaPartida("xxcaazz", "xxbaaz") → 3
     cadenaPartida("abc", "abc") → 2
@@ -219,7 +219,7 @@ public class Calentamiento2 {
     }
 
     /* 
-    Supongamos que la cadena "yak" es desafortunada. Dada una cadena, retorna una versión en la que se eliminen todos los "yak", per la "a" puede ser cualquier carácter. Las cadenas "yak" no se superpondrán.
+    Suppose the string "yak" is unlucky. Given a string, return a version where all the "yak" are removed, but the "a" can be any char. The "yak" strings will not overlap.
 
     cadenaYak("yakpak") → "pak"
     cadenaYak("pakyak") → "pak"
@@ -239,7 +239,7 @@ public class Calentamiento2 {
     }
 
     /* 
-    Dada una matriz de enteros, retorna verdadera si esta contiene un patron 2, 7, 1: un valor seguido del otro más 5, seguido del valor menos 1. Además, el 271 cuenta incluso si el "1" difiere en 2 o menos del valor correcto.
+    Given an array of ints, return true if it contains a 2, 7, 1 pattern: a value, followed by the value plus 5, followed by the value minus 1. Additionally the 271 counts even if the "1" differs by 2 or less from the correct value.
 
     tiene271([1, 2, 7, 1]) → true
     tiene271([1, 2, 8, 1]) → false
@@ -258,7 +258,7 @@ public class Calentamiento2 {
     }
 
     /* 
-    Cuenta el numero de "xx" en la cadena dada. Supongamos que se permite la superposición, por lo que "xxx" contiene 2 "xx".
+    Count the number of "xx" in the given string. We'll say that overlapping is allowed, so "xxx" contains 2 "xx".
 
     cuentaXX("abcxx") → 1
     cuentaXX("xxx") → 2
@@ -281,7 +281,7 @@ public class Calentamiento2 {
     }
 
     /* 
-    Dada una cadena no vacía como "Code", devuelve una cadena como "CCoCodCode".
+    Given a non-empty string like "Code" return a string like "CCoCodCode".
 
     cadenaExplosion("Code") → "CCoCodCode"
     cadenaExplosion("abc") → "aababc"
@@ -301,7 +301,7 @@ public class Calentamiento2 {
     }
 
     /* 
-    Dada una matriz de enteros, retorna verdadero si uno de los primeros 4 elementos en la matriz es un 9. La longitud de la matriz puede ser menor que 4.
+    Given an array of ints, return true if one of the first 4 elements in the array is a 9. The array length may be less than 4.
 
     frenteMatriz9([1, 2, 9, 3, 4]) → true
     frenteMatriz9([1, 2, 3, 4, 9]) → false
@@ -319,7 +319,7 @@ public class Calentamiento2 {
     }
 
     /* 
-    Dada una cadena, retorna una version en la que se han eliminado todas las "x". Excepto que no se debe eliminar una "x" al principio o al final.
+    Given a string, return a version where all the "x" have been removed. Except an "x" at the very start or end should not be removed.
     
     cadenaX("xxHxix") → "xHix"
     cadenaX("abxxxcd") → "abcd" 
@@ -343,7 +343,7 @@ public class Calentamiento2 {
     }
 
     /* 
-    Dada una matriz de enteros, retorna el numero de veces que dos 6 están uno al lado del otro en la matriz. También cuenta las instancias en las que el segundo "6" es en realidad un 7. 
+    Given an array of ints, return the number of times that two 6's are next to each other in the array. Also count instances where the second "6" is actually a 7.
 
     matriz667([6, 6, 2]) → 1
     matriz667([6, 6, 2, 6]) → 1

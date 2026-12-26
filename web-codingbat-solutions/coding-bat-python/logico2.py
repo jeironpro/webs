@@ -3,7 +3,7 @@ Acertijos de lógica booleana de nivel medio: si, si no y o no
 """
 
 """
-Queremos crear una fila de ladrillos con una longitud de 1/2 pulgadas. Tenemos varios ladrillos pequeños (de 2,5 cm cada uno) y grandes (de 12,7 cm cada uno). Devuelve "True" si es posible crear la fila eligiendo entre los ladrillos dados. Esto es un poco más difícil de lo que parece y se puede hacer sin bucles. Véase también: Introducción a MakeBricks
+We want to make a row of bricks that is goal inches long. We have a number of small bricks (1 inch each) and big bricks (5 inches each). Return True if it is possible to make the goal by choosing from the given bricks. This is a little harder than it looks and can be done without any loops. See also: Introduction to MakeBricks
 
 hacer_ladrillos(3, 1, 8) → True
 hacer_ladrillos(3, 1, 9) → False
@@ -16,7 +16,7 @@ def hacer_ladrillos(pequeno, grande, meta):
         return True
     
 """
-Dados 3 valores enteros, a b c, se devuelve su suma. Sin embargo, si alguno de los valores es un número adolescente (en el rango de 13 a 19 inclusive), ese valor cuenta como 0, excepto 15 y 16, que no cuentan como un número adolescente. Escriba un ayudante independiente "def fix_teen(n):" que tome un valor entero y lo devuelva fijo para la regla de los números adolescentes. De esta manera, se evita repetir el código de los números adolescentes tres veces (es decir, "descomposición"). Defina el ayudante a continuación y con el mismo nivel de sangría que la función principal no_teen_sum().
+Given 3 int values, a b c, return their sum. However, if any of the values is a teen -- in the range 13..19 inclusive -- then that value counts as 0, except 15 and 16 do not count as a teens. Write a separate helper "def fix_teen(n):"that takes in an int value and returns that value fixed for the teen rule. In this way, you avoid repeating the teen code 3 times (i.e. "decomposition"). Define the helper below and at the same indent level as the main no_teen_sum().
 
 no_suma_diez(1, 2, 3) → 6
 no_suma_diez(2, 13, 1) → 3
@@ -32,7 +32,7 @@ def no_suma_diez(a, b, c):
     return a + b + c
 
 """
-Queremos crear un paquete con la cantidad objetivo de kilos de chocolate. Tenemos barras pequeñas (de 1 kilo cada una) y barras grandes (de 5 kilos cada una). Devuelve el número de barras pequeñas a usar, asumiendo que siempre usamos las barras grandes antes que las pequeñas. Devuelve -1 si no se puede.
+We want make a package of goal kilos of chocolate. We have small bars (1 kilo each) and big bars (5 kilos each). Return the number of small bars to use, assuming we always use big bars before small bars. Return -1 if it can't be done.
 
 hacer_chocolate(4, 1, 9) → 4
 hacer_chocolate(4, 1, 10) → -1
@@ -50,7 +50,7 @@ def hacer_chocolate(pequeno, grande, meta):
     return -1
 
 """
-Dados 3 valores enteros, a, b, c, se devuelve su suma. Sin embargo, si uno de los valores es igual a otro, no se contabiliza para la suma.
+Given 3 int values, a b c, return their sum. However, if one of the values is the same as another of the values, it does not count towards the sum.
 
 suma_solitaria(1, 2, 3) → 6
 suma_solitaria(3, 2, 3) → 2
@@ -69,7 +69,7 @@ def suma_solitaria(a, b, c):
         return a + b + c
     
 """
-Para este problema, redondearemos un valor entero al siguiente múltiplo de 10 si su dígito más a la derecha es 5 o mayor; por lo tanto, 15 se redondea a 20. Alternativamente, se redondea a la baja al múltiplo anterior de 10 si su dígito más a la derecha es menor que 5; por lo tanto, 12 se redondea a la baja hasta 10. Dados 3 enteros, a b c, devuelve la suma de sus valores redondeados. Para evitar la repetición de código, escriba un ayudante independiente "def round10(num):" y llámelo 3 veces. Escriba el ayudante completamente debajo y con la misma sangría que round_sum().
+For this problem, we'll round an int value up to the next multiple of 10 if its rightmost digit is 5 or more, so 15 rounds up to 20. Alternately, round down to the previous multiple of 10 if its rightmost digit is less than 5, so 12 rounds down to 10. Given 3 ints, a b c, return the sum of their rounded values. To avoid code repetition, write a separate helper "def round10(num):" and call it 3 times. Write the helper entirely below and at the same indent level as round_sum().
 
 suma_redonda(16, 17, 18) → 60
 suma_redonda(12, 13, 14) → 30
@@ -89,7 +89,7 @@ def rond10(num):
         return (num // 10) * 10
   
 """
-Dados 3 valores enteros, a b c, se devuelve su suma. Sin embargo, si uno de los valores es 13, no se contabiliza para la suma, y ​​los valores a su derecha tampoco. Por ejemplo, si b es 13, ni b ni c cuentan.
+Given 3 int values, a b c, return their sum. However, if one of the values is 13 then it does not count towards the sum and values to its right do not count. So for example, if b is 13, then both b and c do not count.
 
 suma_afortunada(1, 2, 3) → 6
 suma_afortunada(1, 2, 13) → 3
@@ -107,7 +107,7 @@ def suma_afortunada(a, b, c):
         return suma
 
 """
-Dados tres enteros, a b c, devuelve Verdadero si uno de b o c es "cercano" (difieren de a como máximo en 1), mientras que el otro es "lejano", difiriendo de los otros dos valores en 2 o más. Nota: abs(num) calcula el valor absoluto de un número.
+Given three ints, a b c, return True if one of b or c is "close" (differing from a by at most 1), while the other is "far", differing from both other values by 2 or more. Note: abs(num) computes the absolute value of a number.
 
 cerca_lejos(1, 2, 10) → Verdadero
 cerca_lejos(1, 2, 3) → Falso

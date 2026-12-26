@@ -3,7 +3,7 @@ Problemas de calentamientos simples para comenzar, sin bucles.
 """
 
 """
-El parámetro "semana" es verdadero si es un día laborable, y el parámetro "vacation" es verdadero si estamos de vacaciones. Dormimos hasta tarde si no es un día laborable o estamos de vacaciones. Devuelve verdadero si dormimos hasta tarde.
+The parameter weekday is True if it is a weekday, and the parameter vacation is True if we are on vacation. We sleep in if it is not a weekday or we're on vacation. Return True if we sleep in.
 
 durmiendo_en(False, False) → True
 durmiendo_en(True, False) → False
@@ -16,7 +16,7 @@ def durmiendo_en(semana, vacaciones):
         return True
 
 """
-Dado un int n, devuelve la diferencia absoluta entre n y 21, excepto que devuelve el doble de la diferencia absoluta si n es mayor que 21.
+Given an int n, return the absolute difference between n and 21, except return double the absolute difference if n is over 21.
 
 diff21(19) → 2
 diff21(10) → 11
@@ -29,7 +29,7 @@ def diff21(n):
         return (n - 21) * 2
     
 """
-Dado un entero n, devuelve Verdadero si está dentro de 10 de 100 o 200. Nota: abs(num) calcula el valor absoluto de un número.
+Given an int n, return True if it is within 10 of 100 or 200. Note: abs(num) computes the absolute value of a number.
 
 cerca_cien(93) → Verdadero
 cerca_cien(90) → Verdadero
@@ -42,7 +42,7 @@ def cerca_cien(n):
         return False
     
 """
-Dada una cadena no vacía y un entero n, devuelve una nueva cadena donde se ha eliminado el carácter en el índice n. El valor de n será un índice válido de un carácter en la cadena original (es decir, n estará en el rango 0...len(str)-1 inclusive).
+Given a non-empty string and an int n, return a new string where the char at index n has been removed. The value of n will be a valid index of a char in the original string (i.e. n will be in the range 0..len(str)-1 inclusive).
 
 caracter_faltante('kitten', 1) → 'ktten'
 caracter_faltante('kitten', 0) → 'itten'
@@ -52,7 +52,7 @@ def caracter_faltante(str, n):
     return str[:n] + str[n+1:]
 
 """
-Tenemos dos monos, a y b, y los parámetros a_smile y b_smile indican si cada uno sonríe. Estamos en problemas si ambos sonríen o si ninguno lo está. Devuelve Verdadero si estamos en problemas.
+We have two monkeys, a and b, and the parameters a_smile and b_smile indicate if each is smiling. We are in trouble if they are both smiling or if neither of them is smiling. Return True if we are in trouble.
 
 mono_problema(True, True) → True
 mono_problema(False, False) → True
@@ -65,7 +65,7 @@ def mono_problema(a, b):
         return True
     
 """
-Tenemos un loro que habla ruidosamente. El parámetro "hora" es la hora actual en el rango de 0 a 23. Estamos en problemas si el loro está hablando y la hora es antes de las 7 o después de las 20. Devuelve Verdadero si estamos en problemas.
+We have a loud talking parrot. The "hour" parameter is the current hour time in the range 0..23. We are in trouble if the parrot is talking and the hour is before 7 or after 20. Return True if we are in trouble.
 
 loro_problema(True, 6) → Verdadero
 loro_problema(True, 7) → Falso
@@ -80,7 +80,7 @@ def loro_problema(habla, hora):
         return False
     
 """
-Dados dos valores enteros, devuelve Verdadero si uno es negativo y el otro positivo. Excepto si el parámetro "negativo" es Verdadero, en cuyo caso devuelve Verdadero solo si ambos son negativos.
+Given 2 int values, return True if one is negative and one is positive. Except if the parameter "negative" is True, then return True only if both are negative.
 
 pos_neg(1, -1, Falso) → Verdadero
 pos_neg(-1, 1, Falso) → Verdadero
@@ -94,7 +94,7 @@ def pos_neg(a, b, negativo):
         return ((a < 0 and b > 0) or (a > 0 and b < 0))
 
 """
-Dada una cadena, devuelve una nueva cadena donde se han intercambiado el primer y el último carácter.
+Given a string, return a new string where the first and last chars have been exchanged.
 
 frente_atras('code') → 'eodc'
 frente_atras('a') → 'a'
@@ -107,7 +107,7 @@ def frente_atras(cadena):
         return cadena
     
 """
-Dados dos valores enteros, devuelve su suma. A menos que ambos valores sean iguales, devuelve el doble de su suma.
+Given two int values, return their sum. Unless the two values are the same, then return double their sum.
 
 suma_doble(1, 2) → 3
 suma_doble(3, 2) → 5
@@ -120,7 +120,7 @@ def suma_double(a, b):
         return (a + b) * 2
     
 """
-Dados dos enteros, a y b, devuelve Verdadero si uno de ellos es 10 o si su suma es 10.
+Given 2 ints, a and b, return True if one if them is 10 or if their sum is 10.
 
 haces10(9, 10) → Verdadero
 haces10(9, 9) → Falso
@@ -135,7 +135,7 @@ def haces10(a, b):
         return False
     
 """
-Dada una cadena, devuelve una nueva cadena donde se ha añadido "no" al principio. Sin embargo, si la cadena ya empieza con "no", devuelve la cadena sin cambios.
+Given a string, return a new string where "not " has been added to the front. However, if the string already begins with "not", return the string unchanged.
 
 no_cadena('candy') → 'not candy'
 no_cadena('x') → 'not x'
@@ -152,7 +152,7 @@ def no_cadena(cadena):
         return cadena
     
 """
-Dada una cadena, diremos que el frente son los 3 primeros caracteres de la cadena. Si la longitud de la cadena es menor que 3, el frente es lo que esté ahí. Devuelve una nueva cadena con 3 copias del frente.
+Given a string, we'll say that the front is the first 3 chars of the string. If the string length is less than 3, the front is whatever is there. Return a new string which is 3 copies of the front.
 
 frente3('Java') → 'JavJavJav'
 frente3('Chocolate') → 'ChoChoCho'

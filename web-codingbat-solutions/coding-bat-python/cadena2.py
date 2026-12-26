@@ -3,7 +3,7 @@ Problemas de cadenas de Python de nivel medio: 1 bucle. Use + para combinar cade
 """
 
 """
-Dada una cadena, devuelve una cadena donde por cada carácter del original hay dos caracteres.
+Given a string, return a string where for every char in the original, there are two chars.
 
 doble_caracter('The') → 'TThhee'
 doble_caracter('AAbb') → 'AAAAbbbb'
@@ -17,7 +17,7 @@ def doble_caracter(cadena):
     return nueva_cadena
 
 """
-Devuelve el número de veces que la cadena "código" aparece en cualquier parte de la cadena dada, excepto que se aceptará cualquier letra para la 'd', por lo que "cope" y "cooe" cuentan.
+Return the number of times that the string "code" appears anywhere in the given string, except we'll accept any letter for the 'd', so "cope" and "cooe" count.
 
 cuenta_codigo('aaacodebbb') → 1
 cuenta_codigo('codexxcode') → 2
@@ -33,7 +33,7 @@ def cuenta_codigo(cadena):
     return contador
 
 """
-Devuelve el número de veces que la cadena "hi" aparece en cualquier parte de la cadena dada.
+Return the number of times that the string "hi" appears anywhere in the given string.
 
 contador_hi('abc hi ho') → 1
 contador_hi('ABChi hi') → 2
@@ -49,7 +49,7 @@ def contador_hi(cadena):
     return contador
 
 """
-Dadas dos cadenas, devuelve Verdadero si alguna de ellas aparece al final de la otra, ignorando las diferencias entre mayúsculas y minúsculas (en otras palabras, el cálculo no debe distinguir entre mayúsculas y minúsculas). Nota: s.lower() devuelve la versión en minúsculas de una cadena.
+Given two strings, return True if either of the strings appears at the very end of the other string, ignoring upper/lower case differences (in other words, the computation should not be "case sensitive"). Note: s.lower() returns the lowercase version of a string.
 
 termina_cadena('Hiabc', 'abc') → Verdadero
 termina_cadena('AbC', 'HiaBc') → Verdadero
@@ -90,7 +90,7 @@ def gato_perro(cadena):
         return False
 
 """
-Devuelve Verdadero si la cadena dada contiene una aparición de "xyz" donde xyz no está precedido directamente por un punto (.). Por lo tanto, "xxyz" cuenta, pero "x.xyz" no.
+Return True if the given string contains an appearance of "xyz" where the xyz is not directly preceeded by a period (.). So "xxyz" counts but "x.xyz" does not.
 
 xyz('abcxyz') → Verdadero
 xyz('abc.xyz') → Falso

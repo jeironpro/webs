@@ -3,7 +3,7 @@ Problemas básicos de cadenas en Python: sin bucles. Se usa + para combinar cade
 """
 
 """
-Dado un nombre de cadena, p. ej., "Bob", devuelve un saludo con el formato "¡Hola Bob!".
+Given a string name, e.g. "Bob", return a greeting of the form "Hello Bob!".
 
 hola_nombre('Bob') → '¡Hola Bob!'
 hola_nombre('Alice') → '¡Hola Alice!'
@@ -13,7 +13,7 @@ def hola_nombre(nombre):
     return "Hola " + nombre + "!"
 
 """
-Dada una cadena de salida de longitud 4, como "<<>>", y una palabra, devuelve una nueva cadena donde la palabra se encuentra en el medio de la cadena de salida, p. ej., "<<palabra>>".
+Given an "out" string length 4, such as "<<>>", and a word, return a new string where the word is in the middle of the out string, e.g. "<<word>>".
 
 distinguir_palabra('<<>>', 'Yay') → '<<Yay>>'
 distinguir_palabra('<<>>', 'WooHoo') → '<<WooHoo>>'
@@ -23,7 +23,7 @@ def distinguir_palabra(fuera, palabra):
     return fuera[0:2] + palabra + fuera[2::]
 
 """
-Dada una cadena de longitud par, devuelve la primera mitad. Por lo tanto, la cadena "WooHoo" devuelve "Woo".
+Given a string of even length, return the first half. So the string "WooHoo" yields "Woo".
 
 primera_parte('WooHoo') → 'Woo'
 primera_parte('HelloThere') → 'Hello'
@@ -33,7 +33,7 @@ def primera_parte(cadena):
     return str[:len(cadena)/2]
 
 """
-Dadas dos cadenas, devuelve su concatenación, pero omite el primer carácter de cada una. Las cadenas tendrán una longitud mínima de 1.
+Given 2 strings, return their concatenation, except omit the first char of each. The strings will be at least length 1.
 
 no_comienza('Hello', 'There') → 'ellohere'
 no_comienza('java', 'code') → 'avaode'
@@ -43,7 +43,7 @@ def no_comienza(a, b):
     return a[1::] + b[1::]
 
 """
-Dadas dos cadenas, a y b, devuelve el resultado de ponerlas juntas en el orden abba, p. ej. "Hola" y "Adiós" devuelve "HolaAdiósAdiósHola".
+Given two strings, a and b, return the result of putting them together in the order abba, e.g. "Hi" and "Bye" returns "HiByeByeHi".
 
 hacer_abba('Hola', 'Adiós') → 'HolaAdiósAdiósHola'
 hacer_abba('Yo', 'Alice') → 'YoAliceAliceYo'
@@ -53,7 +53,7 @@ def hacer_abba(a, b):
     return a + b + b + a
 
 """
-Dada una cadena, devuelve una nueva cadena compuesta por 3 copias de los 2 últimos caracteres de la cadena original. La longitud de la cadena será de al menos 2 caracteres.
+Given a string, return a new string made of 3 copies of the last 2 chars of the original string. The string length will be at least 2.
 
 extra_final('Hello') → 'lololo'
 extra_final('ab') → 'ababab'
@@ -63,7 +63,7 @@ def extra_final(str):
     return str[-2:] * 3
 
 """
-Dada una cadena, devuelve una versión sin el primer ni el último carácter, por lo que "Hola" devuelve "ell". La longitud de la cadena será de al menos 2 caracteres.
+Given a string, return a version without the first and last char, so "Hello" yields "ell". The string length will be at least 2.
 
 sin_final('hello') → 'ell'
 sin_final('java') → 'av'
@@ -73,7 +73,7 @@ def sin_final(cadena):
     return cadena[1:len(cadena)-1]
 
 """
-Dada una cadena, devuelve una versión rotada 2 a la izquierda, donde los dos primeros caracteres se mueven al final. La longitud de la cadena será de al menos 2 caracteres.
+Given a string, return a "rotated left 2" version where the first 2 chars are moved to the end. The string length will be at least 2.
 
 izquierda2('Hello') → 'lloHe'
 izquierda2('java') → 'vaja'
@@ -83,7 +83,7 @@ def izquierda2(cadena):
     return cadena[2::] + cadena[0:2]
 
 """
-La web se construye con cadenas HTML como "<i>Yay</i>", que se escribe "Yay" en cursiva. En este ejemplo, la etiqueta "i" crea <i> y </i> que rodean la palabra "Yay". Dadas las cadenas de etiqueta y palabra, crea la cadena HTML con etiquetas alrededor de la palabra, por ejemplo, "<i>Yay</i>".
+The web is built with HTML strings like "<i>Yay</i>" which draws Yay as italic text. In this example, the "i" tag makes <i> and </i> which surround the word "Yay". Given tag and word strings, create the HTML string with tags around the word, e.g. "<i>Yay</i>".
 
 hacer_etiquetas('i', 'Yay') → '<i>Yay</i>'
 hacer_etiquetas('i', 'Hello') → '<i>Hello</i>'
@@ -93,7 +93,7 @@ def hacer_etiquetas(etiqueta, palabra):
     return "<" + etiqueta + ">" + palabra + "</" + etiqueta + ">"
 
 """
-Dada una cadena, devuelve la cadena formada por sus dos primeros caracteres, por lo que la cadena "Hola" da como resultado "Él". Si la cadena es menor que 2 caracteres, devuelve el valor que exista, por lo que "X" da como resultado "X", y la cadena vacía "" da como resultado la cadena vacía "".
+Given a string, return the string made of its first two chars, so the String "Hello" yields "He". If the string is shorter than length 2, return whatever there is, so "X" yields "X", and the empty string "" yields the empty string "".
 
 primeros_dos('Hola') → 'Ho'
 primeros_dos('abcdefg') → 'ab'
@@ -106,7 +106,7 @@ def primeros_dos(cadena):
         return cadena
     
 """
-Dadas dos cadenas, a y b, se devuelve una cadena con la forma short+long+short, con la cadena más corta en el exterior y la más larga en el interior. Las cadenas no tendrán la misma longitud, pero pueden estar vacías (longitud 0).
+Given 2 strings, a and b, return a string of the form short+long+short, with the shorter string on the outside and the longer string on the inside. The strings will not be the same length, but they may be empty (length 0).
 
 combo_cadena('Hola', 'hi') → 'hiHolahi'
 combo_cadena('hi', 'Hola') → 'hiHolahi'

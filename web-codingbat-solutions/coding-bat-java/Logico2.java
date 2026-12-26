@@ -3,7 +3,7 @@
  */
 public class Logico2 {
     /* 
-    Queremos hacer una fila de ladrillos que tenga una longitud de 10 pulgadas. Tenemos una cantidad de ladrillos pequeños (1 pulgada cada uno) y ladrillos grandes (5 pulgadas cada uno). Retorna verdadero si es posible hacer la fila eligiendo entre los ladrillos dados. Esto es un poco más dificil de lo que parece y se puede hacer sin bucles.
+    We want to make a row of bricks that is goal inches long. We have a number of small bricks (1 inch each) and big bricks (5 inches each). Return true if it is possible to make the goal by choosing from the given bricks. This is a little harder than it looks and can be done without any loops. See also: Introduction to MakeBricks
 
     hacerLadrillos(3, 1, 8) → true
     hacerLadrillos(3, 1, 9) → false
@@ -15,7 +15,7 @@ public class Logico2 {
     }
 
     /* 
-    Dados 3 valores enteros a, b y c, retorna la suma de ellos. Sin embargo, si uno de los valore es un adolescente (en el rango 13-19 inclusivos), entonces ese valor cuenta como 0, excepto 15 y 16, que no cuentan como adolescente. Escribe un asistente independiente "public int noAdolescentes(int n) {" que tome un valor entero y devuelva ese valor fijo para la regla de adolescentes. De esta manera, evitas repetir el código de adolescentes 3 veces (es decir, "descomposición"). Define el asistente a continuación y en el mismo nivel de sangría que el noSumaAdolescente() principal. "}".
+    Given 3 int values, a b c, return their sum. However, if any of the values is a teen -- in the range 13..19 inclusive -- then that value counts as 0, except 15 and 16 do not count as a teens. Write a separate helper "public int fixTeen(int n) {"that takes in an int value and returns that value fixed for the teen rule. In this way, you avoid repeating the teen code 3 times (i.e. "decomposition"). Define the helper below and at the same indent level as the main noTeenSum().
 
     noSumaAdolescentes(1, 2, 3) → 6
     noSumaAdolescentes(2, 13, 1) → 3
@@ -37,7 +37,7 @@ public class Logico2 {
     }
 
     /* 
-    Dados dos valores mayores a 0, retorna el valor que esté más cerca de 21 sin excederlo. Retorna 0 si ambos excenden el valor.
+    Given 2 int values greater than 0, return whichever value is nearest to 21 without going over. Return 0 if they both go over.
 
     veintiuna(19, 21) → 21
     veintiuna(21, 19) → 21
@@ -60,7 +60,7 @@ public class Logico2 {
     }
 
     /* 
-    Dados tres valores enteros, a, b y c, retorna la suma de ellos. Sin embargo, si uno de los valores es igual a otro, no se tiene en cuenta para la suma.
+    Given 3 int values, a b c, return their sum. However, if one of the values is the same as another of the values, it does not count towards the sum.
 
     sumaSolitaria(1, 2, 3) → 6
     sumaSolitaria(3, 2, 3) → 2
@@ -81,7 +81,7 @@ public class Logico2 {
     }
 
     /* 
-    Para este problema, redondearemos un valor entero hacia arriba hasta el siguiente múltiplo de 10 si su digito más a la derecha es 5 o más, por lo que 15 se redondea hacia arriba hasta 20. Alternativamente, redondea hacia abajo hasta el múltiplo anterior de 10 si su digito más a la derecha es menor que 5, por lo que 12 se redondea hacia abajo hasta 10. Dados 3 enteros, a, b y c devuelve la suma de sus valores redondeados. Para evitar la repetición de código, escribe un ayudante separado "public int redondear10(int num) {" y llámalo 3 veces. Escribe el ayudante completamente debajo y en el mismo nivel de sangría que redondear suma()."}".
+    For this problem, we'll round an int value up to the next multiple of 10 if its rightmost digit is 5 or more, so 15 rounds up to 20. Alternately, round down to the previous multiple of 10 if its rightmost digit is less than 5, so 12 rounds down to 10. Given 3 ints, a b c, return the sum of their rounded values. To avoid code repetition, write a separate helper "public int round10(int num) {" and call it 3 times. Write the helper entirely below and at the same indent level as roundSum().
 
     redondearSuma(16, 17, 18) → 60
     redondearSuma(12, 13, 14) → 30
@@ -140,7 +140,7 @@ public class Logico2 {
     }
 
     /* 
-    Dados tres valores enteros, a, b y c, uno de ellos es pequeño, uno es mediano y uno es grande. Retorna verdadero si los tres valores están espaciados de manera uniforme, por lo que la diferencia entre pequeño y mediano es la misma que la diferencia entre mediano y grande.
+    Given three ints, a b c, one of them is small, one is medium and one is large. Return true if the three values are evenly spaced, so the difference between small and medium is the same as the difference between medium and large.
 
     espacioUniforme(2, 4, 6) → true
     espacioUniforme(4, 6, 2) → true
@@ -171,7 +171,7 @@ public class Logico2 {
     }
     
     /* 
-    Dados tres valores enteros, a, b y c, retorna la suma de ellos. Sin embargo, si uno de los valores es 13, no cuenta para la suma y los valoress a su derecha no cuentan. Por ejemplo, si b es 13, entonces tanto b como c no cuentan.
+    Given 3 int values, a b c, return their sum. However, if one of the values is 13 then it does not count towards the sum and values to its right do not count. So for example, if b is 13, then both b and c do not count.
 
     afortunadaSuma(1, 2, 3) → 6
     afortunadaSuma(1, 2, 13) → 3
@@ -192,7 +192,7 @@ public class Logico2 {
     }
 
     /* 
-    Dados tres enteros a, b y c, retorna verdadero si uno de ellos b o c es "cerca" (difiere de a en 1 como maxímo), mientras que el otro esta "lejos", y se diferencia de los otros dos valores en 2 o más. Nota: Math.abs(num) retorna el valor absulto de num. 
+    Given three ints, a b c, return true if one of b or c is "close" (differing from a by at most 1), while the other is "far", differing from both other values by 2 or more. Note: Math.abs(num) computes the absolute value of a number.
 
     cercaLejos(1, 2, 10) → verdadero
     cercaLejos(1, 2, 3) → falso
@@ -214,7 +214,7 @@ public class Logico2 {
     }
 
     /* 
-    Queremos hacer un paquete de kilos de chocolate. Tenemos barras pequeñas (1 kilo cada una) y barras grandes (5 kilos cada una). Retorna el número de barras pequeñas a utilizar, suponiendo que siempre usamos barras grandes antes que barras pequeñas. Retorna -1 si no se puede hacer.
+    We want make a package of goal kilos of chocolate. We have small bars (1 kilo each) and big bars (5 kilos each). Return the number of small bars to use, assuming we always use big bars before small bars. Return -1 if it can't be done.
 
     hacerChocolates(4, 1, 9) → 4
     hacerChocolates(4, 1, 10) → -1
