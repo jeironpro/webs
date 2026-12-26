@@ -440,7 +440,10 @@ function renderChat(stage, lesson, step, index) {
     );
     gateway.append(label("GATEWAY"), node(labels[1], index >= 1 ? "active" : ""));
     broker.append(label("BROKER"), node(labels[2], index >= 2 ? "active" : ""));
-    store.append(label("PRESENCIA"), node(labels[3], index >= 3 ? "active" : ""));
+    store.append(
+        label(lesson.id === "chat-system" ? "ALMACENAMIENTO" : "PRESENCIA"),
+        node(labels[3], index >= 3 ? "active" : "")
+    );
 
     wrapper.append(
         clients,

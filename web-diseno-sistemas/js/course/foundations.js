@@ -46,7 +46,7 @@ export const lessons = [
                     "Cada conexión nueva cuesta ida y vuelta; reutilizarla es una decisión de arquitectura.",
                 costKey: "connection",
                 cost: 52,
-                node: 2,
+                node: 0,
             },
             {
                 tag: "Borde",
@@ -56,7 +56,7 @@ export const lessons = [
                     "El borde no es decoración: es tu primera oportunidad de no llegar al origen.",
                 costKey: "server",
                 cost: 38,
-                node: 3,
+                node: 2,
             },
             {
                 tag: "Datos",
@@ -65,7 +65,7 @@ export const lessons = [
                 insight: "Mide la consulta antes de culpar a la base de datos.",
                 costKey: "data",
                 cost: 92,
-                node: 4,
+                node: [3, 4],
             },
             {
                 tag: "Vuelta",
@@ -94,7 +94,7 @@ export const lessons = [
         metrics: [
             ["Latencia p50", "120 ms"],
             ["Latencia p99", "180 ms"],
-            ["Rendimiento", "50 pet/s"],
+            ["Rendimiento", "50 req/s"],
             ["Uso", "10 %"],
         ],
         scene: {
