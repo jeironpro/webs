@@ -4,17 +4,21 @@
         <meta charset="UTF-8" />
         <link rel="icon" href="./assets/icons/favicon.svg" type="image/svg+xml" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta
+            name="description"
+            content="Genera tu currículum vitae en PDF con un asistente de cuatro pasos, directamente en tu navegador."
+        />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
         <link
+            href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,500..800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap"
             rel="stylesheet"
-            href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200"
         />
         <link rel="stylesheet" href="css/react.css" />
         <link rel="stylesheet" href="css/styles.css" />
         <title>Generador de CV</title>
     </head>
-    <body
-        class="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-100 text-slate-800 relative"
-    >
+    <body class="cv-app">
         <script>
             (() => {
                 const marca = "data-esqueleto-carga";
@@ -51,47 +55,31 @@
                 setTimeout(quitar, 8000);
             })();
         </script>
-        <canvas id="particle-canvas" class="fixed inset-0 pointer-events-none z-0"></canvas>
-
-        <header class="sticky top-0 z-30 bg-white/70 backdrop-blur-xl border-b border-slate-200/60">
-            <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
-                <div class="flex items-center gap-3">
-                    <div
-                        class="w-9 h-9 rounded-xl bg-gradient-to-br from-navy-600 to-indigo-600 flex items-center justify-center shadow-md"
-                    >
-                        <svg
-                            class="w-5 h-5 text-white"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                            stroke-width="2"
-                            aria-hidden="true"
-                        >
-                            <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                d="M9 12h6m-3-3v6m-7 4h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
-                            />
-                        </svg>
+        <a class="skip-link" href="#step-content">Saltar al asistente</a>
+        <div class="cv-shell">
+            <header class="cv-header">
+                <div class="cv-topbar">
+                    <a class="cv-brand" href="../">
+                        <span class="cv-brand__mark">CV</span>
+                        <span class="cv-brand__name">Generator</span>
+                    </a>
+                    <div class="cv-topbar__right">
+                        <a class="cv-nav__link" href="../">Catálogo</a>
+                        <div id="step-indicator" class="cv-indicator"></div>
                     </div>
-                    <span class="font-bold text-slate-800">CV Generator</span>
                 </div>
-                <div id="step-indicator" class="flex items-center gap-2 lg:hidden"></div>
-            </div>
-        </header>
-
-        <main class="max-w-6xl mx-auto px-6 py-8">
-            <h1 class="sr-only">Generador de CV</h1>
-            <div class="flex gap-8">
-                <aside id="step-wizard" class="hidden lg:flex flex-col gap-3 w-56 shrink-0"></aside>
-                <div id="step-content" class="flex-1 min-w-0"></div>
-            </div>
-        </main>
-
-        <footer class="text-center py-8 text-xs text-slate-400">
-            <p>© Todos los derechos reservados <span data-year>2026</span> - JeironPro</p>
-        </footer>
-
+            </header>
+            <main class="cv-main">
+                <h1 class="sr-only">Generador de CV</h1>
+                <div class="cv-layout">
+                    <aside id="step-wizard" class="cv-wizard" aria-label="Pasos"></aside>
+                    <div id="step-content" class="cv-content"></div>
+                </div>
+            </main>
+            <footer class="cv-footer">
+                <p>© Todos los derechos reservados <span data-year>2026</span> - JeironPro</p>
+            </footer>
+        </div>
         <script src="./vendor/jspdf.umd.min.js"></script>
         <script type="module" src="./js/app.js"></script>
         <script>

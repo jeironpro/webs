@@ -506,9 +506,8 @@ const botonAnadir = (texto, fn) =>
         ]
     );
 
-function degradado(color) {
-    const [desde, hasta] = color.split(" ");
-    return `linear-gradient(135deg, var(--color-${desde.replace("from-", "")}), var(--color-${hasta.replace("to-", "")}))`;
+function degradado() {
+    return "var(--color-accent)";
 }
 
 function entryCard(title, color, children, onDelete) {
