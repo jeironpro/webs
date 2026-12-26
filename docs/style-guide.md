@@ -18,9 +18,13 @@ Los valores se definen en OKLCH en `tokens.css`; aqui se documentan con su uso p
 | `--color-line`         | `#e3e6ee`      | Bordes y separadores (feit, no sombras)    |
 | `--color-primary`      | `#4f46e5`      | Acciones principales, links, foco          |
 | `--color-primary-deep` | `#4338ca`      | Hover del primario y elementos activos     |
+| `--color-primary-soft` | `#eef0ff`      | Fondo tenue de acciones y seleccion        |
 | `--color-accent`       | `#0891b2`      | Detalle tecnico: chips de stack, etiquetas |
+| `--color-accent-soft`  | `#e6f7fb`      | Fondo tenue de acento                      |
 | `--color-success`      | `#16a34a`      | Estado en vivo, confirmaciones             |
+| `--color-success-soft` | `#e9f9ef`      | Fondo tenue de exito                       |
 | `--color-warning`      | `#d97706`      | Estado pendiente, avisos                   |
+| `--color-warning-soft` | `#fdf3e3`      | Fondo tenue de aviso                       |
 | `--color-error`        | `#dc2626`      | Errores y estados rotos                    |
 
 Uso: el color se aplica con intencion. El acento primario se reserva a acciones y estado activo; el texto usa unicamente `ink` y `ink-soft`. No se mezclan mas de dos acentos por vista.
@@ -52,8 +56,11 @@ Sistema de spacing de 4 pt con nombres semanticos; mobile-first con media querie
 | `--space-6`  | 24 px | Separacion entre secciones menores     |
 | `--space-8`  | 32 px | Separacion entre bloques               |
 | `--space-12` | 48 px | Separacion entre secciones             |
+| `--space-16` | 64 px | Separacion entre bloques grandes       |
 
-Breakpoints: `640 / 768 / 1024 / 1280 px`. En moviles (320-414) el contenido ocupa una columna; a partir de 768 como minimo dos columnas.
+Breakpoints: `640 / 768 / 1024 px`. En moviles (320-414) el contenido ocupa una columna; a partir de 768 como minimo dos columnas.
+
+Otros tokens de layout: `--gutter` (margen lateral fluido), `--maxwidth` (ancho maximo de 76 rem), `--radius-sm` (8 px), `--radius-md` (12 px), `--radius-full` (999 px), `--sombra-elevada`, `--anillo-foco`, y duraciones y easing de movimiento (`--dur-r`, `--dur-m`, `--ease-out-r`).
 
 ## 4. Componentes base
 

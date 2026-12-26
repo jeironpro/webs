@@ -31,6 +31,7 @@ Abre `index.html` de la raíz (o despliega el repositorio en GitHub Pages: el ca
 | [web-calculadora-edad](./web-calculadora-edad/)                 | Calculadora de edad            | Utilidades      | html, css, javascript        |
 | [web-calendario](./web-calendario/)                             | Calendario                     | Utilidades      | html, css, javascript        |
 | [web-calificaciones-escolares](./web-calificaciones-escolares/) | Calificaciones escolares       | Educación       | html, css, javascript        |
+| [web-chuleta-css](./web-chuleta-css/)                           | Chuleta CSS                    | Referencia      | html, css, javascript        |
 | [web-clima](./web-clima/)                                       | Clima                          | Utilidades      | html, css, javascript        |
 | [web-codecs](./web-codecs/)                                     | Codificador Base64, URL y HTML | Utilidades      | html, css, javascript        |
 | [web-codelang-quiz](./web-codelang-quiz/)                       | Codelang Quiz                  | Educación       | html, css, javascript        |
@@ -63,8 +64,10 @@ Abre `index.html` de la raíz (o despliega el repositorio en GitHub Pages: el ca
 | [web-generador-contrasena](./web-generador-contrasena/)         | Generador de contrasenas       | Generadores     | html, css, javascript        |
 | [web-generador-crucigramas](./web-generador-crucigramas/)       | Generador de crucigramas       | Generadores     | html, css, javascript        |
 | [web-generador-cv](./web-generador-cv/)                         | Generador CV                   | Productividad   | html, css, javascript        |
+| [web-generador-favicon](./web-generador-favicon/)               | Generador de favicon           | Generadores     | html, css, javascript        |
 | [web-gestiona-presupuesto](./web-gestiona-presupuesto/)         | Gestiona presupuesto           | Productividad   | html, css, javascript        |
 | [web-guia-gta-vi](./web-guia-gta-vi/)                           | Guía GTA VI                    | Entretenimiento | html, css, javascript        |
+| [web-habitos](./web-habitos/)                                   | Hábitos                        | Productividad   | html, css, javascript        |
 | [web-hashes-contrasenas](./web-hashes-contrasenas/)             | Hashes y contraseñas           | Utilidades      | html, css, javascript        |
 | [web-histlombia](./web-histlombia/)                             | HISTLOMBIA                     | Referencia      | html, css, javascript        |
 | [web-http](./web-http/)                                         | Cliente HTTP                   | Utilidades      | html, css, javascript        |
@@ -101,7 +104,7 @@ Abre `index.html` de la raíz (o despliega el repositorio en GitHub Pages: el ca
 | [web-trigonometria](./web-trigonometria/)                       | Círculo trigonométrico         | Educación       | html, css, javascript, svg   |
 | [web-votacion](./web-votacion/)                                 | La Papeleta                    | Entretenimiento | html, css, javascript        |
 
-Las 5 webs marcadas _(sub-catálogo)_ son hubs con catálogo propio: `web-apis` (5 APIs Python descargables), `web-dashboards` (5 dashboards), `web-daw` (7 sub-webs de DAW1 y DAW2), `web-frontend` (componentes) y `web-juegos` (20 juegos). Se filtran con el botón "Sub-catálogo" del catálogo raíz.
+Las 5 webs marcadas _(sub-catálogo)_ son hubs con catálogo propio: `web-apis` (5 APIs Python descargables), `web-dashboards` (5 dashboards), `web-daw` (7 sub-webs de DAW1 y DAW2), `web-frontend` (16 componentes) y `web-juegos` (20 juegos). Se filtran con el botón "Sub-catálogo" del catálogo raíz.
 
 ## Datos del catálogo
 
