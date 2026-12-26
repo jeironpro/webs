@@ -12,9 +12,10 @@
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
         <link
-            href="https://fonts.googleapis.com/css2?family=Ultra&family=Chivo:wght@400;500;700&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap"
+            href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap"
             rel="stylesheet"
         />
+        <link rel="stylesheet" href="css/tokens.css" />
         <link rel="stylesheet" href="css/styles.css" />
     </head>
     <body>
@@ -54,80 +55,37 @@
                 setTimeout(quitar, 8000);
             })();
         </script>
-        <a class="skip-link" href="#generator">Saltar al generador</a>
-        <div class="ht-shell">
-            <header class="ht-topbar">
-                <a class="ht-brand" href="../" aria-label="Volver al catálogo">
-                    <span class="ht-brand__mark" aria-hidden="true">QR</span>
-                    <span class="ht-brand__name">Generador QR</span>
-                </a>
-                <nav class="ht-nav" aria-label="Principal">
-                    <a class="ht-nav__link" href="../">Catálogo</a>
-                </nav>
-            </header>
-            <main class="ht-main" id="generator">
-                <section class="ht-card" aria-labelledby="generator-title">
-                    <div class="ht-intro">
-                        <p class="ht-intro__label">Herramienta de código QR</p>
-                        <h1 class="ht-intro__title" id="generator-title">
-                            Generador <span class="ht-intro__spot">QR</span>
-                        </h1>
-                        <p class="ht-intro__lede">
-                            Convierte una dirección en un código QR listo para escanear.
-                        </p>
-                        <form class="ht-form" id="qr-form">
-                            <label class="ht-form__label" for="url-input"
-                                >Dirección de la página</label
-                            >
-                            <input
-                                type="text"
-                                id="url-input"
-                                class="ht-form__input"
-                                name="url"
-                                placeholder="https://ejemplo.com"
-                                autocomplete="url"
-                                inputmode="url"
-                                autocapitalize="off"
-                                spellcheck="false"
-                            />
-                            <button class="ht-btn" id="generate-button" type="submit">
-                                Generar
-                            </button>
-                        </form>
-                    </div>
-                    <div class="ht-well">
-                        <p class="ht-well__label">Código QR</p>
-                        <div
-                            id="qr-container"
-                            class="ht-qr"
-                            aria-live="polite"
-                            aria-atomic="true"
-                            aria-busy="false"
-                        >
-                            <span class="qr__empty">El código QR aparecerá aquí</span>
-                        </div>
-                        <p class="ht-well__foot">
-                            Se genera al momento con la dirección que escribas.
-                        </p>
-                    </div>
-                </section>
-            </main>
-            <footer class="ht-footer">
-                <p>© Todos los derechos reservados <span data-year>2026</span> - JeironPro</p>
-            </footer>
-        </div>
-        <script>
-            (() => {
-                const actualizar = () => {
-                    const anio = String(new Date().getFullYear());
-                    document.querySelectorAll("[data-year]").forEach((nodo) => {
-                        nodo.textContent = anio;
-                    });
-                };
-                actualizar();
-                window.addEventListener("load", actualizar, { once: true });
-            })();
-        </script>
+        <main class="page">
+            <section class="generator-card" aria-labelledby="generator-title">
+                <h1 class="generator-card__title" id="generator-title">Generador QR</h1>
+                <form class="input-group" id="qr-form">
+                    <label class="input-group__label" for="url-input">Dirección de la página</label>
+                    <input
+                        type="text"
+                        id="url-input"
+                        class="input-group__input"
+                        name="url"
+                        placeholder="Introduce la URL aquí"
+                        autocomplete="url"
+                        inputmode="url"
+                        autocapitalize="off"
+                        spellcheck="false"
+                    />
+                    <button class="btn btn--primary" id="generate-button" type="submit">
+                        Generar
+                    </button>
+                </form>
+                <div
+                    id="qr-container"
+                    class="qr"
+                    aria-live="polite"
+                    aria-atomic="true"
+                    aria-busy="false"
+                >
+                    <span class="qr__empty">El código QR aparecerá aquí</span>
+                </div>
+            </section>
+        </main>
         <script type="module" src="js/app.js"></script>
     </body>
 </html>

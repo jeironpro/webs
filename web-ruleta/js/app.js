@@ -5,23 +5,15 @@ import { $ } from "./utils/dom.js";
 const roulette = new Roulette("roulette-canvas");
 const spinButton = $("#spin-button");
 const resultValue = $("#result-value");
-const removeAfter = $("#remove-after");
 
 let currentSegments = [];
 
-roulette.onComplete = (result, index) => {
+roulette.onComplete = (result) => {
     resultValue.textContent = String(result);
-    if (removeAfter?.checked && index >= 0) {
-        currentSegments = currentSegments.filter((_, position) => position !== index);
-        sidebar.removeSegment(result);
-        roulette.setSegments(currentSegments);
-    }
-    spinButton.disabled = currentSegments.length === 0;
+    spinButton.disabled = false;
     roulette.canvas.setAttribute(
         "aria-label",
-        currentSegments.length === 0
-            ? "Ruleta sin opciones"
-            : `Ruleta con ${currentSegments.length} opciones. Resultado: ${result}`
+        `Ruleta con ${currentSegments.length} opciones. Resultado: ${result}`
     );
 };
 

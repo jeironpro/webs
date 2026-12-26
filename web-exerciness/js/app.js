@@ -160,17 +160,9 @@ const toggleCompared = (id) => {
 };
 
 const updateFavoriteUi = (id) => {
-    const active = isFavorite(id);
-    document.querySelectorAll("[data-favorite-id]").forEach((button) => {
-        if (button.dataset.favoriteId !== id) return;
-        button.setAttribute("aria-pressed", String(active));
-        button.setAttribute("aria-label", active ? "Quitar de favoritos" : "Añadir a favoritos");
-        button.title = active ? "Quitar de favoritos" : "Añadir a favoritos";
-        const icon = button.querySelector(".material-symbols-rounded");
-        if (icon) icon.textContent = active ? "favorite" : "favorite_border";
-    });
     const button = document.getElementById("favorite-button");
     if (!button) return;
+    const active = isFavorite(id);
     button.setAttribute("aria-pressed", String(active));
     const icon = button.querySelector(".material-symbols-rounded");
     if (icon) icon.textContent = active ? "favorite" : "favorite_border";
@@ -242,28 +234,6 @@ const badge = (text, variant) => {
     return element("span", classes, text);
 };
 
-const favoriteButton = (id) => {
-    const active = isFavorite(id);
-    const button = element(
-        "button",
-        "inline-flex items-center justify-center gap-2 rounded-pill font-medium transition-colors focus-visible:outline-2 focus-visible:outline-focus bg-paper-2 text-ink-2 hover:bg-accent/8 hover:text-accent h-8 w-8 absolute left-3 top-3"
-    );
-    button.type = "button";
-    button.dataset.favoriteId = id;
-    button.setAttribute("aria-pressed", String(active));
-    button.setAttribute("aria-label", active ? "Quitar de favoritos" : "Añadir a favoritos");
-    button.title = active ? "Quitar de favoritos" : "Añadir a favoritos";
-    const icon = element(
-        "span",
-        "icon-20 material-symbols-rounded select-none",
-        active ? "favorite" : "favorite_border"
-    );
-    icon.setAttribute("aria-hidden", "true");
-    button.append(icon);
-    button.addEventListener("click", () => toggleFavorite(id));
-    return button;
-};
-
 const exerciseCard = (exercise) => {
     const card = element(
         "div",
@@ -301,7 +271,7 @@ const exerciseCard = (exercise) => {
     const icon = element("span", "icon-20 material-symbols-rounded select-none", "compare_arrows");
     icon.setAttribute("aria-hidden", "true");
     compare.append(icon);
-    card.append(link, favoriteButton(exercise.id), compare);
+    card.append(link, compare);
     return card;
 };
 
@@ -520,11 +490,6 @@ const initList = () => {
         card.dataset.exerciseId = id;
         const compare = card.querySelector('button[aria-label*="comparación"]');
         if (compare) applyCompareButton(compare, id);
-        if (id && !card.querySelector("[data-favorite-id]")) {
-            const heart = favoriteButton(id);
-            card.append(heart);
-            updateFavoriteUi(id);
-        }
     });
     document.getElementById("exercise-search")?.addEventListener("input", updateList);
     ["filter-body", "filter-equipment", "filter-target", "filter-muscle", "filter-sort"].forEach(
