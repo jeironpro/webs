@@ -211,7 +211,7 @@ const DISCOVERY_BADGES = [
 function renderFlow(stage, lesson, step, index) {
     const labels = lesson.scene.labels;
     const wrapper = create("div", "sf-flow");
-    const active = Math.min(index, labels.length - 1);
+    const active = Math.min(index, Math.max(labels.length - 1, 0));
 
     labels.forEach((text, position) => {
         if (position > 0) wrapper.append(arrow(position <= active));
@@ -328,7 +328,7 @@ function renderPipeline(stage, lesson, step, index) {
             create("strong", "", text)
         );
         if (position <= current) stageNode.classList.add("is-active");
-        if (rollback) stageNode.classList.add("is-rollback");
+        if (rollback && position === current) stageNode.classList.add("is-rollback");
         if (position === current) {
             stageNode.classList.add("is-current");
             stageNode.append(create("span", "sf-package", rollback ? "↺" : "●"));
@@ -438,9 +438,9 @@ function renderChat(stage, lesson, step, index) {
         node(`${labels[0]} A`, "active"),
         node(`${labels[0]} B`, index >= 1 ? "active" : "")
     );
-    gateway.append(label(labels[1]), node(labels[1], index >= 1 ? "active" : ""));
-    broker.append(label(labels[2]), node(labels[2], index >= 2 ? "active" : ""));
-    store.append(label(labels[3]), node(labels[3], index >= 3 ? "active" : ""));
+    gateway.append(label("GATEWAY"), node(labels[1], index >= 1 ? "active" : ""));
+    broker.append(label("BROKER"), node(labels[2], index >= 2 ? "active" : ""));
+    store.append(label("PRESENCIA"), node(labels[3], index >= 3 ? "active" : ""));
 
     wrapper.append(
         clients,
@@ -464,13 +464,15 @@ function renderLatency(stage, lesson, step, index) {
         [45, 160],
         [130, 65],
         [30, 55],
-    ][index];
+        [70, 140],
+        [95, 180],
+    ][index] ?? [40, 70];
     const names = index === 3 ? ["RTT", "un viaje"] : ["p50", "p99"];
 
     names.forEach((text, position) => {
         const column = create("div", "sf-bar");
         const bar = create("span", "sf-bar__fill");
-        bar.style.height = `${Math.min(values[position], 160) / 1.6}%`;
+        bar.style.height = `${Math.max(12, Math.round(Math.min(values[position], 160) * 0.8))}px`;
         column.append(
             create("span", "sf-bar__value", `${values[position]} ms`),
             bar,
@@ -481,7 +483,7 @@ function renderLatency(stage, lesson, step, index) {
 
     const queue = create("div", "sf-latency__queue");
     const queueFill = create("span");
-    queueFill.style.width = `${[8, 88, 72, 40, 20][index]}%`;
+    queueFill.style.width = `${[8, 88, 72, 40, 20, 64, 90][index] ?? 30}%`;
     queue.append(label("cola"), queueFill);
 
     stage.append(wrapper, queue);
@@ -494,7 +496,11 @@ function renderLatency(stage, lesson, step, index) {
                 ? "mínimo físico"
                 : index === 4
                   ? "presupuesto repartido"
-                  : "";
+                  : index === 5
+                    ? "diez llamadas en paralelo"
+                    : index === 6
+                      ? "la cola absorbe la ráfaga"
+                      : "";
     if (message) stage.append(badge(message, index === 1 || index === 2 ? "warn" : ""));
     stage.append(caption(step));
 }
@@ -504,7 +510,7 @@ function renderCompare(stage, lesson, step, index) {
     const wrapper = create("div", "sf-compare");
     const origin = create("div", "sf-column sf-compare__origin");
     const options = create("div", "sf-options");
-    const focus = config.focus[index];
+    const focus = config.focus[index] ?? null;
     const highlight = focus === null ? config.options.map((_, position) => position) : [focus];
 
     origin.append(label("ORIGEN"), node(config.origin, "active"));
