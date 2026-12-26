@@ -37,7 +37,7 @@ Cuenta como repetición:
 
 Antes de dar una web por buena, compara su `index.html` y su CSS con los del catálogo: si el esqueleto y las fuentes coinciden con otra, rehazla.
 
-El check `npm run diseno:check` lo vigila en las 79 webs del catálogo, y además compara los cinco sub-catálogos con el índice raíz para que no repitan su diseño. Calcula un puntaje con el peso de cada medida (0,5 del esqueleto de página, 0,3 de las clases del HTML y del JS y 0,2 de las fuentes) y falla a partir de 0,70, o antes si el esqueleto llega a 0,90, las clases a 0,75 o la medida visual a 0,75. La medida visual compara la paleta de colores de los tokens CSS en OKLab (sin depender del nombre de la variable) y las familias de los tokens y de Google Fonts: copiar los tokens y las fuentes de otra web no pasa aunque cambien el esqueleto y las clases.
+El check `npm run diseno:check` lo vigila en las 79 webs del catálogo, y además compara los cinco sub-catálogos con el índice raíz para que no repitan su diseño. Calcula un puntaje con el peso de cada medida (0,5 del esqueleto de página, 0,3 de las clases del HTML y del JS y 0,2 de las fuentes) y falla a partir de 0,70, o antes si el esqueleto llega a 0,90, las clases a 0,75 o la medida visual a 0,75. La medida visual exige a la vez parecido en la paleta de colores de los tokens CSS en OKLab (sin depender del nombre de la variable) y en las familias de los tokens y de Google Fonts, y se queda con el menor de los dos parecidos: copiar los tokens y las fuentes de otra web no pasa aunque cambien el esqueleto y las clases, y compartir solo las fuentes no cuenta como copia.
 
 ## Estándares comunes
 

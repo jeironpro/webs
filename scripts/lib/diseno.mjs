@@ -14,8 +14,9 @@ import { dirname, join, resolve } from "node:path";
  * - `tokens`: parecido de la paleta de colores declarada en los tokens CSS
  *   (custom properties). Los colores se pasan a OKLab y se emparejan con una
  *   tolerancia perceptual, sin depender del nombre de la variable.
- * - `visual`: media de `tokens` y de las familias tipográficas de tokens y de
- *   Google Fonts. Detecta una misma familia visual aunque cambien clases y
+ * - `visual`: el menor de `tokens` y de la similitud de las familias
+ *   tipográficas de tokens y de Google Fonts. Solo sube si coinciden la paleta
+ *   y las fuentes; detecta una misma familia visual aunque cambien clases y
  *   esqueleto.
  */
 export const PESOS = { esqueleto: 0.5, clases: 0.3, fuentes: 0.2 };
@@ -26,9 +27,10 @@ export const PESOS = { esqueleto: 0.5, clases: 0.3, fuentes: 0.2 };
  * más parecido se quedaba en 0,42. Un puntaje de 0,70 o más delata una copia;
  * el esqueleto casi idéntico (0,90), las clases casi idénticas (0,75) o la
  * misma familia visual de tokens y fuentes (0,75) fallan aunque el resto
- * cambie. Las tres familias repetidas detectadas (Hum, Dose y Console) daban
- * 0,83, 0,77 y 0,76; el siguiente par visual del catálogo se queda en 0,74; dos
- * copias de tokens y fuentes dan 1.
+ * cambie. La medida visual usa el menor de paleta y fuentes: los tres pares que
+ * solo compartían fuentes daban paleta de 0,52 a 0,65 y ya no se marcan; el
+ * siguiente par visual del catálogo se queda en 0,65; dos copias de tokens y
+ * fuentes dan 1.
  */
 export const UMBRALES = { puntaje: 0.7, esqueleto: 0.9, clases: 0.75, visual: 0.75 };
 
@@ -478,7 +480,7 @@ export function similitud(a, b) {
     const fuentes = jaccard(a.fuentes, b.fuentes);
     const tokens = similitudPaleta(a.paleta, b.paleta);
     const tipografia = jaccard(a.tipografias ?? a.fuentes ?? [], b.tipografias ?? b.fuentes ?? []);
-    const visual = (tokens + tipografia) / 2;
+    const visual = Math.min(tokens, tipografia);
     const puntaje = PESOS.esqueleto * esqueleto + PESOS.clases * clases + PESOS.fuentes * fuentes;
     return { esqueleto, clases, fuentes, tokens, visual, puntaje };
 }

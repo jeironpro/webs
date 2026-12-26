@@ -116,6 +116,30 @@ describe("medida visual de tokens y fuentes", () => {
         expect(compartenDiseno(medidas)).toBe(true);
     });
 
+    test("las mismas fuentes con paletas distintas no comparten la medida visual", () => {
+        const una = {
+            esqueleto: ["header.a", "main.b"],
+            clases: ["a"],
+            fuentes: ["Newsreader"],
+            paleta: paletaDe(
+                "--color-paper: #f6efe3; --color-ink: #2b211a; --color-accent: #b4552d;"
+            ),
+            tipografias: ["Newsreader"],
+        };
+        const otra = {
+            esqueleto: ["section.x", "article.y"],
+            clases: ["x"],
+            fuentes: ["Newsreader"],
+            paleta: paletaDe(
+                "--color-paper: #0b1624; --color-ink: #e8f0f8; --color-accent: #4ea3ff;"
+            ),
+            tipografias: ["Newsreader"],
+        };
+        const medidas = similitud(una, otra);
+        expect(medidas.tokens).toBeLessThan(UMBRALES.visual);
+        expect(compartenDiseno(medidas)).toBe(false);
+    });
+
     test("dos paletas y tipografías distintas no comparten la medida visual", () => {
         const una = {
             esqueleto: ["header.a", "main.b"],
