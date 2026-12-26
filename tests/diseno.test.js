@@ -10,7 +10,9 @@ import {
     duplicadosConRaiz,
     compartenDiseno,
     esqueletoDe,
+    familiasDe,
     fuentesDe,
+    paletaDe,
     similitud,
 } from "../scripts/lib/diseno.mjs";
 
@@ -60,11 +62,86 @@ describe("clases y fuentes", () => {
     });
 });
 
+describe("medida visual de tokens y fuentes", () => {
+    test("lee colores de tokens en cualquier formato, sin alfa, sombras ni duplicados", () => {
+        const css = `:root {
+            --color-paper: oklch(96% 0.011 85);
+            --color-ink: #112233;
+            --color-ink-2: #112233;
+            --color-overlay: oklch(20% 0.01 50 / 0.5);
+            --shadow-card: 0 10px 20px oklch(20% 0.01 50 / 0.3);
+            --sombra: #000000;
+        }`;
+        expect(paletaDe(css)).toHaveLength(2);
+    });
+
+    test("reúne las fuentes de Google y de los tokens sin pesos ni genéricas", () => {
+        const html = google("Newsreader&family=Source+Serif+4&family=Material+Symbols+Outlined");
+        const css = `:root {
+            --font-display: "Newsreader", ui-serif, serif;
+            --font-body: "Source Serif 4", Georgia, serif;
+            --font-weight-bold: 700;
+            --font-size-xl: 2rem;
+        }`;
+        expect(familiasDe(css, html)).toEqual(["Newsreader", "Source Serif 4"]);
+    });
+
+    test("la misma familia crema falla aunque cambien clases y esqueleto", () => {
+        const paleta = paletaDe(`:root {
+            --color-paper: oklch(96.5% 0.012 75);
+            --color-ink: oklch(19% 0.012 55);
+            --color-accent: oklch(52% 0.12 40);
+        }`);
+        const una = {
+            esqueleto: ["header.uno", "h1", "main.dos", "form", "input", "button"],
+            clases: ["uno", "dos", "tres"],
+            fuentes: ["Newsreader", "Source Serif 4"],
+            paleta,
+            tipografias: ["Newsreader", "Source Serif 4"],
+        };
+        const otra = {
+            esqueleto: ["section.a", "article.b", "p", "ul", "li"],
+            clases: ["a", "b"],
+            fuentes: ["Newsreader", "Source Serif 4"],
+            paleta: paletaDe(`:root {
+                --papel-crema: oklch(96.5% 0.012 75);
+                --tinta: oklch(19% 0.012 55);
+                --acento: oklch(52% 0.12 40);
+            }`),
+            tipografias: ["Newsreader", "Source Serif 4"],
+        };
+        const medidas = similitud(una, otra);
+        expect(medidas.tokens).toBe(1);
+        expect(medidas.visual).toBe(1);
+        expect(compartenDiseno(medidas)).toBe(true);
+    });
+
+    test("dos paletas y tipografías distintas no comparten la medida visual", () => {
+        const una = {
+            esqueleto: ["header.a", "main.b"],
+            clases: ["a"],
+            fuentes: ["Newsreader"],
+            paleta: paletaDe("--color-paper: #f6efe3; --color-ink: #2b211a;"),
+            tipografias: ["Newsreader"],
+        };
+        const otra = {
+            esqueleto: ["section.x", "article.y"],
+            clases: ["x"],
+            fuentes: ["Geologica"],
+            paleta: paletaDe("--color-paper: #0b1624; --color-ink: #e8f0f8;"),
+            tipografias: ["Geologica"],
+        };
+        expect(compartenDiseno(similitud(una, otra))).toBe(false);
+    });
+});
+
 describe("similitud", () => {
     const base = {
         esqueleto: ["header.a", "h1", "main.b", "section.c", "p"],
         clases: ["a", "b", "c", "d"],
         fuentes: ["Sora", "Inter"],
+        paleta: paletaDe("--color-paper: #fafafa; --color-ink: #111111;"),
+        tipografias: ["Sora", "Inter"],
     };
 
     test("dos copias de la misma página dan puntaje alto y fallan", () => {
@@ -78,6 +155,8 @@ describe("similitud", () => {
             esqueleto: ["header.x", "nav", "ul", "li", "a", "main.y", "form", "label", "input"],
             clases: ["x", "y", "z"],
             fuentes: ["Lora"],
+            paleta: paletaDe("--color-paper: #102030; --color-ink: #abcdef;"),
+            tipografias: ["Lora"],
         };
         const medidas = similitud(base, otra);
         expect(medidas.puntaje).toBeLessThan(UMBRALES.puntaje);

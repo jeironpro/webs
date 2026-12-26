@@ -5,9 +5,10 @@ import { UMBRALES, buscarDuplicados, duplicadosConRaiz } from "./lib/diseno.mjs"
 import { RAIZ } from "./lib/huella.mjs";
 
 /**
- * Compara las webs del catálogo (las 78 de `projects.yml`) por esqueleto de
- * página, clases y fuentes, y falla si dos comparten diseño. Con argumentos
- * se comparan solo esas webs (`npm run diseno:check -- web-csv`).
+ * Compara las webs del catálogo (las 79 de `projects.yml`) por esqueleto de
+ * página, clases, fuentes y medida visual de tokens y fuentes, y falla si dos
+ * comparten diseño. Con argumentos se comparan solo esas webs
+ * (`npm run diseno:check -- web-csv`).
  */
 const TODAS = leerProjects()
     .map((web) => web.id)
@@ -35,16 +36,18 @@ const tanto = (valor) => valor.toFixed(2).replace(".", ",");
 for (const { a, b, medidas } of duplicados) {
     const detalle =
         `esqueleto ${tanto(medidas.esqueleto)}, clases ${tanto(medidas.clases)}, ` +
-        `fuentes ${tanto(medidas.fuentes)}, puntaje ${tanto(medidas.puntaje)}`;
+        `fuentes ${tanto(medidas.fuentes)}, tokens ${tanto(medidas.tokens)}, ` +
+        `visual ${tanto(medidas.visual)}, puntaje ${tanto(medidas.puntaje)}`;
     console.log(`  ! ${a} ~ ${b}`);
     console.log(
         `      ${detalle} (umbrales: puntaje ${tanto(UMBRALES.puntaje)}, ` +
-            `esqueleto ${tanto(UMBRALES.esqueleto)}, clases ${tanto(UMBRALES.clases)})`
+            `esqueleto ${tanto(UMBRALES.esqueleto)}, clases ${tanto(UMBRALES.clases)}, ` +
+            `visual ${tanto(UMBRALES.visual)})`
     );
     if (enCI) {
         console.log(
             `::error file=${b}/index.html::comparte diseño con ${a} (${detalle}); ` +
-                "cambia el esqueleto, las clases o las fuentes"
+                "cambia el esqueleto, las clases, las fuentes o los tokens visuales"
         );
     }
 }
@@ -52,16 +55,18 @@ for (const { a, b, medidas } of duplicados) {
 for (const { a, b, medidas } of contraRaiz) {
     const detalle =
         `esqueleto ${tanto(medidas.esqueleto)}, clases ${tanto(medidas.clases)}, ` +
-        `fuentes ${tanto(medidas.fuentes)}, puntaje ${tanto(medidas.puntaje)}`;
+        `fuentes ${tanto(medidas.fuentes)}, tokens ${tanto(medidas.tokens)}, ` +
+        `visual ${tanto(medidas.visual)}, puntaje ${tanto(medidas.puntaje)}`;
     console.log(`  ! ${a} ~ ${b}`);
     console.log(
         `      ${detalle} (umbrales: puntaje ${tanto(UMBRALES.puntaje)}, ` +
-            `esqueleto ${tanto(UMBRALES.esqueleto)}, clases ${tanto(UMBRALES.clases)})`
+            `esqueleto ${tanto(UMBRALES.esqueleto)}, clases ${tanto(UMBRALES.clases)}, ` +
+            `visual ${tanto(UMBRALES.visual)})`
     );
     if (enCI) {
         console.log(
             `::error file=${b}/index.html::el sub-catálogo repite el diseño del índice raíz ` +
-                `(${detalle}); cambia el esqueleto, las clases o las fuentes`
+                `(${detalle}); cambia el esqueleto, las clases, las fuentes o los tokens visuales`
         );
     }
 }
