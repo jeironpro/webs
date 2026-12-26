@@ -387,8 +387,6 @@ function resizeScene() {
     const height = window.innerHeight;
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
-    const narrow = Math.max(1, 1.45 / camera.aspect);
-    camera.position.z = 10.5 * narrow;
     camera.updateProjectionMatrix();
 }
 

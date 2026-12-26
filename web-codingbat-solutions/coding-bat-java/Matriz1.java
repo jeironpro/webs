@@ -4,7 +4,7 @@
 
 public class Matriz1 {
     /* 
-    Given an array of ints, return true if 6 appears as either the first or last element in the array. The array will be length 1 or more.
+    Dada una matriz de enteros, retorna verdadero si el numero 6 aparece al principio o al final la matriz. La matriz tendran una longitud de 1 o más.
 
     primeroUltimo6([1, 2, 6]) → true
     primeroUltimo6([6, 1, 2, 3]) → true
@@ -20,7 +20,7 @@ public class Matriz1 {
     }
 
     /* 
-    Given 2 arrays of ints, a and b, return true if they have the same first element or they have the same last element. Both arrays will be length 1 or more.
+    Dadas 2 matrices de enteros, a y b, retorna verdadero si tienen el mismo primer elemento o el mismo ultimo elemento. Ambas matrices tendrán una longitud de 1 o más.
 
     primeroUltimoComun([1, 2, 3], [7, 3]) → true
     primeroUltimoComun([1, 2, 3], [7, 3, 2]) → false
@@ -38,7 +38,7 @@ public class Matriz1 {
     }
 
     /* 
-    Given an array of ints length 3, return a new array with the elements in reverse order, so {1, 2, 3} becomes {3, 2, 1}.
+    Dada una matriz de enteros de longitud 3, retorna una nueva matriz con los elementos en orden al reves, por lo que {1, 2, 3} produce {3, 2, 1}.
 
     revertir3([1, 2, 3]) → [3, 2, 1]
     revertir3([5, 11, 9]) → [9, 11, 5]
@@ -50,7 +50,7 @@ public class Matriz1 {
     }
     
     /* 
-    Given 2 int arrays, a and b, each length 3, return a new array length 2 containing their middle elements.
+    Dadas 2 matrices de enteros, a y b, cada una de longitud 3, retorna una nueva matriz de longitud 2 que contenga los elementos intermedios de las dos matrices.
 
     intermedio([1, 2, 3], [4, 5, 6]) → [2, 5]
     intermedio([7, 7, 7], [3, 8, 0]) → [7, 8]
@@ -67,7 +67,7 @@ public class Matriz1 {
     }
 
     /* 
-    Given an int array length 2, return true if it does not contain a 2 or 3.
+    Dada una matriz de enteros de longitud 2, retorna verdadero si no contiene un 2 o un 3.
 
     ni2Ni3([4, 5]) → true
     ni2Ni3([4, 2]) → false
@@ -91,7 +91,7 @@ public class Matriz1 {
     }
 
     /* 
-    Given an int array length 3, if there is a 2 in the array immediately followed by a 3, set the 3 element to 0. Return the changed array.
+    Dada una matriz de enteros de longitud 3, si hay un 2 en la matriz seguido inmediatamente por un 3, establece el elemento 3 en 0. retorna la matriz modificada.
 
     arreglo23([1, 2, 3]) → [1, 2, 0]
     arreglo23([2, 3, 5]) → [2, 0, 5]
@@ -109,7 +109,7 @@ public class Matriz1 {
     }
 
     /* 
-    Given an array of ints of even length, return a new array length 2 containing the middle two elements from the original array. The original array will be length 2 or more.
+    Dada una matriz de enteros de longitud par, retorna una nueva matriz de longitud 2 que contiene los dos elementos del medio de la matriz original. La matriz original tendrá una longitud de 2 o más.
 
     dosMedio([1, 2, 3, 4]) → [2, 3]
     dosMedio([7, 1, 2, 3, 4, 9]) → [2, 3]
@@ -123,7 +123,7 @@ public class Matriz1 {
     }
 
     /* 
-    Given an array of ints of odd length, return a new array length 3 containing the elements from the middle of the array. The array length will be at least 3.
+    Dada una matriz de enteros de longitud impar, retorna una nueva matriz de longitud 3 que contiene los elementos del medio de la matriz original. La matriz tendrá una longitud de 3.
 
     medioTres([1, 2, 3, 4, 5]) → [2, 3, 4]
     medioTres([8, 6, 7, 5, 3, 0, 9]) → [7, 5, 3]
@@ -137,7 +137,7 @@ public class Matriz1 {
     }
 
     /* 
-    We'll say that a 1 immediately followed by a 3 in an array is an "unlucky" 1. Return true if the given array contains an unlucky 1 in the first 2 or last 2 positions in the array.
+    Diremos que un 1 seguido inmediatamente por un 3 en una matriz es un 1 desafortunado. Retorna verdadero si la matriz dada contiene un 1 desafortunado en sus primeras dos o sus ultimas dos posiciones en la matriz.
 
     desafortunado1([1, 3, 4, 5]) → true
     desafortunado1([2, 1, 3, 4, 5]) → true
@@ -158,7 +158,7 @@ public class Matriz1 {
     }
     
     /* 
-    Given an array of ints, return true if the array is length 1 or more, and the first element and the last element are equal.
+    Dada una matriz de enteros, retorna verdadero si la matriz tiene una longitud de 1 o más, y el primer elemento y el último elemento son iguales.
 
     igualPrimeroUltimo([1, 2, 3]) → false
     igualPrimeroUltimo([1, 2, 3, 1]) → true
@@ -175,7 +175,7 @@ public class Matriz1 {
     }
 
     /* 
-    Given an array of ints length 3, return the sum of all the elements.
+    Dada una matriz de entero de longitud 3, retorna la suma de todos los elementos.
 
     suma3([1, 2, 3]) → 6
     suma3([5, 11, 2]) → 18
@@ -187,7 +187,7 @@ public class Matriz1 {
     }
 
     /* 
-    Given an array of ints length 3, figure out which is larger, the first or last element in the array, and set all the other elements to be that value. Return the changed array.
+    Dada una matriz de entero de longitud 3, determine cuál es más grande, el primero o el último elemento del conjunto, y establezca que todos los demás elementos tengan ese valor. Retorna el conjunto modificado.
 
     maximo3([1, 2, 3]) → [3, 3, 3]
     maximo3([11, 5, 9]) → [11, 11, 11]
@@ -208,7 +208,7 @@ public class Matriz1 {
     }
 
     /* 
-    Given an array of ints, return a new array length 2 containing the first and last elements from the original array. The original array will be length 1 or more.
+    Dada una matriz de enteros, retorna una nueva matriz de longitud 2 que contenga el primer y último elemento de la matriz original. La matriz original tendrán una longitud de 1 o más.
 
     laterales([1, 2, 3]) → [1, 3]
     laterales([1, 2, 3, 4]) → [1, 4]
@@ -220,7 +220,7 @@ public class Matriz1 {
     }
 
     /* 
-    Given an int array, return a new array with double the length where its last element is the same as the original array, and all the other elements are 0. The original array will be length 1 or more. Note: by default, a new int array contains all 0's.
+    Dada una matriz de enteros, retorna una nueva matriz con el doble de longitud donde su último elemento es el mismo que la matriz original y todos los demás elementos son 0. La matriz original tendrá una longitud de 1 o más. Nota: de forma predeterminada, una nueva matriz de entero contiene los 0.
 
     ceroHastaUltimo([4, 5, 6]) → [0, 0, 0, 0, 0, 6]
     ceroHastaUltimo([1, 2]) → [0, 0, 0, 2]
@@ -237,7 +237,7 @@ public class Matriz1 {
     }
 
     /* 
-    Start with 2 int arrays, a and b, of any length. Return how many of the arrays have 1 as their first element.
+    Comience con dos matrices de enteros, a y b, de cualquier longitud. Retorna cuantas de las matrices tienen un 1 como su primer elemento.
 
     comienza1([1, 2, 3], [1, 3]) → 2
     comienza1([7, 2, 3], [1]) → 1
@@ -259,7 +259,7 @@ public class Matriz1 {
     }
 
     /* 
-    Given 2 int arrays, each length 2, return a new array length 4 containing all their elements.
+    Dadas 2 matrices de enteros, cada una de longitud 2, retorna una nueva matriz de longitud 2 que contenga todos los elementos de las dos matrices.
 
     juntasDos([1, 2], [3, 4]) → [1, 2, 3, 4]
     juntasDos([4, 4], [2, 2]) → [4, 4, 2, 2]
@@ -271,7 +271,7 @@ public class Matriz1 {
     }
 
     /* 
-    Given an array of ints of odd length, look at the first, last, and middle values in the array and return the largest. The array length will be a least 1.
+    Dada una matriz de enteros de longitud impar, observe el primer, ultimo y medio valor de la matriz y retorna el mayor. La longitud de la matriz será al menos 1.
 
     maximoTres([1, 2, 3]) → 3
     maximoTres([1, 5, 3]) → 5
@@ -292,7 +292,7 @@ public class Matriz1 {
     }
 
     /*
-    Given 2 int arrays, a and b, return a new array length 2 containing, as much as will fit, the elements from a followed by the elements from b. The arrays may be any length, including 0, but there will be 2 or more elements available between the 2 arrays.
+    Dadas 2 matrices de enteros, a y b, retorna una nueva matriz de longitud 2 que contenga, en la medida de lo posible, los elementos de a seguido de los elementos de b. Las matrices puede tener cualquier longitud, incluido 0, pero habrá 2 o más elementos disponibles entre las 2 matrices.
 
     hacer2([4, 5], [1, 2, 3]) → [4, 5]
     hacer2([4], [1, 2, 3]) → [4, 1]
@@ -310,7 +310,7 @@ public class Matriz1 {
     }   
     
     /*
-    Return an int array length 3 containing the first 3 digits of pi, {3, 1, 4}.
+    Retorna una matriz de enteros de longitud 3 que contiene los dígitos de pi, {3, 1, 4}.
 
     crearPi() → [3, 1, 4]
     */
@@ -320,7 +320,7 @@ public class Matriz1 {
     }
 
     /*
-    Given an array of ints length 3, return an array with the elements "rotated left" so {1, 2, 3} yields {2, 3, 1}.
+    Dada una matriz de enteros de longitud 3, retorna una matriz con los elementos cambiados a la izquierda, por lo que {1, 2, 3} produce {2, 3, 1}.
 
     cambiarAIzquierda3([1, 2, 3]) → [2, 3, 1]
     cambiarAIzquierda3([5, 11, 9]) → [11, 9, 5]
@@ -332,7 +332,7 @@ public class Matriz1 {
     }
 
     /* 
-    Given an array of ints, return the sum of the first 2 elements in the array. If the array length is less than 2, just sum up the elements that exist, returning 0 if the array is length 0.
+    Dada una matriz de enteros, retorna la suma de los 2 primeros elementos de la matriz. Si la longitud de la matriz es menor a 2, simplemente suma los elementos que existen y devuelve 0 si la matriz tiene una longitud de 0.
 
     suma2([1, 2, 3]) → 3
     suma2([1, 1]) → 2
@@ -352,7 +352,7 @@ public class Matriz1 {
     }
 
     /* 
-    Given an int array length 2, return true if it contains a 2 or a 3.
+    Dada una matriz de enteros de longitud 2, retorna verdadero si contiene un 2 o un 3.
 
     tiene2O3([2, 5]) → true
     tiene2O3([4, 3]) → true
@@ -366,7 +366,7 @@ public class Matriz1 {
     }
 
     /* 
-    Given an int array, return true if the array contains 2 twice, or 3 twice. The array will be length 0, 1, or 2.
+    Dada una matriz de enteros, retorna verdadero si la matriz contiene un 2 dos veces o un 3 dos veces. La matriz tendrá una longitud de 0, 1 0 2.
 
     doble23([2, 2]) → true
     doble23([3, 3]) → true
@@ -386,7 +386,7 @@ public class Matriz1 {
     }
 
     /* 
-    Start with 2 int arrays, a and b, each length 2. Consider the sum of the values in each array. Return the array which has the largest sum. In event of a tie, return a.
+    Comience con dos matrices de enteros, a y b, cada una de longitud 2. Considere la suma de los valores en cada matriz. Retorna la matriz que tenga la suma más grande. En caso de empate, retorna a.
 
     dosGrandes([1, 2], [3, 4]) → [3, 4]
     dosGrandes([3, 4], [1, 2]) → [3, 4]
@@ -404,7 +404,7 @@ public class Matriz1 {
     }
 
     /*
-    Given an array of ints, swap the first and last elements in the array. Return the modified array. The array length will be at least 1.
+    Dada una matriz de enteros, cambia el primer y último elemento en la matriz. Retorna la matriz modificada. La longitud de la matriz será al menos 1.
 
     cambiaFinal([1, 2, 3, 4]) → [4, 2, 3, 1]
     cambiaFinal([1, 2, 3]) → [3, 2, 1]
@@ -419,7 +419,7 @@ public class Matriz1 {
     }
 
     /* 
-    Given an int array of any length, return a new array of its first 2 elements. If the array is smaller than length 2, use whatever elements are present.
+    Dada una matriz de enteros de cualquier longitud, retorna una nueva matriz con sus dos primeros elementos. Si la matriz es más pequeña que 2 elementos, utiliza los elementos que estén presentes.
 
     dosElementos([1, 2, 3]) → [1, 2]
     dosElementos([1, 2]) → [1, 2]
@@ -435,7 +435,7 @@ public class Matriz1 {
     }
 
     /* 
-    Given 2 int arrays, a and b, of any length, return a new array with the first element of each array. If either array is length 0, ignore that array.
+    Dadas 2 matrices de enteros, a y b, de cualquier longitud, retorna una nueva matriz con los primeros elementos de cada matriz. Si cualquiera de las matrices tiene una longitud de 0, ignora esa matriz.
 
     primerosElementos([1, 2, 3], [7, 9, 8]) → [1, 7]
     primerosElementos([1], [2]) → [1, 2]
