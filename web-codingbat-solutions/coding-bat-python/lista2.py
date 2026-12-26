@@ -3,7 +3,7 @@ Problemas de listas de Python medianos: 1 bucle. Use a[0], a[1], ... para accede
 """
 
 """
-Devuelve el número de enteros pares en el array dado. Nota: el operador % "mod" calcula el resto; por ejemplo, 5 % 2 es 1.
+Return the number of even ints in the given array. Note: the % "mod" operator computes the remainder, e.g. 5 % 2 is 1.
 
 contar_pares([2, 1, 2, 3, 4]) → 3
 contar_pares([2, 2, 0]) → 3
@@ -18,7 +18,7 @@ def contar_pares(nums):
     return contador
 
 """
-Devuelve la suma de los números del array, devolviendo 0 si el array está vacío. Excepto que el número 13 trae muy mala suerte, por lo que no cuenta, y los números inmediatamente posteriores tampoco.
+Return the sum of the numbers in the array, returning 0 for an empty array. Except the number 13 is very unlucky, so it does not count and numbers that come immediately after a 13 also do not count.
 
 suma13([1, 2, 2, 1]) → 6
 suma13([1, 1]) → 2
@@ -47,7 +47,7 @@ def grande_diff(nums):
     return max(nums) - min(nums)
 
 """
-Devuelve la suma de los números del array, pero ignora las secciones de números que empiezan con 6 y se extienden hasta el siguiente 7 (cada 6 irá seguido de al menos un 7). Devuelve 0 si no hay números.
+Return the sum of the numbers in the array, except ignore sections of numbers starting with a 6 and extending to the next 7 (every 6 will be followed by at least one 7). Return 0 for no numbers.
 
 suma67([1, 2, 2]) → 5
 suma67([1, 2, 2, 6, 99, 99, 7]) → 5
@@ -68,7 +68,7 @@ def suma67(nums):
     return total
 
 """
-Devuelve el promedio "centrado" de un array de enteros, que llamaremos la media de los valores, pero ignorando los valores mayor y menor del array. Si hay varias copias del valor menor, se ignora solo una, y lo mismo ocurre con el valor mayor. Se utiliza la división de enteros para obtener el promedio final. Se puede asumir que el array tiene una longitud de 3 o más.
+Return the "centered" average of an array of ints, which we'll say is the mean average of the values, except ignoring the largest and smallest values in the array. If there are multiple copies of the smallest value, ignore just one copy, and likewise for the largest value. Use int division to produce the final average. You may assume that the array is length 3 or more.
 
 promedio_centrado([1, 2, 3, 4, 100]) → 3
 promedio_centrado([1, 1, 5, 5, 10, 8, 7]) → 5
@@ -80,7 +80,7 @@ def promedio_centrado(nums):
     return sum(nums_invertidos) // len(nums_invertidos)
 
 """
-Dado un array de enteros, devuelve Verdadero si el array contiene un 2 junto a otro 2 en algún punto.
+Given an array of ints, return True if the array contains a 2 next to a 2 somewhere.
 
 tiene22([1, 2, 2]) → Verdadero
 tiene22([1, 2, 1, 2]) → Falso

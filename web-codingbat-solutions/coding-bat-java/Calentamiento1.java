@@ -4,7 +4,7 @@
 
 public class Calentamiento1 {
     /*
-    El parametro diaSemana es verdadero si es un dia laborable, y el parametro vacaciones es verdadero si estamos de vacaciones. Dormimos hasta tarde si es fin de semana o estamos de vacaciones. Retornar verdadero si dormimos hasta tarde.
+    The parameter weekday is true if it is a weekday, and the parameter vacation is true if we are on vacation. We sleep in if it is not a weekday or we're on vacation. Return true if we sleep in.
     
     dormido(false, false) → true
     dormido(true, false) → false
@@ -24,7 +24,7 @@ public class Calentamiento1 {
     }
 
     /*
-    Dado un entero n, retorna la diferencia absoluta entre n y 21, si n es mayor a 21 retorna el doble absoluto de la diferencia.
+    Given an int n, return the absolute difference between n and 21, except return double the absolute difference if n is over 21.
 
     diferencia21(19) → 2
     diferencia21(10) → 11
@@ -40,7 +40,7 @@ public class Calentamiento1 {
     }
 
     /*
-    Dado un entero n, retorna verdadero si n esta entre 10 de 100 o de 200. Nota: Math.abs(n) calcula el valor absoluto de n.
+    Given an int n, return true if it is within 10 of 100 or 200. Note: Math.abs(num) computes the absolute value of a number.
 
     cercaCien(93) → true
     cercaCien(90) → true
@@ -55,7 +55,7 @@ public class Calentamiento1 {
     }
 
     /*
-    Dada una cadena (no vacia) y un entero n, retorna una nueva cadena con el carácter en la posición de n eliminado. El valor de n será una posición valida de un carácter de la cadena original. (Ejemplo: n será en el rango 0 y la longitud de la cadena -1 ambos incluidos).
+    Given a non-empty string and an int n, return a new string where the char at index n has been removed. The value of n will be a valid index of a char in the original string (i.e. n will be in the range 0..str.length()-1 inclusive).
 
     eliminarCaracter("kitten", 1) → "ktten"
     eliminarCaracter("kitten", 0) → "itten"
@@ -80,7 +80,7 @@ public class Calentamiento1 {
     }
 
     /*
-    Dada una cadena, toma el ultimo carácter y retorna una nueva cadena con el ultimo carácter agregado al principio y al final de la cadena, de modo que "cat" produce "tcatt". La cadena original tendrá una longitud de 1 o más.
+    Given a string, take the last char and return a new string with the last char added at the front and back, so "cat" yields "tcatt". The original string will be length 1 or more.
 
     alrededor("cat") → "tcatt"
     alrededor("Hello") → "oHelloo"
@@ -96,7 +96,7 @@ public class Calentamiento1 {
     }
 
     /* 
-    Dada una cadena, retorna verdadero si la cadena comienza con "hi" y falso en caso contrario.
+    Given a string, return true if the string starts with "hi" and false otherwise.
 
     comienzaHi("hi there") → true
     comienzaHi("hi") → true
@@ -112,7 +112,7 @@ public class Calentamiento1 {
     }
 
     /* 
-    Digamos que un numero es adolescente si esta en el rango 13 y 19 ambos incluidos. Dado 3 valores enteros, retorna verdadero si 1 o mas de ellos son adolescente.
+    We'll say that a number is "teen" if it is in the range 13..19 inclusive. Given 3 int values, return true if 1 or more of them are teen.
 
     adolescente(13, 20, 10) → true
     adolescente(20, 19, 10) → true
@@ -133,7 +133,7 @@ public class Calentamiento1 {
     }
 
     /* 
-    Retorna verdadero si la cadena comienza con "mix", la m de "mix" puede ser cualquier letra.
+    Return true if the given string begins with "mix", except the 'm' can be anything, so "pix", "9ix" .. all count.
 
     comienzaMix("mix snacks") → true
     comienzaMix("pix snacks") → true
@@ -152,7 +152,7 @@ public class Calentamiento1 {
     }
 
     /*
-    Dado 2 valores enteros, retorna el valor más cercano a 10, o retorna 0 en el caso de que los valores sean iguales. Nota: Math.abs(n) calcula el valor absoluto de n.
+    Given 2 int values, return whichever value is nearest to the value 10, or return 0 in the event of a tie. Note that Math.abs(n) returns the absolute value of a number.
 
     cerca10(8, 13) → 8
     cerca10(13, 8) → 8
@@ -173,7 +173,7 @@ public class Calentamiento1 {
     }
 
     /* 
-    Retorna verdadero si la cadena dada contiene entre 1 y 3 carácteres 'e'.
+    Return true if the given string contains between 1 and 3 'e' chars.
 
     contieneE("Hello") → true
     contieneE("Heelle") → true
@@ -198,7 +198,7 @@ public class Calentamiento1 {
     }
 
     /* 
-    Dada una cadena (no vacia) y un entero n, retorna una nueva cadena construida a partir del primer carácter más cada carácter en la posició de n. Por lo tanto si n es 3, utiliza las posiciones 0, 3, 6 y así sucesivamente. N será 1 o más.
+    Given a non-empty string and an int N, return the string made starting with char 0, and then every Nth char of the string. So if N is 3, use char 0, 3, 6, ... and so on. N is 1 or more.
 
     caracterN("Miracle", 2) → "Mrce"
     caracterN("abcdefg", 2) → "aceg"
@@ -217,7 +217,7 @@ public class Calentamiento1 {
     }
 
     /* 
-    Tenemos dos monos, a y b, y los parametros aSonrie y bSonrie indica si cada uno de ellos esta sonriendo. Estamos en problemas si los dos estan sonriendo o si ninguno esta sonriendo. Retorna verdadero si estamos en problemas.
+    We have two monkeys, a and b, and the parameters aSmile and bSmile indicate if each is smiling. We are in trouble if they are both smiling or if neither of them is smiling. Return true if we are in trouble.
 
     monoProblema(true, true) → true
     monoProblema(false, false) → true
@@ -233,7 +233,7 @@ public class Calentamiento1 {
     }
 
     /* 
-    Tenemos un loro que habla fuerte. EL parametro hora es la hora actual en el rango 0 y 23 ambos incluidos. Estamos en problema si el loro esta hablando y la hora es antes de la 7 o después de las 20. Retorna verdadero si estamos en problemas.
+    We have a loud talking parrot. The "hour" parameter is the current hour time in the range 0..23. We are in trouble if the parrot is talking and the hour is before 7 or after 20. Return true if we are in trouble.
 
     loroProblema(true, 6) → true
     loroProblema(true, 7) → false
@@ -248,7 +248,7 @@ public class Calentamiento1 {
     }
 
     /* 
-    Dado 2 valores enteros, retorna verdadero si uno es negativo y otro es positivo. Excepto si el parametro negativo es verdadero, en cuyo caso retorna verdadero solo si los dos enteros son negativos.
+    Given 2 int values, return true if one is negative and one is positive. Except if the parameter "negative" is true, then return true only if both are negative.
 
     posNeg(1, -1, false) → true
     posNeg(-1, 1, false) → true
@@ -268,7 +268,7 @@ public class Calentamiento1 {
     }
 
     /* 
-    Dada una cadena, retorna una nueva cadena cambiando el primer carácter por el ultimo.
+    Given a string, return a new string where the first and last chars have been exchanged.
 
     cambiaPrimerUltimo("code") → "eodc"
     cambiaPrimerUltimo("a") → "a"
@@ -291,7 +291,7 @@ public class Calentamiento1 {
     }
 
     /*
-    Retorna verdadero si el numero (no negativo) dado es un multiplo de 3 o un multiplo de 5. Usa el operador de residuo %.
+    Return true if the given non-negative number is a multiple of 3 or a multiple of 5. Use the % "mod" operator -- see Introduction to Mod
 
     multiplo35(3) → true
     multiplo35(10) → true
@@ -306,7 +306,7 @@ public class Calentamiento1 {
     }
 
     /* 
-    Dadas dos temperaturas, retorna verdadero si una es menor que 0 y la otra es mayor que 100.
+    Given two temperatures, return true if one is less than 0 and the other is greater than 100.
 
     frioCaliente(120, -1) → true
     frioCaliente(-1, 120) → true
@@ -322,7 +322,7 @@ public class Calentamiento1 {
     }
     
     /* 
-    Diremos que un numero es adolescente si esta en el rango de 13 y 19 ambos incluidos. Dado 2 valores enteros, retorna verdadero si uno o el otro es adolescente, pero no los dos.
+    We'll say that a number is "teen" if it is in the range 13..19 inclusive. Given 2 int values, return true if one or the other is teen, but not both.
 
     AdolescenteSolitario(13, 99) → true
     AdolescenteSolitario(21, 19) → true
@@ -347,7 +347,7 @@ public class Calentamiento1 {
     }
 
     /*
-    Dada una cadena, retorna una cadena formada por los primeros dos carácteres (si estan presentes), sin embargo incluye el primero solo si es una 'o' y incluye segundo solo si es una 'z', por lo que "ozymandias" produce "oz".
+    Given a string, return a string made of the first 2 chars (if present), however include first char only if it is 'o' and include the second only if it is 'z', so "ozymandias" yields "oz".
 
     ComienzaOz("ozymandias") → "oz"
     ComienzaOz("bzoo") → "z"
@@ -370,7 +370,7 @@ public class Calentamiento1 {
     }
 
     /* 
-    Dado 2 valores enteros, retorna verdadero si ambos estan el rango de 30 y 40 ambos incluidos o ambos estan en el rango de 40 y 50 ambos incluidos.
+    Given 2 int values, return true if they are both in the range 30..40 inclusive, or they are both in the range 40..50 inclusive.
 
     entre3050(30, 31) → true
     entre3050(30, 41) → false
@@ -389,7 +389,7 @@ public class Calentamiento1 {
     }
 
     /* 
-    Dado dos valores (no negativos) negativos, retorna verdadero si ambos tienen el mismo ultimo digito, como 27 y 57. Nota: el operador de residuo calcula el resto de la división por lo que 17 % 10 es 7.
+    Given two non-negative int values, return true if they have the same last digit, such as with 27 and 57. Note that the % "mod" operator computes remainders, so 17 % 10 is 7.
 
     ultimoDigito(7, 17) → true
     ultimoDigito(6, 17) → false
@@ -410,7 +410,7 @@ public class Calentamiento1 {
     }
 
     /* 
-    Dado 2 valores enteros, retorna la suma de ambos. A menos que los 2 valores sean iguales, retorna el doble de la suma.
+    Given two int values, return their sum. Unless the two values are the same, then return double their sum.
 
     sumaDoble(1, 2) → 3
     sumaDoble(3, 2) → 5
@@ -426,7 +426,7 @@ public class Calentamiento1 {
     }
 
     /* 
-    Dados 2 enteros, a y b, retorna verdadero si uno de ellos es 10 o si la suma de ambos es 10.
+    Given 2 ints, a and b, return true if one if them is 10 or if their sum is 10.
 
     es10(9, 10) → true
     es10(9, 9) → false
@@ -442,7 +442,7 @@ public class Calentamiento1 {
     }
 
     /* 
-    Dada una cadena, retorna una nueva cadena con "not" al principio. Sin embargo, si la cadena ya camienza con "not" devuelve la cadena sin cambios. Nota: usa .equals() para comparar dos cadenas.
+    Given a string, return a new string where "not " has been added to the front. However, if the string already begins with "not", return the string unchanged. Note: use .equals() to compare 2 strings.
 
     comienzaNot("candy") → "not candy"
     comienzaNot("x") → "not x"
@@ -460,7 +460,7 @@ public class Calentamiento1 {
     }
 
     /* 
-    Dada una cadena, diremos que el frente son los 3 primeros carácteres de la cadena. Si la longitud de la cadena es menor a 3, el frente es lo que contenga. Retorna una cadena que formada por 3 veces el frente.
+    Given a string, we'll say that the front is the first 3 chars of the string. If the string length is less than 3, the front is whatever is there. Return a new string which is 3 copies of the front.
 
     frente3("Java") → "JavJavJav"
     frente3("Chocolate") → "ChoChoCho"
@@ -479,7 +479,7 @@ public class Calentamiento1 {
     }
 
     /* 
-    Dada una cadena, toma los dos primeros carácteres y retorna una cadena con los dos carácteres agregados al principio y al final, por lo que "kitten" produce "kikittenki". Si la longitud de la cadena es menor que 2, usar los caracters que contenga.
+    Given a string, take the first 2 chars and return the string with the 2 chars added at both the front and back, so "kitten" yields"kikittenki". If the string length is less than 2, use whatever chars are there.
 
     dosPriFi("kitten") → "kikittenki"
     dosPriFi("Ha") → "HaHaHa"
@@ -498,7 +498,7 @@ public class Calentamiento1 {
     }
 
     /* 
-    Dados 2 valores enteros, retorna verdadero si cualquiera de ellos esta en el rango entre 10 y 20 ambos incluidos.
+    Given 2 int values, return true if either of them is in the range 10..20 inclusive.
 
     entre1020(12, 99) → true
     entre1020(21, 12) → true
@@ -517,7 +517,7 @@ public class Calentamiento1 {
     }
 
     /* 
-    Dada una cadena, si "del" aparece a partir de la posición 1, retorna una cadena en la que se ha eliminado "del". De lo contrario, retorna la cadena sin cambios.
+    Given a string, if the string "del" appears starting at index 1, return a string where that "del" has been deleted. Otherwise, return the string unchanged.
 
     eliminaDel("adelbc") → "abc"
     eliminaDel("adelHello") → "aHello"
@@ -537,7 +537,7 @@ public class Calentamiento1 {
     }
 
     /* 
-    Dado 3 valores enteros, a b c, retorna el mayor.
+    Given three int values, a b c, return the largest.
 
     enteroMayor(1, 2, 3) → 3
     enteroMayor(1, 3, 2) → 3
@@ -561,7 +561,7 @@ public class Calentamiento1 {
     }
 
     /*
-    Dado 2 valores enteros positivos, retorna el valor más grande que este en el rango entre 10 y 20 ambos incluidos, o retorna 0 si ninguno esta en el rango.
+    Given 2 positive int values, return the larger value that is in the range 10..20 inclusive, or return 0 if neither is in that range.
 
     mayor1020(11, 19) → 19
     mayor1020(19, 11) → 19
@@ -587,7 +587,7 @@ public class Calentamiento1 {
     }
 
     /* 
-    Dada una cadena, retorna una nueva cadena en la que los ultimos 3 carácteres esten en mayúsculas. Si la cadena tiene menos de 3 carácteres, escribe en mayúsculas los que esten. Teniendo en cuenta que cadena.toUpperCase() retorna la cadena en mayúsculas.
+    Given a string, return a new string where the last 3 chars are now in upper case. If the string has less than 3 chars, uppercase whatever is there. Note that str.toUpperCase() returns the uppercase version of a string.
 
     finalMayusculas("Hello") → "HeLLO"
     finalMayusculas("hi there") → "hi thERE"

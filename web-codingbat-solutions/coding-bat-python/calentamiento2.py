@@ -3,7 +3,7 @@ Problemas de listas/cuerdas de calentamiento medio con bucles
 """
 
 """
-Dada una cadena y un entero no negativo n, devuelve una cadena más grande que contiene n copias de la cadena original.
+Given a string and a non-negative int n, return a larger string that is n copies of the original string.
 
 repetir_cadena('Hi', 2) → 'HiHi'
 repetir_cadena('Hi', 3) → 'HiHiHi'
@@ -13,7 +13,7 @@ def repetir_cadena(str, n):
     return str * n
 
 """
-Dada una cadena no vacía como "Código", se devuelve una cadena como "CCoCodCode".
+Given a non-empty string like "Code" return a string like "CCoCodCode".
 
 cadena_explosion('Código') → 'CCoCodCode'
 cadena_explosion('abc') → 'aababc'
@@ -30,7 +30,7 @@ def string_splosion(cadena):
     return nueva_cadena
 
 """
-Dado un array de enteros, devuelve Verdadero si uno de los primeros 4 elementos del array es un 9. La longitud del array puede ser menor que 4.
+Given an array of ints, return True if one of the first 4 elements in the array is a 9. The array length may be less than 4.
 
 matriz_frente_9([1, 2, 9, 3, 4]) → Verdadero
 matriz_frente_9([1, 2, 3, 4, 9]) → Falso
@@ -44,7 +44,7 @@ def matriz_frente_9(nums):
     return False
 
 """
-Dada una cadena y un entero no negativo n, diremos que el inicio de la cadena son los 3 primeros caracteres, o el que esté presente si la cadena tiene una longitud menor a 3. Devuelve n copias del inicio;
+Given a string and a non-negative int n, we'll say that the front of the string is the first 3 chars, or whatever is there if the string is less than length 3. Return n copies of the front;
 
 repetir_frente('Chocolate', 2) → 'ChoCho'
 repetir_frente('Chocolate', 3) → 'ChoChoCho'
@@ -54,7 +54,7 @@ def repetir_frente(str, n):
     return str[0:3] * n
 
 """
-Dada una cadena, devuelve el número de veces que una subcadena de longitud 2 aparece en la cadena, y también como los dos últimos caracteres de la cadena; por lo tanto, "hixxxhi" da como resultado 1 (no se contará la subcadena final).
+Given a string, return the count of the number of times that a substring length 2 appears in the string and also as the last 2 chars of the string, so "hixxxhi" yields 1 (we won't count the end substring).
 
 ultimos2('hixxhi') → 1
 ultimos2('xaxxaxaxx') → 1
@@ -75,7 +75,7 @@ def ultimos2(cadena):
     return contador
 
 """
-Dado un array de enteros, devuelve Verdadero si la secuencia de números 1, 2, 3 aparece en algún lugar del array.
+Given an array of ints, return True if the sequence of numbers 1, 2, 3 appears in the array somewhere.
 
 matriz123([1, 1, 2, 3, 1]) → Verdadero
 matriz123([1, 1, 2, 4, 1]) → Falso
@@ -93,7 +93,7 @@ def matriz123(nums):
     return False
 
 """
-Dada una cadena, devuelve una nueva cadena compuesta por todos los demás caracteres, comenzando por el primero. Por lo tanto, "Hola" da como resultado "Hlo".
+Given a string, return a new string made of every other char starting with the first, so "Hello" yields "Hlo".
 
 pedazo_cadena('Hola') → 'Hlo'
 pedazo_cadena('Hi') → 'H'
@@ -109,7 +109,7 @@ def pedazo_cadena(cadena):
     return nueva_cadena
 
 """
-Dado un array de enteros, devuelve el número de 9 en el array.
+Given an array of ints, return the number of 9's in the array.
 
 matriz_cuenta9([1, 2, 9]) → 1
 matriz_cuenta9([1, 9, 9]) → 2
@@ -124,7 +124,7 @@ def matriz_cuenta9(nums):
     return count
 
 """
-Dadas dos cadenas, a y b, devuelve el número de posiciones donde contienen la misma subcadena de longitud 2. Por lo tanto, "xxcaazz" y "xxbaaz" dan como resultado 3, ya que las subcadenas "xx", "aa" y "az" aparecen en el mismo lugar en ambas cadenas.
+Given 2 strings, a and b, return the number of the positions where they contain the same length 2 substring. So "xxcaazz" and "xxbaaz" yields 3, since the "xx", "aa", and "az" substrings appear in the same place in both strings.
 
 cadena_fosforo('xxcaazz', 'xxbaaz') → 3
 cadena_fosforo('abc', 'abc') → 2

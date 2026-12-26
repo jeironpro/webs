@@ -5,8 +5,7 @@ window.EXERCISES = [
         category: "Cadenas",
         level: "Básico",
         file: "Cadena1.java",
-        statement:
-            'Dada una cadena nombre (ejemplo: "Bob"), retorna un saludo con el format "Hola Bob!".',
+        statement: 'Given a string name, e.g. "Bob", return a greeting of the form "Hello Bob!".',
         examples: [
             'holaNombre("Bob") → "Hello Bob!"',
             'holaNombre("Alice") → "Hello Alice!"',
@@ -21,7 +20,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Cadena1.java",
         statement:
-            'Dada una cadena salida de longitud 4, como "<<>>", y una palabra, retorna una nueva cadena donde la palabra este en el medio de la cadena salida, por ejemplo "<<palabra>>". Nota: usa cadena.substring(ini, fi) para extraer la cadena comenzado en el índice ini y hasta el índice fi, pero sin incluirlo.',
+            'Given an "out" string length 4, such as "<<>>", and a word, return a new string where the word is in the middle of the out string, e.g. "<<word>>". Note: use str.substring(i, j) to extract the String starting at index i and going up to but not including index j.',
         examples: [
             'hacerCadenaSalida("<<>>", "Yay") → "<<Yay>>"',
             'hacerCadenaSalida("<<>>", "WooHoo") → "<<WooHoo>>"',
@@ -36,7 +35,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Cadena1.java",
         statement:
-            'Dada una cadena de longitud par, retorna la primera mitad. Por lo tanto, la cadena "WooHoo" da como resultado "Woo".',
+            'Given a string of even length, return the first half. So the string "WooHoo" yields "Woo".',
         examples: [
             'primeraMitad("WooHoo") → "Woo"',
             'primeraMitad("HelloThere") → "Hello"',
@@ -51,7 +50,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Cadena1.java",
         statement:
-            "Dadas 2 cadenas, retorna la concatenación, sin el primer carácter de cada cadena. Las cadenas tendrán una longitud mínima de 1.",
+            "Given 2 strings, return their concatenation, except omit the first char of each. The strings will be at least length 1.",
         examples: [
             'sinPrimerCaracter("Hello", "There") → "ellohere"',
             'sinPrimerCaracter("java", "code") → "avaode"',
@@ -66,7 +65,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Cadena1.java",
         statement:
-            "Dada una cadena, retorna una cadena con el primer carácter, a menos que frente sea falso, retorna el ultimo carácter. La cadena no estará vacía.",
+            "Given a string, return a string length 1 from its front, unless front is false, in which case return a string length 1 from its back. The string will be non-empty.",
         examples: [
             'ultimoCaracter("Hello", true) → "H"',
             'ultimoCaracter("Hello", false) → "o"',
@@ -80,7 +79,7 @@ window.EXERCISES = [
         category: "Cadenas",
         level: "Básico",
         file: "Cadena1.java",
-        statement: 'Dada una cadena, retorna verdadero si el final es "ly"',
+        statement: 'Given a string, return true if it ends in "ly".',
         examples: ['finalLy("oddly") → true', 'finalLy("y") → false', 'finalLy("oddy") → false'],
         code: 'public boolean finalLy(String cadena) {\n    if (cadena.length() >= 2) {\n        String ly = cadena.substring(cadena.length()-2);\n\n        if (ly.equals("ly")) return true;\n    }\n    return false;\n}',
     },
@@ -91,7 +90,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Cadena1.java",
         statement:
-            "Dada una cadena de longitud impar, retorna una cadena de longitud 3 con la mitad de la cadena original. La longitud de la cadena será al menos 3.",
+            'Given a string of odd length, return the string length 3 from its middle, so "Candy" yields "and". The string length will be at least 3.',
         examples: [
             'mitadTres("Candy") → "and"',
             'mitadTres("and") → "and"',
@@ -106,7 +105,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Cadena1.java",
         statement:
-            'Dadas 2 cadenas, a y b, retorna una nueva cadena formada por el primer carácter de a y el último de b, por lo que "yo" y "java" produce "ya". Si alguna de las cadenas tiene una longitud de 0, se utiliza \'@\' para el carácter faltante.',
+            'Given 2 strings, a and b, return a new string made of the first char of a and the last char of b, so "yo" and "java" yields "ya". If either string is length 0, use \'@\' for its missing char.',
         examples: [
             'ultimosCaracteres("last", "chars") → "ls"',
             'ultimosCaracteres("yo", "java") → "ya"',
@@ -121,7 +120,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Cadena1.java",
         statement:
-            'Dada una cadena, si la cadena comienza con "red" o "blue", retorna el color en una cadena, de lo contrario retorna una cadena vacía.',
+            'Given a string, if the string begins with "red" or "blue" return that color string, otherwise return the empty string.',
         examples: ['color("redxx") → "red"', 'color("xxred") → ""', 'color("blueTimes") → "blue"'],
         code: 'public String color(String cadena) {\n    if (cadena.startsWith("red")) return "red";\n    if (cadena.startsWith("blue")) return "blue";\n    return "";\n}',
     },
@@ -132,7 +131,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Cadena1.java",
         statement:
-            "Dada una cadena, retorna una nueva cadena formada por 3 copias de los 2 primeros carácteres de la cadena original. La cadena puede tener cualquier longitud. Si hay menos de 2 carácteres, utiliza lo que haya.",
+            "Given a string, return a new string made of 3 copies of the first 2 chars of the original string. The string may be any length. If there are fewer than 2 chars, use whatever is there.",
         examples: [
             'frente3("Hello") → "HeHeHe"',
             'frente3("ab") → "ababab"',
@@ -147,7 +146,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Cadena1.java",
         statement:
-            'Dadas dos cadenas, diremos que la palabra coincide con la cadena si aparece al principio de la primera cadena, excepto que su primer carácter no necesita coincidir exactamente. En caso de coincidencia, devuelve la cadena vacía. Por lo tanto, con la cadena "hippo", la palabra "hi" retorna "hi" y la palabra "xip" devuelve "hip". La palabra tendrá al menos una longitud de 1.',
+            'Given a string and a second "word" string, we\'ll say that the word matches the string if it appears at the front of the string, except its first char does not need to match exactly. On a match, return the front of the string, or otherwise return the empty string. So, so with the string "hippo" the word "hi" returns "hi" and "xip" returns "hip". The word will be at least length 1.',
         examples: [
             'principioPalabra("hippo", "hi") → "hi"',
             'principioPalabra("hippo", "xip") → "hip"',
@@ -162,7 +161,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Cadena1.java",
         statement:
-            'Dadas 2 cadenas, a y b, retorna el resultado de ponerlas juntas en el orden a+b+b+a, (ejemplo: "Hi" y "Bye" retorna "HiByeByeHi").',
+            'Given two strings, a and b, return the result of putting them together in the order abba, e.g. "Hi" and "Bye" returns "HiByeByeHi".',
         examples: [
             'crearABBA("Hi", "Bye") → "HiByeByeHi"',
             'crearABBA("Yo", "Alice") → "YoAliceAliceYo"',
@@ -177,7 +176,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Cadena1.java",
         statement:
-            "Dada una cadena, retorna una nueva cadena formada por 3 copias de los ultimos carácteres de la cadena original. La longitud de la cadena será al menos 2.",
+            "Given a string, return a new string made of 3 copies of the last 2 chars of the original string. The string length will be at least 2.",
         examples: [
             'final3("Hello") → "lololo"',
             'final3("ab") → "ababab"',
@@ -192,7 +191,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Cadena1.java",
         statement:
-            'Dada una cadena, retorna una version sin el primer y ultimo carácter, por lo que "Hello" produce "ell". La longitud de la cadena será al menos 2.',
+            'Given a string, return a version without the first and last char, so "Hello" yields "ell". The string length will be at least 2.',
         examples: [
             'sinPrimerUltimo("Hello") → "ell"',
             'sinPrimerUltimo("java") → "av"',
@@ -207,7 +206,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Cadena1.java",
         statement:
-            "Dado una cadena, retorna una nueva cadena con los dos primeros carácteres al final y los dos del final al principio. La longitud de la cadena será al menos 2.",
+            'Given a string, return a "rotated left 2" version where the first 2 chars are moved to the end. The string length will be at least 2.',
         examples: [
             'cambia2("Hello") → "lloHe"',
             'cambia2("java") → "vaja"',
@@ -222,7 +221,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Cadena1.java",
         statement:
-            "Dada una cadena, retorna una nueva cadena sin el primer y ultimo carácter de la cadena original. La cadena puede tener cualquier longitud, incluido 0.",
+            "Given a string, return a version without both the first and last char of the string. The string may be any length, including 0.",
         examples: [
             'sinPrimerUltimo2("Hello") → "ell"',
             'sinPrimerUltimo2("abc") → "b"',
@@ -237,7 +236,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Cadena1.java",
         statement:
-            "Dada una cadena y un entero n, retorna una cadena formada por los primeros y los ultimos n carácteres de la cadena original. La longitud de la cadena será al menos n.",
+            "Given a string and an int n, return a string made of the first and last n chars from the string. The string length will be at least n.",
         examples: [
             'nVeces("Hello", 2) → "Helo"',
             'nVeces("Chocolate", 3) → "Choate"',
@@ -252,7 +251,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Cadena1.java",
         statement:
-            'Dada una cadena, retorna verdadero si "bad" aparece al inicio (desde la posicio 0 o 1) en la cadena, como "badxxx" o "xbadxx" pero no "xxbadxx". La cadena puede tener cualquier longitud, incluido 0. Nota: usa .equals() para comparar dos cadenas.',
+            'Given a string, return true if "bad" appears starting at index 0 or 1 in the string, such as with "badxxx" or "xbadxx" but not "xxbadxx". The string may be any length, including 0. Note: use .equals() to compare 2 strings.',
         examples: [
             'estaMal("badxx") → true',
             'estaMal("xbadxx") → true',
@@ -267,7 +266,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Cadena1.java",
         statement:
-            'Dadas dos cadenas, unirlas las dos (concatenar) y retornar el resultado. Sin embargo, si la concatenación crea un carácter doble, omite uno de los caracteres, por lo que "abc" y "cat" dan como resultado "abcat".',
+            'Given two strings, append them together (known as "concatenation") and return the result. However, if the concatenation creates a double-char, then omit one of the chars, so "abc" and "cat" yields "abcat".',
         examples: [
             'concatenar("abc", "cat") → "abcat"',
             'concatenar("dog", "cat") → "dogcat"',
@@ -282,7 +281,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Cadena1.java",
         statement:
-            'Dada una cadena, retorna verdadero si los primeros caracteres de la cadena aparecen tambien al final, como por ejemplo "edited".',
+            'Given a string, return true if the first 2 chars in the string also appear at the end of the string, such as with "edited".',
         examples: [
             'frenteFinal("edited") → true',
             'frenteFinal("edit") → false',
@@ -297,7 +296,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Cadena1.java",
         statement:
-            'Dada una cadena, si aparece una subcadena de longitud 2 tanto al principio como al final, se devuelve una cadena sin la subcadena al principio, por lo que "HelloHe" da como resultado "lloHe". La subcadena puede superponerse consigo misma, por lo que "Hi" da como resultado "". De lo contrario, se devuelve la cadena original sin cambios.',
+            'Given a string, if a length 2 substring appears at both its beginning and end, return a string without the substring at the beginning, so "HelloHe" yields "lloHe". The substring may overlap with itself, so "Hi" yields "". Otherwise, return the original string unchanged.',
         examples: [
             'sinPrimero2("HelloHe") → "lloHe"',
             'sinPrimero2("HelloHi") → "HelloHi"',
@@ -312,7 +311,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Cadena1.java",
         statement:
-            "Dada una cadena, si el primer o ultimo carácter es 'x', retorna una nueva cadena sin la 'x', y de lo contrario retorna la cadena sin cambios.",
+            "Given a string, if the first or last chars are 'x', return the string without those 'x' chars, and otherwise return the string unchanged.",
         examples: [
             'cadenaSinX("xHix") → "Hi"',
             'cadenaSinX("xHi") → "Hi"',
@@ -327,7 +326,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Cadena1.java",
         statement:
-            'La web se construye con cadenas HTML como "<i>Yay</i>", que dibuja yay como texto en cursiva. En este ejemplo, la etiqueta "i" crea <i> y </i> que rodean la palabra "Yay". Dadas las cadenas de etiquetas y palabras, crea la cadena HTML con etiquetas alrededor de la palabra, por ejemplo, "<i>Yay</i>".',
+            'The web is built with HTML strings like "<i>Yay</i>" which draws Yay as italic text. In this example, the "i" tag makes <i> and </i> which surround the word "Yay". Given tag and word strings, create the HTML string with tags around the word, e.g. "<i>Yay</i>".',
         examples: [
             'creaEtiquetas("i", "Yay") → "<i>Yay</i>"',
             'creaEtiquetas("i", "Hello") → "<i>Hello</i>"',
@@ -342,7 +341,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Cadena1.java",
         statement:
-            'Dada una cadena, retorna una cadena formada por los dos primeros caracteres de la cadena original, por lo que "Hello" produce "He". Si la cadena es más corta que 2 caracteres, retorna lo que haya, de modo que "X" genere "X" y la cadena vacía "" genere la cadena vacía "". Tenga en cuenta que str.length() devuelve la longitud de la cadena.',
+            'Given a string, return the string made of its first two chars, so the String "Hello" yields "He". If the string is shorter than length 2, return whatever there is, so "X" yields "X", and the empty string "" yields the empty string "". Note that str.length() returns the length of a string.',
         examples: [
             'primerosDos("Hello") → "He"',
             'primerosDos("abcdefg") → "ab"',
@@ -357,7 +356,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Cadena1.java",
         statement:
-            "Dada 2 cadenas, a y b, retorna una cadena de forma corta + grande + corta, con la cadena corta en los laterales y la cadena más grande en el interior. Las cadenas no tendrá la misma longitud, pero pueden estar vacías (longitud 0).",
+            "Given 2 strings, a and b, return a string of the form short+long+short, with the shorter string on the outside and the longer string on the inside. The strings will not be the same length, but they may be empty (length 0).",
         examples: [
             'comboCadena("Hello", "hi") → "hiHellohi"',
             'comboCadena("hi", "Hello") → "hiHellohi"',
@@ -372,7 +371,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Cadena1.java",
         statement:
-            "Dada una cadena, retorna una versión rotada a hacia la derecha con los 2 ultimos caracteres al principio de la cadena. La longitud de la cadena será al menos 2.",
+            'Given a string, return a "rotated right 2" version where the last 2 chars are moved to the start. The string length will be at least 2.',
         examples: ['rotar2("Hello") → "loHel"', 'rotar2("java") → "vaja"', 'rotar2("Hi") → "Hi"'],
         code: "public String rotar2(String cadena) {\n    if (cadena.length() >= 2) {\n        String ultimosDos = cadena.substring(cadena.length()-2);\n        String resto = cadena.substring(0, cadena.length()-2);\n        return ultimosDos + resto;\n    }\n    return cadena;\n}",
     },
@@ -383,7 +382,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Cadena1.java",
         statement:
-            'Dada una cadena de longitud par, retorna una nueva cadena formada por los dos caracteres del medio, por lo que "string" produce "ri". La longitud de la cadena será al menos de 2.',
+            'Given a string of even length, return a string made of the middle two chars, so the string "string" yields "ri". The string length will be at least 2.',
         examples: [
             'dosMedio("string") → "ri"',
             'dosMedio("code") → "od"',
@@ -398,7 +397,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Cadena1.java",
         statement:
-            "Dada una cadena y un índice, retorna una cadena de longitud 2 que comienza en el índice dado. Si el índice es demasiado grande o demasiado pequeño para definir una cadena de longitud 2, utiliza los primeros 2 caracteres. La longitud de la cadena será al menos 2",
+            "Given a string and an index, return a string length 2 starting at the given index. If the index is too big or too small to define a string length 2, use the first 2 chars. The string length will be at least 2.",
         examples: [
             'dosCaracteres("java", 0) → "ja"',
             'dosCaracteres("java", 2) → "va"',
@@ -413,7 +412,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Cadena1.java",
         statement:
-            "Dada una cadena, retorna una cadena de longitud 2 formada por los dos primeros caracteres. Si la longitud de la cadena es menor a 2, utiliza '@' para los caracteres faltantes.",
+            "Given a string, return a string length 2 made of its first 2 chars. If the string length is less than 2, use '@' for the missing chars.",
         examples: ['enPrimer("hello") → "he"', 'enPrimer("hi") → "hi"', 'enPrimer("h") → "h@"'],
         code: 'public String enPrimer(String cadena) {\n    if (cadena.isEmpty()) {\n        return "@@";\n    } else if (cadena.length() >= 2) {\n        return cadena.substring(0, 2);\n    } else {\n        return cadena + "@";\n    }\n}',
     },
@@ -424,7 +423,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Cadena1.java",
         statement:
-            'Dada una cadena de cualquier longitud, devuelve una cadena donde los últimos 2 caracteres, si están presentes, se intercambian, por lo que "coding" produce "codign".',
+            'Given a string of any length, return a new string where the last 2 chars, if present, are swapped, so "coding" yields "codign".',
         examples: [
             'cambiaUltimosDos("coding") → "codign"',
             'cambiaUltimosDos("cat") → "cta"',
@@ -439,7 +438,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Cadena1.java",
         statement:
-            'Dadas dos cadenas, unirlas (concatenarlas) y retornar el resultado. Sin embargo, si la cadena son de diferentes longitudes, omite los caracteres de la cadena más grande para que tenga la misma longitud que la cadena más corta. Por lo tanto, "Hello" y "Hi" dan como resultado "loHi". La cadena puede tener cualquier longitud.',
+            'Given two strings, append them together (known as "concatenation") and return the result. However, if the strings are different lengths, omit chars from the longer string so it is the same length as the shorter string. So "Hello" and "Hi" yield "loHi". The strings may be any length.',
         examples: [
             'minimaConcatenacion("Hello", "Hi") → "loHi"',
             'minimaConcatenacion("Hello", "java") → "ellojava"',
@@ -454,7 +453,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Cadena1.java",
         statement:
-            "Dada una cadena, retorna una nueva cadena sin los dos primeros caracteres. Excepto que se conserva el primer caràcter si es 'a' y se conserva el segundo si es 'b'. La cadena puede tener cualquier longitud. Es más dificil de lo que parece.",
+            "Given a string, return a version without the first 2 chars. Except keep the first char if it is 'a' and keep the second char if it is 'b'. The string may be any length. Harder than it looks.",
         examples: [
             'sinFrente("Hello") → "llo"',
             'sinFrente("java") → "va"',
@@ -469,7 +468,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Cadena1.java",
         statement:
-            "Dada una cadena, si uno o ambos de los primeros 2 caracteres son 'x', se devuelve la cadena sin esos caracteres 'x' y, de lo contrario, se devuelve la cadena sin cambios. Esto es un poco más difícil de lo que parece.",
+            "Given a string, if one or both of the first 2 chars is 'x', return the string without those 'x' chars, and otherwise return the string unchanged. This is a little harder than it looks.",
         examples: ['sinX2("xHi") → "Hi"', 'sinX2("Hxi") → "Hi"', 'sinX2("Hi") → "Hi"'],
         code: 'public String sinX2(String cadena) {\n\n    if (cadena.length() <= 1) return "";\n\n    String xCero = cadena.substring(0, 1);\n    String xUno = cadena.substring(1, 2);\n\n    if (xCero.equals("x") && xUno.equals("x")) {\n        return cadena.substring(2);\n    } else if (xCero.equals("x")) {\n        return cadena.substring(1);\n    } else if (xUno.equals("x")) {\n        return cadena.substring(0, 1) + cadena.substring(2);\n    }\n    return cadena;\n}',
     },
@@ -480,7 +479,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Calentamiento1.java",
         statement:
-            "El parametro diaSemana es verdadero si es un dia laborable, y el parametro vacaciones es verdadero si estamos de vacaciones. Dormimos hasta tarde si es fin de semana o estamos de vacaciones. Retornar verdadero si dormimos hasta tarde.",
+            "The parameter weekday is true if it is a weekday, and the parameter vacation is true if we are on vacation. We sleep in if it is not a weekday or we're on vacation. Return true if we sleep in.",
         examples: [
             "dormido(false, false) → true",
             "dormido(true, false) → false",
@@ -495,7 +494,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Calentamiento1.java",
         statement:
-            "Dado un entero n, retorna la diferencia absoluta entre n y 21, si n es mayor a 21 retorna el doble absoluto de la diferencia.",
+            "Given an int n, return the absolute difference between n and 21, except return double the absolute difference if n is over 21.",
         examples: ["diferencia21(19) → 2", "diferencia21(10) → 11", "diferencia21(21) → 0"],
         code: "public int diferencia21(int n) {\n    if (n < 21) {\n        return 21 - n;\n    } else {\n        return (n - 21)*2;\n    }\n}",
     },
@@ -506,7 +505,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Calentamiento1.java",
         statement:
-            "Dado un entero n, retorna verdadero si n esta entre 10 de 100 o de 200. Nota: Math.abs(n) calcula el valor absoluto de n.",
+            "Given an int n, return true if it is within 10 of 100 or 200. Note: Math.abs(num) computes the absolute value of a number.",
         examples: ["cercaCien(93) → true", "cercaCien(90) → true", "cercaCien(89) → false"],
         code: "public boolean cercaCien(int n) {\n    if (Math.abs(100 - n) <= 10 || Math.abs(200 - n) <= 10) {\n        return true;\n    }\n    return false;\n}",
     },
@@ -517,7 +516,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Calentamiento1.java",
         statement:
-            "Dada una cadena (no vacia) y un entero n, retorna una nueva cadena con el carácter en la posición de n eliminado. El valor de n será una posición valida de un carácter de la cadena original. (Ejemplo: n será en el rango 0 y la longitud de la cadena -1 ambos incluidos).",
+            "Given a non-empty string and an int n, return a new string where the char at index n has been removed. The value of n will be a valid index of a char in the original string (i.e. n will be in the range 0..str.length()-1 inclusive).",
         examples: [
             'eliminarCaracter("kitten", 1) → "ktten"',
             'eliminarCaracter("kitten", 0) → "itten"',
@@ -532,7 +531,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Calentamiento1.java",
         statement:
-            'Dada una cadena, toma el ultimo carácter y retorna una nueva cadena con el ultimo carácter agregado al principio y al final de la cadena, de modo que "cat" produce "tcatt". La cadena original tendrá una longitud de 1 o más.',
+            'Given a string, take the last char and return a new string with the last char added at the front and back, so "cat" yields "tcatt". The original string will be length 1 or more.',
         examples: [
             'alrededor("cat") → "tcatt"',
             'alrededor("Hello") → "oHelloo"',
@@ -547,7 +546,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Calentamiento1.java",
         statement:
-            'Dada una cadena, retorna verdadero si la cadena comienza con "hi" y falso en caso contrario.',
+            'Given a string, return true if the string starts with "hi" and false otherwise.',
         examples: [
             'comienzaHi("hi there") → true',
             'comienzaHi("hi") → true',
@@ -562,7 +561,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Calentamiento1.java",
         statement:
-            "Digamos que un numero es adolescente si esta en el rango 13 y 19 ambos incluidos. Dado 3 valores enteros, retorna verdadero si 1 o mas de ellos son adolescente.",
+            'We\'ll say that a number is "teen" if it is in the range 13..19 inclusive. Given 3 int values, return true if 1 or more of them are teen.',
         examples: [
             "adolescente(13, 20, 10) → true",
             "adolescente(20, 19, 10) → true",
@@ -577,7 +576,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Calentamiento1.java",
         statement:
-            'Retorna verdadero si la cadena comienza con "mix", la m de "mix" puede ser cualquier letra.',
+            'Return true if the given string begins with "mix", except the \'m\' can be anything, so "pix", "9ix" .. all count.',
         examples: [
             'comienzaMix("mix snacks") → true',
             'comienzaMix("pix snacks") → true',
@@ -592,7 +591,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Calentamiento1.java",
         statement:
-            "Dado 2 valores enteros, retorna el valor más cercano a 10, o retorna 0 en el caso de que los valores sean iguales. Nota: Math.abs(n) calcula el valor absoluto de n.",
+            "Given 2 int values, return whichever value is nearest to the value 10, or return 0 in the event of a tie. Note that Math.abs(n) returns the absolute value of a number.",
         examples: ["cerca10(8, 13) → 8", "cerca10(13, 8) → 8", "cerca10(13, 7) → 0"],
         code: "public int close10(int a, int b) {\n    int primero = Math.abs(10 - a);\n    int segundo = Math.abs(b - 10);\n\n    if (primero < segundo) {\n        return a;\n    } else if (primero > segundo) {\n        return b;\n    } else {\n        return 0;\n    }\n}",
     },
@@ -602,7 +601,7 @@ window.EXERCISES = [
         category: "Calentamiento",
         level: "Básico",
         file: "Calentamiento1.java",
-        statement: "Retorna verdadero si la cadena dada contiene entre 1 y 3 carácteres 'e'.",
+        statement: "Return true if the given string contains between 1 and 3 'e' chars.",
         examples: [
             'contieneE("Hello") → true',
             'contieneE("Heelle") → true',
@@ -617,7 +616,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Calentamiento1.java",
         statement:
-            "Dada una cadena (no vacia) y un entero n, retorna una nueva cadena construida a partir del primer carácter más cada carácter en la posició de n. Por lo tanto si n es 3, utiliza las posiciones 0, 3, 6 y así sucesivamente. N será 1 o más.",
+            "Given a non-empty string and an int N, return the string made starting with char 0, and then every Nth char of the string. So if N is 3, use char 0, 3, 6, ... and so on. N is 1 or more.",
         examples: [
             'caracterN("Miracle", 2) → "Mrce"',
             'caracterN("abcdefg", 2) → "aceg"',
@@ -632,7 +631,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Calentamiento1.java",
         statement:
-            "Tenemos dos monos, a y b, y los parametros aSonrie y bSonrie indica si cada uno de ellos esta sonriendo. Estamos en problemas si los dos estan sonriendo o si ninguno esta sonriendo. Retorna verdadero si estamos en problemas.",
+            "We have two monkeys, a and b, and the parameters aSmile and bSmile indicate if each is smiling. We are in trouble if they are both smiling or if neither of them is smiling. Return true if we are in trouble.",
         examples: [
             "monoProblema(true, true) → true",
             "monoProblema(false, false) → true",
@@ -647,7 +646,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Calentamiento1.java",
         statement:
-            "Tenemos un loro que habla fuerte. EL parametro hora es la hora actual en el rango 0 y 23 ambos incluidos. Estamos en problema si el loro esta hablando y la hora es antes de la 7 o después de las 20. Retorna verdadero si estamos en problemas.",
+            'We have a loud talking parrot. The "hour" parameter is the current hour time in the range 0..23. We are in trouble if the parrot is talking and the hour is before 7 or after 20. Return true if we are in trouble.',
         examples: [
             "loroProblema(true, 6) → true",
             "loroProblema(true, 7) → false",
@@ -662,7 +661,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Calentamiento1.java",
         statement:
-            "Dado 2 valores enteros, retorna verdadero si uno es negativo y otro es positivo. Excepto si el parametro negativo es verdadero, en cuyo caso retorna verdadero solo si los dos enteros son negativos.",
+            'Given 2 int values, return true if one is negative and one is positive. Except if the parameter "negative" is true, then return true only if both are negative.',
         examples: [
             "posNeg(1, -1, false) → true",
             "posNeg(-1, 1, false) → true",
@@ -677,7 +676,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Calentamiento1.java",
         statement:
-            "Dada una cadena, retorna una nueva cadena cambiando el primer carácter por el ultimo.",
+            "Given a string, return a new string where the first and last chars have been exchanged.",
         examples: [
             'cambiaPrimerUltimo("code") → "eodc"',
             'cambiaPrimerUltimo("a") → "a"',
@@ -692,7 +691,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Calentamiento1.java",
         statement:
-            "Retorna verdadero si el numero (no negativo) dado es un multiplo de 3 o un multiplo de 5. Usa el operador de residuo %.",
+            'Return true if the given non-negative number is a multiple of 3 or a multiple of 5. Use the % "mod" operator -- see Introduction to Mod',
         examples: ["multiplo35(3) → true", "multiplo35(10) → true", "multiplo35(8) → false"],
         code: "public boolean or35(int n) {\n    if (n % 3 == 0 || n % 5 == 0) {\n        return true;\n    }\n    return false;\n}",
     },
@@ -703,7 +702,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Calentamiento1.java",
         statement:
-            "Dadas dos temperaturas, retorna verdadero si una es menor que 0 y la otra es mayor que 100.",
+            "Given two temperatures, return true if one is less than 0 and the other is greater than 100.",
         examples: [
             "frioCaliente(120, -1) → true",
             "frioCaliente(-1, 120) → true",
@@ -718,7 +717,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Calentamiento1.java",
         statement:
-            "Diremos que un numero es adolescente si esta en el rango de 13 y 19 ambos incluidos. Dado 2 valores enteros, retorna verdadero si uno o el otro es adolescente, pero no los dos.",
+            'We\'ll say that a number is "teen" if it is in the range 13..19 inclusive. Given 2 int values, return true if one or the other is teen, but not both.',
         examples: [
             "AdolescenteSolitario(13, 99) → true",
             "AdolescenteSolitario(21, 19) → true",
@@ -733,7 +732,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Calentamiento1.java",
         statement:
-            "Dada una cadena, retorna una cadena formada por los primeros dos carácteres (si estan presentes), sin embargo incluye el primero solo si es una 'o' y incluye segundo solo si es una 'z', por lo que \"ozymandias\" produce \"oz\".",
+            "Given a string, return a string made of the first 2 chars (if present), however include first char only if it is 'o' and include the second only if it is 'z', so \"ozymandias\" yields \"oz\".",
         examples: [
             'ComienzaOz("ozymandias") → "oz"',
             'ComienzaOz("bzoo") → "z"',
@@ -748,7 +747,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Calentamiento1.java",
         statement:
-            "Dado 2 valores enteros, retorna verdadero si ambos estan el rango de 30 y 40 ambos incluidos o ambos estan en el rango de 40 y 50 ambos incluidos.",
+            "Given 2 int values, return true if they are both in the range 30..40 inclusive, or they are both in the range 40..50 inclusive.",
         examples: [
             "entre3050(30, 31) → true",
             "entre3050(30, 41) → false",
@@ -763,7 +762,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Calentamiento1.java",
         statement:
-            "Dado dos valores (no negativos) negativos, retorna verdadero si ambos tienen el mismo ultimo digito, como 27 y 57. Nota: el operador de residuo calcula el resto de la división por lo que 17 % 10 es 7.",
+            'Given two non-negative int values, return true if they have the same last digit, such as with 27 and 57. Note that the % "mod" operator computes remainders, so 17 % 10 is 7.',
         examples: [
             "ultimoDigito(7, 17) → true",
             "ultimoDigito(6, 17) → false",
@@ -778,7 +777,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Calentamiento1.java",
         statement:
-            "Dado 2 valores enteros, retorna la suma de ambos. A menos que los 2 valores sean iguales, retorna el doble de la suma.",
+            "Given two int values, return their sum. Unless the two values are the same, then return double their sum.",
         examples: ["sumaDoble(1, 2) → 3", "sumaDoble(3, 2) → 5", "sumaDoble(2, 2) → 8"],
         code: "public int sumaDoble(int a, int b) {\n    if (a != b) {\n        return a + b;\n    } else {\n        return (a + b) * 2;\n    }\n}",
     },
@@ -788,8 +787,7 @@ window.EXERCISES = [
         category: "Calentamiento",
         level: "Básico",
         file: "Calentamiento1.java",
-        statement:
-            "Dados 2 enteros, a y b, retorna verdadero si uno de ellos es 10 o si la suma de ambos es 10.",
+        statement: "Given 2 ints, a and b, return true if one if them is 10 or if their sum is 10.",
         examples: ["es10(9, 10) → true", "es10(9, 9) → false", "es10(1, 9) → true"],
         code: "public boolean es10(int a, int b) {\n    if ((a == 10 || b == 10) || a + b == 10) {\n        return true;\n    } else {\n        return false;\n    }\n}",
     },
@@ -800,7 +798,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Calentamiento1.java",
         statement:
-            'Dada una cadena, retorna una nueva cadena con "not" al principio. Sin embargo, si la cadena ya camienza con "not" devuelve la cadena sin cambios. Nota: usa .equals() para comparar dos cadenas.',
+            'Given a string, return a new string where "not " has been added to the front. However, if the string already begins with "not", return the string unchanged. Note: use .equals() to compare 2 strings.',
         examples: [
             'comienzaNot("candy") → "not candy"',
             'comienzaNot("x") → "not x"',
@@ -815,7 +813,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Calentamiento1.java",
         statement:
-            "Dada una cadena, diremos que el frente son los 3 primeros carácteres de la cadena. Si la longitud de la cadena es menor a 3, el frente es lo que contenga. Retorna una cadena que formada por 3 veces el frente.",
+            "Given a string, we'll say that the front is the first 3 chars of the string. If the string length is less than 3, the front is whatever is there. Return a new string which is 3 copies of the front.",
         examples: [
             'frente3("Java") → "JavJavJav"',
             'frente3("Chocolate") → "ChoChoCho"',
@@ -830,7 +828,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Calentamiento1.java",
         statement:
-            'Dada una cadena, toma los dos primeros carácteres y retorna una cadena con los dos carácteres agregados al principio y al final, por lo que "kitten" produce "kikittenki". Si la longitud de la cadena es menor que 2, usar los caracters que contenga.',
+            'Given a string, take the first 2 chars and return the string with the 2 chars added at both the front and back, so "kitten" yields"kikittenki". If the string length is less than 2, use whatever chars are there.',
         examples: [
             'dosPriFi("kitten") → "kikittenki"',
             'dosPriFi("Ha") → "HaHaHa"',
@@ -845,7 +843,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Calentamiento1.java",
         statement:
-            "Dados 2 valores enteros, retorna verdadero si cualquiera de ellos esta en el rango entre 10 y 20 ambos incluidos.",
+            "Given 2 int values, return true if either of them is in the range 10..20 inclusive.",
         examples: [
             "entre1020(12, 99) → true",
             "entre1020(21, 12) → true",
@@ -860,7 +858,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Calentamiento1.java",
         statement:
-            'Dada una cadena, si "del" aparece a partir de la posición 1, retorna una cadena en la que se ha eliminado "del". De lo contrario, retorna la cadena sin cambios.',
+            'Given a string, if the string "del" appears starting at index 1, return a string where that "del" has been deleted. Otherwise, return the string unchanged.',
         examples: [
             'eliminaDel("adelbc") → "abc"',
             'eliminaDel("adelHello") → "aHello"',
@@ -874,7 +872,7 @@ window.EXERCISES = [
         category: "Calentamiento",
         level: "Básico",
         file: "Calentamiento1.java",
-        statement: "Dado 3 valores enteros, a b c, retorna el mayor.",
+        statement: "Given three int values, a b c, return the largest.",
         examples: [
             "enteroMayor(1, 2, 3) → 3",
             "enteroMayor(1, 3, 2) → 3",
@@ -889,7 +887,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Calentamiento1.java",
         statement:
-            "Dado 2 valores enteros positivos, retorna el valor más grande que este en el rango entre 10 y 20 ambos incluidos, o retorna 0 si ninguno esta en el rango.",
+            "Given 2 positive int values, return the larger value that is in the range 10..20 inclusive, or return 0 if neither is in that range.",
         examples: ["mayor1020(11, 19) → 19", "mayor1020(19, 11) → 19", "mayor1020(11, 9) → 11"],
         code: "public int max1020(int a, int b) {\n    if (a < b) {\n        int tmp = a;\n        a = b;\n        b = tmp;\n    }\n\n    if (a >= 10 && a <= 20) {\n        return a;\n    }\n\n    if (b >= 10 && b <= 20) {\n        return b;\n    }\n\n    return 0;\n}",
     },
@@ -900,7 +898,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Calentamiento1.java",
         statement:
-            "Dada una cadena, retorna una nueva cadena en la que los ultimos 3 carácteres esten en mayúsculas. Si la cadena tiene menos de 3 carácteres, escribe en mayúsculas los que esten. Teniendo en cuenta que cadena.toUpperCase() retorna la cadena en mayúsculas.",
+            "Given a string, return a new string where the last 3 chars are now in upper case. If the string has less than 3 chars, uppercase whatever is there. Note that str.toUpperCase() returns the uppercase version of a string.",
         examples: [
             'finalMayusculas("Hello") → "HeLLO"',
             'finalMayusculas("hi there") → "hi thERE"',
@@ -915,7 +913,7 @@ window.EXERCISES = [
         level: "Intermedio",
         file: "Calentamiento2.java",
         statement:
-            "Dada una cadena y un entero n no negativo, retorna una cadena más con el número de copia indicado por n.",
+            "Given a string and a non-negative int n, return a larger string that is n copies of the original string.",
         examples: [
             'copiaCadena("Hi", 2) → "HiHi"',
             'copiaCadena("Hi", 3) → "HiHiHi"',
@@ -930,7 +928,7 @@ window.EXERCISES = [
         level: "Intermedio",
         file: "Calentamiento2.java",
         statement:
-            'Dada una cadena, retorna la cantidad de las veces que los dos últimos caracteres de la cadena aparace en la cadena, por lo que "hixxxhi" produce 1 (no contaremos la subcadena final).',
+            'Given a string, return the count of the number of times that a substring length 2 appears in the string and also as the last 2 chars of the string, so "hixxxhi" yields 1 (we won\'t count the end substring).',
         examples: [
             'ultimosDos("hixxhi") → 1',
             'ultimosDos("xaxxaxaxx") → 1',
@@ -945,7 +943,7 @@ window.EXERCISES = [
         level: "Intermedio",
         file: "Calentamiento2.java",
         statement:
-            "Dada una matriz de enteros, retorna verdadero si la secuencia de números 1,2,3 aparece en la matriz.",
+            "Given an array of ints, return true if the sequence of numbers 1, 2, 3 appears in the array somewhere.",
         examples: [
             "matriz123([1, 1, 2, 3, 1]) → true",
             "matriz123([1, 1, 2, 4, 1]) → false",
@@ -960,7 +958,7 @@ window.EXERCISES = [
         level: "Intermedio",
         file: "Calentamiento2.java",
         statement:
-            'Dada una cadena, retorna una cadena con los caracteres en los indices 0, 1, 4, 5, 8, 9 por lo tanto "Kittens" produce "Kien".',
+            'Given a string, return a string made of the chars at indexes 0,1, 4,5, 8,9 ... so "kittens" yields "kien".',
         examples: [
             'paresAlternos("kitten") → "kien"',
             'paresAlternos("Chocolate") → "Chole"',
@@ -975,7 +973,7 @@ window.EXERCISES = [
         level: "Intermedio",
         file: "Calentamiento2.java",
         statement:
-            "Dada una matriz de enteros, diremos que es triple si un mismo valor aparece 3 veces seguidas en la matriz. Retorna verdadero si la matriz no contiene ningún triple.",
+            "Given an array of ints, we'll say that a triple is a value appearing 3 times in a row in the array. Return true if the array does not contain any triples.",
         examples: [
             "noTres([1, 1, 2, 2, 1]) → true",
             "noTres([1, 1, 2, 2, 2, 1]) → false",
@@ -990,7 +988,7 @@ window.EXERCISES = [
         level: "Intermedio",
         file: "Calentamiento2.java",
         statement:
-            "Dada una cadena y un entero n no negativo, diremos que el frente de la cadena son los 3 primeros caracteres, o lo que contenga si la longitud es menor a 3. Retorna n copies del frente.",
+            "Given a string and a non-negative int n, we'll say that the front of the string is the first 3 chars, or whatever is there if the string is less than length 3. Return n copies of the front;",
         examples: [
             'copiasFrente("Chocolate", 2) → "ChoCho"',
             'copiasFrente("Chocolate", 3) → "ChoChoCho"',
@@ -1005,7 +1003,7 @@ window.EXERCISES = [
         level: "Intermedio",
         file: "Calentamiento2.java",
         statement:
-            'Dada una cadena, retorna una nueva cadena formada por todos los caracteres pares, por lo que "Hello" produce "Hlo".',
+            'Given a string, return a new string made of every other char starting with the first, so "Hello" yields "Hlo".',
         examples: [
             'cadenaBits("Hello") → "Hlo"',
             'cadenaBits("Hi") → "H"',
@@ -1019,8 +1017,7 @@ window.EXERCISES = [
         category: "Calentamiento",
         level: "Intermedio",
         file: "Calentamiento2.java",
-        statement:
-            "Dada una matriz de enteros, retorna el número de veces que el 9 se encuentra en la matriz.",
+        statement: "Given an array of ints, return the number of 9's in the array.",
         examples: [
             "cuentaMatriz9([1, 2, 9]) → 1",
             "cuentaMatriz9([1, 9, 9]) → 2",
@@ -1035,7 +1032,7 @@ window.EXERCISES = [
         level: "Intermedio",
         file: "Calentamiento2.java",
         statement:
-            'Dadas dos cadena a y b, retorna el numero de veces en las que una de las cadenas contiene la misma subcadena de longitud 2. Por lo tanto, "xxcaazz" dan como resultado 3, ya que las subcadenas "xx", "aa" y "az" aparecen en el mismo lugar en ambas cadenas.',
+            'Given 2 strings, a and b, return the number of the positions where they contain the same length 2 substring. So "xxcaazz" and "xxbaaz" yields 3, since the "xx", "aa", and "az" substrings appear in the same place in both strings.',
         examples: [
             'cadenaPartida("xxcaazz", "xxbaaz") → 3',
             'cadenaPartida("abc", "abc") → 2',
@@ -1050,7 +1047,7 @@ window.EXERCISES = [
         level: "Intermedio",
         file: "Calentamiento2.java",
         statement:
-            'Supongamos que la cadena "yak" es desafortunada. Dada una cadena, retorna una versión en la que se eliminen todos los "yak", per la "a" puede ser cualquier carácter. Las cadenas "yak" no se superpondrán.',
+            'Suppose the string "yak" is unlucky. Given a string, return a version where all the "yak" are removed, but the "a" can be any char. The "yak" strings will not overlap.',
         examples: [
             'cadenaYak("yakpak") → "pak"',
             'cadenaYak("pakyak") → "pak"',
@@ -1065,7 +1062,7 @@ window.EXERCISES = [
         level: "Intermedio",
         file: "Calentamiento2.java",
         statement:
-            'Dada una matriz de enteros, retorna verdadera si esta contiene un patron 2, 7, 1: un valor seguido del otro más 5, seguido del valor menos 1. Además, el 271 cuenta incluso si el "1" difiere en 2 o menos del valor correcto.',
+            'Given an array of ints, return true if it contains a 2, 7, 1 pattern: a value, followed by the value plus 5, followed by the value minus 1. Additionally the 271 counts even if the "1" differs by 2 or less from the correct value.',
         examples: [
             "tiene271([1, 2, 7, 1]) → true",
             "tiene271([1, 2, 8, 1]) → false",
@@ -1080,7 +1077,7 @@ window.EXERCISES = [
         level: "Intermedio",
         file: "Calentamiento2.java",
         statement:
-            'Cuenta el numero de "xx" en la cadena dada. Supongamos que se permite la superposición, por lo que "xxx" contiene 2 "xx".',
+            'Count the number of "xx" in the given string. We\'ll say that overlapping is allowed, so "xxx" contains 2 "xx".',
         examples: ['cuentaXX("abcxx") → 1', 'cuentaXX("xxx") → 2', 'cuentaXX("xxxx") → 3'],
         code: "public int cuentaXX(String cadena) {\n    int contador = -1;\n\n    for (int i = 0; i < cadena.length(); i++) {\n        if (Character.isWhitespace(cadena.charAt(i))) {\n            contador++;\n            break;\n        }\n        if (cadena.charAt(i) == 'x') {\n            contador++;\n        }\n    }\n    if (contador == -1) return 0;\n    return contador;\n}",
     },
@@ -1090,7 +1087,7 @@ window.EXERCISES = [
         category: "Calentamiento",
         level: "Intermedio",
         file: "Calentamiento2.java",
-        statement: 'Dada una cadena no vacía como "Code", devuelve una cadena como "CCoCodCode".',
+        statement: 'Given a non-empty string like "Code" return a string like "CCoCodCode".',
         examples: [
             'cadenaExplosion("Code") → "CCoCodCode"',
             'cadenaExplosion("abc") → "aababc"',
@@ -1105,7 +1102,7 @@ window.EXERCISES = [
         level: "Intermedio",
         file: "Calentamiento2.java",
         statement:
-            "Dada una matriz de enteros, retorna verdadero si uno de los primeros 4 elementos en la matriz es un 9. La longitud de la matriz puede ser menor que 4.",
+            "Given an array of ints, return true if one of the first 4 elements in the array is a 9. The array length may be less than 4.",
         examples: [
             "frenteMatriz9([1, 2, 9, 3, 4]) → true",
             "frenteMatriz9([1, 2, 3, 4, 9]) → false",
@@ -1120,7 +1117,7 @@ window.EXERCISES = [
         level: "Intermedio",
         file: "Calentamiento2.java",
         statement:
-            'Dada una cadena, retorna una version en la que se han eliminado todas las "x". Excepto que no se debe eliminar una "x" al principio o al final.',
+            'Given a string, return a version where all the "x" have been removed. Except an "x" at the very start or end should not be removed.',
         examples: [
             'cadenaX("xxHxix") → "xHix"',
             'cadenaX("abxxxcd") → "abcd"',
@@ -1135,7 +1132,7 @@ window.EXERCISES = [
         level: "Intermedio",
         file: "Calentamiento2.java",
         statement:
-            'Dada una matriz de enteros, retorna el numero de veces que dos 6 están uno al lado del otro en la matriz. También cuenta las instancias en las que el segundo "6" es en realidad un 7.',
+            'Given an array of ints, return the number of times that two 6\'s are next to each other in the array. Also count instances where the second "6" is actually a 7.',
         examples: [
             "matriz667([6, 6, 2]) → 1",
             "matriz667([6, 6, 2, 6]) → 1",
@@ -1150,7 +1147,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Logico1.java",
         statement:
-            "Cuando las ardillas se juntan para una fiesta, les gusta fumar puros. Una fiesta de ardillas, es existosa cuando la cantidad de puros está entre 40 y 60, ambos incluidos. A menos que sea fin de semana, en cuyo caso no hay limite superior para la cantidad de puros. Retorna verdadero si la fiesta con los valores dados es exitosa, o falso en caso contrario.",
+            "When squirrels get together for a party, they like to have cigars. A squirrel party is successful when the number of cigars is between 40 and 60, inclusive. Unless it is the weekend, in which case there is no upper bound on the number of cigars. Return true if the party with the given values is successful, or false otherwise.",
         examples: [
             "FistaPuros(30, false) → false",
             "FistaPuros(50, false) → true",
@@ -1165,7 +1162,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Logico1.java",
         statement:
-            "Estas conduciendo un poco demasiado rápido y un policía te detiene. Escribe el código para calcular el resultado, codificado como un valor int: 0 = sin multa, 1 = multa pequeña, 2 = multa grande. Si la velocidad es 60 o menos, el resultado es 0. Si la velocidad está entre 61 y 80 ambos incluidos, el resultado es 1. Si la velocidad es 81 o más, el resultado es 2. A menos que sea tu compleaño: ese día, tu velocidad puede ser 5 veces mayor en todos los casos.",
+            "You are driving a little too fast, and a police officer stops you. Write code to compute the result, encoded as an int value: 0=no ticket, 1=small ticket, 2=big ticket. If speed is 60 or less, the result is 0. If speed is between 61 and 80 inclusive, the result is 1. If speed is 81 or more, the result is 2. Unless it is your birthday -- on that day, your speed can be 5 higher in all cases.",
         examples: [
             "detencionVelocidad(60, false) → 0",
             "detencionVelocidad(65, false) → 1",
@@ -1180,7 +1177,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Logico1.java",
         statement:
-            "El numero 6 es un numero realmente genial. Dados dos valores enteros, a y b, retorna verdadero si uno de ellos es 6. O si la suma o diferencias de ambos es 6. Nota: La función Math.abs(a) calcula el valor absoluto de a.",
+            "The number 6 is a truly great number. Given two int values, a and b, return true if either one is 6. Or if their sum or difference is 6. Note: the function Math.abs(num) computes the absolute value of a number.",
         examples: ["seis(6, 4) → true", "seis(4, 5) → false", "seis(1, 5) → true"],
         code: "public boolean seis(int a, int b) {\n    if (a == 6) {\n        return true;\n    }\n\n    if (b == 6) {\n        return true;\n    }\n\n    if (a + b == 6) {\n        return true;\n    }\n\n    if (Math.abs(a - b) == 6) {\n        return true;\n    }\n    return false;\n}",
     },
@@ -1191,7 +1188,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Logico1.java",
         statement:
-            "Retorna verdadero si el numero entero (no negativo) dado es 1 o 2 más que un múltiplo de 20.",
+            "Return true if the given non-negative number is 1 or 2 more than a multiple of 20. See also: Introduction to Mod",
         examples: [
             "masMultiplo20(20) → falso",
             "masMultiplo20(21) → verdadero",
@@ -1206,7 +1203,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Logico1.java",
         statement:
-            "Dado un numero entero (no negativo), devuelve verdadero si el numero está dentro de 2 de un múltiplo de 10. Nota: (a % b) es el resto de dividir a por b, por lo que (7 % 5) es 2.",
+            'Given a non-negative number "num", return true if num is within 2 of a multiple of 10. Note: (a % b) is the remainder of dividing a by b, so (7 % 5) is 2. See also: Introduction to Mod',
         examples: ["cercaDiez(12) → true", "cercaDiez(17) → false", "cercaDiez(19) → true"],
         code: "public boolean cercaDiez(int num) {\n    if (num % 10 == 0) {\n        return true;\n    }\n\n    if (num % 10 == 1) {\n        return true;\n    }\n\n    if (num % 10 == 2) {\n        return true;\n    }\n\n    if (num % 10 == 8) {\n        return true;\n    }\n\n    if (num % 10 == 9) {\n        return true;\n    }\n    return false;\n}",
     },
@@ -1217,7 +1214,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Logico1.java",
         statement:
-            "Estamos organizando una fiesta con cantidades de té y dulces. Retorna el resultado entero de la fiesta codificado como 0 = malo, 1 = bueno o 2 = genial. Una fiesta buena (1) si tanto el té como los dulces son al menos 5. Sin embargo, si el té o los dulces son al menos el doble de la cantidad del otro, la fiesta es genial (2). Sin embargo, en todos los casos, si el té o los dulces son menos de 5, la fiesta siempre es mala (0).",
+            "We are having a party with amounts of tea and candy. Return the int outcome of the party encoded as 0=bad, 1=good, or 2=great. A party is good (1) if both tea and candy are at least 5. However, if either tea or candy is at least double the amount of the other one, the party is great (2). However, in all cases, if either tea or candy is less than 5, the party is always bad (0).",
         examples: [
             "fiestaTeDulce(6, 8) → 1",
             "fiestaTeDulce(3, 8) → 0",
@@ -1232,7 +1229,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Logico1.java",
         statement:
-            "Dados tres enteros, a b c, retorna verdadero si la suma de dos de ellos es el valor del tercero.",
+            "Given three ints, a b c, return true if it is possible to add two of the ints to get the third.",
         examples: [
             "dosComoUno(1, 2, 3) → true",
             "dosComoUno(3, 1, 2) → true",
@@ -1247,7 +1244,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Logico1.java",
         statement:
-            "Dados tres números enteros, a b c, retorna verdadero si dos o más de ellos tiene el mismo ultimo digito. Los números enteros no negativos. Nota: el operador de residuo % calcula el resto de la división, ejemplo 17 % 10 es 7.",
+            'Given three ints, a b c, return true if two or more of them have the same rightmost digit. The ints are non-negative. Note: the % "mod" operator computes the remainder, e.g. 17 % 10 is 7.',
         examples: [
             "ultimoDigito(23, 19, 13) → true",
             "ultimoDigito(23, 19, 12) → false",
@@ -1262,7 +1259,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Logico1.java",
         statement:
-            "Dado dos valores enteros, retorna el valor mayor de los tres. Sin embargo, si los dos valores tienen el mismo resto cuando se divide por 5, entonces devuelve el valor menor. Sin embargo, en todos los casos, si los dos valores son iguales, retorna 0. Nota: el operador de residuo % calcula el resto de la división, ejemplo 7 % 5 es 2.",
+            'Given two int values, return whichever value is larger. However if the two values have the same remainder when divided by 5, then the return the smaller value. However, in all cases, if the two values are the same, return 0. Note: the % "mod" operator computes the remainder, e.g. 7 % 5 is 2.',
         examples: ["mayorResiduo5(2, 3) → 3", "mayorResiduo5(6, 2) → 6", "mayorResiduo5(3, 2) → 3"],
         code: "public int mayorResiduo5(int a, int b) {\n    int aResiduo = a % 5;\n    int bResiduo = b % 5;\n\n    if (a == b) {\n        return 0;\n    } else if (aResiduo == bResiduo) {\n        if (a < b) {\n            return a;\n        } else {\n            return b;\n        }\n    } else {\n        if (a > b) {\n            return a;\n        } else {\n            return b;\n        }\n    }\n}",
     },
@@ -1273,7 +1270,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Logico1.java",
         statement:
-            "Tienes un billete de lotería azul, con los numeros enteros a, b y c. Esto forma tres pares, que llamaremos ab, bc y ac. Considera la suma de los números en cada par. Si cualquier par suma exactamente 10, el resultado es 10. De lo contrario, si la suma de ab es exactamente 10 más que la suma de bc o ac, el resultado es 5. De lo contrario, el resultado es 0.",
+            "You have a blue lottery ticket, with ints a, b, and c on it. This makes three pairs, which we'll call ab, bc, and ac. Consider the sum of the numbers in each pair. If any pair sums to exactly 10, the result is 10. Otherwise if the ab sum is exactly 10 more than either bc or ac sums, the result is 5. Otherwise the result is 0.",
         examples: [
             "billeteAzul(9, 1, 0) → 10",
             "billeteAzul(9, 2, 0) → 0",
@@ -1288,7 +1285,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Logico1.java",
         statement:
-            'Tu y tu cita están intentando conseguir una mesa en un restaurante. El parametro "tu" es el estilo de tu ropa, en el rango de 0 a 10, y el parametro "cita" es el estilo de la ropa de tu cita. El resultado de obtener la mesa se codifica como un valor entero con 0 = no, 1 = tal vez, 2 = si. Sí alguno de los dos es muy elegante, 8 o más, entonces el resultado es 2 (sí). Con la excepción de que si alguno de los tiene un estilo de 2 o menos, entonces el resultado es 0 (no). De lo contrario, el resultado es 1 (tal vez).',
+            'You and your date are trying to get a table at a restaurant. The parameter "you" is the stylishness of your clothes, in the range 0..10, and "date" is the stylishness of your date\'s clothes. The result getting the table is encoded as an int value with 0=no, 1=maybe, 2=yes. If either of you is very stylish, 8 or more, then the result is 2 (yes). With the exception that if either of you has style of 2 or less, then the result is 0 (no). Otherwise the result is 1 (maybe).',
         examples: ["citaModa(5, 10) → 2", "citaModa(5, 2) → 0", "citaModa(5, 5) → 1"],
         code: "public int citaModa(int tu, int cita) {\n    if (tu >= 8 && cita > 2) {\n        return 2;\n    } else if (tu > 2 && cita >= 8) {\n        return 2;\n    } else if (tu <= 2 || cita <= 2) {\n        return 0;\n    } else {\n        return 1;\n    }\n}",
     },
@@ -1299,7 +1296,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Logico1.java",
         statement:
-            "Dados 2 enteros, a y b, retorna su suma. Sin embargo, las sumas en el rango de 10 a 19 ambos incluidos están prohibidas, por lo que en ese caso solo devuelve 20.",
+            "Given 2 ints, a and b, return their sum. However, sums in the range 10..19 inclusive, are forbidden, so in that case just return 20.",
         examples: ["ordenarSuma(3, 4) → 7", "ordenarSuma(9, 4) → 20", "ordenarSuma(10, 11) → 21"],
         code: "public int sortaordenarSumaSum(int a, int b) {\n    if (a + b >= 10 && a + b <= 19) {\n        return 20;\n    } else if (a + b > 19) {\n        return a + b;\n    } else {\n        return a + b;\n    }\n}",
     },
@@ -1310,7 +1307,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Logico1.java",
         statement:
-            "Dados un numero n, retorna verdadero si n está en el rango 1 y 10 ambos incluidos. A menos que modoFuera es verdadero, en cuyo caso retorna verdadero si el número es menor o igual a 1, o mayor o igual a 10.",
+            "Given a number n, return true if n is in the range 1..10, inclusive. Unless outsideMode is true, in which case return true if the number is less or equal to 1, or greater or equal to 10.",
         examples: [
             "en1A10(5, false) → true",
             "en1A10(11, false) → false",
@@ -1325,7 +1322,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Logico1.java",
         statement:
-            "Retorna verdadero si el número entero (no negativo) dado es un múltiplo de 3 o 5, pero no los dos. Usa el operador de residuo %.",
+            'Return true if the given non-negative number is a multiple of 3 or 5, but not both. Use the % "mod" operator -- see Introduction to Mod',
         examples: ["multiplo35(3) → true", "multiplo35(10) → true", "multiplo35(15) → false"],
         code: "public boolean multiplo35(int n) {\n    if (n % 3 == 0 ^ n % 5 == 0) {\n        return true;\n    }\n    return false;\n}",
     },
@@ -1336,7 +1333,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Logico1.java",
         statement:
-            'Dados 2 enteros, a y b, retorna su suma. Sin embargo, los valores "adolescentes" en el rango de 13 y 19 ambos incluidos son especialmente afortunados. Por lo tanto, si alguno de los valores es un adolescente, retorna simplemente 19.',
+            'Given 2 ints, a and b, return their sum. However, "teen" values in the range 13..19 inclusive, are extra lucky. So if either value is a teen, just return 19.',
         examples: [
             "sumaAdolescente(3, 4) → 7",
             "sumaAdolescente(10, 13) → 19",
@@ -1351,7 +1348,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Logico1.java",
         statement:
-            'Dada una cadena, si la cadena comienza con "f" retorna "Fizz". Si la cadena termina en "b" retorna "Buzz". Si las dos condiciones se cumplen "f" y "b", retorna "FizzBuzz". En todo caso, retorna la cadena sin cambios.',
+            'Given a string str, if the string starts with "f" return "Fizz". If the string ends with "b" return "Buzz". If both the "f" and "b" conditions are true, return "FizzBuzz". In all other cases, return the string unchanged. (See also: FizzBuzz Code)',
         examples: [
             'cadenaEfervescencia("fig") → "Fizz"',
             'cadenaEfervescencia("dib") → "Buzz"',
@@ -1366,7 +1363,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Logico1.java",
         statement:
-            'Dados tres números enteros, a b c, retorna verdadero si b es mayor que a, and c es mayor que b. Sin embargo, con la excepción de que si "bOk" es verdadero, b no necesita ser mayor que a.',
+            'Given three ints, a b c, return true if b is greater than a, and c is greater than b. However, with the exception that if "bOk" is true, b does not need to be greater than a.',
         examples: [
             "enOrden(1, 2, 4, false) → true",
             "enOrden(1, 2, 1, false) → false",
@@ -1381,7 +1378,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Logico1.java",
         statement:
-            "Dados tres números enteros, a b c, retorna verdadero si uno de ellos es 10 o más menor que uno de los otros.",
+            "Given three ints, a b c, return true if one of them is 10 or more less than one of the others.",
         examples: [
             "menos10(1, 7, 11) → true",
             "menos10(1, 7, 10) → false",
@@ -1396,7 +1393,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Logico1.java",
         statement:
-            "Tienes un billete de lotería rojo que muestra los números enteros a, b y c, cada uno de los cuales es 0, 1 o 2. Si todos tienen el valor 2, el resultado es 10. De lo contrario, si son todos iguales, el resultado es 5. De lo contrario, siempre que b  c sean diferentes de a, el resultado es 1. De lo contrario, el resultado es 0.",
+            "You have a red lottery ticket showing ints a, b, and c, each of which is 0, 1, or 2. If they are all the value 2, the result is 10. Otherwise if they are all the same, the result is 5. Otherwise so long as both b and c are different from a, the result is 1. Otherwise the result is 0.",
         examples: [
             "billeteRojo(2, 2, 2) → 10",
             "billeteRojo(2, 2, 1) → 0",
@@ -1411,7 +1408,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Logico1.java",
         statement:
-            "Dados dos números enteros, cada uno en el rango de 10 y 99 ambos incluidos, retorna verdadero si hay un dígito que aparece en ambos números, como el 2 en el 12 y 23. Nota: la división de n/10, da el digito izquierdo mientras que el operador de residuo % (n%10) da el digito derecho.",
+            'Given two ints, each in the range 10..99, return true if there is a digit that appears in both numbers, such as the 2 in 12 and 23. (Note: division, e.g. n/10, gives the left digit while the % "mod" n%10 gives the right digit.)',
         examples: [
             "compartirDigito(12, 23) → true",
             "compartirDigito(12, 43) → false",
@@ -1426,7 +1423,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Logico1.java",
         statement:
-            'Las ardillas en Palo Alto pasa la mayor parte del dia jugando. En particular, juegan si la temperatura está entre 60 y 90 ambos incluidos. A menos que sea verano, en cuyo caso el límite superior de la temperatura es 100 en lugar de 90. Dado un entero "temperatura" y un booleano "verano", retorna verdadero si las ardillas juegan y falso en caso contrario.',
+            "The squirrels in Palo Alto spend most of the day playing. In particular, they play if the temperature is between 60 and 90 (inclusive). Unless it is summer, then the upper limit is 100 instead of 90. Given an int temperature and a boolean isSummer, return true if the squirrels play and false otherwise.",
         examples: [
             "ardillasJuegan(70, false) → true",
             "ardillasJuegan(95, false) → false",
@@ -1441,7 +1438,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Logico1.java",
         statement:
-            'Dado un dia de la semana codificado como 0 = Sun, 1 = Mon, 2 = Tue, ... 6 = Sat, y un booleano que indica si estamos de vacaciones, retorna una cadena con el formato "7:00" que indica cuándo la alarma debe sonar el despertador. Los días laborables, el despertador debe sonar a las "7:00" y los fines de semana a las "10:00". A menos que estemos de vacaciones, en cuyo caso los días laborables debe sonar a las "10:00" y los fines de semana debe sonar a las "off".',
+            'Given a day of the week encoded as 0=Sun, 1=Mon, 2=Tue, ...6=Sat, and a boolean indicating if we are on vacation, return a string of the form "7:00" indicating when the alarm clock should ring. Weekdays, the alarm should be "7:00" and on the weekend it should be "10:00". Unless we are on vacation -- then on weekdays it should be "10:00" and weekends it should be "off".',
         examples: [
             'despertador(1, false) → "7:00"',
             'despertador(5, false) → "7:00"',
@@ -1456,7 +1453,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Logico1.java",
         statement:
-            "Diremos que un número es especial si es múltiplo de 11 o si es uno más que un múltiplo de 11. Retorna verdadero si el número no negativo dado es especial. Utiliza el operador % de residuo.",
+            'We\'ll say a number is special if it is a multiple of 11 or if it is one more than a multiple of 11. Return true if the given non-negative number is special. Use the % "mod" operator -- see Introduction to Mod',
         examples: [
             "especialMultiplo11(22) → true",
             "especialMultiplo11(23) → true",
@@ -1471,7 +1468,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Logico1.java",
         statement:
-            "Retorna verdadero si el numero no negativo dado es 1 o 2 más que un múltiplo de 20. Por lo tanto, por ejemplo 38 y 39 retornan verdadero, pero 40 retorna falso.",
+            "Return true if the given non-negative number is 1 or 2 less than a multiple of 20. So for example 38 and 39 return true, but 40 returns false. See also: Introduction to Mod",
         examples: [
             "unoDosmultiplo20(18) → true",
             "unoDosmultiplo20(19) → true",
@@ -1486,7 +1483,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Logico1.java",
         statement:
-            "Suena tu celular. Retorna verdadero si debes contestar. Normalmente contestas, excepto por la mañana que solo contestas si es tu mamá quien llama. En todos los casos, si estás durmiendo, no contestas.",
+            "Your cell phone rings. Return true if you should answer it. Normally you answer, except in the morning you only answer if it is your mom calling. In all cases, if you are asleep, you do not answer.",
         examples: [
             "suenaCelular(false, false, false) → true",
             "suenaCelular(false, false, true) → false",
@@ -1501,7 +1498,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Logico1.java",
         statement:
-            'Dado un entero n, retorna la forma de cadena del número seguido de "!". Por lo tanto, el entero 6 da como resultado "6!". Excepto si el número es divisible por 3 utiliza "Fizz" en lugar del número, y si es divisible por 3 y por 5, utiliza "FizzBuzz". Nota: el operador de residuo % calcula el resto de la división, por lo tanto 23 % 10 produce 3. ¿Cuál será el resto cuando un número se divide de manera uniforme en otro?.',
+            'Given an int n, return the string form of the number followed by "!". So the int 6 yields "6!". Except if the number is divisible by 3 use "Fizz" instead of the number, and if the number is divisible by 5 use "Buzz", and if divisible by both 3 and 5, use "FizzBuzz". Note: the % "mod" operator computes the remainder after division, so 23 % 10 yields 3. What will the remainder be when one number divides evenly into another? (See also: FizzBuzz Code and Introduction to Mod)',
         examples: [
             'cadenaEfervescencia2(1) → "1!"',
             'cadenaEfervescencia2(2) → "2!"',
@@ -1516,7 +1513,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Logico1.java",
         statement:
-            'Dados tres enteros, a b c, retorna verdadero si están en estricto orden creciente, como 2 5 11 0 5 6 7 o 5 5 7. Sin embargo, con la excepción de que si "igual" es verdadero, se permite la igualdad como 5 5 7 o 5 5 5.',
+            'Given three ints, a b c, return true if they are in strict increasing order, such as 2 5 11, or 5 6 7, but not 6 5 7 or 5 5 7. However, with the exception that if "equalOk" is true, equality is allowed, such as 5 5 7 or 5 5 5.',
         examples: [
             "enOrdenIgual(2, 5, 11, false) → true",
             "enOrdenIgual(5, 7, 6, false) → false",
@@ -1531,7 +1528,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Logico1.java",
         statement:
-            'Retorna la suma de dos tiradas de dados de 6 caras, cada una en el rango de 1 a 6. Sin embargo, si "dobles" es verdadero y los dados muestran el mismo valor, incrementa un dado al siguiente valor, dando vueltas hacia 1 si su valor era 6.',
+            "Return the sum of two 6-sided dice rolls, each in the range 1..6. However, if noDoubles is true, if the two dice show the same value, increment one die to the next value, wrapping around to 1 if its value was 6.",
         examples: [
             "sinDobles(2, 3, true) → 5",
             "sinDobles(3, 3, true) → 7",
@@ -1546,7 +1543,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Logico1.java",
         statement:
-            "Tienes un billete verde de lotería, con los números enteros a, b y c. Si todos los números son diferentes entre sí, el resultado es 0. Si todos los números  son iguales, el resultado es 20. Si dos de los números son iguales, el resultado es 10.",
+            "You have a green lottery ticket, with ints a, b, and c on it. If the numbers are all different from each other, the result is 0. If all of the numbers are the same, the result is 20. If two of the numbers are the same, the result is 10.",
         examples: [
             "billeteVerde(1, 2, 3) → 0",
             "billeteVerde(2, 2, 2) → 20",
@@ -1561,7 +1558,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Logico1.java",
         statement:
-            "Dados 2 números enteros no negativos, a y b, retorna su suma, siempre que la suma tenga la misma cantidad de dígitos que a. Si la suma tiene más dígitos que a, simplemente retorna a sin b. Nota: una forma de calcular la cantidad de un número entero no negativo n es convertirlo en una cadena con String.valueOf(n) y luego verificar la longitud de la cadena.",
+            "Given 2 non-negative ints, a and b, return their sum, so long as the sum has the same number of digits as a. If the sum has more digits than a, just return a without b. (Note: one way to compute the number of digits of a non-negative int n is to convert it to a string with String.valueOf(n) and then check the length of the string.)",
         examples: ["sumaLimite(2, 3) → 5", "sumaLimite(8, 3) → 8", "sumaLimite(8, 1) → 9"],
         code: "public int sumaLimite(int a, int b) {\n    String aCadena = String.valueOf(a);\n    int suma = a + b;\n    String sumaInt = String.valueOf(suma);\n\n    if (aCadena.length() == sumaInt.length()) {\n        return a + b;\n    } else {\n        return a;\n    }\n}",
     },
@@ -1572,7 +1569,7 @@ window.EXERCISES = [
         level: "Intermedio",
         file: "Logico2.java",
         statement:
-            "Queremos hacer una fila de ladrillos que tenga una longitud de 10 pulgadas. Tenemos una cantidad de ladrillos pequeños (1 pulgada cada uno) y ladrillos grandes (5 pulgadas cada uno). Retorna verdadero si es posible hacer la fila eligiendo entre los ladrillos dados. Esto es un poco más dificil de lo que parece y se puede hacer sin bucles.",
+            "We want to make a row of bricks that is goal inches long. We have a number of small bricks (1 inch each) and big bricks (5 inches each). Return true if it is possible to make the goal by choosing from the given bricks. This is a little harder than it looks and can be done without any loops. See also: Introduction to MakeBricks",
         examples: [
             "hacerLadrillos(3, 1, 8) → true",
             "hacerLadrillos(3, 1, 9) → false",
@@ -1586,7 +1583,8 @@ window.EXERCISES = [
         category: "Lógica",
         level: "Intermedio",
         file: "Logico2.java",
-        statement: "",
+        statement:
+            'Given 3 int values, a b c, return their sum. However, if any of the values is a teen -- in the range 13..19 inclusive -- then that value counts as 0, except 15 and 16 do not count as a teens. Write a separate helper "public int fixTeen(int n) {"that takes in an int value and returns that value fixed for the teen rule. In this way, you avoid repeating the teen code 3 times (i.e. "decomposition"). Define the helper below and at the same indent level as the main noTeenSum().',
         examples: [],
         code: 'public int noAdolescentes(int n) {" que tome un valor entero y devuelva ese valor fijo para la regla de adolescentes. De esta manera, evitas repetir el código de adolescentes 3 veces (es decir, "descomposición"). Define el asistente a continuación y en el mismo nivel de sangría que el noSumaAdolescente() principal. "}',
     },
@@ -1597,7 +1595,7 @@ window.EXERCISES = [
         level: "Intermedio",
         file: "Logico2.java",
         statement:
-            'Dados 3 valores enteros a, b y c, retorna la suma de ellos. Sin embargo, si uno de los valore es un adolescente (en el rango 13-19 inclusivos), entonces ese valor cuenta como 0, excepto 15 y 16, que no cuentan como adolescente. Escribe un asistente independiente "public int noAdolescentes(int n) {" que tome un valor entero y devuelva ese valor fijo para la regla de adolescentes. De esta manera, evitas repetir el código de adolescentes 3 veces (es decir, "descomposición"). Define el asistente a continuación y en el mismo nivel de sangría que el noSumaAdolescente() principal. "}".',
+            'Given 3 int values, a b c, return their sum. However, if any of the values is a teen -- in the range 13..19 inclusive -- then that value counts as 0, except 15 and 16 do not count as a teens. Write a separate helper "public int fixTeen(int n) {"that takes in an int value and returns that value fixed for the teen rule. In this way, you avoid repeating the teen code 3 times (i.e. "decomposition"). Define the helper below and at the same indent level as the main noTeenSum().',
         examples: [
             "noSumaAdolescentes(1, 2, 3) → 6",
             "noSumaAdolescentes(2, 13, 1) → 3",
@@ -1612,7 +1610,7 @@ window.EXERCISES = [
         level: "Intermedio",
         file: "Logico2.java",
         statement:
-            "Dados dos valores mayores a 0, retorna el valor que esté más cerca de 21 sin excederlo. Retorna 0 si ambos excenden el valor.",
+            "Given 2 int values greater than 0, return whichever value is nearest to 21 without going over. Return 0 if they both go over.",
         examples: ["veintiuna(19, 21) → 21", "veintiuna(21, 19) → 21", "veintiuna(19, 22) → 19"],
         code: "public int veintiuna(int a, int b) {\n    if (a <= 21 && b <= 21) {\n        if (a > b) {\n            return a;\n        } else {\n            return b;\n        }\n    } else if (a <= 21 && b > 21) {\n        return a;\n    } else if (b <= 21 && a > 21) {\n        return b;\n    } else {\n        return 0;\n    }\n}",
     },
@@ -1623,7 +1621,7 @@ window.EXERCISES = [
         level: "Intermedio",
         file: "Logico2.java",
         statement:
-            "Dados tres valores enteros, a, b y c, retorna la suma de ellos. Sin embargo, si uno de los valores es igual a otro, no se tiene en cuenta para la suma.",
+            "Given 3 int values, a b c, return their sum. However, if one of the values is the same as another of the values, it does not count towards the sum.",
         examples: [
             "sumaSolitaria(1, 2, 3) → 6",
             "sumaSolitaria(3, 2, 3) → 2",
@@ -1637,7 +1635,8 @@ window.EXERCISES = [
         category: "Lógica",
         level: "Intermedio",
         file: "Logico2.java",
-        statement: "",
+        statement:
+            'For this problem, we\'ll round an int value up to the next multiple of 10 if its rightmost digit is 5 or more, so 15 rounds up to 20. Alternately, round down to the previous multiple of 10 if its rightmost digit is less than 5, so 12 rounds down to 10. Given 3 ints, a b c, return the sum of their rounded values. To avoid code repetition, write a separate helper "public int round10(int num) {" and call it 3 times. Write the helper entirely below and at the same indent level as roundSum().',
         examples: [],
         code: 'public int redondear10(int num) {" y llámalo 3 veces. Escribe el ayudante completamente debajo y en el mismo nivel de sangría que redondear suma()."}',
     },
@@ -1648,7 +1647,7 @@ window.EXERCISES = [
         level: "Intermedio",
         file: "Logico2.java",
         statement:
-            'Para este problema, redondearemos un valor entero hacia arriba hasta el siguiente múltiplo de 10 si su digito más a la derecha es 5 o más, por lo que 15 se redondea hacia arriba hasta 20. Alternativamente, redondea hacia abajo hasta el múltiplo anterior de 10 si su digito más a la derecha es menor que 5, por lo que 12 se redondea hacia abajo hasta 10. Dados 3 enteros, a, b y c devuelve la suma de sus valores redondeados. Para evitar la repetición de código, escribe un ayudante separado "public int redondear10(int num) {" y llámalo 3 veces. Escribe el ayudante completamente debajo y en el mismo nivel de sangría que redondear suma()."}".',
+            'For this problem, we\'ll round an int value up to the next multiple of 10 if its rightmost digit is 5 or more, so 15 rounds up to 20. Alternately, round down to the previous multiple of 10 if its rightmost digit is less than 5, so 12 rounds down to 10. Given 3 ints, a b c, return the sum of their rounded values. To avoid code repetition, write a separate helper "public int round10(int num) {" and call it 3 times. Write the helper entirely below and at the same indent level as roundSum().',
         examples: [
             "redondearSuma(16, 17, 18) → 60",
             "redondearSuma(12, 13, 14) → 30",
@@ -1662,7 +1661,8 @@ window.EXERCISES = [
         category: "Lógica",
         level: "Intermedio",
         file: "Logico2.java",
-        statement: "",
+        statement:
+            'For this problem, we\'ll round an int value up to the next multiple of 10 if its rightmost digit is 5 or more, so 15 rounds up to 20. Alternately, round down to the previous multiple of 10 if its rightmost digit is less than 5, so 12 rounds down to 10. Given 3 ints, a b c, return the sum of their rounded values. To avoid code repetition, write a separate helper "public int round10(int num) {" and call it 3 times. Write the helper entirely below and at the same indent level as roundSum().',
         examples: [],
         code: 'public int redondear10(int num) {\n    String cadena = "" + num;\n    int numero = 0;\n\n    if (cadena.length() == 1) {\n        numero = Integer.parseInt(""+cadena.charAt(0));\n    } else {\n        numero = Integer.parseInt(""+cadena.charAt(cadena.length()-1));\n    }\n\n    if (numero == 4) {\n        return num - 4;\n    }\n\n    if (numero == 3) {\n        return num - 3;\n    }\n\n    if (numero == 2) {\n        return num - 2;\n    }\n\n    if (numero == 1) {\n        return num - 1;\n    }\n\n    if (numero == 5) {\n        return num + 5;\n    }\n    if (numero == 6) {\n        return num + 4;\n    }\n    if (numero == 7) {\n        return num + 3;\n    }\n    if (numero == 8) {\n        return num + 2;\n    }\n    if (numero == 9) {\n        return num + 1;\n    }\n    return num;\n}',
     },
@@ -1673,7 +1673,7 @@ window.EXERCISES = [
         level: "Intermedio",
         file: "Logico2.java",
         statement:
-            "Dados tres valores enteros, a, b y c, uno de ellos es pequeño, uno es mediano y uno es grande. Retorna verdadero si los tres valores están espaciados de manera uniforme, por lo que la diferencia entre pequeño y mediano es la misma que la diferencia entre mediano y grande.",
+            "Given three ints, a b c, one of them is small, one is medium and one is large. Return true if the three values are evenly spaced, so the difference between small and medium is the same as the difference between medium and large.",
         examples: [
             "espacioUniforme(2, 4, 6) → true",
             "espacioUniforme(4, 6, 2) → true",
@@ -1688,7 +1688,7 @@ window.EXERCISES = [
         level: "Intermedio",
         file: "Logico2.java",
         statement:
-            "Dados tres valores enteros, a, b y c, retorna la suma de ellos. Sin embargo, si uno de los valores es 13, no cuenta para la suma y los valoress a su derecha no cuentan. Por ejemplo, si b es 13, entonces tanto b como c no cuentan.",
+            "Given 3 int values, a b c, return their sum. However, if one of the values is 13 then it does not count towards the sum and values to its right do not count. So for example, if b is 13, then both b and c do not count.",
         examples: [
             "afortunadaSuma(1, 2, 3) → 6",
             "afortunadaSuma(1, 2, 13) → 3",
@@ -1703,7 +1703,7 @@ window.EXERCISES = [
         level: "Intermedio",
         file: "Logico2.java",
         statement:
-            'Dados tres enteros a, b y c, retorna verdadero si uno de ellos b o c es "cerca" (difiere de a en 1 como maxímo), mientras que el otro esta "lejos", y se diferencia de los otros dos valores en 2 o más. Nota: Math.abs(num) retorna el valor absulto de num.',
+            'Given three ints, a b c, return true if one of b or c is "close" (differing from a by at most 1), while the other is "far", differing from both other values by 2 or more. Note: Math.abs(num) computes the absolute value of a number.',
         examples: [
             "cercaLejos(1, 2, 10) → verdadero",
             "cercaLejos(1, 2, 3) → falso",
@@ -1718,7 +1718,7 @@ window.EXERCISES = [
         level: "Intermedio",
         file: "Logico2.java",
         statement:
-            "Queremos hacer un paquete de kilos de chocolate. Tenemos barras pequeñas (1 kilo cada una) y barras grandes (5 kilos cada una). Retorna el número de barras pequeñas a utilizar, suponiendo que siempre usamos barras grandes antes que barras pequeñas. Retorna -1 si no se puede hacer.",
+            "We want make a package of goal kilos of chocolate. We have small bars (1 kilo each) and big bars (5 kilos each). Return the number of small bars to use, assuming we always use big bars before small bars. Return -1 if it can't be done.",
         examples: [
             "hacerChocolates(4, 1, 9) → 4",
             "hacerChocolates(4, 1, 10) → -1",
@@ -1733,7 +1733,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Matriz1.java",
         statement:
-            "Dada una matriz de enteros, retorna verdadero si el numero 6 aparece al principio o al final la matriz. La matriz tendran una longitud de 1 o más.",
+            "Given an array of ints, return true if 6 appears as either the first or last element in the array. The array will be length 1 or more.",
         examples: [
             "primeroUltimo6([1, 2, 6]) → true",
             "primeroUltimo6([6, 1, 2, 3]) → true",
@@ -1748,7 +1748,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Matriz1.java",
         statement:
-            "Dadas 2 matrices de enteros, a y b, retorna verdadero si tienen el mismo primer elemento o el mismo ultimo elemento. Ambas matrices tendrán una longitud de 1 o más.",
+            "Given 2 arrays of ints, a and b, return true if they have the same first element or they have the same last element. Both arrays will be length 1 or more.",
         examples: [
             "primeroUltimoComun([1, 2, 3], [7, 3]) → true",
             "primeroUltimoComun([1, 2, 3], [7, 3, 2]) → false",
@@ -1763,7 +1763,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Matriz1.java",
         statement:
-            "Dada una matriz de enteros de longitud 3, retorna una nueva matriz con los elementos en orden al reves, por lo que {1, 2, 3} produce {3, 2, 1}.",
+            "Given an array of ints length 3, return a new array with the elements in reverse order, so {1, 2, 3} becomes {3, 2, 1}.",
         examples: [
             "revertir3([1, 2, 3]) → [3, 2, 1]",
             "revertir3([5, 11, 9]) → [9, 11, 5]",
@@ -1778,7 +1778,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Matriz1.java",
         statement:
-            "Dadas 2 matrices de enteros, a y b, cada una de longitud 3, retorna una nueva matriz de longitud 2 que contenga los elementos intermedios de las dos matrices.",
+            "Given 2 int arrays, a and b, each length 3, return a new array length 2 containing their middle elements.",
         examples: [
             "intermedio([1, 2, 3], [4, 5, 6]) → [2, 5]",
             "intermedio([7, 7, 7], [3, 8, 0]) → [7, 8]",
@@ -1792,8 +1792,7 @@ window.EXERCISES = [
         category: "Matrices",
         level: "Básico",
         file: "Matriz1.java",
-        statement:
-            "Dada una matriz de enteros de longitud 2, retorna verdadero si no contiene un 2 o un 3.",
+        statement: "Given an int array length 2, return true if it does not contain a 2 or 3.",
         examples: ["ni2Ni3([4, 5]) → true", "ni2Ni3([4, 2]) → false", "ni2Ni3([3, 5]) → false"],
         code: "public boolean ni2Ni3(int[] nums) {\n    if (nums[0] == 2) {\n        return false;\n    }\n    if (nums[1] == 2) {\n        return false;\n    }\n    if (nums[0] == 3) {\n        return false;\n    }\n    if (nums[1] == 3) {\n        return false;\n    }\n    return true;\n}",
     },
@@ -1804,7 +1803,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Matriz1.java",
         statement:
-            "Dada una matriz de enteros de longitud 3, si hay un 2 en la matriz seguido inmediatamente por un 3, establece el elemento 3 en 0. retorna la matriz modificada.",
+            "Given an int array length 3, if there is a 2 in the array immediately followed by a 3, set the 3 element to 0. Return the changed array.",
         examples: [
             "arreglo23([1, 2, 3]) → [1, 2, 0]",
             "arreglo23([2, 3, 5]) → [2, 0, 5]",
@@ -1819,7 +1818,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Matriz1.java",
         statement:
-            "Dada una matriz de enteros de longitud par, retorna una nueva matriz de longitud 2 que contiene los dos elementos del medio de la matriz original. La matriz original tendrá una longitud de 2 o más.",
+            "Given an array of ints of even length, return a new array length 2 containing the middle two elements from the original array. The original array will be length 2 or more.",
         examples: [
             "dosMedio([1, 2, 3, 4]) → [2, 3]",
             "dosMedio([7, 1, 2, 3, 4, 9]) → [2, 3]",
@@ -1834,7 +1833,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Matriz1.java",
         statement:
-            "Dada una matriz de enteros de longitud impar, retorna una nueva matriz de longitud 3 que contiene los elementos del medio de la matriz original. La matriz tendrá una longitud de 3.",
+            "Given an array of ints of odd length, return a new array length 3 containing the elements from the middle of the array. The array length will be at least 3.",
         examples: [
             "medioTres([1, 2, 3, 4, 5]) → [2, 3, 4]",
             "medioTres([8, 6, 7, 5, 3, 0, 9]) → [7, 5, 3]",
@@ -1849,7 +1848,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Matriz1.java",
         statement:
-            "Diremos que un 1 seguido inmediatamente por un 3 en una matriz es un 1 desafortunado. Retorna verdadero si la matriz dada contiene un 1 desafortunado en sus primeras dos o sus ultimas dos posiciones en la matriz.",
+            'We\'ll say that a 1 immediately followed by a 3 in an array is an "unlucky" 1. Return true if the given array contains an unlucky 1 in the first 2 or last 2 positions in the array.',
         examples: [
             "desafortunado1([1, 3, 4, 5]) → true",
             "desafortunado1([2, 1, 3, 4, 5]) → true",
@@ -1864,7 +1863,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Matriz1.java",
         statement:
-            "Dada una matriz de enteros, retorna verdadero si la matriz tiene una longitud de 1 o más, y el primer elemento y el último elemento son iguales.",
+            "Given an array of ints, return true if the array is length 1 or more, and the first element and the last element are equal.",
         examples: [
             "igualPrimeroUltimo([1, 2, 3]) → false",
             "igualPrimeroUltimo([1, 2, 3, 1]) → true",
@@ -1878,8 +1877,7 @@ window.EXERCISES = [
         category: "Matrices",
         level: "Básico",
         file: "Matriz1.java",
-        statement:
-            "Dada una matriz de entero de longitud 3, retorna la suma de todos los elementos.",
+        statement: "Given an array of ints length 3, return the sum of all the elements.",
         examples: ["suma3([1, 2, 3]) → 6", "suma3([5, 11, 2]) → 18", "suma3([7, 0, 0]) → 7"],
         code: "public int suma3(int[] nums) {\n    return nums[0] + nums[1] + nums[2];\n}",
     },
@@ -1890,7 +1888,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Matriz1.java",
         statement:
-            "Dada una matriz de entero de longitud 3, determine cuál es más grande, el primero o el último elemento del conjunto, y establezca que todos los demás elementos tengan ese valor. Retorna el conjunto modificado.",
+            "Given an array of ints length 3, figure out which is larger, the first or last element in the array, and set all the other elements to be that value. Return the changed array.",
         examples: [
             "maximo3([1, 2, 3]) → [3, 3, 3]",
             "maximo3([11, 5, 9]) → [11, 11, 11]",
@@ -1905,7 +1903,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Matriz1.java",
         statement:
-            "Dada una matriz de enteros, retorna una nueva matriz de longitud 2 que contenga el primer y último elemento de la matriz original. La matriz original tendrán una longitud de 1 o más.",
+            "Given an array of ints, return a new array length 2 containing the first and last elements from the original array. The original array will be length 1 or more.",
         examples: [
             "laterales([1, 2, 3]) → [1, 3]",
             "laterales([1, 2, 3, 4]) → [1, 4]",
@@ -1920,7 +1918,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Matriz1.java",
         statement:
-            "Dada una matriz de enteros, retorna una nueva matriz con el doble de longitud donde su último elemento es el mismo que la matriz original y todos los demás elementos son 0. La matriz original tendrá una longitud de 1 o más. Nota: de forma predeterminada, una nueva matriz de entero contiene los 0.",
+            "Given an int array, return a new array with double the length where its last element is the same as the original array, and all the other elements are 0. The original array will be length 1 or more. Note: by default, a new int array contains all 0's.",
         examples: [
             "ceroHastaUltimo([4, 5, 6]) → [0, 0, 0, 0, 0, 6]",
             "ceroHastaUltimo([1, 2]) → [0, 0, 0, 2]",
@@ -1935,7 +1933,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Matriz1.java",
         statement:
-            "Comience con dos matrices de enteros, a y b, de cualquier longitud. Retorna cuantas de las matrices tienen un 1 como su primer elemento.",
+            "Start with 2 int arrays, a and b, of any length. Return how many of the arrays have 1 as their first element.",
         examples: [
             "comienza1([1, 2, 3], [1, 3]) → 2",
             "comienza1([7, 2, 3], [1]) → 1",
@@ -1950,7 +1948,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Matriz1.java",
         statement:
-            "Dadas 2 matrices de enteros, cada una de longitud 2, retorna una nueva matriz de longitud 2 que contenga todos los elementos de las dos matrices.",
+            "Given 2 int arrays, each length 2, return a new array length 4 containing all their elements.",
         examples: [
             "juntasDos([1, 2], [3, 4]) → [1, 2, 3, 4]",
             "juntasDos([4, 4], [2, 2]) → [4, 4, 2, 2]",
@@ -1965,7 +1963,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Matriz1.java",
         statement:
-            "Dada una matriz de enteros de longitud impar, observe el primer, ultimo y medio valor de la matriz y retorna el mayor. La longitud de la matriz será al menos 1.",
+            "Given an array of ints of odd length, look at the first, last, and middle values in the array and return the largest. The array length will be a least 1.",
         examples: [
             "maximoTres([1, 2, 3]) → 3",
             "maximoTres([1, 5, 3]) → 5",
@@ -1980,7 +1978,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Matriz1.java",
         statement:
-            "Dadas 2 matrices de enteros, a y b, retorna una nueva matriz de longitud 2 que contenga, en la medida de lo posible, los elementos de a seguido de los elementos de b. Las matrices puede tener cualquier longitud, incluido 0, pero habrá 2 o más elementos disponibles entre las 2 matrices.",
+            "Given 2 int arrays, a and b, return a new array length 2 containing, as much as will fit, the elements from a followed by the elements from b. The arrays may be any length, including 0, but there will be 2 or more elements available between the 2 arrays.",
         examples: [
             "hacer2([4, 5], [1, 2, 3]) → [4, 5]",
             "hacer2([4], [1, 2, 3]) → [4, 1]",
@@ -1994,8 +1992,7 @@ window.EXERCISES = [
         category: "Matrices",
         level: "Básico",
         file: "Matriz1.java",
-        statement:
-            "Retorna una matriz de enteros de longitud 3 que contiene los dígitos de pi, {3, 1, 4}.",
+        statement: "Return an int array length 3 containing the first 3 digits of pi, {3, 1, 4}.",
         examples: ["crearPi() → [3, 1, 4]"],
         code: "public int[] makePi() {\n    return new int[] {3, 1, 4};\n}",
     },
@@ -2006,7 +2003,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Matriz1.java",
         statement:
-            "Dada una matriz de enteros de longitud 3, retorna una matriz con los elementos cambiados a la izquierda, por lo que {1, 2, 3} produce {2, 3, 1}.",
+            'Given an array of ints length 3, return an array with the elements "rotated left" so {1, 2, 3} yields {2, 3, 1}.',
         examples: [
             "cambiarAIzquierda3([1, 2, 3]) → [2, 3, 1]",
             "cambiarAIzquierda3([5, 11, 9]) → [11, 9, 5]",
@@ -2021,7 +2018,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Matriz1.java",
         statement:
-            "Dada una matriz de enteros, retorna la suma de los 2 primeros elementos de la matriz. Si la longitud de la matriz es menor a 2, simplemente suma los elementos que existen y devuelve 0 si la matriz tiene una longitud de 0.",
+            "Given an array of ints, return the sum of the first 2 elements in the array. If the array length is less than 2, just sum up the elements that exist, returning 0 if the array is length 0.",
         examples: ["suma2([1, 2, 3]) → 3", "suma2([1, 1]) → 2", "suma2([1, 1, 1, 1]) → 2"],
         code: "public int suma2(int[] nums) {\n    int suma = 0;\n\n    if (nums.length >= 2) {\n        suma += nums[0];\n        suma += nums[1];\n    } else if (nums.length == 1) {\n        suma = nums[0];\n    }\n    return suma;\n}",
     },
@@ -2031,8 +2028,7 @@ window.EXERCISES = [
         category: "Matrices",
         level: "Básico",
         file: "Matriz1.java",
-        statement:
-            "Dada una matriz de enteros de longitud 2, retorna verdadero si contiene un 2 o un 3.",
+        statement: "Given an int array length 2, return true if it contains a 2 or a 3.",
         examples: [
             "tiene2O3([2, 5]) → true",
             "tiene2O3([4, 3]) → true",
@@ -2047,7 +2043,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Matriz1.java",
         statement:
-            "Dada una matriz de enteros, retorna verdadero si la matriz contiene un 2 dos veces o un 3 dos veces. La matriz tendrá una longitud de 0, 1 0 2.",
+            "Given an int array, return true if the array contains 2 twice, or 3 twice. The array will be length 0, 1, or 2.",
         examples: ["doble23([2, 2]) → true", "doble23([3, 3]) → true", "doble23([2, 3]) → false"],
         code: "public boolean doble23(int[] nums) {\n    if (nums.length > 1) {\n        if (nums[0] == 2 && nums[1] == 2) {\n            return true;\n        }\n        if (nums[0] == 3 && nums[1] == 3) {\n            return true;\n        }\n    }\n    return false;\n}",
     },
@@ -2058,7 +2054,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Matriz1.java",
         statement:
-            "Comience con dos matrices de enteros, a y b, cada una de longitud 2. Considere la suma de los valores en cada matriz. Retorna la matriz que tenga la suma más grande. En caso de empate, retorna a.",
+            "Start with 2 int arrays, a and b, each length 2. Consider the sum of the values in each array. Return the array which has the largest sum. In event of a tie, return a.",
         examples: [
             "dosGrandes([1, 2], [3, 4]) → [3, 4]",
             "dosGrandes([3, 4], [1, 2]) → [3, 4]",
@@ -2073,7 +2069,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Matriz1.java",
         statement:
-            "Dada una matriz de enteros, cambia el primer y último elemento en la matriz. Retorna la matriz modificada. La longitud de la matriz será al menos 1.",
+            "Given an array of ints, swap the first and last elements in the array. Return the modified array. The array length will be at least 1.",
         examples: [
             "cambiaFinal([1, 2, 3, 4]) → [4, 2, 3, 1]",
             "cambiaFinal([1, 2, 3]) → [3, 2, 1]",
@@ -2088,7 +2084,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Matriz1.java",
         statement:
-            "Dada una matriz de enteros de cualquier longitud, retorna una nueva matriz con sus dos primeros elementos. Si la matriz es más pequeña que 2 elementos, utiliza los elementos que estén presentes.",
+            "Given an int array of any length, return a new array of its first 2 elements. If the array is smaller than length 2, use whatever elements are present.",
         examples: [
             "dosElementos([1, 2, 3]) → [1, 2]",
             "dosElementos([1, 2]) → [1, 2]",
@@ -2103,7 +2099,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "Matriz1.java",
         statement:
-            "Dadas 2 matrices de enteros, a y b, de cualquier longitud, retorna una nueva matriz con los primeros elementos de cada matriz. Si cualquiera de las matrices tiene una longitud de 0, ignora esa matriz.",
+            "Given 2 int arrays, a and b, of any length, return a new array with the first element of each array. If either array is length 0, ignore that array.",
         examples: [
             "primerosElementos([1, 2, 3], [7, 9, 8]) → [1, 7]",
             "primerosElementos([1], [2]) → [1, 2]",
@@ -2117,8 +2113,7 @@ window.EXERCISES = [
         category: "Cadenas",
         level: "Básico",
         file: "cadena1.py",
-        statement:
-            'Dado un nombre de cadena, p. ej., "Bob", devuelve un saludo con el formato "¡Hola Bob!".',
+        statement: 'Given a string name, e.g. "Bob", return a greeting of the form "Hello Bob!".',
         examples: [
             "hola_nombre('Bob') → '¡Hola Bob!'",
             "hola_nombre('Alice') → '¡Hola Alice!'",
@@ -2133,7 +2128,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "cadena1.py",
         statement:
-            'Dada una cadena de salida de longitud 4, como "<<>>", y una palabra, devuelve una nueva cadena donde la palabra se encuentra en el medio de la cadena de salida, p. ej., "<<palabra>>".',
+            'Given an "out" string length 4, such as "<<>>", and a word, return a new string where the word is in the middle of the out string, e.g. "<<word>>".',
         examples: [
             "distinguir_palabra('<<>>', 'Yay') → '<<Yay>>'",
             "distinguir_palabra('<<>>', 'WooHoo') → '<<WooHoo>>'",
@@ -2148,7 +2143,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "cadena1.py",
         statement:
-            'Dada una cadena de longitud par, devuelve la primera mitad. Por lo tanto, la cadena "WooHoo" devuelve "Woo".',
+            'Given a string of even length, return the first half. So the string "WooHoo" yields "Woo".',
         examples: [
             "primera_parte('WooHoo') → 'Woo'",
             "primera_parte('HelloThere') → 'Hello'",
@@ -2163,7 +2158,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "cadena1.py",
         statement:
-            "Dadas dos cadenas, devuelve su concatenación, pero omite el primer carácter de cada una. Las cadenas tendrán una longitud mínima de 1.",
+            "Given 2 strings, return their concatenation, except omit the first char of each. The strings will be at least length 1.",
         examples: [
             "no_comienza('Hello', 'There') → 'ellohere'",
             "no_comienza('java', 'code') → 'avaode'",
@@ -2178,7 +2173,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "cadena1.py",
         statement:
-            'Dadas dos cadenas, a y b, devuelve el resultado de ponerlas juntas en el orden abba, p. ej. "Hola" y "Adiós" devuelve "HolaAdiósAdiósHola".',
+            'Given two strings, a and b, return the result of putting them together in the order abba, e.g. "Hi" and "Bye" returns "HiByeByeHi".',
         examples: [
             "hacer_abba('Hola', 'Adiós') → 'HolaAdiósAdiósHola'",
             "hacer_abba('Yo', 'Alice') → 'YoAliceAliceYo'",
@@ -2193,7 +2188,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "cadena1.py",
         statement:
-            "Dada una cadena, devuelve una nueva cadena compuesta por 3 copias de los 2 últimos caracteres de la cadena original. La longitud de la cadena será de al menos 2 caracteres.",
+            "Given a string, return a new string made of 3 copies of the last 2 chars of the original string. The string length will be at least 2.",
         examples: [
             "extra_final('Hello') → 'lololo'",
             "extra_final('ab') → 'ababab'",
@@ -2208,7 +2203,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "cadena1.py",
         statement:
-            'Dada una cadena, devuelve una versión sin el primer ni el último carácter, por lo que "Hola" devuelve "ell". La longitud de la cadena será de al menos 2 caracteres.',
+            'Given a string, return a version without the first and last char, so "Hello" yields "ell". The string length will be at least 2.',
         examples: [
             "sin_final('hello') → 'ell'",
             "sin_final('java') → 'av'",
@@ -2223,7 +2218,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "cadena1.py",
         statement:
-            "Dada una cadena, devuelve una versión rotada 2 a la izquierda, donde los dos primeros caracteres se mueven al final. La longitud de la cadena será de al menos 2 caracteres.",
+            'Given a string, return a "rotated left 2" version where the first 2 chars are moved to the end. The string length will be at least 2.',
         examples: [
             "izquierda2('Hello') → 'lloHe'",
             "izquierda2('java') → 'vaja'",
@@ -2238,7 +2233,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "cadena1.py",
         statement:
-            'La web se construye con cadenas HTML como "<i>Yay</i>", que se escribe "Yay" en cursiva. En este ejemplo, la etiqueta "i" crea <i> y </i> que rodean la palabra "Yay". Dadas las cadenas de etiqueta y palabra, crea la cadena HTML con etiquetas alrededor de la palabra, por ejemplo, "<i>Yay</i>".',
+            'The web is built with HTML strings like "<i>Yay</i>" which draws Yay as italic text. In this example, the "i" tag makes <i> and </i> which surround the word "Yay". Given tag and word strings, create the HTML string with tags around the word, e.g. "<i>Yay</i>".',
         examples: [
             "hacer_etiquetas('i', 'Yay') → '<i>Yay</i>'",
             "hacer_etiquetas('i', 'Hello') → '<i>Hello</i>'",
@@ -2253,7 +2248,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "cadena1.py",
         statement:
-            'Dada una cadena, devuelve la cadena formada por sus dos primeros caracteres, por lo que la cadena "Hola" da como resultado "Él". Si la cadena es menor que 2 caracteres, devuelve el valor que exista, por lo que "X" da como resultado "X", y la cadena vacía "" da como resultado la cadena vacía "".',
+            'Given a string, return the string made of its first two chars, so the String "Hello" yields "He". If the string is shorter than length 2, return whatever there is, so "X" yields "X", and the empty string "" yields the empty string "".',
         examples: [
             "primeros_dos('Hola') → 'Ho'",
             "primeros_dos('abcdefg') → 'ab'",
@@ -2268,7 +2263,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "cadena1.py",
         statement:
-            "Dadas dos cadenas, a y b, se devuelve una cadena con la forma short+long+short, con la cadena más corta en el exterior y la más larga en el interior. Las cadenas no tendrán la misma longitud, pero pueden estar vacías (longitud 0).",
+            "Given 2 strings, a and b, return a string of the form short+long+short, with the shorter string on the outside and the longer string on the inside. The strings will not be the same length, but they may be empty (length 0).",
         examples: [
             "combo_cadena('Hola', 'hi') → 'hiHolahi'",
             "combo_cadena('hi', 'Hola') → 'hiHolahi'",
@@ -2283,7 +2278,7 @@ window.EXERCISES = [
         level: "Intermedio",
         file: "cadena2.py",
         statement:
-            "Dada una cadena, devuelve una cadena donde por cada carácter del original hay dos caracteres.",
+            "Given a string, return a string where for every char in the original, there are two chars.",
         examples: [
             "doble_caracter('The') → 'TThhee'",
             "doble_caracter('AAbb') → 'AAAAbbbb'",
@@ -2298,7 +2293,7 @@ window.EXERCISES = [
         level: "Intermedio",
         file: "cadena2.py",
         statement:
-            'Devuelve el número de veces que la cadena "código" aparece en cualquier parte de la cadena dada, excepto que se aceptará cualquier letra para la \'d\', por lo que "cope" y "cooe" cuentan.',
+            'Return the number of times that the string "code" appears anywhere in the given string, except we\'ll accept any letter for the \'d\', so "cope" and "cooe" count.',
         examples: [
             "cuenta_codigo('aaacodebbb') → 1",
             "cuenta_codigo('codexxcode') → 2",
@@ -2313,7 +2308,7 @@ window.EXERCISES = [
         level: "Intermedio",
         file: "cadena2.py",
         statement:
-            'Devuelve el número de veces que la cadena "hi" aparece en cualquier parte de la cadena dada.',
+            'Return the number of times that the string "hi" appears anywhere in the given string.',
         examples: [
             "contador_hi('abc hi ho') → 1",
             "contador_hi('ABChi hi') → 2",
@@ -2328,7 +2323,7 @@ window.EXERCISES = [
         level: "Intermedio",
         file: "cadena2.py",
         statement:
-            "Dadas dos cadenas, devuelve Verdadero si alguna de ellas aparece al final de la otra, ignorando las diferencias entre mayúsculas y minúsculas (en otras palabras, el cálculo no debe distinguir entre mayúsculas y minúsculas). Nota: s.lower() devuelve la versión en minúsculas de una cadena.",
+            'Given two strings, return True if either of the strings appears at the very end of the other string, ignoring upper/lower case differences (in other words, the computation should not be "case sensitive"). Note: s.lower() returns the lowercase version of a string.',
         examples: [
             "termina_cadena('Hiabc', 'abc') → Verdadero",
             "termina_cadena('AbC', 'HiaBc') → Verdadero",
@@ -2358,7 +2353,7 @@ window.EXERCISES = [
         level: "Intermedio",
         file: "cadena2.py",
         statement:
-            'Devuelve Verdadero si la cadena dada contiene una aparición de "xyz" donde xyz no está precedido directamente por un punto (.). Por lo tanto, "xxyz" cuenta, pero "x.xyz" no.',
+            'Return True if the given string contains an appearance of "xyz" where the xyz is not directly preceeded by a period (.). So "xxyz" counts but "x.xyz" does not.',
         examples: [
             "xyz('abcxyz') → Verdadero",
             "xyz('abc.xyz') → Falso",
@@ -2373,7 +2368,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "calentamiento1.py",
         statement:
-            'El parámetro "semana" es verdadero si es un día laborable, y el parámetro "vacation" es verdadero si estamos de vacaciones. Dormimos hasta tarde si no es un día laborable o estamos de vacaciones. Devuelve verdadero si dormimos hasta tarde.',
+            "The parameter weekday is True if it is a weekday, and the parameter vacation is True if we are on vacation. We sleep in if it is not a weekday or we're on vacation. Return True if we sleep in.",
         examples: [
             "durmiendo_en(False, False) → True",
             "durmiendo_en(True, False) → False",
@@ -2388,7 +2383,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "calentamiento1.py",
         statement:
-            "Dado un int n, devuelve la diferencia absoluta entre n y 21, excepto que devuelve el doble de la diferencia absoluta si n es mayor que 21.",
+            "Given an int n, return the absolute difference between n and 21, except return double the absolute difference if n is over 21.",
         examples: ["diff21(19) → 2", "diff21(10) → 11", "diff21(21) → 0"],
         code: "def diff21(n):\n    if n < 21:\n        return 21 - n\n    else:\n        return (n - 21) * 2",
     },
@@ -2399,7 +2394,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "calentamiento1.py",
         statement:
-            "Dado un entero n, devuelve Verdadero si está dentro de 10 de 100 o 200. Nota: abs(num) calcula el valor absoluto de un número.",
+            "Given an int n, return True if it is within 10 of 100 or 200. Note: abs(num) computes the absolute value of a number.",
         examples: [
             "cerca_cien(93) → Verdadero",
             "cerca_cien(90) → Verdadero",
@@ -2414,7 +2409,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "calentamiento1.py",
         statement:
-            "Dada una cadena no vacía y un entero n, devuelve una nueva cadena donde se ha eliminado el carácter en el índice n. El valor de n será un índice válido de un carácter en la cadena original (es decir, n estará en el rango 0...len(str)-1 inclusive).",
+            "Given a non-empty string and an int n, return a new string where the char at index n has been removed. The value of n will be a valid index of a char in the original string (i.e. n will be in the range 0..len(str)-1 inclusive).",
         examples: [
             "caracter_faltante('kitten', 1) → 'ktten'",
             "caracter_faltante('kitten', 0) → 'itten'",
@@ -2429,7 +2424,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "calentamiento1.py",
         statement:
-            "Tenemos dos monos, a y b, y los parámetros a_smile y b_smile indican si cada uno sonríe. Estamos en problemas si ambos sonríen o si ninguno lo está. Devuelve Verdadero si estamos en problemas.",
+            "We have two monkeys, a and b, and the parameters a_smile and b_smile indicate if each is smiling. We are in trouble if they are both smiling or if neither of them is smiling. Return True if we are in trouble.",
         examples: [
             "mono_problema(True, True) → True",
             "mono_problema(False, False) → True",
@@ -2444,7 +2439,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "calentamiento1.py",
         statement:
-            'Tenemos un loro que habla ruidosamente. El parámetro "hora" es la hora actual en el rango de 0 a 23. Estamos en problemas si el loro está hablando y la hora es antes de las 7 o después de las 20. Devuelve Verdadero si estamos en problemas.',
+            'We have a loud talking parrot. The "hour" parameter is the current hour time in the range 0..23. We are in trouble if the parrot is talking and the hour is before 7 or after 20. Return True if we are in trouble.',
         examples: [
             "loro_problema(True, 6) → Verdadero",
             "loro_problema(True, 7) → Falso",
@@ -2459,7 +2454,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "calentamiento1.py",
         statement:
-            'Dados dos valores enteros, devuelve Verdadero si uno es negativo y el otro positivo. Excepto si el parámetro "negativo" es Verdadero, en cuyo caso devuelve Verdadero solo si ambos son negativos.',
+            'Given 2 int values, return True if one is negative and one is positive. Except if the parameter "negative" is True, then return True only if both are negative.',
         examples: [
             "pos_neg(1, -1, Falso) → Verdadero",
             "pos_neg(-1, 1, Falso) → Verdadero",
@@ -2474,7 +2469,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "calentamiento1.py",
         statement:
-            "Dada una cadena, devuelve una nueva cadena donde se han intercambiado el primer y el último carácter.",
+            "Given a string, return a new string where the first and last chars have been exchanged.",
         examples: [
             "frente_atras('code') → 'eodc'",
             "frente_atras('a') → 'a'",
@@ -2489,7 +2484,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "calentamiento1.py",
         statement:
-            "Dados dos valores enteros, devuelve su suma. A menos que ambos valores sean iguales, devuelve el doble de su suma.",
+            "Given two int values, return their sum. Unless the two values are the same, then return double their sum.",
         examples: ["suma_doble(1, 2) → 3", "suma_doble(3, 2) → 5", "suma_doble(2, 2) → 8"],
         code: "def suma_double(a, b):\n    if a != b:\n        return a + b\n    elif a == b:\n        return (a + b) * 2",
     },
@@ -2499,8 +2494,7 @@ window.EXERCISES = [
         category: "Calentamiento",
         level: "Básico",
         file: "calentamiento1.py",
-        statement:
-            "Dados dos enteros, a y b, devuelve Verdadero si uno de ellos es 10 o si su suma es 10.",
+        statement: "Given 2 ints, a and b, return True if one if them is 10 or if their sum is 10.",
         examples: [
             "haces10(9, 10) → Verdadero",
             "haces10(9, 9) → Falso",
@@ -2515,7 +2509,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "calentamiento1.py",
         statement:
-            'Dada una cadena, devuelve una nueva cadena donde se ha añadido "no" al principio. Sin embargo, si la cadena ya empieza con "no", devuelve la cadena sin cambios.',
+            'Given a string, return a new string where "not " has been added to the front. However, if the string already begins with "not", return the string unchanged.',
         examples: [
             "no_cadena('candy') → 'not candy'",
             "no_cadena('x') → 'not x'",
@@ -2530,7 +2524,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "calentamiento1.py",
         statement:
-            "Dada una cadena, diremos que el frente son los 3 primeros caracteres de la cadena. Si la longitud de la cadena es menor que 3, el frente es lo que esté ahí. Devuelve una nueva cadena con 3 copias del frente.",
+            "Given a string, we'll say that the front is the first 3 chars of the string. If the string length is less than 3, the front is whatever is there. Return a new string which is 3 copies of the front.",
         examples: [
             "frente3('Java') → 'JavJavJav'",
             "frente3('Chocolate') → 'ChoChoCho'",
@@ -2545,7 +2539,7 @@ window.EXERCISES = [
         level: "Intermedio",
         file: "calentamiento2.py",
         statement:
-            "Dada una cadena y un entero no negativo n, devuelve una cadena más grande que contiene n copias de la cadena original.",
+            "Given a string and a non-negative int n, return a larger string that is n copies of the original string.",
         examples: [
             "repetir_cadena('Hi', 2) → 'HiHi'",
             "repetir_cadena('Hi', 3) → 'HiHiHi'",
@@ -2559,8 +2553,7 @@ window.EXERCISES = [
         category: "Calentamiento",
         level: "Intermedio",
         file: "calentamiento2.py",
-        statement:
-            'Dada una cadena no vacía como "Código", se devuelve una cadena como "CCoCodCode".',
+        statement: 'Given a non-empty string like "Code" return a string like "CCoCodCode".',
         examples: [
             "cadena_explosion('Código') → 'CCoCodCode'",
             "cadena_explosion('abc') → 'aababc'",
@@ -2575,7 +2568,7 @@ window.EXERCISES = [
         level: "Intermedio",
         file: "calentamiento2.py",
         statement:
-            "Dado un array de enteros, devuelve Verdadero si uno de los primeros 4 elementos del array es un 9. La longitud del array puede ser menor que 4.",
+            "Given an array of ints, return True if one of the first 4 elements in the array is a 9. The array length may be less than 4.",
         examples: [
             "matriz_frente_9([1, 2, 9, 3, 4]) → Verdadero",
             "matriz_frente_9([1, 2, 3, 4, 9]) → Falso",
@@ -2590,7 +2583,7 @@ window.EXERCISES = [
         level: "Intermedio",
         file: "calentamiento2.py",
         statement:
-            "Dada una cadena y un entero no negativo n, diremos que el inicio de la cadena son los 3 primeros caracteres, o el que esté presente si la cadena tiene una longitud menor a 3. Devuelve n copias del inicio;",
+            "Given a string and a non-negative int n, we'll say that the front of the string is the first 3 chars, or whatever is there if the string is less than length 3. Return n copies of the front;",
         examples: [
             "repetir_frente('Chocolate', 2) → 'ChoCho'",
             "repetir_frente('Chocolate', 3) → 'ChoChoCho'",
@@ -2605,7 +2598,7 @@ window.EXERCISES = [
         level: "Intermedio",
         file: "calentamiento2.py",
         statement:
-            'Dada una cadena, devuelve el número de veces que una subcadena de longitud 2 aparece en la cadena, y también como los dos últimos caracteres de la cadena; por lo tanto, "hixxxhi" da como resultado 1 (no se contará la subcadena final).',
+            'Given a string, return the count of the number of times that a substring length 2 appears in the string and also as the last 2 chars of the string, so "hixxxhi" yields 1 (we won\'t count the end substring).',
         examples: [
             "ultimos2('hixxhi') → 1",
             "ultimos2('xaxxaxaxx') → 1",
@@ -2620,7 +2613,7 @@ window.EXERCISES = [
         level: "Intermedio",
         file: "calentamiento2.py",
         statement:
-            "Dado un array de enteros, devuelve Verdadero si la secuencia de números 1, 2, 3 aparece en algún lugar del array.",
+            "Given an array of ints, return True if the sequence of numbers 1, 2, 3 appears in the array somewhere.",
         examples: [
             "matriz123([1, 1, 2, 3, 1]) → Verdadero",
             "matriz123([1, 1, 2, 4, 1]) → Falso",
@@ -2635,7 +2628,7 @@ window.EXERCISES = [
         level: "Intermedio",
         file: "calentamiento2.py",
         statement:
-            'Dada una cadena, devuelve una nueva cadena compuesta por todos los demás caracteres, comenzando por el primero. Por lo tanto, "Hola" da como resultado "Hlo".',
+            'Given a string, return a new string made of every other char starting with the first, so "Hello" yields "Hlo".',
         examples: [
             "pedazo_cadena('Hola') → 'Hlo'",
             "pedazo_cadena('Hi') → 'H'",
@@ -2649,7 +2642,7 @@ window.EXERCISES = [
         category: "Calentamiento",
         level: "Intermedio",
         file: "calentamiento2.py",
-        statement: "Dado un array de enteros, devuelve el número de 9 en el array.",
+        statement: "Given an array of ints, return the number of 9's in the array.",
         examples: [
             "matriz_cuenta9([1, 2, 9]) → 1",
             "matriz_cuenta9([1, 9, 9]) → 2",
@@ -2664,7 +2657,7 @@ window.EXERCISES = [
         level: "Intermedio",
         file: "calentamiento2.py",
         statement:
-            'Dadas dos cadenas, a y b, devuelve el número de posiciones donde contienen la misma subcadena de longitud 2. Por lo tanto, "xxcaazz" y "xxbaaz" dan como resultado 3, ya que las subcadenas "xx", "aa" y "az" aparecen en el mismo lugar en ambas cadenas.',
+            'Given 2 strings, a and b, return the number of the positions where they contain the same length 2 substring. So "xxcaazz" and "xxbaaz" yields 3, since the "xx", "aa", and "az" substrings appear in the same place in both strings.',
         examples: [
             "cadena_fosforo('xxcaazz', 'xxbaaz') → 3",
             "cadena_fosforo('abc', 'abc') → 2",
@@ -2679,7 +2672,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "lista1.py",
         statement:
-            "Dado un array de enteros, devuelve Verdadero si 6 aparece como el primer o el último elemento del array. El array tendrá una longitud de 1 o más.",
+            "Given an array of ints, return True if 6 appears as either the first or last element in the array. The array will be length 1 or more.",
         examples: [
             "primero_ultimo6([1, 2, 6]) → Verdadero",
             "primero_ultimo6([6, 1, 2, 3]) → Verdadero",
@@ -2694,7 +2687,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "lista1.py",
         statement:
-            "Dados dos arrays de enteros, a y b, devuelve Verdadero si tienen el mismo primer o último elemento. Ambos arrays tendrán una longitud de 1 o más.",
+            "Given 2 arrays of ints, a and b, return True if they have the same first element or they have the same last element. Both arrays will be length 1 or more.",
         examples: [
             "final_comun([1, 2, 3], [7, 3]) → Verdadero",
             "final_comun([1, 2, 3], [7, 3, 2]) → Falso",
@@ -2709,7 +2702,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "lista1.py",
         statement:
-            "Dado un array de enteros de longitud 3, devuelve un nuevo array con los elementos en orden inverso, de modo que {1, 2, 3} se convierte en {3, 2, 1}.",
+            "Given an array of ints length 3, return a new array with the elements in reverse order, so {1, 2, 3} becomes {3, 2, 1}.",
         examples: [
             "alreves3([1, 2, 3]) → [3, 2, 1]",
             "alreves3([5, 11, 9]) → [9, 11, 5]",
@@ -2724,7 +2717,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "lista1.py",
         statement:
-            "Dados dos arrays de enteros, a y b, cada uno de longitud 3, se devuelve un nuevo array de longitud 2 que contiene sus elementos centrales.",
+            "Given 2 int arrays, a and b, each length 3, return a new array length 2 containing their middle elements.",
         examples: [
             "camino_medio([1, 2, 3], [4, 5, 6]) → [2, 5]",
             "camino_medio([7, 7, 7], [3, 8, 0]) → [7, 8]",
@@ -2739,7 +2732,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "lista1.py",
         statement:
-            "Dado un array de enteros, devuelve Verdadero si el array tiene una longitud de 1 o más, y el primer y el último elemento son iguales.",
+            "Given an array of ints, return True if the array is length 1 or more, and the first element and the last element are equal.",
         examples: [
             "mismo_primer_ultimo([1, 2, 3]) → Falso",
             "mismo_primer_ultimo([1, 2, 3, 1]) → Verdadero",
@@ -2753,8 +2746,7 @@ window.EXERCISES = [
         category: "Listas",
         level: "Básico",
         file: "lista1.py",
-        statement:
-            "Dado un array de enteros de longitud 3, devuelve la suma de todos los elementos.",
+        statement: "Given an array of ints length 3, return the sum of all the elements.",
         examples: ["suma3([1, 2, 3]) → 6", "suma3([5, 11, 2]) → 18", "suma3([7, 0, 0]) → 7"],
         code: "def suma3(nums):\n    return nums[0] + nums[1] + nums[2]",
     },
@@ -2765,7 +2757,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "lista1.py",
         statement:
-            "Dado un array de enteros de longitud 3, determine cuál es mayor, el primero o el último elemento del array, y establezca todos los demás elementos con ese valor. Devuelva el array modificado.",
+            "Given an array of ints length 3, figure out which is larger, the first or last element in the array, and set all the other elements to be that value. Return the changed array.",
         examples: [
             "maximo_final3([1, 2, 3]) → [3, 3, 3]",
             "maximo_final3([11, 5, 9]) → [11, 11, 11]",
@@ -2780,7 +2772,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "lista1.py",
         statement:
-            "Dado un array de enteros, devuelve un nuevo array de longitud 2 que contiene el primer y el último elemento del array original. El array original tendrá una longitud de 1 o más.",
+            "Given an array of ints, return a new array length 2 containing the first and last elements from the original array. The original array will be length 1 or more.",
         examples: [
             "hacer_final([1, 2, 3]) → [1, 3]",
             "hacer_final([1, 2, 3, 4]) → [1, 4]",
@@ -2794,8 +2786,7 @@ window.EXERCISES = [
         category: "Listas",
         level: "Básico",
         file: "lista1.py",
-        statement:
-            "Devuelve una matriz de enteros de longitud 3 que contiene los primeros 3 dígitos de pi: {3, 1, 4}.",
+        statement: "Return an int array length 3 containing the first 3 digits of pi, {3, 1, 4}.",
         examples: ["hacer_pi() → [3, 1, 4]"],
         code: "def hacer_pi():\n    pi = []\n\n    pi.append(3)\n    pi.append(1)\n    pi.append(4)\n    return pi",
     },
@@ -2821,7 +2812,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "lista1.py",
         statement:
-            "Dado un array de enteros, devuelve la suma de los dos primeros elementos del array. Si la longitud del array es menor que 2, simplemente suma los elementos existentes, devolviendo 0 si la longitud del array es 0.",
+            "Given an array of ints, return the sum of the first 2 elements in the array. If the array length is less than 2, just sum up the elements that exist, returning 0 if the array is length 0.",
         examples: ["suma2([1, 2, 3]) → 3", "suma2([1, 1]) → 2", "suma2([1, 1, 1, 1]) → 2"],
         code: "def suma2(nums):\n    if len(nums) > 1:\n        return nums[0] + nums[1]\n    elif len(nums) == 1:\n        return nums[0]\n    else:\n        return 0",
     },
@@ -2831,7 +2822,7 @@ window.EXERCISES = [
         category: "Listas",
         level: "Básico",
         file: "lista1.py",
-        statement: "Dado un array int de longitud 2, devuelve Verdadero si contiene un 2 o un 3.",
+        statement: "Given an int array length 2, return True if it contains a 2 or a 3.",
         examples: [
             "tiene23([2, 5]) → Verdadero",
             "tiene23([4, 3]) → Verdadero",
@@ -2846,7 +2837,7 @@ window.EXERCISES = [
         level: "Intermedio",
         file: "lista2.py",
         statement:
-            'Devuelve el número de enteros pares en el array dado. Nota: el operador % "mod" calcula el resto; por ejemplo, 5 % 2 es 1.',
+            'Return the number of even ints in the given array. Note: the % "mod" operator computes the remainder, e.g. 5 % 2 is 1.',
         examples: [
             "contar_pares([2, 1, 2, 3, 4]) → 3",
             "contar_pares([2, 2, 0]) → 3",
@@ -2861,7 +2852,7 @@ window.EXERCISES = [
         level: "Intermedio",
         file: "lista2.py",
         statement:
-            "Devuelve la suma de los números del array, devolviendo 0 si el array está vacío. Excepto que el número 13 trae muy mala suerte, por lo que no cuenta, y los números inmediatamente posteriores tampoco.",
+            "Return the sum of the numbers in the array, returning 0 for an empty array. Except the number 13 is very unlucky, so it does not count and numbers that come immediately after a 13 also do not count.",
         examples: [
             "suma13([1, 2, 2, 1]) → 6",
             "suma13([1, 1]) → 2",
@@ -2891,7 +2882,7 @@ window.EXERCISES = [
         level: "Intermedio",
         file: "lista2.py",
         statement:
-            "Devuelve la suma de los números del array, pero ignora las secciones de números que empiezan con 6 y se extienden hasta el siguiente 7 (cada 6 irá seguido de al menos un 7). Devuelve 0 si no hay números.",
+            "Return the sum of the numbers in the array, except ignore sections of numbers starting with a 6 and extending to the next 7 (every 6 will be followed by at least one 7). Return 0 for no numbers.",
         examples: [
             "suma67([1, 2, 2]) → 5",
             "suma67([1, 2, 2, 6, 99, 99, 7]) → 5",
@@ -2906,7 +2897,7 @@ window.EXERCISES = [
         level: "Intermedio",
         file: "lista2.py",
         statement:
-            'Devuelve el promedio "centrado" de un array de enteros, que llamaremos la media de los valores, pero ignorando los valores mayor y menor del array. Si hay varias copias del valor menor, se ignora solo una, y lo mismo ocurre con el valor mayor. Se utiliza la división de enteros para obtener el promedio final. Se puede asumir que el array tiene una longitud de 3 o más.',
+            'Return the "centered" average of an array of ints, which we\'ll say is the mean average of the values, except ignoring the largest and smallest values in the array. If there are multiple copies of the smallest value, ignore just one copy, and likewise for the largest value. Use int division to produce the final average. You may assume that the array is length 3 or more.',
         examples: [
             "promedio_centrado([1, 2, 3, 4, 100]) → 3",
             "promedio_centrado([1, 1, 5, 5, 10, 8, 7]) → 5",
@@ -2921,7 +2912,7 @@ window.EXERCISES = [
         level: "Intermedio",
         file: "lista2.py",
         statement:
-            "Dado un array de enteros, devuelve Verdadero si el array contiene un 2 junto a otro 2 en algún punto.",
+            "Given an array of ints, return True if the array contains a 2 next to a 2 somewhere.",
         examples: [
             "tiene22([1, 2, 2]) → Verdadero",
             "tiene22([1, 2, 1, 2]) → Falso",
@@ -2936,7 +2927,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "logico1.py",
         statement:
-            "Cuando las ardillas se reúnen para una fiesta, les gusta fumar puros. Una fiesta de ardillas es exitosa cuando el número de puros está entre 40 y 60, ambos inclusive. A menos que sea fin de semana, en cuyo caso no hay límite superior para el número de puros. Devuelve Verdadero si la fiesta con los valores dados es exitosa, o Falso en caso contrario.",
+            "When squirrels get together for a party, they like to have cigars. A squirrel party is successful when the number of cigars is between 40 and 60, inclusive. Unless it is the weekend, in which case there is no upper bound on the number of cigars. Return True if the party with the given values is successful, or False otherwise.",
         examples: [
             "fiesta_cigarros(30, Falso) → Falso",
             "fiesta_cigarros(50, Falso) → Verdadero",
@@ -2951,7 +2942,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "logico1.py",
         statement:
-            "Conduces un poco rápido y un policía te detiene. Escribe el código para calcular el resultado, codificado como un valor entero: 0 = sin multa, 1 = multa pequeña, 2 = multa grande. Si la velocidad es de 60 o menos, el resultado es 0. Si la velocidad está entre 61 y 80 inclusive, el resultado es 1. Si la velocidad es de 81 o más, el resultado es 2. A menos que sea tu cumpleaños; ese día, tu velocidad puede ser 5 veces mayor en todos los casos.",
+            "You are driving a little too fast, and a police officer stops you. Write code to compute the result, encoded as an int value: 0=no ticket, 1=small ticket, 2=big ticket. If speed is 60 or less, the result is 0. If speed is between 61 and 80 inclusive, the result is 1. If speed is 81 or more, the result is 2. Unless it is your birthday -- on that day, your speed can be 5 higher in all cases.",
         examples: [
             "atrapado_acelerando(60, False) → 0",
             "atrapado_acelerando(65, False) → 1",
@@ -2966,7 +2957,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "logico1.py",
         statement:
-            "El número 6 es un número verdaderamente grande. Dados dos valores enteros, a y b, devuelve Verdadero si alguno de ellos es 6, o si su suma o diferencia es 6. Nota: La función abs(num) calcula el valor absoluto de un número.",
+            "The number 6 is a truly great number. Given two int values, a and b, return True if either one is 6. Or if their sum or difference is 6. Note: the function abs(num) computes the absolute value of a number.",
         examples: ["amor6(6, 4) → Verdadero", "amor6(4, 5) → Falso", "amor6(1, 5) → Verdadero"],
         code: "def amor6(a, b):\n    if a == 6 or b == 6:\n        return True\n\n    if a + b == 6:\n        return True\n\n    if abs(a - b) == 6:\n        return True\n\n    return False",
     },
@@ -2977,7 +2968,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "logico1.py",
         statement:
-            'Tú y tu cita intentan conseguir una mesa en un restaurante. El parámetro "tú" representa el estilo de vuestra ropa, en el rango de 0 a 10, y "cita" representa el estilo de la ropa de vuestra cita. El resultado de obtener la mesa se codifica como un valor entero con 0=no, 1=quizás, 2=sí. Si alguno de los dos tiene un estilo muy elegante, con un valor de 8 o más, el resultado es 2 (sí). Con la excepción de que si alguno de los dos tiene un estilo de 2 o menos, el resultado es 0 (no). De lo contrario, el resultado es 1 (quizás).',
+            'You and your date are trying to get a table at a restaurant. The parameter "you" is the stylishness of your clothes, in the range 0..10, and "date" is the stylishness of your date\'s clothes. The result getting the table is encoded as an int value with 0=no, 1=maybe, 2=yes. If either of you is very stylish, 8 or more, then the result is 2 (yes). With the exception that if either of you has style of 2 or less, then the result is 0 (no). Otherwise the result is 1 (maybe).',
         examples: ["cita_moda(5, 10) → 2", "cita_moda(5, 2) → 0", "cita_moda(5, 5) → 1"],
         code: "def cita_moda(tu, cita):\n    if tu >= 8 and cita > 2:\n        return 2\n    elif tu > 2 and cita >= 8:\n        return 2\n    elif tu <= 2 or cita <= 2:\n        return 0\n    else:\n        return 1",
     },
@@ -2988,7 +2979,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "logico1.py",
         statement:
-            "Dados dos enteros, a y b, se devuelve su suma. Sin embargo, las sumas en el rango de 10 a 19 inclusive están prohibidas, por lo que en ese caso se devuelve simplemente 20.",
+            "Given 2 ints, a and b, return their sum. However, sums in the range 10..19 inclusive, are forbidden, so in that case just return 20.",
         examples: ["sorta_suma(3, 4) → 7", "sorta_suma(9, 4) → 20", "sorta_suma(10, 11) → 21"],
         code: "def sorta_suma(a, b):\n    if a + b >= 10 and a + b <= 19:\n        return 20;\n    elif a + b > 19:\n        return a + b\n    else:\n        return a + b",
     },
@@ -2999,7 +2990,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "logico1.py",
         statement:
-            "Dado un número n, devuelve Verdadero si n está en el rango de 1 a 10, ambos inclusive. A menos que outside_mode sea Verdadero, en cuyo caso devuelve Verdadero si el número es menor o igual a 1, o mayor o igual a 10.",
+            "Given a number n, return True if n is in the range 1..10, inclusive. Unless outside_mode is True, in which case return True if the number is less or equal to 1, or greater or equal to 10.",
         examples: [
             "en1a10(5, Falso) → Verdadero",
             "en1a10(11, Falso) → Falso",
@@ -3014,7 +3005,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "logico1.py",
         statement:
-            "Las ardillas de Palo Alto pasan la mayor parte del día jugando. En particular, juegan si la temperatura está entre 60 y 90 grados (ambos inclusive). A menos que sea verano, el límite superior es 100 en lugar de 90. Dado un entero `temperatura` y un booleano `is_summer`, devuelve `True` si las ardillas juegan y `False` en caso contrario.",
+            "The squirrels in Palo Alto spend most of the day playing. In particular, they play if the temperature is between 60 and 90 (inclusive). Unless it is summer, then the upper limit is 100 instead of 90. Given an int temperature and a boolean is_summer, return True if the squirrels play and False otherwise.",
         examples: [
             "juego_ardilla(70, False) → True",
             "juego_ardilla(95, False) → False",
@@ -3029,7 +3020,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "logico1.py",
         statement:
-            'Dado un día de la semana codificado como 0=Dom, 1=Lun, 2=Mar, ...6=Sáb, y un booleano que indica si estamos de vacaciones, devuelve una cadena con el formato "7:00" que indica cuándo debe sonar el despertador. Entre semana, la alarma debe sonar a las 7:00 y los fines de semana a las 10:00. A menos que estemos de vacaciones, en cuyo caso entre semana debe sonar a las 10:00 y los fines de semana debe estar desactivada.',
+            'Given a day of the week encoded as 0=Sun, 1=Mon, 2=Tue, ...6=Sat, and a boolean indicating if we are on vacation, return a string of the form "7:00" indicating when the alarm clock should ring. Weekdays, the alarm should be "7:00" and on the weekend it should be "10:00". Unless we are on vacation -- then on weekdays it should be "10:00" and weekends it should be "off".',
         examples: [
             "despertador(1, False) → '7:00'",
             "despertador(5, False) → '7:00'",
@@ -3044,7 +3035,7 @@ window.EXERCISES = [
         level: "Básico",
         file: "logico1.py",
         statement:
-            'Dado un número no negativo "num", devuelve Verdadero si num está dentro de 2 de un múltiplo de 10. Nota: (a % b) es el residuo de dividir a entre b, por lo que (7 % 5) es 2. Véase también: Introducción a la Modulación',
+            'Given a non-negative number "num", return True if num is within 2 of a multiple of 10. Note: (a % b) is the remainder of dividing a by b, so (7 % 5) is 2. See also: Introduction to Mod',
         examples: [
             "cerca_diez(12) → Verdadero",
             "cerca_diez(17) → Falso",
@@ -3059,7 +3050,7 @@ window.EXERCISES = [
         level: "Intermedio",
         file: "logico2.py",
         statement:
-            'Queremos crear una fila de ladrillos con una longitud de 1/2 pulgadas. Tenemos varios ladrillos pequeños (de 2,5 cm cada uno) y grandes (de 12,7 cm cada uno). Devuelve "True" si es posible crear la fila eligiendo entre los ladrillos dados. Esto es un poco más difícil de lo que parece y se puede hacer sin bucles. Véase también: Introducción a MakeBricks',
+            "We want to make a row of bricks that is goal inches long. We have a number of small bricks (1 inch each) and big bricks (5 inches each). Return True if it is possible to make the goal by choosing from the given bricks. This is a little harder than it looks and can be done without any loops. See also: Introduction to MakeBricks",
         examples: [
             "hacer_ladrillos(3, 1, 8) → True",
             "hacer_ladrillos(3, 1, 9) → False",
@@ -3074,7 +3065,7 @@ window.EXERCISES = [
         level: "Intermedio",
         file: "logico2.py",
         statement:
-            'Dados 3 valores enteros, a b c, se devuelve su suma. Sin embargo, si alguno de los valores es un número adolescente (en el rango de 13 a 19 inclusive), ese valor cuenta como 0, excepto 15 y 16, que no cuentan como un número adolescente. Escriba un ayudante independiente "def fix_teen(n):" que tome un valor entero y lo devuelva fijo para la regla de los números adolescentes. De esta manera, se evita repetir el código de los números adolescentes tres veces (es decir, "descomposición"). Defina el ayudante a continuación y con el mismo nivel de sangría que la función principal no_teen_sum().',
+            'Given 3 int values, a b c, return their sum. However, if any of the values is a teen -- in the range 13..19 inclusive -- then that value counts as 0, except 15 and 16 do not count as a teens. Write a separate helper "def fix_teen(n):"that takes in an int value and returns that value fixed for the teen rule. In this way, you avoid repeating the teen code 3 times (i.e. "decomposition"). Define the helper below and at the same indent level as the main no_teen_sum().',
         examples: [
             "no_suma_diez(1, 2, 3) → 6",
             "no_suma_diez(2, 13, 1) → 3",
@@ -3089,7 +3080,7 @@ window.EXERCISES = [
         level: "Intermedio",
         file: "logico2.py",
         statement:
-            "Queremos crear un paquete con la cantidad objetivo de kilos de chocolate. Tenemos barras pequeñas (de 1 kilo cada una) y barras grandes (de 5 kilos cada una). Devuelve el número de barras pequeñas a usar, asumiendo que siempre usamos las barras grandes antes que las pequeñas. Devuelve -1 si no se puede.",
+            "We want make a package of goal kilos of chocolate. We have small bars (1 kilo each) and big bars (5 kilos each). Return the number of small bars to use, assuming we always use big bars before small bars. Return -1 if it can't be done.",
         examples: [
             "hacer_chocolate(4, 1, 9) → 4",
             "hacer_chocolate(4, 1, 10) → -1",
@@ -3104,7 +3095,7 @@ window.EXERCISES = [
         level: "Intermedio",
         file: "logico2.py",
         statement:
-            "Dados 3 valores enteros, a, b, c, se devuelve su suma. Sin embargo, si uno de los valores es igual a otro, no se contabiliza para la suma.",
+            "Given 3 int values, a b c, return their sum. However, if one of the values is the same as another of the values, it does not count towards the sum.",
         examples: [
             "suma_solitaria(1, 2, 3) → 6",
             "suma_solitaria(3, 2, 3) → 2",
@@ -3119,7 +3110,7 @@ window.EXERCISES = [
         level: "Intermedio",
         file: "logico2.py",
         statement:
-            'Para este problema, redondearemos un valor entero al siguiente múltiplo de 10 si su dígito más a la derecha es 5 o mayor; por lo tanto, 15 se redondea a 20. Alternativamente, se redondea a la baja al múltiplo anterior de 10 si su dígito más a la derecha es menor que 5; por lo tanto, 12 se redondea a la baja hasta 10. Dados 3 enteros, a b c, devuelve la suma de sus valores redondeados. Para evitar la repetición de código, escriba un ayudante independiente "def round10(num):" y llámelo 3 veces. Escriba el ayudante completamente debajo y con la misma sangría que round_sum().',
+            'For this problem, we\'ll round an int value up to the next multiple of 10 if its rightmost digit is 5 or more, so 15 rounds up to 20. Alternately, round down to the previous multiple of 10 if its rightmost digit is less than 5, so 12 rounds down to 10. Given 3 ints, a b c, return the sum of their rounded values. To avoid code repetition, write a separate helper "def round10(num):" and call it 3 times. Write the helper entirely below and at the same indent level as round_sum().',
         examples: [
             "suma_redonda(16, 17, 18) → 60",
             "suma_redonda(12, 13, 14) → 30",
@@ -3133,7 +3124,8 @@ window.EXERCISES = [
         category: "Lógica",
         level: "Intermedio",
         file: "logico2.py",
-        statement: "",
+        statement:
+            'For this problem, we\'ll round an int value up to the next multiple of 10 if its rightmost digit is 5 or more, so 15 rounds up to 20. Alternately, round down to the previous multiple of 10 if its rightmost digit is less than 5, so 12 rounds down to 10. Given 3 ints, a b c, return the sum of their rounded values. To avoid code repetition, write a separate helper "def round10(num):" and call it 3 times. Write the helper entirely below and at the same indent level as round_sum().',
         examples: [],
         code: "",
     },
@@ -3144,7 +3136,7 @@ window.EXERCISES = [
         level: "Intermedio",
         file: "logico2.py",
         statement:
-            "Dados 3 valores enteros, a b c, se devuelve su suma. Sin embargo, si uno de los valores es 13, no se contabiliza para la suma, y ​​los valores a su derecha tampoco. Por ejemplo, si b es 13, ni b ni c cuentan.",
+            "Given 3 int values, a b c, return their sum. However, if one of the values is 13 then it does not count towards the sum and values to its right do not count. So for example, if b is 13, then both b and c do not count.",
         examples: [
             "suma_afortunada(1, 2, 3) → 6",
             "suma_afortunada(1, 2, 13) → 3",
@@ -3159,7 +3151,7 @@ window.EXERCISES = [
         level: "Intermedio",
         file: "logico2.py",
         statement:
-            'Dados tres enteros, a b c, devuelve Verdadero si uno de b o c es "cercano" (difieren de a como máximo en 1), mientras que el otro es "lejano", difiriendo de los otros dos valores en 2 o más. Nota: abs(num) calcula el valor absoluto de un número.',
+            'Given three ints, a b c, return True if one of b or c is "close" (differing from a by at most 1), while the other is "far", differing from both other values by 2 or more. Note: abs(num) computes the absolute value of a number.',
         examples: [
             "cerca_lejos(1, 2, 10) → Verdadero",
             "cerca_lejos(1, 2, 3) → Falso",

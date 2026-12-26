@@ -3,7 +3,7 @@ Problemas básicos de lógica booleana: si, si no y o no
 """
 
 """
-Cuando las ardillas se reúnen para una fiesta, les gusta fumar puros. Una fiesta de ardillas es exitosa cuando el número de puros está entre 40 y 60, ambos inclusive. A menos que sea fin de semana, en cuyo caso no hay límite superior para el número de puros. Devuelve Verdadero si la fiesta con los valores dados es exitosa, o Falso en caso contrario.
+When squirrels get together for a party, they like to have cigars. A squirrel party is successful when the number of cigars is between 40 and 60, inclusive. Unless it is the weekend, in which case there is no upper bound on the number of cigars. Return True if the party with the given values is successful, or False otherwise.
 
 fiesta_cigarros(30, Falso) → Falso
 fiesta_cigarros(50, Falso) → Verdadero
@@ -20,7 +20,7 @@ def fiesta_cigarros(cigarros, fin_semana):
         return False
 
 """
-Conduces un poco rápido y un policía te detiene. Escribe el código para calcular el resultado, codificado como un valor entero: 0 = sin multa, 1 = multa pequeña, 2 = multa grande. Si la velocidad es de 60 o menos, el resultado es 0. Si la velocidad está entre 61 y 80 inclusive, el resultado es 1. Si la velocidad es de 81 o más, el resultado es 2. A menos que sea tu cumpleaños; ese día, tu velocidad puede ser 5 veces mayor en todos los casos.
+You are driving a little too fast, and a police officer stops you. Write code to compute the result, encoded as an int value: 0=no ticket, 1=small ticket, 2=big ticket. If speed is 60 or less, the result is 0. If speed is between 61 and 80 inclusive, the result is 1. If speed is 81 or more, the result is 2. Unless it is your birthday -- on that day, your speed can be 5 higher in all cases.
 
 atrapado_acelerando(60, False) → 0
 atrapado_acelerando(65, False) → 1
@@ -44,7 +44,7 @@ def atrapado_acelerando(rapido, cumpleanos):
         return 0
     
 """
-El número 6 es un número verdaderamente grande. Dados dos valores enteros, a y b, devuelve Verdadero si alguno de ellos es 6, o si su suma o diferencia es 6. Nota: La función abs(num) calcula el valor absoluto de un número.
+The number 6 is a truly great number. Given two int values, a and b, return True if either one is 6. Or if their sum or difference is 6. Note: the function abs(num) computes the absolute value of a number.
 
 amor6(6, 4) → Verdadero
 amor6(4, 5) → Falso
@@ -63,7 +63,7 @@ def amor6(a, b):
     return False
 
 """
-Tú y tu cita intentan conseguir una mesa en un restaurante. El parámetro "tú" representa el estilo de vuestra ropa, en el rango de 0 a 10, y "cita" representa el estilo de la ropa de vuestra cita. El resultado de obtener la mesa se codifica como un valor entero con 0=no, 1=quizás, 2=sí. Si alguno de los dos tiene un estilo muy elegante, con un valor de 8 o más, el resultado es 2 (sí). Con la excepción de que si alguno de los dos tiene un estilo de 2 o menos, el resultado es 0 (no). De lo contrario, el resultado es 1 (quizás).
+You and your date are trying to get a table at a restaurant. The parameter "you" is the stylishness of your clothes, in the range 0..10, and "date" is the stylishness of your date's clothes. The result getting the table is encoded as an int value with 0=no, 1=maybe, 2=yes. If either of you is very stylish, 8 or more, then the result is 2 (yes). With the exception that if either of you has style of 2 or less, then the result is 0 (no). Otherwise the result is 1 (maybe).
 
 cita_moda(5, 10) → 2
 cita_moda(5, 2) → 0
@@ -80,7 +80,7 @@ def cita_moda(tu, cita):
         return 1
     
 """
-Dados dos enteros, a y b, se devuelve su suma. Sin embargo, las sumas en el rango de 10 a 19 inclusive están prohibidas, por lo que en ese caso se devuelve simplemente 20.
+Given 2 ints, a and b, return their sum. However, sums in the range 10..19 inclusive, are forbidden, so in that case just return 20.
 
 sorta_suma(3, 4) → 7
 sorta_suma(9, 4) → 20
@@ -95,7 +95,7 @@ def sorta_suma(a, b):
         return a + b
     
 """
-Dado un número n, devuelve Verdadero si n está en el rango de 1 a 10, ambos inclusive. A menos que outside_mode sea Verdadero, en cuyo caso devuelve Verdadero si el número es menor o igual a 1, o mayor o igual a 10.
+Given a number n, return True if n is in the range 1..10, inclusive. Unless outside_mode is True, in which case return True if the number is less or equal to 1, or greater or equal to 10.
 
 en1a10(5, Falso) → Verdadero
 en1a10(11, Falso) → Falso
@@ -110,7 +110,7 @@ def en1a10(num, modo_afuera):
         return False
     
 """
-Las ardillas de Palo Alto pasan la mayor parte del día jugando. En particular, juegan si la temperatura está entre 60 y 90 grados (ambos inclusive). A menos que sea verano, el límite superior es 100 en lugar de 90. Dado un entero `temperatura` y un booleano `is_summer`, devuelve `True` si las ardillas juegan y `False` en caso contrario.
+The squirrels in Palo Alto spend most of the day playing. In particular, they play if the temperature is between 60 and 90 (inclusive). Unless it is summer, then the upper limit is 100 instead of 90. Given an int temperature and a boolean is_summer, return True if the squirrels play and False otherwise.
 
 juego_ardilla(70, False) → True
 juego_ardilla(95, False) → False
@@ -126,7 +126,7 @@ def juego_ardilla(temperatura, es_verano):
         return False
 
 """
-Dado un día de la semana codificado como 0=Dom, 1=Lun, 2=Mar, ...6=Sáb, y un booleano que indica si estamos de vacaciones, devuelve una cadena con el formato "7:00" que indica cuándo debe sonar el despertador. Entre semana, la alarma debe sonar a las 7:00 y los fines de semana a las 10:00. A menos que estemos de vacaciones, en cuyo caso entre semana debe sonar a las 10:00 y los fines de semana debe estar desactivada.
+Given a day of the week encoded as 0=Sun, 1=Mon, 2=Tue, ...6=Sat, and a boolean indicating if we are on vacation, return a string of the form "7:00" indicating when the alarm clock should ring. Weekdays, the alarm should be "7:00" and on the weekend it should be "10:00". Unless we are on vacation -- then on weekdays it should be "10:00" and weekends it should be "off".
 
 despertador(1, False) → '7:00'
 despertador(5, False) → '7:00'
@@ -145,7 +145,7 @@ def despertador(dia, vacaciones):
             return "off"
         
 """
-Dado un número no negativo "num", devuelve Verdadero si num está dentro de 2 de un múltiplo de 10. Nota: (a % b) es el residuo de dividir a entre b, por lo que (7 % 5) es 2. Véase también: Introducción a la Modulación
+Given a non-negative number "num", return True if num is within 2 of a multiple of 10. Note: (a % b) is the remainder of dividing a by b, so (7 % 5) is 2. See also: Introduction to Mod
 
 cerca_diez(12) → Verdadero
 cerca_diez(17) → Falso

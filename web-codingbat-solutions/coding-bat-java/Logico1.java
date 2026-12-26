@@ -4,7 +4,7 @@
 
 public class Logico1 {
     /* 
-    // Cuando las ardillas se juntan para una fiesta, les gusta fumar puros. Una fiesta de ardillas, es existosa cuando la cantidad de puros está entre 40 y 60, ambos incluidos. A menos que sea fin de semana, en cuyo caso no hay limite superior para la cantidad de puros. Retorna verdadero si la fiesta con los valores dados es exitosa, o falso en caso contrario.
+    When squirrels get together for a party, they like to have cigars. A squirrel party is successful when the number of cigars is between 40 and 60, inclusive. Unless it is the weekend, in which case there is no upper bound on the number of cigars. Return true if the party with the given values is successful, or false otherwise.
 
     FistaPuros(30, false) → false
     FistaPuros(50, false) → true
@@ -26,7 +26,7 @@ public class Logico1 {
     }
 
     /* 
-    Estas conduciendo un poco demasiado rápido y un policía te detiene. Escribe el código para calcular el resultado, codificado como un valor int: 0 = sin multa, 1 = multa pequeña, 2 = multa grande. Si la velocidad es 60 o menos, el resultado es 0. Si la velocidad está entre 61 y 80 ambos incluidos, el resultado es 1. Si la velocidad es 81 o más, el resultado es 2. A menos que sea tu compleaño: ese día, tu velocidad puede ser 5 veces mayor en todos los casos.
+    You are driving a little too fast, and a police officer stops you. Write code to compute the result, encoded as an int value: 0=no ticket, 1=small ticket, 2=big ticket. If speed is 60 or less, the result is 0. If speed is between 61 and 80 inclusive, the result is 1. If speed is 81 or more, the result is 2. Unless it is your birthday -- on that day, your speed can be 5 higher in all cases.
 
     detencionVelocidad(60, false) → 0
     detencionVelocidad(65, false) → 1
@@ -55,7 +55,7 @@ public class Logico1 {
     }
 
     /* 
-    El numero 6 es un numero realmente genial. Dados dos valores enteros, a y b, retorna verdadero si uno de ellos es 6. O si la suma o diferencias de ambos es 6. Nota: La función Math.abs(a) calcula el valor absoluto de a.
+    The number 6 is a truly great number. Given two int values, a and b, return true if either one is 6. Or if their sum or difference is 6. Note: the function Math.abs(num) computes the absolute value of a number.
 
     seis(6, 4) → true
     seis(4, 5) → false
@@ -82,7 +82,7 @@ public class Logico1 {
     }
 
     /* 
-    Retorna verdadero si el numero entero (no negativo) dado es 1 o 2 más que un múltiplo de 20.
+    Return true if the given non-negative number is 1 or 2 more than a multiple of 20. See also: Introduction to Mod
 
     masMultiplo20(20) → falso
     masMultiplo20(21) → verdadero
@@ -97,7 +97,7 @@ public class Logico1 {
     }
     
     /* 
-    Dado un numero entero (no negativo), devuelve verdadero si el numero está dentro de 2 de un múltiplo de 10. Nota: (a % b) es el resto de dividir a por b, por lo que (7 % 5) es 2.
+    Given a non-negative number "num", return true if num is within 2 of a multiple of 10. Note: (a % b) is the remainder of dividing a by b, so (7 % 5) is 2. See also: Introduction to Mod
 
     cercaDiez(12) → true
     cercaDiez(17) → false
@@ -128,7 +128,7 @@ public class Logico1 {
     }
 
     /* 
-    Estamos organizando una fiesta con cantidades de té y dulces. Retorna el resultado entero de la fiesta codificado como 0 = malo, 1 = bueno o 2 = genial. Una fiesta buena (1) si tanto el té como los dulces son al menos 5. Sin embargo, si el té o los dulces son al menos el doble de la cantidad del otro, la fiesta es genial (2). Sin embargo, en todos los casos, si el té o los dulces son menos de 5, la fiesta siempre es mala (0).
+    We are having a party with amounts of tea and candy. Return the int outcome of the party encoded as 0=bad, 1=good, or 2=great. A party is good (1) if both tea and candy are at least 5. However, if either tea or candy is at least double the amount of the other one, the party is great (2). However, in all cases, if either tea or candy is less than 5, the party is always bad (0).
 
     fiestaTeDulce(6, 8) → 1
     fiestaTeDulce(3, 8) → 0
@@ -146,7 +146,7 @@ public class Logico1 {
     }
 
     /* 
-    Dados tres enteros, a b c, retorna verdadero si la suma de dos de ellos es el valor del tercero.
+    Given three ints, a b c, return true if it is possible to add two of the ints to get the third.
 
     dosComoUno(1, 2, 3) → true
     dosComoUno(3, 1, 2) → true
@@ -166,7 +166,7 @@ public class Logico1 {
     }
 
     /* 
-    Dados tres números enteros, a b c, retorna verdadero si dos o más de ellos tiene el mismo ultimo digito. Los números enteros no negativos. Nota: el operador de residuo % calcula el resto de la división, ejemplo 17 % 10 es 7.
+    Given three ints, a b c, return true if two or more of them have the same rightmost digit. The ints are non-negative. Note: the % "mod" operator computes the remainder, e.g. 17 % 10 is 7.
 
     ultimoDigito(23, 19, 13) → true
     ultimoDigito(23, 19, 12) → false
@@ -193,7 +193,7 @@ public class Logico1 {
     }
 
     /* 
-    Dado dos valores enteros, retorna el valor mayor de los tres. Sin embargo, si los dos valores tienen el mismo resto cuando se divide por 5, entonces devuelve el valor menor. Sin embargo, en todos los casos, si los dos valores son iguales, retorna 0. Nota: el operador de residuo % calcula el resto de la división, ejemplo 7 % 5 es 2.
+    Given two int values, return whichever value is larger. However if the two values have the same remainder when divided by 5, then the return the smaller value. However, in all cases, if the two values are the same, return 0. Note: the % "mod" operator computes the remainder, e.g. 7 % 5 is 2.
 
     mayorResiduo5(2, 3) → 3
     mayorResiduo5(6, 2) → 6
@@ -222,7 +222,7 @@ public class Logico1 {
     }
 
     /* 
-    Tienes un billete de lotería azul, con los numeros enteros a, b y c. Esto forma tres pares, que llamaremos ab, bc y ac. Considera la suma de los números en cada par. Si cualquier par suma exactamente 10, el resultado es 10. De lo contrario, si la suma de ab es exactamente 10 más que la suma de bc o ac, el resultado es 5. De lo contrario, el resultado es 0.
+    You have a blue lottery ticket, with ints a, b, and c on it. This makes three pairs, which we'll call ab, bc, and ac. Consider the sum of the numbers in each pair. If any pair sums to exactly 10, the result is 10. Otherwise if the ab sum is exactly 10 more than either bc or ac sums, the result is 5. Otherwise the result is 0.
 
     billeteAzul(9, 1, 0) → 10
     billeteAzul(9, 2, 0) → 0
@@ -240,7 +240,7 @@ public class Logico1 {
     }
 
     /* 
-    Tu y tu cita están intentando conseguir una mesa en un restaurante. El parametro "tu" es el estilo de tu ropa, en el rango de 0 a 10, y el parametro "cita" es el estilo de la ropa de tu cita. El resultado de obtener la mesa se codifica como un valor entero con 0 = no, 1 = tal vez, 2 = si. Sí alguno de los dos es muy elegante, 8 o más, entonces el resultado es 2 (sí). Con la excepción de que si alguno de los tiene un estilo de 2 o menos, entonces el resultado es 0 (no). De lo contrario, el resultado es 1 (tal vez).
+    You and your date are trying to get a table at a restaurant. The parameter "you" is the stylishness of your clothes, in the range 0..10, and "date" is the stylishness of your date's clothes. The result getting the table is encoded as an int value with 0=no, 1=maybe, 2=yes. If either of you is very stylish, 8 or more, then the result is 2 (yes). With the exception that if either of you has style of 2 or less, then the result is 0 (no). Otherwise the result is 1 (maybe).
 
     citaModa(5, 10) → 2
     citaModa(5, 2) → 0
@@ -260,7 +260,7 @@ public class Logico1 {
     }
 
     /* 
-    Dados 2 enteros, a y b, retorna su suma. Sin embargo, las sumas en el rango de 10 a 19 ambos incluidos están prohibidas, por lo que en ese caso solo devuelve 20.
+    Given 2 ints, a and b, return their sum. However, sums in the range 10..19 inclusive, are forbidden, so in that case just return 20.
 
     ordenarSuma(3, 4) → 7
     ordenarSuma(9, 4) → 20
@@ -278,7 +278,7 @@ public class Logico1 {
     }
 
     /* 
-    Dados un numero n, retorna verdadero si n está en el rango 1 y 10 ambos incluidos. A menos que modoFuera es verdadero, en cuyo caso retorna verdadero si el número es menor o igual a 1, o mayor o igual a 10.
+    Given a number n, return true if n is in the range 1..10, inclusive. Unless outsideMode is true, in which case return true if the number is less or equal to 1, or greater or equal to 10.
 
     en1A10(5, false) → true
     en1A10(11, false) → false
@@ -296,7 +296,7 @@ public class Logico1 {
     }
 
     /* 
-    Retorna verdadero si el número entero (no negativo) dado es un múltiplo de 3 o 5, pero no los dos. Usa el operador de residuo %.
+    Return true if the given non-negative number is a multiple of 3 or 5, but not both. Use the % "mod" operator -- see Introduction to Mod
 
     multiplo35(3) → true
     multiplo35(10) → true
@@ -311,7 +311,7 @@ public class Logico1 {
     }
 
     /* 
-    Dados 2 enteros, a y b, retorna su suma. Sin embargo, los valores "adolescentes" en el rango de 13 y 19 ambos incluidos son especialmente afortunados. Por lo tanto, si alguno de los valores es un adolescente, retorna simplemente 19.
+    Given 2 ints, a and b, return their sum. However, "teen" values in the range 13..19 inclusive, are extra lucky. So if either value is a teen, just return 19.
 
     sumaAdolescente(3, 4) → 7
     sumaAdolescente(10, 13) → 19
@@ -327,7 +327,7 @@ public class Logico1 {
     }
 
     /* 
-    Dada una cadena, si la cadena comienza con "f" retorna "Fizz". Si la cadena termina en "b" retorna "Buzz". Si las dos condiciones se cumplen "f" y "b", retorna "FizzBuzz". En todo caso, retorna la cadena sin cambios.
+    Given a string str, if the string starts with "f" return "Fizz". If the string ends with "b" return "Buzz". If both the "f" and "b" conditions are true, return "FizzBuzz". In all other cases, return the string unchanged. (See also: FizzBuzz Code)
 
     cadenaEfervescencia("fig") → "Fizz"
     cadenaEfervescencia("dib") → "Buzz"
@@ -347,7 +347,7 @@ public class Logico1 {
     }
 
     /* 
-    Dados tres números enteros, a b c, retorna verdadero si b es mayor que a, and c es mayor que b. Sin embargo, con la excepción de que si "bOk" es verdadero, b no necesita ser mayor que a.
+    Given three ints, a b c, return true if b is greater than a, and c is greater than b. However, with the exception that if "bOk" is true, b does not need to be greater than a.
 
     enOrden(1, 2, 4, false) → true
     enOrden(1, 2, 1, false) → false
@@ -365,7 +365,7 @@ public class Logico1 {
     }
 
     /* 
-    Dados tres números enteros, a b c, retorna verdadero si uno de ellos es 10 o más menor que uno de los otros.
+    Given three ints, a b c, return true if one of them is 10 or more less than one of the others.
 
     menos10(1, 7, 11) → true
     menos10(1, 7, 10) → false
@@ -388,7 +388,7 @@ public class Logico1 {
     }
 
     /* 
-    Tienes un billete de lotería rojo que muestra los números enteros a, b y c, cada uno de los cuales es 0, 1 o 2. Si todos tienen el valor 2, el resultado es 10. De lo contrario, si son todos iguales, el resultado es 5. De lo contrario, siempre que b  c sean diferentes de a, el resultado es 1. De lo contrario, el resultado es 0.
+    You have a red lottery ticket showing ints a, b, and c, each of which is 0, 1, or 2. If they are all the value 2, the result is 10. Otherwise if they are all the same, the result is 5. Otherwise so long as both b and c are different from a, the result is 1. Otherwise the result is 0.
 
     billeteRojo(2, 2, 2) → 10
     billeteRojo(2, 2, 1) → 0
@@ -408,7 +408,7 @@ public class Logico1 {
     }
 
     /* 
-    Dados dos números enteros, cada uno en el rango de 10 y 99 ambos incluidos, retorna verdadero si hay un dígito que aparece en ambos números, como el 2 en el 12 y 23. Nota: la división de n/10, da el digito izquierdo mientras que el operador de residuo % (n%10) da el digito derecho.
+    Given two ints, each in the range 10..99, return true if there is a digit that appears in both numbers, such as the 2 in 12 and 23. (Note: division, e.g. n/10, gives the left digit while the % "mod" n%10 gives the right digit.)
 
     compartirDigito(12, 23) → true
     compartirDigito(12, 43) → false
@@ -432,7 +432,7 @@ public class Logico1 {
     }
 
     /* 
-    Las ardillas en Palo Alto pasa la mayor parte del dia jugando. En particular, juegan si la temperatura está entre 60 y 90 ambos incluidos. A menos que sea verano, en cuyo caso el límite superior de la temperatura es 100 en lugar de 90. Dado un entero "temperatura" y un booleano "verano", retorna verdadero si las ardillas juegan y falso en caso contrario.
+    The squirrels in Palo Alto spend most of the day playing. In particular, they play if the temperature is between 60 and 90 (inclusive). Unless it is summer, then the upper limit is 100 instead of 90. Given an int temperature and a boolean isSummer, return true if the squirrels play and false otherwise.
 
     ardillasJuegan(70, false) → true
     ardillasJuegan(95, false) → false
@@ -450,7 +450,7 @@ public class Logico1 {
     }
 
     /* 
-    Dado un dia de la semana codificado como 0 = Sun, 1 = Mon, 2 = Tue, ... 6 = Sat, y un booleano que indica si estamos de vacaciones, retorna una cadena con el formato "7:00" que indica cuándo la alarma debe sonar el despertador. Los días laborables, el despertador debe sonar a las "7:00" y los fines de semana a las "10:00". A menos que estemos de vacaciones, en cuyo caso los días laborables debe sonar a las "10:00" y los fines de semana debe sonar a las "off".
+    Given a day of the week encoded as 0=Sun, 1=Mon, 2=Tue, ...6=Sat, and a boolean indicating if we are on vacation, return a string of the form "7:00" indicating when the alarm clock should ring. Weekdays, the alarm should be "7:00" and on the weekend it should be "10:00". Unless we are on vacation -- then on weekdays it should be "10:00" and weekends it should be "off".
 
     despertador(1, false) → "7:00"
     despertador(5, false) → "7:00"
@@ -474,7 +474,7 @@ public class Logico1 {
     }
 
     /* 
-    Diremos que un número es especial si es múltiplo de 11 o si es uno más que un múltiplo de 11. Retorna verdadero si el número no negativo dado es especial. Utiliza el operador % de residuo.
+    We'll say a number is special if it is a multiple of 11 or if it is one more than a multiple of 11. Return true if the given non-negative number is special. Use the % "mod" operator -- see Introduction to Mod
 
     especialMultiplo11(22) → true
     especialMultiplo11(23) → true
@@ -489,7 +489,7 @@ public class Logico1 {
     }
 
     /* 
-    Retorna verdadero si el numero no negativo dado es 1 o 2 más que un múltiplo de 20. Por lo tanto, por ejemplo 38 y 39 retornan verdadero, pero 40 retorna falso.
+    Return true if the given non-negative number is 1 or 2 less than a multiple of 20. So for example 38 and 39 return true, but 40 returns false. See also: Introduction to Mod
 
     unoDosmultiplo20(18) → true
     unoDosmultiplo20(19) → true
@@ -508,7 +508,7 @@ public class Logico1 {
     }
 
     /* 
-    Suena tu celular. Retorna verdadero si debes contestar. Normalmente contestas, excepto por la mañana que solo contestas si es tu mamá quien llama. En todos los casos, si estás durmiendo, no contestas.
+    Your cell phone rings. Return true if you should answer it. Normally you answer, except in the morning you only answer if it is your mom calling. In all cases, if you are asleep, you do not answer.
 
     suenaCelular(false, false, false) → true
     suenaCelular(false, false, true) → false
@@ -526,7 +526,7 @@ public class Logico1 {
     }
 
     /*
-    Dado un entero n, retorna la forma de cadena del número seguido de "!". Por lo tanto, el entero 6 da como resultado "6!". Excepto si el número es divisible por 3 utiliza "Fizz" en lugar del número, y si es divisible por 3 y por 5, utiliza "FizzBuzz". Nota: el operador de residuo % calcula el resto de la división, por lo tanto 23 % 10 produce 3. ¿Cuál será el resto cuando un número se divide de manera uniforme en otro?.
+    Given an int n, return the string form of the number followed by "!". So the int 6 yields "6!". Except if the number is divisible by 3 use "Fizz" instead of the number, and if the number is divisible by 5 use "Buzz", and if divisible by both 3 and 5, use "FizzBuzz". Note: the % "mod" operator computes the remainder after division, so 23 % 10 yields 3. What will the remainder be when one number divides evenly into another? (See also: FizzBuzz Code and Introduction to Mod)
 
     cadenaEfervescencia2(1) → "1!"
     cadenaEfervescencia2(2) → "2!"
@@ -547,7 +547,7 @@ public class Logico1 {
     }
     
     /* 
-    Dados tres enteros, a b c, retorna verdadero si están en estricto orden creciente, como 2 5 11 0 5 6 7 o 5 5 7. Sin embargo, con la excepción de que si "igual" es verdadero, se permite la igualdad como 5 5 7 o 5 5 5.
+    Given three ints, a b c, return true if they are in strict increasing order, such as 2 5 11, or 5 6 7, but not 6 5 7 or 5 5 7. However, with the exception that if "equalOk" is true, equality is allowed, such as 5 5 7 or 5 5 5.
 
     enOrdenIgual(2, 5, 11, false) → true
     enOrdenIgual(5, 7, 6, false) → false
@@ -569,7 +569,7 @@ public class Logico1 {
     }
 
     /* 
-    Retorna la suma de dos tiradas de dados de 6 caras, cada una en el rango de 1 a 6. Sin embargo, si "dobles" es verdadero y los dados muestran el mismo valor, incrementa un dado al siguiente valor, dando vueltas hacia 1 si su valor era 6.
+    Return the sum of two 6-sided dice rolls, each in the range 1..6. However, if noDoubles is true, if the two dice show the same value, increment one die to the next value, wrapping around to 1 if its value was 6.
 
     sinDobles(2, 3, true) → 5
     sinDobles(3, 3, true) → 7
@@ -587,7 +587,7 @@ public class Logico1 {
     }
 
     /*
-    Tienes un billete verde de lotería, con los números enteros a, b y c. Si todos los números son diferentes entre sí, el resultado es 0. Si todos los números  son iguales, el resultado es 20. Si dos de los números son iguales, el resultado es 10.
+    You have a green lottery ticket, with ints a, b, and c on it. If the numbers are all different from each other, the result is 0. If all of the numbers are the same, the result is 20. If two of the numbers are the same, the result is 10.
 
     billeteVerde(1, 2, 3) → 0
     billeteVerde(2, 2, 2) → 20
@@ -609,7 +609,7 @@ public class Logico1 {
     }
 
     /* 
-    Dados 2 números enteros no negativos, a y b, retorna su suma, siempre que la suma tenga la misma cantidad de dígitos que a. Si la suma tiene más dígitos que a, simplemente retorna a sin b. Nota: una forma de calcular la cantidad de un número entero no negativo n es convertirlo en una cadena con String.valueOf(n) y luego verificar la longitud de la cadena.
+    Given 2 non-negative ints, a and b, return their sum, so long as the sum has the same number of digits as a. If the sum has more digits than a, just return a without b. (Note: one way to compute the number of digits of a non-negative int n is to convert it to a string with String.valueOf(n) and then check the length of the string.)
 
     sumaLimite(2, 3) → 5
     sumaLimite(8, 3) → 8

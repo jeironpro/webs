@@ -3,7 +3,7 @@
 
 public class Cadena1 {
     /* 
-    Dada una cadena nombre (ejemplo: "Bob"), retorna un saludo con el format "Hola Bob!".
+    Given a string name, e.g. "Bob", return a greeting of the form "Hello Bob!".
 
     holaNombre("Bob") → "Hello Bob!"
     holaNombre("Alice") → "Hello Alice!"
@@ -15,7 +15,7 @@ public class Cadena1 {
     }
 
     /* 
-    Dada una cadena salida de longitud 4, como "<<>>", y una palabra, retorna una nueva cadena donde la palabra este en el medio de la cadena salida, por ejemplo "<<palabra>>". Nota: usa cadena.substring(ini, fi) para extraer la cadena comenzado en el índice ini y hasta el índice fi, pero sin incluirlo.
+    Given an "out" string length 4, such as "<<>>", and a word, return a new string where the word is in the middle of the out string, e.g. "<<word>>". Note: use str.substring(i, j) to extract the String starting at index i and going up to but not including index j.
 
     hacerCadenaSalida("<<>>", "Yay") → "<<Yay>>"
     hacerCadenaSalida("<<>>", "WooHoo") → "<<WooHoo>>"
@@ -27,7 +27,7 @@ public class Cadena1 {
     }
 
     /* 
-    Dada una cadena de longitud par, retorna la primera mitad. Por lo tanto, la cadena "WooHoo" da como resultado "Woo".
+    Given a string of even length, return the first half. So the string "WooHoo" yields "Woo".
 
     primeraMitad("WooHoo") → "Woo"
     primeraMitad("HelloThere") → "Hello"
@@ -39,7 +39,7 @@ public class Cadena1 {
     }
 
     /* 
-    Dadas 2 cadenas, retorna la concatenación, sin el primer carácter de cada cadena. Las cadenas tendrán una longitud mínima de 1.
+    Given 2 strings, return their concatenation, except omit the first char of each. The strings will be at least length 1.
 
     sinPrimerCaracter("Hello", "There") → "ellohere"
     sinPrimerCaracter("java", "code") → "avaode"
@@ -51,7 +51,7 @@ public class Cadena1 {
     }
 
     /* 
-    Dada una cadena, retorna una cadena con el primer carácter, a menos que frente sea falso, retorna el ultimo carácter. La cadena no estará vacía.
+    Given a string, return a string length 1 from its front, unless front is false, in which case return a string length 1 from its back. The string will be non-empty.
 
     ultimoCaracter("Hello", true) → "H"
     ultimoCaracter("Hello", false) → "o"
@@ -67,7 +67,7 @@ public class Cadena1 {
     }
 
     /* 
-    Dada una cadena, retorna verdadero si el final es "ly"
+    Given a string, return true if it ends in "ly".
 
     finalLy("oddly") → true
     finalLy("y") → false
@@ -84,7 +84,7 @@ public class Cadena1 {
     }
 
     /* 
-    Dada una cadena de longitud impar, retorna una cadena de longitud 3 con la mitad de la cadena original. La longitud de la cadena será al menos 3.
+    Given a string of odd length, return the string length 3 from its middle, so "Candy" yields "and". The string length will be at least 3.
 
     mitadTres("Candy") → "and"
     mitadTres("and") → "and"
@@ -98,7 +98,7 @@ public class Cadena1 {
     }
 
     /* 
-    Dadas 2 cadenas, a y b, retorna una nueva cadena formada por el primer carácter de a y el último de b, por lo que "yo" y "java" produce "ya". Si alguna de las cadenas tiene una longitud de 0, se utiliza '@' para el carácter faltante.
+    Given 2 strings, a and b, return a new string made of the first char of a and the last char of b, so "yo" and "java" yields "ya". If either string is length 0, use '@' for its missing char.
 
     ultimosCaracteres("last", "chars") → "ls"
     ultimosCaracteres("yo", "java") → "ya"
@@ -118,7 +118,7 @@ public class Cadena1 {
     }
 
     /* 
-    Dada una cadena, si la cadena comienza con "red" o "blue", retorna el color en una cadena, de lo contrario retorna una cadena vacía.
+    Given a string, if the string begins with "red" or "blue" return that color string, otherwise return the empty string.
 
     color("redxx") → "red"
     color("xxred") → ""
@@ -132,7 +132,7 @@ public class Cadena1 {
     }
 
     /* 
-    Dada una cadena, retorna una nueva cadena formada por 3 copias de los 2 primeros carácteres de la cadena original. La cadena puede tener cualquier longitud. Si hay menos de 2 carácteres, utiliza lo que haya.
+    Given a string, return a new string made of 3 copies of the first 2 chars of the original string. The string may be any length. If there are fewer than 2 chars, use whatever is there.
 
     frente3("Hello") → "HeHeHe"
     frente3("ab") → "ababab"
@@ -149,7 +149,7 @@ public class Cadena1 {
     }
 
     /* 
-    Dadas dos cadenas, diremos que la palabra coincide con la cadena si aparece al principio de la primera cadena, excepto que su primer carácter no necesita coincidir exactamente. En caso de coincidencia, devuelve la cadena vacía. Por lo tanto, con la cadena "hippo", la palabra "hi" retorna "hi" y la palabra "xip" devuelve "hip". La palabra tendrá al menos una longitud de 1.
+    Given a string and a second "word" string, we'll say that the word matches the string if it appears at the front of the string, except its first char does not need to match exactly. On a match, return the front of the string, or otherwise return the empty string. So, so with the string "hippo" the word "hi" returns "hi" and "xip" returns "hip". The word will be at least length 1.
 
     principioPalabra("hippo", "hi") → "hi"
     principioPalabra("hippo", "xip") → "hip"
@@ -173,7 +173,7 @@ public class Cadena1 {
     }
 
     /* 
-    Dadas 2 cadenas, a y b, retorna el resultado de ponerlas juntas en el orden a+b+b+a, (ejemplo: "Hi" y "Bye" retorna "HiByeByeHi").
+    Given two strings, a and b, return the result of putting them together in the order abba, e.g. "Hi" and "Bye" returns "HiByeByeHi".
 
     crearABBA("Hi", "Bye") → "HiByeByeHi"
     crearABBA("Yo", "Alice") → "YoAliceAliceYo"
@@ -185,7 +185,7 @@ public class Cadena1 {
     } 
 
     /* 
-    Dada una cadena, retorna una nueva cadena formada por 3 copias de los ultimos carácteres de la cadena original. La longitud de la cadena será al menos 2.
+    Given a string, return a new string made of 3 copies of the last 2 chars of the original string. The string length will be at least 2.
 
     final3("Hello") → "lololo"
     final3("ab") → "ababab"
@@ -201,7 +201,7 @@ public class Cadena1 {
     }
 
     /* 
-    Dada una cadena, retorna una version sin el primer y ultimo carácter, por lo que "Hello" produce "ell". La longitud de la cadena será al menos 2.
+    Given a string, return a version without the first and last char, so "Hello" yields "ell". The string length will be at least 2.
 
     sinPrimerUltimo("Hello") → "ell"
     sinPrimerUltimo("java") → "av"
@@ -213,7 +213,7 @@ public class Cadena1 {
     }
 
     /* 
-    Dado una cadena, retorna una nueva cadena con los dos primeros carácteres al final y los dos del final al principio. La longitud de la cadena será al menos 2.
+    Given a string, return a "rotated left 2" version where the first 2 chars are moved to the end. The string length will be at least 2.
 
     cambia2("Hello") → "lloHe"
     cambia2("java") → "vaja"
@@ -228,7 +228,7 @@ public class Cadena1 {
     }
 
     /* 
-    Dada una cadena, retorna una nueva cadena sin el primer y ultimo carácter de la cadena original. La cadena puede tener cualquier longitud, incluido 0.
+    Given a string, return a version without both the first and last char of the string. The string may be any length, including 0.
 
     sinPrimerUltimo2("Hello") → "ell"
     sinPrimerUltimo2("abc") → "b"
@@ -242,7 +242,7 @@ public class Cadena1 {
     }
 
     /* 
-    Dada una cadena y un entero n, retorna una cadena formada por los primeros y los ultimos n carácteres de la cadena original. La longitud de la cadena será al menos n.
+    Given a string and an int n, return a string made of the first and last n chars from the string. The string length will be at least n.
 
     nVeces("Hello", 2) → "Helo"
     nVeces("Chocolate", 3) → "Choate"
@@ -257,7 +257,7 @@ public class Cadena1 {
     }
 
     /* 
-    Dada una cadena, retorna verdadero si "bad" aparece al inicio (desde la posicio 0 o 1) en la cadena, como "badxxx" o "xbadxx" pero no "xxbadxx". La cadena puede tener cualquier longitud, incluido 0. Nota: usa .equals() para comparar dos cadenas.
+    Given a string, return true if "bad" appears starting at index 0 or 1 in the string, such as with "badxxx" or "xbadxx" but not "xxbadxx". The string may be any length, including 0. Note: use .equals() to compare 2 strings.
 
     estaMal("badxx") → true
     estaMal("xbadxx") → true
@@ -284,7 +284,7 @@ public class Cadena1 {
     }
 
     /* 
-    Dadas dos cadenas, unirlas las dos (concatenar) y retornar el resultado. Sin embargo, si la concatenación crea un carácter doble, omite uno de los caracteres, por lo que "abc" y "cat" dan como resultado "abcat".
+    Given two strings, append them together (known as "concatenation") and return the result. However, if the concatenation creates a double-char, then omit one of the chars, so "abc" and "cat" yields "abcat".
 
     concatenar("abc", "cat") → "abcat"
     concatenar("dog", "cat") → "dogcat"
@@ -304,7 +304,7 @@ public class Cadena1 {
     }
 
     /*
-    Dada una cadena, retorna verdadero si los primeros caracteres de la cadena aparecen tambien al final, como por ejemplo "edited".
+    Given a string, return true if the first 2 chars in the string also appear at the end of the string, such as with "edited".
 
     frenteFinal("edited") → true
     frenteFinal("edit") → false
@@ -324,7 +324,7 @@ public class Cadena1 {
     }
 
     /* 
-    Dada una cadena, si aparece una subcadena de longitud 2 tanto al principio como al final, se devuelve una cadena sin la subcadena al principio, por lo que "HelloHe" da como resultado "lloHe". La subcadena puede superponerse consigo misma, por lo que "Hi" da como resultado "". De lo contrario, se devuelve la cadena original sin cambios.
+    Given a string, if a length 2 substring appears at both its beginning and end, return a string without the substring at the beginning, so "HelloHe" yields "lloHe". The substring may overlap with itself, so "Hi" yields "". Otherwise, return the original string unchanged.
 
     sinPrimero2("HelloHe") → "lloHe"
     sinPrimero2("HelloHi") → "HelloHi"
@@ -348,7 +348,7 @@ public class Cadena1 {
     }
 
     /*
-    Dada una cadena, si el primer o ultimo carácter es 'x', retorna una nueva cadena sin la 'x', y de lo contrario retorna la cadena sin cambios.
+    Given a string, if the first or last chars are 'x', return the string without those 'x' chars, and otherwise return the string unchanged.
 
     cadenaSinX("xHix") → "Hi"
     cadenaSinX("xHi") → "Hi"
@@ -371,7 +371,7 @@ public class Cadena1 {
     }
 
     /* 
-    La web se construye con cadenas HTML como "<i>Yay</i>", que dibuja yay como texto en cursiva. En este ejemplo, la etiqueta "i" crea <i> y </i> que rodean la palabra "Yay". Dadas las cadenas de etiquetas y palabras, crea la cadena HTML con etiquetas alrededor de la palabra, por ejemplo, "<i>Yay</i>".
+    The web is built with HTML strings like "<i>Yay</i>" which draws Yay as italic text. In this example, the "i" tag makes <i> and </i> which surround the word "Yay". Given tag and word strings, create the HTML string with tags around the word, e.g. "<i>Yay</i>".
 
     creaEtiquetas("i", "Yay") → "<i>Yay</i>"
     creaEtiquetas("i", "Hello") → "<i>Hello</i>"
@@ -383,7 +383,7 @@ public class Cadena1 {
     }
 
     /* 
-    Dada una cadena, retorna una cadena formada por los dos primeros caracteres de la cadena original, por lo que "Hello" produce "He". Si la cadena es más corta que 2 caracteres, retorna lo que haya, de modo que "X" genere "X" y la cadena vacía "" genere la cadena vacía "". Tenga en cuenta que str.length() devuelve la longitud de la cadena.
+    Given a string, return the string made of its first two chars, so the String "Hello" yields "He". If the string is shorter than length 2, return whatever there is, so "X" yields "X", and the empty string "" yields the empty string "". Note that str.length() returns the length of a string.
 
     primerosDos("Hello") → "He"
     primerosDos("abcdefg") → "ab"
@@ -395,7 +395,7 @@ public class Cadena1 {
     }
 
     /*
-    Dada 2 cadenas, a y b, retorna una cadena de forma corta + grande + corta, con la cadena corta en los laterales y la cadena más grande en el interior. Las cadenas no tendrá la misma longitud, pero pueden estar vacías (longitud 0).
+    Given 2 strings, a and b, return a string of the form short+long+short, with the shorter string on the outside and the longer string on the inside. The strings will not be the same length, but they may be empty (length 0).
 
     comboCadena("Hello", "hi") → "hiHellohi"
     comboCadena("hi", "Hello") → "hiHellohi"
@@ -411,7 +411,7 @@ public class Cadena1 {
     }
 
     /* 
-    Dada una cadena, retorna una versión rotada a hacia la derecha con los 2 ultimos caracteres al principio de la cadena. La longitud de la cadena será al menos 2.
+    Given a string, return a "rotated right 2" version where the last 2 chars are moved to the start. The string length will be at least 2.
 
     rotar2("Hello") → "loHel"
     rotar2("java") → "vaja"
@@ -428,7 +428,7 @@ public class Cadena1 {
     }
 
     /* 
-    Dada una cadena de longitud par, retorna una nueva cadena formada por los dos caracteres del medio, por lo que "string" produce "ri". La longitud de la cadena será al menos de 2.
+    Given a string of even length, return a string made of the middle two chars, so the string "string" yields "ri". The string length will be at least 2.
 
     dosMedio("string") → "ri"
     dosMedio("code") → "od"
@@ -442,7 +442,7 @@ public class Cadena1 {
     }
 
     /* 
-    Dada una cadena y un índice, retorna una cadena de longitud 2 que comienza en el índice dado. Si el índice es demasiado grande o demasiado pequeño para definir una cadena de longitud 2, utiliza los primeros 2 caracteres. La longitud de la cadena será al menos 2
+    Given a string and an index, return a string length 2 starting at the given index. If the index is too big or too small to define a string length 2, use the first 2 chars. The string length will be at least 2.
 
     dosCaracteres("java", 0) → "ja"
     dosCaracteres("java", 2) → "va"
@@ -458,7 +458,7 @@ public class Cadena1 {
     }
 
     /* 
-    Dada una cadena, retorna una cadena de longitud 2 formada por los dos primeros caracteres. Si la longitud de la cadena es menor a 2, utiliza '@' para los caracteres faltantes.
+    Given a string, return a string length 2 made of its first 2 chars. If the string length is less than 2, use '@' for the missing chars.
 
     enPrimer("hello") → "he"
     enPrimer("hi") → "hi"
@@ -476,7 +476,7 @@ public class Cadena1 {
     }
 
     /* 
-    Dada una cadena de cualquier longitud, devuelve una cadena donde los últimos 2 caracteres, si están presentes, se intercambian, por lo que "coding" produce "codign".
+    Given a string of any length, return a new string where the last 2 chars, if present, are swapped, so "coding" yields "codign".
 
     cambiaUltimosDos("coding") → "codign"
     cambiaUltimosDos("cat") → "cta"
@@ -495,7 +495,7 @@ public class Cadena1 {
     }
 
     /* 
-    Dadas dos cadenas, unirlas (concatenarlas) y retornar el resultado. Sin embargo, si la cadena son de diferentes longitudes, omite los caracteres de la cadena más grande para que tenga la misma longitud que la cadena más corta. Por lo tanto, "Hello" y "Hi" dan como resultado "loHi". La cadena puede tener cualquier longitud.
+    Given two strings, append them together (known as "concatenation") and return the result. However, if the strings are different lengths, omit chars from the longer string so it is the same length as the shorter string. So "Hello" and "Hi" yield "loHi". The strings may be any length.
 
     minimaConcatenacion("Hello", "Hi") → "loHi"
     minimaConcatenacion("Hello", "java") → "ellojava"
@@ -516,7 +516,7 @@ public class Cadena1 {
     }
 
     /* 
-    Dada una cadena, retorna una nueva cadena sin los dos primeros caracteres. Excepto que se conserva el primer caràcter si es 'a' y se conserva el segundo si es 'b'. La cadena puede tener cualquier longitud. Es más dificil de lo que parece.
+    Given a string, return a version without the first 2 chars. Except keep the first char if it is 'a' and keep the second char if it is 'b'. The string may be any length. Harder than it looks.
 
     sinFrente("Hello") → "llo"
     sinFrente("java") → "va"
@@ -537,7 +537,7 @@ public class Cadena1 {
     }
 
     /* 
-    Dada una cadena, si uno o ambos de los primeros 2 caracteres son 'x', se devuelve la cadena sin esos caracteres 'x' y, de lo contrario, se devuelve la cadena sin cambios. Esto es un poco más difícil de lo que parece.
+    Given a string, if one or both of the first 2 chars is 'x', return the string without those 'x' chars, and otherwise return the string unchanged. This is a little harder than it looks.
 
     sinX2("xHi") → "Hi"
     sinX2("Hxi") → "Hi"
