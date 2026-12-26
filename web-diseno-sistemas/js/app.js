@@ -10,6 +10,16 @@ const TOTAL_LESSONS = allLessons.length;
 const CHART_MAX = 400;
 const PLAY_PATH = "M4 2.5v11l9-5.5z";
 const PAUSE_PATH = "M4 2.5h3v11H4zM9 2.5h3v11H9z";
+const TAG_CLASSES = {
+    Problema: "tag--problem",
+    Fallo: "tag--problem",
+    Caso: "tag--case",
+    Requisitos: "tag--case",
+    Escala: "tag--case",
+    Cálculo: "tag--calc",
+    "Trade-off": "tag--tradeoff",
+    Decisión: "tag--tradeoff",
+};
 
 const app = $("#app");
 const inspector = $(".inspector");
@@ -464,15 +474,7 @@ function setStep(index, { remember = true } = {}) {
     $("#step-body").textContent = step.body;
     $("#step-insight").textContent = step.insight;
     $("#step-tag").textContent = step.tag;
-    const tagClass =
-        step.tag === "Caso"
-            ? "tag--case"
-            : step.tag === "Cálculo"
-              ? "tag--calc"
-              : step.tag === "Trade-off"
-                ? "tag--tradeoff"
-                : "tag--problem";
-    $("#step-tag").className = `tag ${tagClass}`;
+    $("#step-tag").className = `tag ${TAG_CLASSES[step.tag] ?? "tag--concept"}`;
     $("#scene-core-note").textContent = `Paso ${String(nextIndex + 1).padStart(
         2,
         "0"
@@ -488,9 +490,11 @@ function setStep(index, { remember = true } = {}) {
 
     scene.dataset.step = String(nextIndex);
     scene.dataset.final = String(nextIndex === steps.length - 1);
-    const sceneNode = Number.isInteger(step.node) ? step.node : nextIndex % 5;
+    const sceneNode = Array.isArray(step.node)
+        ? step.node
+        : [Number.isInteger(step.node) ? step.node : nextIndex % 5];
     $$(".scene-node", scene).forEach((node) => {
-        node.classList.toggle("is-active", Number(node.dataset.node) === sceneNode);
+        node.classList.toggle("is-active", sceneNode.includes(Number(node.dataset.node)));
     });
     if (scene.dataset.kind !== "request") {
         renderScene(sceneStage, currentLesson, step, nextIndex);
@@ -556,7 +560,12 @@ sidebarBackdrop.addEventListener("click", closeMenu);
 document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") closeMenu();
     if (app.dataset.view !== "learn") return;
-    if (event.target.closest("button, input, select, textarea")) return;
+    if (
+        event.target instanceof Element &&
+        event.target.closest("a, button, input, select, textarea, summary, [contenteditable=true]")
+    ) {
+        return;
+    }
 
     if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
         event.preventDefault();
@@ -749,6 +758,7 @@ function renderQuestion() {
     quizNext.hidden = true;
     quizHint.textContent = "Una respuesta. Sin trampa.";
     $("#quiz-total").textContent = String(quizQuestions.length);
+    $("#quiz-final-total").textContent = String(quizQuestions.length);
     $("#quiz-counter").textContent =
         `Pregunta ${String(quizState.index + 1).padStart(2, "0")} / ${String(
             quizQuestions.length
@@ -872,3 +882,24 @@ if (validViews.has(initialView) && initialView !== "learn") {
 }
 
 renderQuestion();
+
+window.addEventListener("hashchange", () => {
+    const hash = window.location.hash;
+    if (hash.startsWith("#/")) {
+        const lesson = lessonsById.get(hash.slice(2));
+        if (lesson) {
+            stopPlayback();
+            renderLesson(lesson);
+            setView("learn", { updateHash: false });
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            return;
+        }
+    }
+
+    const viewName = hash.slice(1);
+    if (validViews.has(viewName)) {
+        setView(viewName, { updateHash: false });
+    } else {
+        setView("learn", { updateHash: false });
+    }
+});
