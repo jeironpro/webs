@@ -1,67 +1,4 @@
-html,
-body,
-div,
-span,
-h1,
-h2,
-h3,
-h4,
-h5,
-h6,
-p,
-a,
-img,
-ul,
-ol,
-li,
-dl,
-dt,
-dd,
-figure,
-figcaption,
-blockquote,
-pre,
-code,
-table,
-thead,
-tbody,
-tfoot,
-tr,
-th,
-td,
-form,
-fieldset,
-legend,
-label,
-input,
-select,
-textarea,
-button,
-svg,
-canvas,
-video,
-audio,
-iframe,
-section,
-article,
-header,
-footer,
-nav,
-aside,
-main,
-details,
-summary,
-dialog,
-meter,
-progress,
-time,
-mark,
-kbd,
-output,
-picture,
-template,
-hr,
-br,
+*,
 *::before,
 *::after {
     box-sizing: border-box;
@@ -69,9 +6,16 @@ br,
     padding: 0;
 }
 
+html,
+body {
+    overflow-x: clip;
+}
+
 body {
     min-height: 100vh;
-    background-color: var(--color-background);
+    background:
+        radial-gradient(circle at 85% 10%, var(--color-background-2), transparent 45%),
+        var(--color-background);
     color: var(--color-text);
     font-family: var(--font-family);
     line-height: 1.5;
@@ -88,58 +32,68 @@ body {
     justify-content: center;
     min-height: 100vh;
     min-height: 100dvh;
-    padding: 0.9375rem;
+    padding: clamp(1rem, 4vw, 2.5rem);
 }
 
 .generator {
     width: 100%;
     max-width: var(--max-card);
-    padding: var(--space-6);
+    padding: clamp(1.5rem, 5vw, 3rem);
     background-color: var(--color-surface);
-    border-radius: var(--radius-md);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-lg);
     box-shadow: var(--shadow-card);
-    transition: transform 0.3s ease;
-}
-
-.generator:hover {
-    transform: translateY(-0.3125rem);
 }
 
 .generator__header {
-    margin-bottom: 1.875rem;
+    margin-bottom: var(--space-8);
     text-align: center;
+}
+
+.generator__badge {
+    display: inline-block;
+    margin-bottom: var(--space-3);
+    padding: 0.3rem 0.8rem;
+    border-radius: 999px;
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
+    font-size: var(--text-sm);
+    font-weight: 600;
 }
 
 .generator__title {
     margin-bottom: var(--space-2);
     color: var(--color-text);
-    font-size: var(--text-xl);
+    font-size: var(--text-3xl);
     font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
 }
 
 .generator__subtitle {
     color: var(--color-muted-text);
-    font-size: var(--text-sm);
+    font-size: var(--text-base);
 }
 
 .generator__result {
     display: flex;
     flex-direction: column;
-    gap: 0.9375rem;
+    gap: var(--space-4);
 }
 
 .generator__field {
     width: 100%;
-    padding: var(--space-3);
+    padding: var(--space-5);
     background-color: var(--color-background);
     border: var(--border-width) solid var(--color-border);
     border-radius: var(--radius-md);
     color: var(--color-text);
-    font-family: var(--font-family);
-    font-size: var(--text-lg);
+    font-family: "Courier New", ui-monospace, monospace;
+    font-size: var(--text-xl);
     font-weight: 600;
-    letter-spacing: 0.0625rem;
+    letter-spacing: 0.04em;
     text-align: center;
+    text-overflow: ellipsis;
     transition:
         border-color var(--transition),
         box-shadow var(--transition);
@@ -148,13 +102,14 @@ body {
 .generator__field:focus {
     border-color: var(--color-accent);
     box-shadow: var(--shadow-focus);
+    outline: none;
 }
 
 .btn {
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 0.875rem;
+    padding: var(--space-4);
     border: none;
     border-radius: var(--radius-md);
     cursor: pointer;
@@ -187,41 +142,9 @@ body {
     text-align: center;
 }
 
-@media (min-width: 30rem) {
-    .page {
-        padding: var(--space-5);
-    }
-
-    .generator {
-        padding: 1.875rem;
-        border-radius: var(--radius-lg);
-    }
-
-    .generator__title {
-        font-size: var(--text-2xl);
-    }
-
-    .generator__subtitle {
-        font-size: 0.95rem;
-    }
-
+@media (prefers-reduced-motion: reduce) {
+    .btn,
     .generator__field {
-        padding: 0.9375rem;
-        font-size: 1.25rem;
-    }
-
-    .btn {
-        padding: 0.9375rem;
-        font-size: var(--text-lg);
-    }
-}
-
-@media (min-width: 48rem) {
-    .generator {
-        padding: var(--space-10);
-    }
-
-    .generator__title {
-        font-size: var(--text-3xl);
+        transition: none;
     }
 }
