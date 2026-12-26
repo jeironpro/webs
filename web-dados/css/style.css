@@ -1,5 +1,276 @@
-@import "reset.css";
-@import "variables.css";
-@import "components/dice.css";
-@import "components/controls.css";
-@import "pages/home.css";
+/* Hallmark · shape: soft tile table · genre: soft friendly · theme: Squeeze · job: roll · draw: squeeze-dice
+ * hero: Settled · nav: Bare wordmark · footer: none · imagery: none · signature: Rounded forest-green tiles with warm white pips and a peach count on a pill control bar
+ * axes: dark/rounded-sans/warm · posture: friendly · contrast: pass · fold: pass · squeeze: forest · redesign: full · v2.0.0 */
+/* Hallmark · pre-emit critique: P_ H_ E_ S_ R_ V_ · weakest: composition, addressed with the centered tile table and the peach count figure */
+:root {
+    color-scheme: light;
+    --color-paper: oklch(33% 0.055 158);
+    --color-paper-2: oklch(39% 0.06 156);
+    --color-paper-3: oklch(45% 0.065 155);
+    --color-ink: oklch(18% 0.035 158);
+    --color-card: oklch(96% 0.02 110);
+    --color-card-ink: oklch(27% 0.05 160);
+    --color-paper-ink: oklch(96% 0.02 110);
+    --color-ink-2: oklch(88% 0.03 150);
+    --color-muted: oklch(80% 0.035 150);
+    --color-accent: oklch(83% 0.115 56);
+    --color-accent-hi: oklch(78% 0.13 54);
+    --color-focus: oklch(84% 0.13 58);
+    --color-rule: oklch(50% 0.055 155);
+    --font-display: "Gabarito", ui-sans-serif, system-ui, sans-serif;
+    --font-body: "Manrope", ui-sans-serif, system-ui, sans-serif;
+    --radius-card: 24px;
+    --radius-tile: 18px;
+    --radius-pill: 999px;
+    --shadow-card: 0 14px 30px -16px oklch(12% 0.03 160 / 0.55);
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --dur-micro: 160ms;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    overflow-x: clip;
+}
+
+body {
+    min-height: 100vh;
+    margin: 0;
+    background-color: var(--color-paper);
+    background-image: radial-gradient(
+        100% 70% at 50% -10%,
+        color-mix(in oklab, var(--color-paper-2) 85%, transparent),
+        transparent 70%
+    );
+    color: var(--color-paper-ink);
+    font-family: var(--font-body);
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.5;
+}
+
+h1 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 800;
+    line-height: 0.92;
+    color: var(--color-paper-ink);
+}
+
+p {
+    margin: 0;
+}
+
+button,
+input {
+    font: inherit;
+}
+
+:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 3px;
+}
+
+.skip-link {
+    position: fixed;
+    top: 0.75rem;
+    left: 0.75rem;
+    z-index: 100;
+    padding: 0.6rem 1rem;
+    border-radius: var(--radius-pill);
+    background: var(--color-accent);
+    color: var(--color-ink);
+    font-weight: 700;
+    text-decoration: none;
+    transform: translateY(-200%);
+}
+
+.skip-link:focus {
+    transform: translateY(0);
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
+.app {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.25rem;
+    width: 100%;
+    max-width: 64rem;
+    margin-inline: auto;
+    padding: clamp(1.5rem, 4vw, 2.75rem) clamp(1rem, 4vw, 2.5rem) 3rem;
+}
+
+.app-header {
+    max-width: 36rem;
+    text-align: center;
+}
+
+.app-header__label {
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    color: var(--color-accent);
+}
+
+.app-header__title {
+    margin-top: 0.35rem;
+    font-size: clamp(3rem, 8vw + 0.4rem, 4.75rem);
+    overflow-wrap: anywhere;
+    min-width: 0;
+}
+
+.app-header__hint {
+    margin-top: 0.5rem;
+    font-size: 0.95rem;
+    color: var(--color-ink-2);
+}
+
+.controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.35rem 0.9rem;
+    width: min(100%, 32rem);
+    padding: 0.9rem 1.15rem;
+    border-radius: var(--radius-card);
+    background: var(--color-paper-2);
+    box-shadow: var(--shadow-card);
+}
+
+.controls__label {
+    grid-column: 1 / -1;
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 0.82rem;
+    color: var(--color-paper-ink);
+}
+
+.controls__slider {
+    grid-column: 1;
+    width: 100%;
+    min-height: 28px;
+    accent-color: var(--color-accent);
+    cursor: pointer;
+}
+
+.controls__count {
+    grid-column: 2;
+    min-width: 2.2rem;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.7rem;
+    line-height: 1;
+    text-align: center;
+    color: var(--color-accent);
+    font-variant-numeric: tabular-nums;
+}
+
+.dice-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(5.25rem, 1fr));
+    gap: clamp(0.75rem, 2vw, 1.25rem);
+    width: 100%;
+    margin-top: 0.75rem;
+    padding: 0;
+}
+
+.dice-wrapper {
+    position: relative;
+    justify-self: center;
+    width: 100%;
+    max-width: 9rem;
+    aspect-ratio: 1;
+    border-radius: var(--radius-tile);
+}
+
+.dice-wrapper.rolling {
+    animation: sq-roll 460ms ease-in-out infinite;
+}
+
+.dice-face {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    gap: 8%;
+    width: 100%;
+    height: 100%;
+    padding: 12%;
+    border-radius: var(--radius-tile);
+    background: var(--color-paper-2);
+    box-shadow:
+        var(--shadow-card),
+        inset 0 1px 0 oklch(100% 0 0 / 0.12);
+}
+
+.dice-wrapper.rolling .dice-face {
+    box-shadow:
+        0 0 0 2px var(--color-accent),
+        var(--shadow-card);
+}
+
+.dice-cell {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+}
+
+.dice-cell::before {
+    content: "";
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: var(--color-paper-ink);
+    box-shadow: inset 0 -1px 0 oklch(0% 0 0 / 0.12);
+    transition:
+        width var(--dur-micro) var(--ease-out),
+        height var(--dur-micro) var(--ease-out);
+}
+
+.dice-cell.dot::before {
+    width: 80%;
+    height: 80%;
+}
+
+@keyframes sq-roll {
+    0% {
+        transform: rotate(0deg);
+    }
+    30% {
+        transform: rotate(-5deg) scale(0.96);
+    }
+    60% {
+        transform: rotate(5deg) scale(1.03);
+    }
+    100% {
+        transform: rotate(0deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dice-wrapper.rolling {
+        animation: none;
+    }
+
+    .dice-cell::before {
+        transition: none;
+    }
+}
