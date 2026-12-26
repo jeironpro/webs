@@ -11,7 +11,7 @@ JavaScript, sin framework ni proceso de compilación.
 - Foto, redes sociales, experiencia, formación, idiomas y competencias.
 - Revisión de toda la información antes de exportar.
 - PDF de dos columnas generado con jsPDF, sin enviar datos a ningún servidor.
-- Diseño responsive con partículas de fondo y navegación por pasos.
+- Diseño responsive con estética editorial y navegación por pasos.
 
 ## Estructura
 
