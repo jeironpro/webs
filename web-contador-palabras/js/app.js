@@ -116,4 +116,9 @@ elements.file.addEventListener("change", () => {
     elements.file.value = "";
 });
 
+const currentYear = String(new Date().getFullYear());
+document.querySelectorAll("[data-year]").forEach((node) => {
+    node.textContent = currentYear;
+});
+
 sync();
