@@ -454,3 +454,37 @@ export function formatSql(source) {
     const output = statements.map((tokens) => `${formatStatement(tokens)};`).join("\n\n");
     return { ok: true, output, statements: statements.length };
 }
+
+/**
+ * Divide el SQL formateado en segmentos con su tipo para colorearlo sin
+ * perder ni un espacio del texto original.
+ */
+export function sqlSegments(source) {
+    const segments = [];
+    const pattern =
+        /(--[^\n]*|\/\*[\s\S]*?\*\/|'(?:''|[^'])*'|"(?:""|[^"])*"|`[^`]*`|\[[^\]]*\]|\b\d+(?:\.\d+)?\b|[A-Za-z_][A-Za-z0-9_$]*|\s+|.)/g;
+    let match;
+
+    while ((match = pattern.exec(source)) !== null) {
+        const text = match[0];
+        let kind = "punct";
+
+        if (text.startsWith("--") || text.startsWith("/*")) kind = "comment";
+        else if (text.startsWith("'")) kind = "string";
+        else if (text.startsWith('"') || text.startsWith("`") || text.startsWith("["))
+            kind = "identifier";
+        else if (/^\s+$/.test(text)) kind = "space";
+        else if (/^\d/.test(text)) kind = "number";
+        else if (/^[A-Za-z_]/.test(text)) {
+            const upper = text.toUpperCase();
+            if (KEYWORDS.has(upper)) kind = "keyword";
+            else if (TYPES.has(upper)) kind = "type";
+            else if (FUNCTIONS.has(upper)) kind = "function";
+            else kind = "plain";
+        }
+
+        segments.push({ text, kind });
+    }
+
+    return segments;
+}

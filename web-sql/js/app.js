@@ -1,5 +1,5 @@
 import { parseSchema } from "./modules/schema.js";
-import { formatSql } from "./modules/sql.js";
+import { formatSql, sqlSegments } from "./modules/sql.js";
 
 const SAMPLE = `CREATE TABLE usuarios (
   id INTEGER PRIMARY KEY,
@@ -71,7 +71,17 @@ function setStatus(message) {
 }
 
 function setOutput(value) {
-    elements.outputCode.textContent = value;
+    elements.outputCode.replaceChildren();
+    sqlSegments(value).forEach(({ text, kind }) => {
+        if (kind === "space" || kind === "plain" || kind === "punct") {
+            elements.outputCode.append(document.createTextNode(text));
+            return;
+        }
+        const span = document.createElement("span");
+        span.className = `sql-${kind}`;
+        span.textContent = text;
+        elements.outputCode.append(span);
+    });
     const lines = value === "" ? 0 : value.split("\n").length;
     elements.outputMeta.textContent = `${lines} ${lines === 1 ? "línea" : "líneas"}`;
     elements.copy.disabled = value === "";
