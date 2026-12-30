@@ -33,7 +33,7 @@ web-csv/
 
 ## Dirección visual
 
-**Ledger**: hoja de registro sobre papel rayado, con margen de filtros, cabecera verde bosque, sellos y cifras tabulares. Fraunces + Courier Prime; verde, óxido y dorado; sin hero ni tarjetas redondeadas.
+**Ink** (skill Hallmark, variante paper): papel blanco, negro sin matiz y un teal que marca lo que está activo. Epilogue 700 para los títulos, Epilogue 400 para todo lo que se lee e IBM Plex Mono solo en las cifras de la tabla. Filetes finos, pastillas de estado y una sola superficie enmarcada; el pie solo lleva el aviso de copyright.
 
 ## Accesibilidad
 
