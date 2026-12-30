@@ -7,12 +7,13 @@
             name="description"
             content="Genera contraseñas seguras y aleatorias directamente en tu navegador."
         />
+        <meta name="theme-color" content="#1b1024" />
         <title>Generador de Contraseñas Seguras</title>
         <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
         <link
-            href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap"
+            href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;family=Sora:wght@400;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap"
             rel="stylesheet"
         />
         <link rel="stylesheet" href="css/tokens.css" />
@@ -55,39 +56,85 @@
                 setTimeout(quitar, 8000);
             })();
         </script>
-        <main class="page">
-            <section class="generator" aria-labelledby="generator-title">
-                <header class="generator__header">
-                    <h1 class="generator__title" id="generator-title">Generador de Contraseñas</h1>
-                    <p class="generator__subtitle">
-                        Crea contraseñas seguras y aleatorias al instante.
+        <a class="saltar" href="#password-field">Saltar a la contraseña</a>
+
+        <div class="camara">
+            <div class="camara__barra">
+                <p class="marca">
+                    <span class="marca__sigilo" aria-hidden="true">*</span>
+                    cerradura
+                </p>
+                <nav class="indice" aria-label="Principal">
+                    <a href="../">catálogo</a>
+                    <a
+                        href="https://github.com/jeironpro/webs/tree/main/web-generador-contrasena"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        >github ↗</a
+                    >
+                </nav>
+            </div>
+
+            <main class="boveda">
+                <section class="boveda__cuerpo" aria-labelledby="generator-title">
+                    <p class="boveda__antetitulo">generador local</p>
+                    <h1 id="generator-title" class="boveda__titulo">Generador de Contraseñas</h1>
+                    <p class="boveda__texto">
+                        Crea contraseñas seguras y aleatorias al instante. Todo se calcula en tu
+                        navegador.
                     </p>
-                </header>
-                <div class="generator__result">
-                    <input
-                        type="text"
-                        id="password-field"
-                        class="generator__field"
-                        aria-label="Contraseña generada"
-                        readonly
-                        placeholder="Tu contraseña aparecerá aquí"
-                        autocomplete="off"
-                        autocapitalize="off"
-                        spellcheck="false"
-                    />
-                    <button id="generate-button" class="btn btn--primary" type="button">
-                        Generar
-                    </button>
-                </div>
-                <div
-                    id="status-message"
-                    class="generator__status"
-                    role="status"
-                    aria-live="polite"
-                    aria-atomic="true"
-                ></div>
-            </section>
-        </main>
+
+                    <div class="boveda__display">
+                        <label class="oculto-visual" for="password-field"
+                            >Contraseña generada</label
+                        >
+                        <input
+                            type="text"
+                            id="password-field"
+                            class="boveda__campo"
+                            aria-label="Contraseña generada"
+                            readonly
+                            placeholder="Tu contraseña aparecerá aquí"
+                            autocomplete="off"
+                            autocapitalize="off"
+                            spellcheck="false"
+                        />
+                        <button id="generate-button" class="boton" type="button">Generar</button>
+                    </div>
+
+                    <p
+                        id="status-message"
+                        class="boveda__estado"
+                        role="status"
+                        aria-live="polite"
+                        aria-atomic="true"
+                    ></p>
+
+                    <ul class="boveda__datos">
+                        <li><b>12 a 16</b> caracteres</li>
+                        <li>Letras, números y <b>símbolos</b></li>
+                        <li>Semilla de <b>crypto.getRandomValues</b></li>
+                    </ul>
+                </section>
+
+                <footer class="boveda__pie">
+                    <p>© Todos los derechos reservados <span data-year>2026</span> - JeironPro</p>
+                </footer>
+            </main>
+        </div>
+
         <script type="module" src="js/app.js"></script>
+        <script>
+            (() => {
+                const actualizar = () => {
+                    const anio = String(new Date().getFullYear());
+                    document.querySelectorAll("[data-year]").forEach((nodo) => {
+                        nodo.textContent = anio;
+                    });
+                };
+                actualizar();
+                window.addEventListener("load", actualizar, { once: true });
+            })();
+        </script>
     </body>
 </html>

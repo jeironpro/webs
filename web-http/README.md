@@ -57,7 +57,7 @@ La lógica pura de cabeceras, URL, JSON y métricas vive en `js/modules/http.js`
 
 ## Dirección visual
 
-**Relay**: consola de señal partida en solicitud y respuesta, sobre grafito con retícula tenue, menta para la respuesta y violeta para la solicitud. Space Grotesk + Fira Code; bordes rectos, métricas monoespaciadas y una línea de escaneo mientras se espera. Sin hero ni tarjetas redondeadas.
+**Blueprint · whiteprint**: una hoja de dibujo técnica en blanco con tinta azul, tres etapas numeradas (elegir endpoint, preparar la solicitud, leer la respuesta), líneas de clave, título de bloque para la línea de petición, registro de presets y respuesta sobre retícula con doble línea. Chakra Petch en mayúsculas para los títulos, IBM Plex Sans para el texto e IBM Plex Mono para mediciones y etapas; sin esquinas redondeadas ni sombras.
 
 ## Accesibilidad
 

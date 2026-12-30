@@ -39,7 +39,7 @@ web-flashcards/
 
 ## Dirección visual
 
-**Fichero**: una mesa de estudio con la biblioteca en verde ciruela, la tarjeta como ficha de papel rayado con pestaña y la agenda en el margen. Tipografías Gabarito y Red Hat Mono; azafrán para la pestaña, coral para «Otra vez» y salvia para «Bien».
+**Riso**: una hoja de trabajo de imprenta sobre papel sin recubrir, con dos tambores: azul medio para toda la tinta y rosa fluorescente para los rellenos, que se cruzan en morado. Cabinet Grotesk 800 para los títulos y Literata para el texto; la tarjeta de repaso vive en una banda rosa con grano, los mazos son filas con filete y la agenda va en el margen. Sin negro.
 
 ## Accesibilidad
 

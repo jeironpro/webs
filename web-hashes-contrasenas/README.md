@@ -20,7 +20,7 @@
 - CSS3 con custom properties y diseño mobile-first.
 - JavaScript como módulos ES nativos, sin dependencias de ejecución.
 - Implementaciones propias de SHA-256 y MD5, probadas con vectores de referencia.
-- Google Fonts (Familjen Grotesk y Spline Sans Mono).
+- Google Fonts (Hedvig Letters Serif y Geist).
 
 ## Uso
 
@@ -54,11 +54,15 @@ web-hashes-contrasenas/
 - `js/modules/strength.js`: `checkPassword`, entropía, penalizaciones y `estimateCrackTimes`.
 - `tests/web-hashes-contrasenas/`: vectores de hash, análisis de fuerza y formato de tiempos.
 
+## Dirección visual
+
+**Studio**: hoja de pruebas de un estudio sobre papel frío de estudio con retícula de puntos, tinta azul negra y un único naranja de construcción para filetes y foco. Cada herramienta es una hoja impresa con marcas de corte y sombra de papel, con Hedvig Letters Serif en los títulos y Geist en el texto y las cifras; las huellas se muestran como filas con filete.
+
 ## Accesibilidad
 
 - Campos etiquetados, medidor con `role="meter"` y valor textual, estados de copia anunciados.
 - Botón de mostrar/ocultar con `aria-pressed` y `aria-controls`.
-- Foco visible adaptado al fondo claro y oscuro, enlace para saltar a las herramientas y contraste conforme al libro de estilo.
+- Foco visible, enlace para saltar a las herramientas y contraste conforme al libro de estilo.
 - `prefers-reduced-motion` desactiva las transiciones.
 
 ## Licencia

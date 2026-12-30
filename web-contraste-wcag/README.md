@@ -41,7 +41,7 @@ web-contraste-wcag/
 
 ## Dirección visual
 
-**Lumen**: laboratorio óptico claro sobre una trama técnica. Dos fichas de color enfrentadas, marcador de relación negro con acento lima ácido, muestra compuesta y auditoría en tarjetas. Anybody + DM Mono; cobalto, lima y papel cálido; sin hero.
+**Lumen · Specimen**: hoja de pruebas de imprenta sobre papel avena, con tinta cálida y un único azul de tinta. Titulares en Bodoni Moda, texto en Geist y cifras en Geist Mono. La cabecera lleva el favicon como marca; las dos fichas de color, el marcador de relación y la tabla de criterios se ordenan con filetes finos, sin tarjetas ni sombras.
 
 ## Accesibilidad
 

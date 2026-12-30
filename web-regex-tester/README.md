@@ -57,6 +57,10 @@ La lógica de coincidencias, segmentos y reemplazos vive en `js/modules/regex.js
 - Foco visible, enlace para saltar al contenido y contraste conforme al libro de estilo.
 - `prefers-reduced-motion` reduce las transiciones.
 
+## Dirección visual
+
+**Wayfind** (skill Hallmark, colorway platform): papel gris frío, tinta azul negra, todo en Chivo Mono, bordes de 2 px y placas de tinta, cobalto para lo vivo y ámbar para las cifras sobre tinta. La tabla de coincidencias es un panel de salidas sobre tinta.
+
 ## Licencia
 
 Este proyecto está bajo la licencia **MIT**. Consulta el archivo [LICENSE](../LICENSE) para más detalles.

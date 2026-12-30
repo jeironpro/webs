@@ -45,7 +45,7 @@ web-sql/
 
 ## Dirección visual
 
-**Atlas**: taller cartográfico oscuro con el editor en tinta nocturna y el esquema sobre papel topográfico. Tablas como fichas de mapa, rutas coral para las claves foráneas y medidas en mono. Chivo + Fragment Mono; coral, verde teal y papel cálido; sin hero.
+**Almanac**: libro de referencia sobre pizarra fría con hojas claras impresas. El editor y la salida formateada comparten la primera hoja; el mapa entidad-relación ocupa la segunda hoja con las cifras en mono alineadas a la derecha y las relaciones trazadas en magenta de carta. Hanken Grotesk para los títulos, Newsreader para el texto e IBM Plex Mono para las cifras y el SQL; filetes de dos grosores y esquinas rectas.
 
 ## Accesibilidad
 

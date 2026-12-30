@@ -34,7 +34,7 @@ web-markdown/
 
 ## Dirección visual
 
-**Pliego**: un banco de pruebas editorial. El origen es una consola oscura con reglas de imprenta y el resultado es una galerada de papel cálido; Archivo + Newsreader + IBM Plex Mono, bermellón, latón y salvia. Sin hero ni secciones apiladas.
+**Editorial** (skill Hallmark): papel cálido sin recubrir, negro impreso con un leve matiz frío, reglas gruesas de tinta sobre filetes de 1 px y un único verde de imprenta. Bricolage Grotesque 800 condensada para los títulos, Source Serif 4 para la lectura y controles en Bricolage 500.
 
 ## Comprobaciones
 

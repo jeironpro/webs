@@ -34,6 +34,10 @@ web-generador-contrasena/
   README.md
 ```
 
+## Dirección visual
+
+Diseño propio de cámara oscura: ciruela profunda, texto crema y melocotón, con anillos finos de cerradura al fondo. Sora para el titular y Space Mono para la contraseña, las etiquetas y el pie. La barra superior lleva la marca y los enlaces, el cuerpo centra el título y el visor de la contraseña, y el copyright vive al fondo del `main`.
+
 ## Uso
 
 Sirve la carpeta con un servidor HTTP, por ejemplo `python3 -m http.server 8000`, y abre <http://localhost:8000/web-generador-contrasena/>. Pulsa **Generar** para obtener una contraseña nueva.

@@ -71,6 +71,8 @@ const elements = {
     outputStats: $("output-stats"),
     kicker: $("workspace-kicker"),
     title: $("workspace-title"),
+    stampNumber: $("stamp-number"),
+    stampName: $("stamp-name"),
     description: $("codec-description"),
     factInput: $("fact-input"),
     factOutput: $("fact-output"),
@@ -185,6 +187,8 @@ function updateCodecUi() {
 
     elements.kicker.textContent = `canal ${meta.index} / ${meta.slug}`;
     elements.title.textContent = meta.title;
+    elements.stampNumber.textContent = meta.index;
+    elements.stampName.textContent = meta.slug;
     elements.description.textContent = meta.description;
     elements.factInput.textContent = meta.facts[0];
     elements.factOutput.textContent = meta.facts[1];

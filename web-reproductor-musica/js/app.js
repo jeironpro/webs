@@ -75,14 +75,17 @@ const audioPlayer = new Audio();
 audioPlayer.preload = "metadata";
 
 const playerContainer = document.querySelector("#player-container");
-const playlistToggle = document.querySelector("#playlist-toggle");
-const playlistBack = document.querySelector("#playlist-back");
 const playlistList = document.querySelector("#playlist-list");
 const artistName = document.querySelector("#artist-name");
 const songTitle = document.querySelector("#song-title");
-const songImage = document.querySelector("#song-image");
+const songNumber = document.querySelector("#song-number");
+const songTotal = document.querySelector("#song-total");
+const playlistCount = document.querySelector("#playlist-count");
+const playState = document.querySelector("#play-state");
 const progress = document.querySelector("#progress");
 const progressFill = document.querySelector("#progress-fill");
+const timeCurrent = document.querySelector("#time-current");
+const timeTotal = document.querySelector("#time-total");
 const playToggle = document.querySelector("#play-toggle");
 const playIcon = document.querySelector("#play-icon");
 const pauseIcon = document.querySelector("#pause-icon");
@@ -90,6 +93,20 @@ const nextButton = document.querySelector("#next");
 const previousButton = document.querySelector("#previous");
 
 let currentSong = 0;
+
+const formatTime = (seconds) => {
+    if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
+    const minutes = Math.floor(seconds / 60);
+    const rest = Math.floor(seconds % 60);
+    return `${minutes}:${String(rest).padStart(2, "0")}`;
+};
+
+const updateYear = () => {
+    const year = String(new Date().getFullYear());
+    document.querySelectorAll("[data-year]").forEach((node) => {
+        node.textContent = year;
+    });
+};
 
 const updatePlaylistSelection = () => {
     playlistList.querySelectorAll(".playlist__item").forEach((button) => {
@@ -109,16 +126,20 @@ const loadSong = () => {
     audioPlayer.load();
     artistName.textContent = song.artist;
     songTitle.textContent = song.title;
+    songNumber.textContent = String(currentSong + 1).padStart(2, "0");
     progress.value = "0";
     progressFill.value = 0;
     progress.setAttribute("aria-valuetext", "0%");
+    timeCurrent.textContent = "0:00";
+    timeTotal.textContent = "0:00";
     updatePlaylistSelection();
 };
 
 const setPlaying = (playing) => {
-    songImage.classList.toggle("is-playing", playing);
+    playerContainer.classList.toggle("is-playing", playing);
     playIcon.classList.toggle("is-hidden", playing);
     pauseIcon.classList.toggle("is-hidden", !playing);
+    playState.textContent = playing ? "sonando" : "en pausa";
     playToggle.setAttribute("aria-label", playing ? "Pausar" : "Reproducir");
     playToggle.setAttribute("aria-pressed", String(playing));
 };
@@ -141,20 +162,11 @@ const previousSong = () => {
     playCurrent();
 };
 
-const closePlaylist = (restoreFocus = true) => {
-    playerContainer.classList.remove("is-playlist-open");
-    playlistToggle.setAttribute("aria-expanded", "false");
-    if (restoreFocus) {
-        playlistToggle.focus();
-    }
-};
-
 const selectSong = (index) => {
     currentSong = index;
     loadSong();
     playCurrent();
-    closePlaylist(false);
-    playToggle.focus();
+    songTitle.focus({ preventScroll: true });
 };
 
 const buildPlaylist = () => {
@@ -163,10 +175,21 @@ const buildPlaylist = () => {
     songs.forEach((song, index) => {
         const item = document.createElement("li");
         const button = document.createElement("button");
+        const number = document.createElement("span");
+        const name = document.createElement("span");
+        const artist = document.createElement("span");
+
         button.type = "button";
         button.className = "playlist__item";
         button.dataset.index = String(index);
-        button.textContent = `${song.artist} - ${song.title}`;
+        number.className = "playlist__num";
+        number.textContent = String(index + 1).padStart(2, "0");
+        name.className = "playlist__nombre";
+        name.textContent = song.title;
+        artist.className = "playlist__artista";
+        artist.textContent = song.artist;
+
+        button.append(number, name, artist);
         button.addEventListener("click", () => selectSong(index));
         item.append(button);
         fragment.append(item);
@@ -174,14 +197,6 @@ const buildPlaylist = () => {
 
     playlistList.replaceChildren(fragment);
 };
-
-playlistToggle.addEventListener("click", () => {
-    playerContainer.classList.add("is-playlist-open");
-    playlistToggle.setAttribute("aria-expanded", "true");
-    playlistBack.focus();
-});
-
-playlistBack.addEventListener("click", () => closePlaylist());
 
 playToggle.addEventListener("click", () => {
     if (audioPlayer.paused) {
@@ -204,7 +219,11 @@ progress.addEventListener("input", () => {
 audioPlayer.addEventListener("play", () => setPlaying(true));
 audioPlayer.addEventListener("pause", () => setPlaying(false));
 audioPlayer.addEventListener("ended", nextSong);
+audioPlayer.addEventListener("loadedmetadata", () => {
+    timeTotal.textContent = formatTime(audioPlayer.duration);
+});
 audioPlayer.addEventListener("timeupdate", () => {
+    timeCurrent.textContent = formatTime(audioPlayer.currentTime);
     if (!Number.isFinite(audioPlayer.duration) || audioPlayer.duration <= 0) {
         return;
     }
@@ -214,11 +233,8 @@ audioPlayer.addEventListener("timeupdate", () => {
     progress.setAttribute("aria-valuetext", `${Math.round(percentage)}%`);
 });
 
-document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && playerContainer.classList.contains("is-playlist-open")) {
-        closePlaylist();
-    }
-});
-
+updateYear();
 buildPlaylist();
+songTotal.textContent = String(songs.length);
+playlistCount.textContent = `${songs.length} pistas`;
 loadSong();

@@ -384,7 +384,7 @@ function initParticles() {
             if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
             ctx.beginPath();
             ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-            ctx.fillStyle = `rgba(43, 108, 176, ${p.a})`;
+            ctx.fillStyle = `rgba(22, 42, 34, ${p.a})`;
             ctx.fill();
             for (let j = i + 1; j < particles.length; j++) {
                 const q = particles[j];
@@ -395,7 +395,7 @@ function initParticles() {
                     ctx.beginPath();
                     ctx.moveTo(p.x, p.y);
                     ctx.lineTo(q.x, q.y);
-                    ctx.strokeStyle = `rgba(43, 108, 176, ${0.08 * (1 - dist / 150)})`;
+                    ctx.strokeStyle = `rgba(22, 42, 34, ${0.08 * (1 - dist / 150)})`;
                     ctx.lineWidth = 0.5;
                     ctx.stroke();
                 }
@@ -1398,6 +1398,7 @@ function renderIndicator() {
                 {
                     clase: `flex items-center gap-3 w-full text-left px-3 py-2.5 rounded-xl transition-all ${activo ? "bg-white shadow-md" : "hover:bg-white/60"}`,
                     type: "button",
+                    "aria-current": activo ? "step" : null,
                     on: { click: () => window.goToStep(i) },
                 },
                 [
