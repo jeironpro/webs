@@ -6,10 +6,14 @@ const buscador = document.getElementById("buscador");
 const cuenta = document.getElementById("cuenta");
 const aviso = document.getElementById("aviso");
 const sinResultados = document.getElementById("sin-resultados");
+const modalVista = document.getElementById("modal-vista");
+const modalTitulo = document.getElementById("modal-vista-titulo");
+const modalCuerpo = document.getElementById("modal-vista-cuerpo");
+const modalCerrar = modalVista.querySelector("[data-cerrar-vista]");
 
 const ESTILO_BASE = `
 html {
-    font-size: 50%;
+    font-size: 62.5%;
     color-scheme: light;
 }
 body {
@@ -26,19 +30,11 @@ body {
 const fichas = [];
 const secciones = [];
 
-function crearVista(dato) {
-    const vista = VISTAS[dato.propiedad] ?? { html: "" };
-    const caja = document.createElement("div");
-    caja.className = "css-ficha__vista-caja";
-
-    const etiqueta = document.createElement("p");
-    etiqueta.className = "css-ficha__vista-etiqueta";
-    etiqueta.textContent = "Vista previa";
-
+function crearMarco(dato, vista) {
     const marco = document.createElement("iframe");
-    marco.className = "css-ficha__vista";
+    marco.className = "css-modal__vista";
     marco.title = `Vista previa de ${dato.propiedad}`;
-    marco.setAttribute("sandbox", "");
+    marco.setAttribute("sandbox", "allow-scripts");
     if (vista.alto) marco.style.height = vista.alto;
     marco.srcdoc = `<!doctype html>
 <html lang="es">
@@ -49,10 +45,31 @@ function crearVista(dato) {
 </head>
 <body>${vista.html}</body>
 </html>`;
-
-    caja.append(etiqueta, marco);
-    return caja;
+    return marco;
 }
+
+function abrirVista(indice) {
+    const dato = PROPIEDADES[indice];
+    const vista = VISTAS[dato.propiedad] ?? { html: "" };
+    modalTitulo.textContent = dato.propiedad;
+    modalCuerpo.replaceChildren(crearMarco(dato, vista));
+    modalVista.showModal();
+    modalCerrar.focus();
+}
+
+function cerrarVista() {
+    if (modalVista.open) modalVista.close();
+}
+
+modalCerrar.addEventListener("click", cerrarVista);
+
+modalVista.addEventListener("click", (evento) => {
+    if (evento.target === modalVista) cerrarVista();
+});
+
+modalVista.addEventListener("close", () => {
+    if (!modalVista.open) modalCuerpo.replaceChildren();
+});
 
 function crearFicha(dato, indice) {
     const ficha = document.createElement("article");
@@ -83,8 +100,15 @@ function crearFicha(dato, indice) {
     boton.textContent = "Copiar";
     boton.setAttribute("aria-label", `Copiar el ejemplo de ${dato.propiedad}`);
 
+    const botonVista = document.createElement("button");
+    botonVista.type = "button";
+    botonVista.className = "css-vista";
+    botonVista.dataset.vista = String(indice);
+    botonVista.textContent = "Vista previa";
+    botonVista.setAttribute("aria-label", `Ver la vista previa de ${dato.propiedad}`);
+
     bloque.append(pre, boton);
-    ficha.append(nombre, texto, crearVista(dato), bloque);
+    ficha.append(nombre, texto, botonVista, bloque);
 
     fichas.push({
         elemento: ficha,
@@ -191,6 +215,11 @@ async function copiar(indice, boton) {
 }
 
 grupos.addEventListener("click", (evento) => {
+    const botonVista = evento.target.closest("button[data-vista]");
+    if (botonVista) {
+        abrirVista(Number(botonVista.dataset.vista));
+        return;
+    }
     const boton = evento.target.closest("button[data-indice]");
     if (boton) copiar(Number(boton.dataset.indice), boton);
 });
