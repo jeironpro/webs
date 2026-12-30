@@ -4,6 +4,7 @@ export class SidebarManager {
     constructor(onApply) {
         this.onApply = onApply;
         this.names = [];
+        this.activeMode = "numbers";
         this._cacheElements();
         this._bindEvents();
         this._switchTab("numbers");
@@ -33,6 +34,23 @@ export class SidebarManager {
         this.addNameBtn = $("#add-name");
         this.nameList = $("#name-list");
         this.applyNamesBtn = $("#apply-names");
+        this.autoRemoveInput = $("#auto-remove");
+    }
+
+    get autoRemoveEnabled() {
+        return this.autoRemoveInput.checked;
+    }
+
+    removeActiveName(value) {
+        if (this.activeMode !== "names") {
+            return;
+        }
+        const index = this.names.indexOf(value);
+        if (index < 0) {
+            return;
+        }
+        this.names.splice(index, 1);
+        this._renderNames();
     }
 
     _bindEvents() {
@@ -135,6 +153,7 @@ export class SidebarManager {
             segments.push(value);
         }
 
+        this.activeMode = "numbers";
         this._setStatus("");
         this.onApply(segments);
         if (closeSidebar) {
@@ -213,6 +232,7 @@ export class SidebarManager {
             return;
         }
 
+        this.activeMode = "names";
         this._setStatus("");
         this.onApply([...this.names]);
         this.close();

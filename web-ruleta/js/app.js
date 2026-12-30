@@ -8,9 +8,16 @@ const resultValue = $("#result-value");
 
 let currentSegments = [];
 
-roulette.onComplete = (result) => {
+roulette.onComplete = (result, index) => {
     resultValue.textContent = String(result);
     spinButton.disabled = false;
+
+    if (sidebar.autoRemoveEnabled) {
+        sidebar.removeActiveName(result);
+        currentSegments = currentSegments.filter((_, position) => position !== index);
+        roulette.setSegments(currentSegments, { resetAngle: false });
+    }
+
     roulette.canvas.setAttribute(
         "aria-label",
         `Ruleta con ${currentSegments.length} opciones. Resultado: ${result}`
