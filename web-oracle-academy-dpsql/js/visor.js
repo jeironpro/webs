@@ -68,12 +68,40 @@ async function init() {
     }
 
     if (isViewable && elements.pdfFrame !== null) {
-        elements.pdfFrame.setAttribute("src", fileUrl(file));
+        mountPdfFrame(fileUrl(file));
     } else if (elements.fallback !== null) {
         elements.fallback.hidden = false;
     }
 
     mountPagination(topic, file);
+}
+
+function mountPdfFrame(url) {
+    const frame = elements.pdfFrame;
+    let revision = 0;
+    const load = () => {
+        revision += 1;
+        const separator = url.includes("?") ? "&" : "?";
+        frame.setAttribute("src", `${url}${separator}vista=${revision}#view=Fit&navpanes=0`);
+    };
+    let lastWidth = 0;
+    let lastHeight = 0;
+    let timer = null;
+    const observer = new ResizeObserver((entries) => {
+        const { width, height } = entries[0].contentRect;
+        if (lastWidth === 0 && lastHeight === 0) {
+            lastWidth = width;
+            lastHeight = height;
+            return;
+        }
+        if (Math.abs(width - lastWidth) < 2 && Math.abs(height - lastHeight) < 2) return;
+        lastWidth = width;
+        lastHeight = height;
+        clearTimeout(timer);
+        timer = setTimeout(load, 200);
+    });
+    observer.observe(frame);
+    load();
 }
 
 function mountPagination(topic, currentFile) {

@@ -5,24 +5,48 @@ import { $ } from "./utils/dom.js";
 const roulette = new Roulette("roulette-canvas");
 const spinButton = $("#spin-button");
 const resultValue = $("#result-value");
+const resultModal = $("#result-modal");
+const resultModalValue = $("#result-modal-value");
 
 let currentSegments = [];
+let pendingRemoval = null;
 
-roulette.onComplete = (result, index) => {
-    resultValue.textContent = String(result);
-    spinButton.disabled = false;
-
-    if (sidebar.autoRemoveEnabled) {
-        sidebar.removeActiveName(result);
-        currentSegments = currentSegments.filter((_, position) => position !== index);
-        roulette.setSegments(currentSegments, { resetAngle: false });
-    }
-
+const updateRouletteLabel = (result) => {
     roulette.canvas.setAttribute(
         "aria-label",
         `Ruleta con ${currentSegments.length} opciones. Resultado: ${result}`
     );
 };
+
+roulette.onComplete = (result, index) => {
+    resultValue.textContent = String(result);
+
+    if (sidebar.autoRemoveEnabled) {
+        pendingRemoval = { result, index };
+        resultModalValue.textContent = String(result);
+        resultModal.showModal();
+        return;
+    }
+
+    spinButton.disabled = false;
+    updateRouletteLabel(result);
+};
+
+resultModal.addEventListener("close", () => {
+    if (pendingRemoval) {
+        const { result, index } = pendingRemoval;
+        pendingRemoval = null;
+        sidebar.removeActiveName(result);
+        currentSegments = currentSegments.filter((_, position) => position !== index);
+        roulette.setSegments(currentSegments, { resetAngle: false });
+        updateRouletteLabel(result);
+    }
+    spinButton.disabled = false;
+});
+
+resultModal.addEventListener("click", (event) => {
+    if (event.target === resultModal) resultModal.close();
+});
 
 const sidebar = new SidebarManager((segments) => {
     currentSegments = segments;

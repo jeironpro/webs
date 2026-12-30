@@ -330,14 +330,14 @@ label {
 }`,
     },
     ":focus-visible": {
-        html: `<div class="foco"><button type="button" autofocus>Botón enfocado</button><a href="#">Enlace</a></div>`,
+        html: `<div class="foco"><input type="text" value="Campo enfocado" aria-label="Campo enfocado" autofocus /><a href="#">Enlace</a></div><script>document.querySelector(".foco input").focus();</script>`,
         contexto: `.foco {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     gap: 1rem;
 }
-button,
+input,
 a {
     padding: 0.75rem 1rem;
     border: 1px solid #cbd5e1;
