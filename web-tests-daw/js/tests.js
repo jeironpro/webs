@@ -598,17 +598,17 @@ const themeToggle = document.getElementById("theme-toggle");
 const themeMeta = document.querySelector('meta[name="theme-color"]');
 
 function applyTheme(theme, persist = true) {
-    const isLight = theme === "light";
-    document.documentElement.dataset.theme = isLight ? "light" : "dark";
-    themeToggle.setAttribute("aria-pressed", String(isLight));
-    themeToggle.setAttribute("aria-label", isLight ? "Activar modo oscuro" : "Activar modo claro");
-    themeToggle.title = isLight ? "Activar modo oscuro" : "Activar modo claro";
+    const isDark = theme === "dark";
+    document.documentElement.dataset.theme = isDark ? "dark" : "light";
+    themeToggle.setAttribute("aria-pressed", String(isDark));
+    themeToggle.setAttribute("aria-label", isDark ? "Activar modo claro" : "Activar modo oscuro");
+    themeToggle.title = isDark ? "Activar modo claro" : "Activar modo oscuro";
     if (themeMeta) {
-        themeMeta.content = isLight ? "#f4f5f7" : "#16181c";
+        themeMeta.content = isDark ? "#16181c" : "#f4f5f7";
     }
     if (persist) {
         try {
-            localStorage.setItem("testsDawTheme", isLight ? "light" : "dark");
+            localStorage.setItem("testsDawTheme", isDark ? "dark" : "light");
         } catch {}
     }
     if (!summary.classList.contains("is-hidden")) {
@@ -617,10 +617,10 @@ function applyTheme(theme, persist = true) {
 }
 
 themeToggle.addEventListener("click", () => {
-    applyTheme(document.documentElement.dataset.theme === "light" ? "dark" : "light");
+    applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
 });
 
-applyTheme(document.documentElement.dataset.theme === "light" ? "light" : "dark", false);
+applyTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "light", false);
 
 menuToggle.addEventListener("click", () => {
     const isOpen = menu.classList.toggle("is-open");
