@@ -880,9 +880,36 @@ const setFrameMode = (active) => {
     document.querySelector(".modal-panel")?.classList.toggle("modal-panel--frame", active);
 };
 
-const viewerFrame = (title, url) => {
+const viewerFrame = (title, url, isPdf = false) => {
     const frame = createEl("iframe", { class: "viewer-frame", title });
-    frame.src = url;
+    let revision = 0;
+    const load = () => {
+        revision += 1;
+        const separator = url.includes("?") ? "&" : "?";
+        frame.src = `${url}${separator}vista=${revision}#view=Fit&navpanes=0`;
+    };
+    if (isPdf) {
+        let lastWidth = 0;
+        let lastHeight = 0;
+        let timer = null;
+        const observer = new ResizeObserver((entries) => {
+            const { width, height } = entries[0].contentRect;
+            if (lastWidth === 0 && lastHeight === 0) {
+                lastWidth = width;
+                lastHeight = height;
+                return;
+            }
+            if (Math.abs(width - lastWidth) < 2 && Math.abs(height - lastHeight) < 2) return;
+            lastWidth = width;
+            lastHeight = height;
+            clearTimeout(timer);
+            timer = setTimeout(load, 200);
+        });
+        observer.observe(frame);
+        load();
+    } else {
+        frame.src = url;
+    }
     setFrameMode(true);
     return frame;
 };
@@ -905,8 +932,7 @@ const renderViewer = async (file, materials, token) => {
 
     if (type === "pdf" || type === "html") {
         viewer.textContent = "";
-        const frameUrl = type === "pdf" ? `${url}#view=FitH` : url;
-        viewer.append(viewerFrame(file.name, frameUrl));
+        viewer.append(viewerFrame(file.name, url, type === "pdf"));
         return;
     }
 
