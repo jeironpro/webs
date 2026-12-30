@@ -8,13 +8,18 @@
             name="description"
             content="Crea mazos de tarjetas en el navegador y estudia con repetición espaciada: califica cada repaso y deja que la agenda programe el siguiente."
         />
-        <meta name="theme-color" content="#33263d" />
+        <meta name="theme-color" content="#fbf7ef" />
         <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml" />
 
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link rel="preconnect" href="https://api.fontshare.com" />
         <link
-            href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600;700&family=Red+Hat+Mono:wght@400;500;600&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap"
+            href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@800&display=swap"
+            rel="stylesheet"
+        />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;1,7..72,400&amp;family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=swap"
             rel="stylesheet"
         />
 
@@ -60,105 +65,41 @@
         <a class="skip-link" href="#deck-title">Saltar al mazo activo</a>
 
         <div class="shell">
-            <header class="topbar">
-                <a class="brand" href="../">
-                    <svg
-                        class="brand__icon"
-                        viewBox="0 0 24 24"
-                        aria-hidden="true"
-                        focusable="false"
-                    >
-                        <rect
-                            x="7"
-                            y="3"
-                            width="13"
-                            height="16"
-                            rx="1"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="1.4"
+            <header class="masthead">
+                <div class="masthead__inner">
+                    <a class="masthead__brand" href="../" aria-label="fichero, inicio">
+                        <img
+                            class="masthead__mark"
+                            src="assets/icons/favicon.svg"
+                            alt=""
+                            width="34"
+                            height="34"
                         />
-                        <path d="M4 6v15h12" fill="none" stroke="currentColor" stroke-width="1.4" />
-                        <path
-                            d="M10 8h7M10 11h7M10 14h4"
-                            stroke="currentColor"
-                            stroke-width="1.2"
-                        />
-                    </svg>
-                    <span class="brand__name">fichero</span>
-                    <span class="brand__sep" aria-hidden="true">/</span>
-                    <span class="brand__area">tarjetas de repaso</span>
-                </a>
+                        <span class="masthead__name misreg" data-text="fichero">fichero</span>
+                    </a>
 
-                <p class="topbar__state">
-                    <span class="topbar__dot" aria-hidden="true"></span>
-                    guardado local
-                </p>
-
-                <nav class="topbar__nav" aria-label="Principal">
-                    <a class="topbar__link" href="../">catálogo</a>
-                    <a
-                        class="topbar__link"
-                        href="https://github.com/jeironpro/webs/tree/main/web-flashcards"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        >github ↗</a
-                    >
-                </nav>
+                    <nav class="masthead__nav" aria-label="Principal">
+                        <a href="../">catálogo</a>
+                        <a
+                            href="https://github.com/jeironpro/webs/tree/main/web-flashcards"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            >github</a
+                        >
+                    </nav>
+                </div>
             </header>
 
-            <main class="workspace">
-                <aside class="library" aria-labelledby="library-title">
-                    <div class="library__head">
-                        <p class="eyebrow">Biblioteca</p>
-                        <h2 id="library-title">Mazos</h2>
-                    </div>
-
-                    <div
-                        class="deck-list"
-                        id="deck-list"
-                        role="group"
-                        aria-label="Mazos guardados"
-                    ></div>
-
-                    <button class="new-deck" type="button" id="new-deck-toggle">
-                        <span aria-hidden="true">+</span> Nuevo mazo
-                    </button>
-
-                    <form class="deck-form" id="new-deck-form" hidden>
-                        <label class="visually-hidden" for="new-deck-name">Nombre del mazo</label>
-                        <input
-                            class="deck-form__input"
-                            id="new-deck-name"
-                            name="new-deck-name"
-                            type="text"
-                            maxlength="60"
-                            required
-                            placeholder="Ej. Historia del arte"
-                        />
-                        <div class="deck-form__actions">
-                            <button class="btn btn--light" type="submit">Crear</button>
-                            <button class="btn btn--light" type="button" id="new-deck-cancel">
-                                Cancelar
-                            </button>
-                        </div>
-                    </form>
-
-                    <p class="library__foot" id="storage-status">Guardado en este navegador</p>
-                </aside>
-
+            <main class="page">
                 <section class="study" aria-labelledby="deck-title">
                     <header class="study__head">
                         <div class="study__identity">
-                            <p class="eyebrow">Mazo activo</p>
+                            <p class="label">Mazo activo</p>
                             <h1 id="deck-title">JavaScript esencial</h1>
                             <p class="study__meta" id="deck-meta">0 pendientes · 0 tarjetas</p>
                         </div>
 
                         <div class="study__tools">
-                            <button class="btn btn--quiet" type="button" id="delete-deck">
-                                Eliminar mazo
-                            </button>
                             <div class="view-tabs" role="tablist" aria-label="Vista del mazo">
                                 <button
                                     class="view-tab"
@@ -183,6 +124,9 @@
                                     Tarjetas
                                 </button>
                             </div>
+                            <button class="btn btn--quiet" type="button" id="delete-deck">
+                                Eliminar mazo
+                            </button>
                         </div>
                     </header>
 
@@ -220,7 +164,6 @@
                                         <p class="review-card__back" id="card-back"></p>
                                     </div>
                                 </div>
-                                <span class="review-card__fold" aria-hidden="true"></span>
                             </article>
 
                             <div class="study-actions" id="study-actions">
@@ -274,7 +217,7 @@
                         </div>
 
                         <div class="stage-state" id="stage-state" hidden>
-                            <p class="eyebrow" id="state-kicker">Sesión</p>
+                            <p class="label" id="state-kicker">Sesión</p>
                             <h2 id="state-title">Sesión completada</h2>
                             <p id="state-text"></p>
                             <button class="btn btn--primary" type="button" id="state-action">
@@ -346,56 +289,99 @@
                     </div>
                 </section>
 
-                <aside class="agenda" aria-label="Estado y agenda del mazo">
-                    <section class="rail-block">
-                        <p class="eyebrow">Sesión</p>
-                        <p class="due-total">
-                            <span class="due-total__number" id="due-count">0</span>
-                            <span class="due-total__label">pendientes</span>
-                        </p>
-                        <dl class="deck-stats">
-                            <div>
-                                <dt>Nuevas</dt>
-                                <dd id="new-count">0</dd>
+                <div class="shelves">
+                    <section class="library" aria-labelledby="library-title">
+                        <div class="library__head">
+                            <h2 id="library-title">Mazos</h2>
+                            <p class="label">Biblioteca</p>
+                        </div>
+
+                        <div
+                            class="deck-list"
+                            id="deck-list"
+                            role="group"
+                            aria-label="Mazos guardados"
+                        ></div>
+
+                        <button class="new-deck" type="button" id="new-deck-toggle">
+                            <span aria-hidden="true">+</span> Nuevo mazo
+                        </button>
+
+                        <form class="deck-form" id="new-deck-form" hidden>
+                            <label class="visually-hidden" for="new-deck-name"
+                                >Nombre del mazo</label
+                            >
+                            <input
+                                class="deck-form__input"
+                                id="new-deck-name"
+                                name="new-deck-name"
+                                type="text"
+                                maxlength="60"
+                                required
+                                placeholder="Ej. Historia del arte"
+                            />
+                            <div class="deck-form__actions">
+                                <button class="btn btn--primary" type="submit">Crear</button>
+                                <button class="btn" type="button" id="new-deck-cancel">
+                                    Cancelar
+                                </button>
                             </div>
-                            <div>
-                                <dt>Aprendiendo</dt>
-                                <dd id="learning-count">0</dd>
-                            </div>
-                            <div>
-                                <dt>Maduras</dt>
-                                <dd id="mature-count">0</dd>
-                            </div>
-                        </dl>
+                        </form>
+
+                        <p class="library__foot" id="storage-status">Guardado en este navegador</p>
                     </section>
 
-                    <section class="rail-block">
-                        <h2 class="rail-title">Agenda</h2>
-                        <ul class="agenda-list" id="agenda-list"></ul>
-                    </section>
+                    <aside class="agenda" aria-label="Estado y agenda del mazo">
+                        <section class="rail-block band--pink">
+                            <h2 class="rail-title">Sesión</h2>
+                            <p class="due-total">
+                                <span class="due-total__number" id="due-count">0</span>
+                                <span class="due-total__label">pendientes</span>
+                            </p>
+                            <dl class="deck-stats">
+                                <div>
+                                    <dt>Nuevas</dt>
+                                    <dd id="new-count">0</dd>
+                                </div>
+                                <div>
+                                    <dt>Aprendiendo</dt>
+                                    <dd id="learning-count">0</dd>
+                                </div>
+                                <div>
+                                    <dt>Maduras</dt>
+                                    <dd id="mature-count">0</dd>
+                                </div>
+                            </dl>
+                        </section>
 
-                    <section class="rail-block">
-                        <h2 class="rail-title">Cómo funciona</h2>
-                        <p class="rail-note">
-                            Cada calificación reprograma la tarjeta. «Otra vez» vuelve a la cola de
-                            esta sesión; «Bien» y «Fácil» espacian el próximo repaso.
-                        </p>
-                        <p class="rail-note rail-note--quiet">
-                            Los mazos viven solo en este navegador: no hay cuenta ni servidor.
-                        </p>
-                    </section>
-                </aside>
+                        <section class="rail-block">
+                            <h2 class="rail-title">Agenda</h2>
+                            <ul class="agenda-list" id="agenda-list"></ul>
+                        </section>
+
+                        <section class="rail-block">
+                            <h2 class="rail-title">Cómo funciona</h2>
+                            <p class="rail-note">
+                                Cada calificación reprograma la tarjeta. «Otra vez» vuelve a la cola
+                                de esta sesión; «Bien» y «Fácil» espacian el próximo repaso.
+                            </p>
+                            <p class="rail-note rail-note--quiet">
+                                Los mazos viven solo en este navegador: no hay cuenta ni servidor.
+                            </p>
+                        </section>
+                    </aside>
+                </div>
             </main>
 
-            <footer class="footer">
-                <p>© Todos los derechos reservados <span data-year>2026</span> - JeironPro</p>
-                <p class="footer__meta">fichero · repetición espaciada local</p>
+            <footer class="site-footer">
+                <div class="site-footer__inner">
+                    <p>© Todos los derechos reservados <span data-year>2026</span> - JeironPro</p>
+                </div>
             </footer>
         </div>
 
         <dialog class="dialog" id="confirm-dialog" aria-labelledby="confirm-title">
             <form class="dialog__form" method="dialog">
-                <p class="eyebrow">Confirmar</p>
                 <h2 id="confirm-title">Eliminar</h2>
                 <p class="dialog__text" id="confirm-text"></p>
                 <div class="dialog__actions">
