@@ -68,7 +68,7 @@ async function init() {
     }
 
     if (isViewable && elements.pdfFrame !== null) {
-        elements.pdfFrame.setAttribute("src", fileUrl(file));
+        elements.pdfFrame.setAttribute("src", `${fileUrl(file)}#view=FitH`);
     } else if (elements.fallback !== null) {
         elements.fallback.hidden = false;
     }
