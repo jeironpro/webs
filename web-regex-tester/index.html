@@ -8,13 +8,13 @@
             name="description"
             content="Prueba expresiones regulares sobre un plano de trabajo: patrón anotado, coincidencias en tabla, grupos capturados y reemplazo, todo en el navegador."
         />
-        <meta name="theme-color" content="#fbfcfd" />
+        <meta name="theme-color" content="#eef0f4" />
         <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml" />
 
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
         <link
-            href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap"
+            href="https://fonts.googleapis.com/css2?family=Chivo+Mono:wght@400;500;800&amp;family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=swap"
             rel="stylesheet"
         />
 
@@ -57,214 +57,196 @@
                 setTimeout(quitar, 8000);
             })();
         </script>
-        <a class="skip-link" href="#pattern">Saltar al patrón</a>
+        <a class="saltar" href="#pattern">Saltar al patrón</a>
 
-        <div class="page">
-            <header class="masthead">
-                <a class="masthead__brand" href="../">
-                    <span class="masthead__mark" aria-hidden="true"></span>
-                    Regex <span class="masthead__sub">/ plano de prueba</span>
+        <main class="tablero" id="content">
+            <nav class="letrero" aria-label="Principal">
+                <a class="letrero__marca" href="../">
+                    <span class="letrero__sigla" aria-hidden="true">.*</span>
+                    regex <span class="letrero__sub">/ probador</span>
                 </a>
-                <nav class="masthead__nav" aria-label="Principal">
-                    <a class="masthead__link" href="../">catálogo</a>
+                <div class="letrero__enlaces">
+                    <a href="../">catálogo</a>
                     <a
-                        class="masthead__link"
                         href="https://github.com/jeironpro/webs/tree/main/web-regex-tester"
                         target="_blank"
                         rel="noopener noreferrer"
                         >github ↗</a
                     >
-                </nav>
+                </div>
+            </nav>
+
+            <header class="encabezado">
+                <p class="encabezado__linea">plano 01 · expresiones regulares</p>
+                <h1 id="title">Prueba el patrón, lee las coincidencias</h1>
+                <p class="encabezado__texto">
+                    Ajusta el patrón y las banderas, pega el texto y revisa cada coincidencia con
+                    sus grupos. Todo se ejecuta en tu navegador.
+                </p>
             </header>
 
-            <main class="board" id="content">
-                <div class="heading">
-                    <p class="eyebrow">Plano 01 · Expresiones regulares</p>
-                    <h1 class="heading__title" id="title">
-                        Prueba el patrón, lee las coincidencias
-                    </h1>
-                    <p class="heading__text">
-                        Ajusta el patrón y las banderas, pega el texto y revisa cada coincidencia
-                        con sus grupos. Todo se ejecuta en tu navegador.
-                    </p>
+            <section class="modulo modulo--patron" aria-labelledby="pattern-title">
+                <header class="modulo__cabecera">
+                    <span class="modulo__num">01</span>
+                    <h2 id="pattern-title">Patrón</h2>
+                    <span class="modulo__nota">búsqueda global</span>
+                </header>
+
+                <div class="patron">
+                    <span class="patron__delimitador" aria-hidden="true">/</span>
+                    <label class="oculto-visual" for="pattern">Expresión regular</label>
+                    <input
+                        class="patron__campo"
+                        id="pattern"
+                        name="pattern"
+                        type="text"
+                        value="\b([\w.+-]+)@([\w-]+)\.([a-z]{2,})\b"
+                        autocomplete="off"
+                        autocapitalize="off"
+                        spellcheck="false"
+                        aria-describedby="pattern-help pattern-error"
+                    />
+                    <span class="patron__delimitador" aria-hidden="true">/</span>
                 </div>
 
-                <section class="plate plate--pattern" aria-labelledby="pattern-title">
-                    <header class="plate__head">
-                        <span class="plate__id">01</span>
-                        <h2 class="plate__title" id="pattern-title">Patrón</h2>
-                        <span class="plate__note">búsqueda global</span>
-                    </header>
+                <div class="patron__fila">
+                    <fieldset class="banderas">
+                        <legend class="oculto-visual">Banderas</legend>
+                        <label class="flag">
+                            <input class="flag__input" type="checkbox" data-flag="i" checked />
+                            <span class="flag__caja">i</span>
+                            <span class="flag__texto">ignorar mayúsculas</span>
+                        </label>
+                        <label class="flag">
+                            <input class="flag__input" type="checkbox" data-flag="m" />
+                            <span class="flag__caja">m</span>
+                            <span class="flag__texto">multilínea</span>
+                        </label>
+                        <label class="flag">
+                            <input class="flag__input" type="checkbox" data-flag="s" />
+                            <span class="flag__caja">s</span>
+                            <span class="flag__texto">punto incluye saltos</span>
+                        </label>
+                        <label class="flag">
+                            <input class="flag__input" type="checkbox" data-flag="u" />
+                            <span class="flag__caja">u</span>
+                            <span class="flag__texto">unicode</span>
+                        </label>
+                    </fieldset>
 
-                    <div class="pattern">
-                        <span class="pattern__delim" aria-hidden="true">/</span>
-                        <label class="visually-hidden" for="pattern">Expresión regular</label>
-                        <input
-                            class="pattern__field"
-                            id="pattern"
-                            name="pattern"
-                            type="text"
-                            value="\b([\w.+-]+)@([\w-]+)\.([a-z]{2,})\b"
-                            autocomplete="off"
-                            autocapitalize="off"
-                            spellcheck="false"
-                            aria-describedby="pattern-help pattern-error"
-                        />
-                        <span class="pattern__delim" aria-hidden="true">/</span>
-                    </div>
-
-                    <div class="pattern__row">
-                        <fieldset class="flags">
-                            <legend class="visually-hidden">Banderas</legend>
-                            <label class="flag">
-                                <input class="flag__input" type="checkbox" data-flag="i" checked />
-                                <span class="flag__box">i</span>
-                                <span class="flag__label">ignorar mayúsculas</span>
-                            </label>
-                            <label class="flag">
-                                <input class="flag__input" type="checkbox" data-flag="m" />
-                                <span class="flag__box">m</span>
-                                <span class="flag__label">multilínea</span>
-                            </label>
-                            <label class="flag">
-                                <input class="flag__input" type="checkbox" data-flag="s" />
-                                <span class="flag__box">s</span>
-                                <span class="flag__label">punto incluye saltos</span>
-                            </label>
-                            <label class="flag">
-                                <input class="flag__input" type="checkbox" data-flag="u" />
-                                <span class="flag__box">u</span>
-                                <span class="flag__label">unicode</span>
-                            </label>
-                        </fieldset>
-
-                        <div class="pattern__actions">
-                            <button type="button" class="btn btn--primary" id="example">
-                                Cargar ejemplo
-                            </button>
-                            <button type="button" class="btn" id="clear">Limpiar</button>
-                        </div>
-                    </div>
-
-                    <p class="hint" id="pattern-help">
-                        Referencias de reemplazo: <code>$1</code>, <code>$&amp;</code>,
-                        <code>$&lt;nombre&gt;</code>.
-                    </p>
-                    <p class="error" id="pattern-error" role="alert"></p>
-                </section>
-
-                <div class="columns">
-                    <section class="plate plate--document" aria-labelledby="text-title">
-                        <header class="plate__head">
-                            <span class="plate__id">02</span>
-                            <h2 class="plate__title" id="text-title">Texto de prueba</h2>
-                        </header>
-                        <label class="visually-hidden" for="test-text">Texto de prueba</label>
-                        <textarea
-                            class="editor"
-                            id="test-text"
-                            name="test-text"
-                            rows="14"
-                            spellcheck="false"
-                            aria-describedby="text-help"
-                        ></textarea>
-                        <p class="hint" id="text-help">
-                            Se analiza tal cual, incluidos los saltos de línea.
-                        </p>
-                    </section>
-
-                    <section class="plate plate--preview" aria-labelledby="preview-title">
-                        <header class="plate__head">
-                            <span class="plate__id">03</span>
-                            <h2 class="plate__title" id="preview-title">Coincidencias</h2>
-                            <p class="plate__note" id="summary" aria-live="polite">
-                                0 coincidencias
-                            </p>
-                        </header>
-                        <p
-                            class="preview"
-                            id="preview"
-                            aria-label="Texto con coincidencias resaltadas"
-                        ></p>
-                    </section>
-                </div>
-
-                <section class="plate plate--table" aria-labelledby="table-title">
-                    <header class="plate__head">
-                        <span class="plate__id">04</span>
-                        <h2 class="plate__title" id="table-title">Grupos capturados</h2>
-                    </header>
-
-                    <div class="table__head" aria-hidden="true">
-                        <span>#</span>
-                        <span>coincidencia</span>
-                        <span>posición</span>
-                        <span>grupos</span>
-                    </div>
-                    <ol class="table" id="match-list"></ol>
-                    <p class="hint" id="match-limit" hidden>
-                        Se muestran solo las primeras 200 coincidencias.
-                    </p>
-                </section>
-
-                <section class="plate plate--replace" aria-labelledby="replace-title">
-                    <header class="plate__head">
-                        <span class="plate__id">05</span>
-                        <h2 class="plate__title" id="replace-title">Reemplazo</h2>
-                        <p
-                            class="plate__note"
-                            id="copy-status"
-                            role="status"
-                            aria-live="polite"
-                        ></p>
-                    </header>
-
-                    <div class="replace">
-                        <div class="field">
-                            <label class="field__label" for="replacement">Texto de reemplazo</label>
-                            <input
-                                class="input"
-                                id="replacement"
-                                name="replacement"
-                                type="text"
-                                value="$1 [at] $2.$3"
-                                autocomplete="off"
-                                spellcheck="false"
-                                aria-describedby="replace-help"
-                            />
-                            <p class="hint" id="replace-help">
-                                Admite referencias a grupos como <code>$&amp;</code> o
-                                <code>$1</code>.
-                            </p>
-                        </div>
-
-                        <div class="field">
-                            <label class="field__label" for="replace-output">Resultado</label>
-                            <textarea
-                                class="editor editor--out"
-                                id="replace-output"
-                                name="replace-output"
-                                rows="7"
-                                readonly
-                            ></textarea>
-                        </div>
-                    </div>
-
-                    <div class="actions">
-                        <button type="button" class="btn" id="copy" disabled>
-                            Copiar resultado
+                    <div class="patron__botones">
+                        <button type="button" class="boton boton--fuerte" id="example">
+                            Cargar ejemplo
                         </button>
+                        <button type="button" class="boton" id="clear">Limpiar</button>
                     </div>
-                </section>
-            </main>
+                </div>
 
-            <footer class="footer">
-                <p class="footer__text">
-                    © Todos los derechos reservados <span id="year" data-year>2026</span> -
-                    JeironPro
+                <p class="nota" id="pattern-help">
+                    Referencias de reemplazo: <code>$1</code>, <code>$&amp;</code>,
+                    <code>$&lt;nombre&gt;</code>.
                 </p>
-            </footer>
-        </div>
+                <p class="fallo" id="pattern-error" role="alert"></p>
+            </section>
+
+            <div class="rejilla">
+                <section class="modulo modulo--texto" aria-labelledby="text-title">
+                    <header class="modulo__cabecera">
+                        <span class="modulo__num">02</span>
+                        <h2 id="text-title">Texto de prueba</h2>
+                    </header>
+                    <label class="oculto-visual" for="test-text">Texto de prueba</label>
+                    <textarea
+                        class="campo-texto"
+                        id="test-text"
+                        name="test-text"
+                        rows="14"
+                        spellcheck="false"
+                        aria-describedby="text-help"
+                    ></textarea>
+                    <p class="nota" id="text-help">
+                        Se analiza tal cual, incluidos los saltos de línea.
+                    </p>
+                </section>
+
+                <section class="modulo modulo--vista" aria-labelledby="preview-title">
+                    <header class="modulo__cabecera">
+                        <span class="modulo__num">03</span>
+                        <h2 id="preview-title">Coincidencias</h2>
+                        <p class="modulo__nota" id="summary" aria-live="polite">0 coincidencias</p>
+                    </header>
+                    <p
+                        class="vista"
+                        id="preview"
+                        aria-label="Texto con coincidencias resaltadas"
+                    ></p>
+                </section>
+            </div>
+
+            <section class="modulo modulo--tabla" aria-labelledby="table-title">
+                <header class="modulo__cabecera">
+                    <span class="modulo__num">04</span>
+                    <h2 id="table-title">Grupos capturados</h2>
+                </header>
+
+                <div class="tabla__cabecera" aria-hidden="true">
+                    <span>#</span>
+                    <span>coincidencia</span>
+                    <span>posición</span>
+                    <span>grupos</span>
+                </div>
+                <ol class="tabla" id="match-list"></ol>
+                <p class="nota" id="match-limit" hidden>
+                    Se muestran solo las primeras 200 coincidencias.
+                </p>
+            </section>
+
+            <section class="modulo modulo--reemplazo" aria-labelledby="replace-title">
+                <header class="modulo__cabecera">
+                    <span class="modulo__num">05</span>
+                    <h2 id="replace-title">Reemplazo</h2>
+                    <p class="modulo__nota" id="copy-status" role="status" aria-live="polite"></p>
+                </header>
+
+                <div class="reemplazo">
+                    <div class="campo">
+                        <label class="campo__etiqueta" for="replacement">Texto de reemplazo</label>
+                        <input
+                            class="entrada"
+                            id="replacement"
+                            name="replacement"
+                            type="text"
+                            value="$1 [at] $2.$3"
+                            autocomplete="off"
+                            spellcheck="false"
+                            aria-describedby="replace-help"
+                        />
+                        <p class="nota" id="replace-help">
+                            Admite referencias a grupos como <code>$&amp;</code> o <code>$1</code>.
+                        </p>
+                    </div>
+
+                    <div class="campo">
+                        <label class="campo__etiqueta" for="replace-output">Resultado</label>
+                        <textarea
+                            class="campo-texto campo-texto--salida"
+                            id="replace-output"
+                            name="replace-output"
+                            rows="7"
+                            readonly
+                        ></textarea>
+                    </div>
+                </div>
+
+                <div class="acciones">
+                    <button type="button" class="boton" id="copy" disabled>Copiar resultado</button>
+                </div>
+            </section>
+        </main>
+
+        <footer class="pie">
+            <p>© Todos los derechos reservados <span id="year" data-year>2026</span> - JeironPro</p>
+        </footer>
 
         <script type="module" src="js/app.js"></script>
         <script>
