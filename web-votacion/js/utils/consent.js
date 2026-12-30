@@ -47,12 +47,10 @@ export function initStorageConsent() {
             phase === "confirm" ? "Sí, borrar todo" : "Retirar consentimiento y borrar datos";
         error.hidden = true;
         banner.hidden = false;
-        reopen.hidden = true;
     };
 
     const dismiss = () => {
         banner.hidden = true;
-        reopen.hidden = false;
         reopen.focus();
     };
 
@@ -109,7 +107,6 @@ export function initStorageConsent() {
 
     if (hasStorageConsent()) {
         banner.hidden = true;
-        reopen.hidden = false;
         return;
     }
 
