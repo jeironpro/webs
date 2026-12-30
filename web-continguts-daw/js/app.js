@@ -905,7 +905,8 @@ const renderViewer = async (file, materials, token) => {
 
     if (type === "pdf" || type === "html") {
         viewer.textContent = "";
-        viewer.append(viewerFrame(file.name, url));
+        const frameUrl = type === "pdf" ? `${url}#view=FitH` : url;
+        viewer.append(viewerFrame(file.name, frameUrl));
         return;
     }
 
