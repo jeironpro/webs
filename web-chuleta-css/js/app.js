@@ -1,4 +1,5 @@
 import { PROPIEDADES } from "./datos.js";
+import { VISTAS } from "./vistas.js";
 
 const grupos = document.getElementById("grupos");
 const buscador = document.getElementById("buscador");
@@ -6,8 +7,52 @@ const cuenta = document.getElementById("cuenta");
 const aviso = document.getElementById("aviso");
 const sinResultados = document.getElementById("sin-resultados");
 
+const ESTILO_BASE = `
+html {
+    font-size: 50%;
+    color-scheme: light;
+}
+body {
+    margin: 0;
+    padding: 10px;
+    background: #f8fafc;
+    color: #1e293b;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 1.5rem;
+    line-height: 1.4;
+}
+`;
+
 const fichas = [];
 const secciones = [];
+
+function crearVista(dato) {
+    const vista = VISTAS[dato.propiedad] ?? { html: "" };
+    const caja = document.createElement("div");
+    caja.className = "css-ficha__vista-caja";
+
+    const etiqueta = document.createElement("p");
+    etiqueta.className = "css-ficha__vista-etiqueta";
+    etiqueta.textContent = "Vista previa";
+
+    const marco = document.createElement("iframe");
+    marco.className = "css-ficha__vista";
+    marco.title = `Vista previa de ${dato.propiedad}`;
+    marco.setAttribute("sandbox", "");
+    if (vista.alto) marco.style.height = vista.alto;
+    marco.srcdoc = `<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<style>${ESTILO_BASE}${vista.contexto ?? ""}</style>
+<style>${dato.ejemplo}</style>
+</head>
+<body>${vista.html}</body>
+</html>`;
+
+    caja.append(etiqueta, marco);
+    return caja;
+}
 
 function crearFicha(dato, indice) {
     const ficha = document.createElement("article");
@@ -39,7 +84,7 @@ function crearFicha(dato, indice) {
     boton.setAttribute("aria-label", `Copiar el ejemplo de ${dato.propiedad}`);
 
     bloque.append(pre, boton);
-    ficha.append(nombre, texto, bloque);
+    ficha.append(nombre, texto, crearVista(dato), bloque);
 
     fichas.push({
         elemento: ficha,

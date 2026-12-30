@@ -385,9 +385,15 @@ function resizeScene() {
     }
     const width = window.innerWidth;
     const height = window.innerHeight;
-    renderer.setSize(width, height, false);
-    camera.aspect = width / height;
+    const aspect = width / height;
+    const halfFov = Math.tan((camera.fov * Math.PI) / 360);
+    const fitDistance = 5.75 / (halfFov * aspect);
+    const distance = Math.max(10.5, fitDistance);
+    camera.position.z = distance;
+    camera.aspect = aspect;
     camera.updateProjectionMatrix();
+    byteGroup.position.y = camera.position.y + 0.68 * distance * halfFov;
+    renderer.setSize(width, height, false);
 }
 
 function renderScene() {

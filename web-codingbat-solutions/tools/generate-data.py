@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 JAVA_DIR = ROOT / "coding-bat-java"
 PYTHON_DIR = ROOT / "coding-bat-python"
 OUTPUT = ROOT / "js" / "data.js"
+ORIGINALES = ROOT / "tools" / "originales.json"
 
 COMMENT_RE = re.compile(r"/\*(.*?)\*/", re.S)
 METHOD_RE = re.compile(r"\bpublic\s+(?:static\s+)?[\w<>\[\]]+\s+(\w+)\s*\(")
@@ -298,12 +299,31 @@ def parse_python(path):
     return exercises
 
 
+def attach_originals(exercises):
+    """Añade el enunciado original en inglés a cada ejercicio."""
+    if not ORIGINALES.exists():
+        return
+    originals = json.loads(ORIGINALES.read_text(encoding="utf-8"))
+    seen = {}
+    for ex in exercises:
+        base = ex["file"] + "::" + ex["name"]
+        seen[base] = seen.get(base, 0) + 1
+        key = base if seen[base] == 1 else base + "#" + str(seen[base])
+        original = originals.get(key)
+        if original:
+            ex["original"] = {
+                "statement": original.get("statement", ""),
+                "examples": original.get("examples", []),
+            }
+
+
 def main():
     exercises = []
     for path in sorted(JAVA_DIR.glob("*.java")):
         exercises.extend(parse_java(path))
     for path in sorted(PYTHON_DIR.glob("*.py")):
         exercises.extend(parse_python(path))
+    attach_originals(exercises)
 
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT.write_text(

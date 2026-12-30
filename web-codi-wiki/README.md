@@ -5,7 +5,7 @@ Wiki de lenguajes de programación y paradigmas: consulta la historia, las venta
 ## Características
 
 - Contenido organizado por lenguajes de programación y paradigmas (programación orientada a objetos, funcional e imperativa).
-- Fichas con descripción, historia, ventajas y desventajas, usos habituales y ejemplos de código.
+- Fichas con descripción, historia, ventajas y desventajas, usos habituales y ejemplos de código con resaltado de sintaxis según el lenguaje.
 - Menú lateral para navegar entre los temas.
 - Vista de detalle generada dinámicamente desde los datos.
 - Jerarquía de encabezados y navegación accesible por teclado.

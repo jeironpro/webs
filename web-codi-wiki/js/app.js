@@ -1,4 +1,5 @@
 import { wikiData } from "./data.js";
+import { tokenize } from "./syntax.js";
 
 const languageList = document.querySelector("#language-list");
 const paradigmList = document.querySelector("#paradigm-list");
@@ -109,7 +110,16 @@ const showContent = (item) => {
     analysisBlock.append(createElement("h3", null, "Análisis"), prosCons);
     detailView.append(analysisBlock);
 
-    const code = createElement("code", null, item.example);
+    const code = createElement("code");
+    const fragment = document.createDocumentFragment();
+    tokenize(item.example, item.id).forEach(({ text, token }) => {
+        if (!token) {
+            fragment.append(document.createTextNode(text));
+            return;
+        }
+        fragment.append(createElement("span", `tok tok-${token}`, text));
+    });
+    code.append(fragment);
     const pre = createElement("pre", "code-block");
     pre.append(code);
 

@@ -377,6 +377,11 @@ function initScrollSpy({ navLinks, parentLevels }) {
     requestUpdate();
 }
 
+const currentYear = String(new Date().getFullYear());
+document.querySelectorAll("[data-year]").forEach((node) => {
+    node.textContent = currentYear;
+});
+
 const sidebar = renderSidebar();
 renderSummary();
 renderLevels();

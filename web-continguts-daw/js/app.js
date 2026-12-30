@@ -875,14 +875,21 @@ const renderMarkdown = (text) => {
 
 const fileUrl = (base, file) => `${base ? `${base}/` : ""}${encodePath(file.path)}`;
 
+const setFrameMode = (active) => {
+    $("#viewer").classList.toggle("viewer--frame", active);
+    document.querySelector(".modal-panel")?.classList.toggle("modal-panel--frame", active);
+};
+
 const viewerFrame = (title, url) => {
     const frame = createEl("iframe", { class: "viewer-frame", title });
     frame.src = url;
+    setFrameMode(true);
     return frame;
 };
 
 const renderViewer = async (file, materials, token) => {
     const viewer = $("#viewer");
+    setFrameMode(false);
     viewer.textContent = "";
     viewer.append(createEl("p", { class: "viewer-loading", text: t("viewer.loading") }));
 
@@ -1074,6 +1081,7 @@ const closeModal = () => {
     requestToken += 1;
     $("#modal").classList.add("hidden");
     document.body.classList.remove("modal-open");
+    setFrameMode(false);
     $("#viewer").textContent = "";
 };
 

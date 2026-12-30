@@ -5,6 +5,7 @@ Propiedades de CSS moderno explicadas en una línea, cada una con un ejemplo lis
 ## Características
 
 - 28 propiedades agrupadas en estructura, texto, color, interacción y rendimiento.
+- Vista previa HTML en vivo de cada propiedad dentro de un iframe aislado.
 - Buscador que filtra por propiedad, descripción o grupo.
 - Botón para copiar el ejemplo de cada ficha al portapapeles.
 - Sin dependencias, sin build y sin peticiones a ningún servidor.
@@ -29,6 +30,7 @@ web-chuleta-css/
     styles.css
   js/
     datos.js
+    vistas.js
     app.js
   README.md
 ```

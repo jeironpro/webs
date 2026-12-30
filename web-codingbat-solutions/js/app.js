@@ -141,9 +141,9 @@ function previewLine(code) {
     return lines[0] || "";
 }
 
-function statementNodes(ex) {
-    if (!ex.statement) return [createNode("p", { text: "Sin enunciado disponible." })];
-    return ex.statement.split(/\n{2,}/).map((paragraph) => {
+function statementNodes(text, fallback) {
+    if (!text) return [createNode("p", { text: fallback })];
+    return text.split(/\n{2,}/).map((paragraph) => {
         const p = createNode("p", {});
         paragraph.split("\n").forEach((line, i) => {
             if (i) p.append(createNode("br"));
@@ -153,32 +153,61 @@ function statementNodes(ex) {
     });
 }
 
-function solutionNodes(ex, idx) {
-    const nodes = [createNode("div", { class: "solution__stmt" }, statementNodes(ex))];
+function examplesNode(title, examples) {
+    return createNode("div", { class: "solution__examples" }, [
+        createNode("h4", { text: title }),
+        createNode(
+            "ul",
+            {},
+            examples.map((example) => {
+                const code = createNode("code", {});
+                const arrowIndex = example.indexOf("→");
+                if (arrowIndex === -1) {
+                    code.append(document.createTextNode(example));
+                } else {
+                    code.append(document.createTextNode(example.slice(0, arrowIndex)));
+                    code.append(createNode("span", { class: "arrow", text: "→" }));
+                    code.append(document.createTextNode(example.slice(arrowIndex + 1)));
+                }
+                return createNode("li", {}, [code]);
+            })
+        ),
+    ]);
+}
 
-    if (ex.examples.length) {
+function solutionNodes(ex, idx) {
+    const nodes = [];
+    const original = ex.original;
+
+    if (original && original.statement) {
+        const originalBlock = [
+            createNode("h4", { class: "solution__eyebrow", text: "original · english" }),
+            createNode(
+                "div",
+                { class: "solution__stmt" },
+                statementNodes(original.statement, "Sin enunciado disponible.")
+            ),
+        ];
+        if (original.examples && original.examples.length) {
+            originalBlock.push(examplesNode("Examples", original.examples));
+        }
         nodes.push(
-            createNode("div", { class: "solution__examples" }, [
-                createNode("h4", { text: "Ejemplos" }),
-                createNode(
-                    "ul",
-                    {},
-                    ex.examples.map((example) => {
-                        const code = createNode("code", {});
-                        const arrowIndex = example.indexOf("→");
-                        if (arrowIndex === -1) {
-                            code.append(document.createTextNode(example));
-                        } else {
-                            code.append(document.createTextNode(example.slice(0, arrowIndex)));
-                            code.append(createNode("span", { class: "arrow", text: "→" }));
-                            code.append(document.createTextNode(example.slice(arrowIndex + 1)));
-                        }
-                        return createNode("li", {}, [code]);
-                    })
-                ),
-            ])
+            createNode("div", { class: "solution__block solution__block--original" }, originalBlock)
         );
     }
+
+    const translationBlock = [
+        createNode("h4", { class: "solution__eyebrow", text: "traducción · español" }),
+        createNode(
+            "div",
+            { class: "solution__stmt" },
+            statementNodes(ex.statement, "Sin enunciado disponible.")
+        ),
+    ];
+    if (ex.examples.length) {
+        translationBlock.push(examplesNode("Ejemplos", ex.examples));
+    }
+    nodes.push(createNode("div", { class: "solution__block" }, translationBlock));
 
     nodes.push(
         createNode("div", { class: "solution__code" }, [
@@ -254,6 +283,7 @@ function render() {
             (!q ||
                 ex.name.toLowerCase().includes(q) ||
                 ex.statement.toLowerCase().includes(q) ||
+                (ex.original?.statement ?? "").toLowerCase().includes(q) ||
                 ex.code.toLowerCase().includes(q))
     );
 

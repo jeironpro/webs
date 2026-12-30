@@ -78,6 +78,7 @@ function capturar(id, intento = 0) {
             [
                 "--headless=new",
                 "--disable-gpu",
+                "--enable-unsafe-swiftshader",
                 "--no-first-run",
                 "--no-default-browser-check",
                 "--hide-scrollbars",

@@ -14,7 +14,7 @@ Está construida con HTML, CSS y JavaScript en módulos ES, sin dependencias ext
 - Tarjetas cuadradas uniformes con el módulo y el nombre del fichero.
 - Buscador con resaltado de coincidencias y atajo de teclado.
 - Filtros combinables por formato (chips de color).
-- Visor de ficheros en modal con navegación entre resultados.
+- Visor de ficheros en modal adaptable al tamaño de la ventana, con navegación entre resultados.
 - Interfaz en catalán, español e inglés con selector de idioma.
 - Diseño responsive (mobile-first): en móvil el panel lateral se oculta
   tras un cajón animado con botón de menú, fondo oscuro y cierre con

@@ -4,7 +4,8 @@
 
 Contiene **mis soluciones** a ejercicios de [CodingBat](https://codingbat.com/) en **Java** y **Python**,
 y una **web estática** (HTML, CSS y JavaScript, sin dependencias) que las muestra con su
-enunciado, ejemplos y código.
+enunciado, ejemplos y código. Cada ejercicio conserva su adaptación al español y añade el
+enunciado y los ejemplos originales de CodingBat en inglés.
 
 ### Autoría de las soluciones
 
@@ -23,6 +24,7 @@ es simplemente una forma de resolver el ejercicio, no la única ni la correcta p
 ├── js/data.js              # Datos de los ejercicios (generado, no editar a mano)
 ├── tools/
 │   ├── generate-data.py    # Genera js/data.js desde los archivos de soluciones (normaliza indentación)
+│   ├── originales.json     # Enunciados y ejemplos originales de CodingBat en inglés
 │   └── smoke-test.js       # Smoke test de la web (Node)
 ├── coding-bat-java/        # Soluciones en Java
 └── coding-bat-python/      # Soluciones en Python
@@ -51,7 +53,8 @@ También se puede publicar directamente en **GitHub Pages** (rama `main`, carpet
 
 ### Regenerar los datos
 
-Si se añaden o modifican ejercicios en `coding-bat-java/` o `coding-bat-python/`:
+Si se añaden o modifican ejercicios en `coding-bat-java/` o `coding-bat-python/`, o se
+actualizan los originales en `tools/originales.json`:
 
 ```bash
 python3 tools/generate-data.py

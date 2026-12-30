@@ -615,6 +615,7 @@ function syncBarHeight() {
     const bar = document.querySelector(".floating-bar");
     if (!bar) return;
 
-    const height = Math.round(bar.getBoundingClientRect().height);
-    document.documentElement.style.setProperty("--floating-bar-offset", `${height}px`);
+    const rect = bar.getBoundingClientRect();
+    const offset = Math.max(0, window.innerHeight - rect.top);
+    document.documentElement.style.setProperty("--floating-bar-offset", `${Math.round(offset)}px`);
 }

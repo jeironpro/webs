@@ -8,7 +8,7 @@ Selector de color interactivo con visualización en RGB, CMYK, HSV y HSL. Constr
 - Sliders RGB con valores numéricos.
 - Selector de formato pulsable: HEX → RGB → CMYK → HSV → HSL.
 - Entrada editable en el formato seleccionado con parseo automático.
-- Barra flotante con los valores en RGB, CMYK, HSV y HSL.
+- Barra inferior con los valores en RGB, CMYK, HSV y HSL, con su propio espacio.
 - Copia al portapapeles de cualquier valor con tooltip de confirmación.
 - Diseño responsive para escritorio, tablet y móvil.
 - Accesibilidad: skip link, botones nativos, `:focus-visible` y `prefers-reduced-motion`.

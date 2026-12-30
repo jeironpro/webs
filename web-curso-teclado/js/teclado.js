@@ -89,7 +89,8 @@ export function crearTeclado(svg, teclado) {
 
     const capaTeclas = crear("g", { class: "teclado__teclas" });
     const capaManos = crear("g", { class: "teclado__manos" });
-    svg.append(capaTeclas, capaManos);
+    const capaLetras = crear("g", { class: "teclado__letras" });
+    svg.append(capaTeclas, capaManos, capaLetras);
 
     filas.forEach((fila) => {
         fila.forEach((tecla) => {
@@ -118,7 +119,8 @@ export function crearTeclado(svg, teclado) {
                 });
                 if (etiqueta.length > 1) texto.classList.add("tecla__letra--larga");
                 texto.textContent = etiqueta;
-                grupo.append(texto);
+                tecla.texto = texto;
+                capaLetras.append(texto);
             }
 
             if (tecla.base !== undefined) {
@@ -208,6 +210,7 @@ export function crearTeclado(svg, teclado) {
         if (!tecla) return false;
         const dedo = dedos.get(tecla.dedo);
         tecla.grupo.classList.add("is-pulsada");
+        tecla.texto?.classList.add("is-pulsada");
 
         if (dedo) {
             const dx = tecla.cx - dedo.x;
@@ -232,7 +235,10 @@ export function crearTeclado(svg, teclado) {
         clearTimeout(sueltas.get(tecla.base));
         sueltas.set(
             tecla.base,
-            setTimeout(() => tecla.grupo.classList.remove("is-pulsada"), 120)
+            setTimeout(() => {
+                tecla.grupo.classList.remove("is-pulsada");
+                tecla.texto?.classList.remove("is-pulsada");
+            }, 120)
         );
         return true;
     }
@@ -254,6 +260,9 @@ export function crearTeclado(svg, teclado) {
 
     function soltarTodo() {
         svg.querySelectorAll(".tecla.is-pulsada").forEach((nodo) => {
+            nodo.classList.remove("is-pulsada");
+        });
+        svg.querySelectorAll(".tecla__letra.is-pulsada").forEach((nodo) => {
             nodo.classList.remove("is-pulsada");
         });
         dedos.forEach((dedo) => dedo.elemento.classList.remove("is-pulsado"));

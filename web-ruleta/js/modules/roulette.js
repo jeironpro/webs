@@ -43,10 +43,12 @@ export class Roulette {
         this.draw();
     }
 
-    setSegments(segments) {
+    setSegments(segments, { resetAngle = true } = {}) {
         this._cancelAnimation();
-        this.segments = segments;
-        this.currentAngle = 0;
+        this.segments = [...segments];
+        if (resetAngle) {
+            this.currentAngle = 0;
+        }
         this.isSpinning = false;
         this.canvas.setAttribute("aria-label", `Ruleta con ${segments.length} opciones`);
         this.draw();
