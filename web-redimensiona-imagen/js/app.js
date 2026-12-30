@@ -6,6 +6,10 @@ const heightInput = document.querySelector("#height");
 const downloadButton = document.querySelector("#download-button");
 const status = document.querySelector("#status");
 
+document.querySelectorAll("[data-year]").forEach((node) => {
+    node.textContent = String(new Date().getFullYear());
+});
+
 const setStatus = (message) => {
     status.textContent = message;
 };

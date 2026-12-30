@@ -36,6 +36,10 @@ web-generador-codigo-qr/
   README.md
 ```
 
+## Dirección visual
+
+Diseño propio de etiqueta de imprenta: papel crema con trama de puntos, tinta negra, bermellón y sombras duras. Unbounded para el titular y el botón, Instrument Sans para el texto y DM Mono para las etiquetas. La portada ocupa la columna izquierda con el titular y los pasos, y a la derecha va el puesto con el formulario y el marco del QR con esquinas de escáner; el pie reúne los enlaces y el copyright.
+
 ## Uso
 
 Sirve la carpeta con un servidor HTTP, por ejemplo `python3 -m http.server 8000`, y abre <http://localhost:8000/web-generador-codigo-qr/>. Introduce una URL y pulsa **Generar**.

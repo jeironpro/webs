@@ -1,6 +1,6 @@
 # Codecs de texto
 
-Mesa de conversión para **Base64, URL y entidades HTML**, con entrada y salida enfrentadas. Todo se procesa en el navegador: el texto no se envía a ningún servidor.
+Mesa de conversión para **Base64, URL y entidades HTML**, con entrada y salida apiladas y una barra lateral de canales. Todo se procesa en el navegador: el texto no se envía a ningún servidor.
 
 ## Características
 
@@ -18,7 +18,7 @@ Mesa de conversión para **Base64, URL y entidades HTML**, con entrada y salida 
 - HTML5 semántico.
 - CSS3 con custom properties, capas lógicas y diseño mobile-first.
 - JavaScript como módulos ES nativos, sin dependencias de ejecución.
-- Google Fonts (Archivo y Space Mono).
+- Google Fonts (Syne, Manrope y DM Mono).
 
 ## Uso
 
@@ -55,6 +55,10 @@ La lógica pura (`encodeBase64`, `decodeBase64`, `encodeUrl`, `decodeUrl`, `enco
 - Entrada y salida etiquetadas, con contadores asociados y errores anunciados con `role="alert"`.
 - Foco visible, enlace para saltar al codificador y contraste conforme al libro de estilo.
 - `prefers-reduced-motion` desactiva las transiciones.
+
+## Dirección visual
+
+**Citrus** (skill Hallmark, colorway lima): papel crema verdoso con trama de puntos, tinta verde bosque y acentos lima y cielo. Syne para títulos, Manrope para el texto y DM Mono para etiquetas, cifras y el contenido de las cajas; esquinas redondeadas, filetes finos y botones en píldora. El esqueleto es un riel lateral y un flujo apilado: la cabecera, la introducción, los tres canales en vertical, los datos del canal y la nota de privacidad viven en la barra izquierda; a la derecha quedan la placa del canal, el selector de sentido, la caja de entrada, el conector con el botón de reutilizar y la caja de salida, con la ficha del canal y sus ajustes al pie. En móvil la barra pasa arriba y los canales se reparten en tres columnas.
 
 ## Licencia
 

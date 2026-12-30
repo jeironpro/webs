@@ -24,6 +24,10 @@ shared/           Tema, etiquetas i18n e idiomas
 vendor/           jsPDF vendorizado
 ```
 
+## Dirección visual
+
+Diseño propio de carpeta de expediente: papel salvia con renglones tenues, verde bosque, mostaza y sombras duras. Bricolage Grotesque para los titulares, IBM Plex Sans para el texto e IBM Plex Mono para etiquetas y pies. El membrete oscuro reúne la marca y los enlaces, los cuatro pasos son pestañas horizontales sobre la hoja del formulario y el pie solo lleva el copyright.
+
 ## Uso local
 
 ```bash

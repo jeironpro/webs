@@ -1,28 +1,79 @@
-const create = (tag, className, text) => {
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+const el = (tag, className, text) => {
     const element = document.createElement(tag);
     if (className) element.className = className;
     if (text !== undefined) element.textContent = text;
     return element;
 };
 
-const node = (label, variant = "") =>
-    create("div", `sf-node${variant ? ` sf-node--${variant}` : ""}`, label);
+const svg = (viewBox, className, d) => {
+    const icon = document.createElementNS(SVG_NS, "svg");
+    icon.setAttribute("viewBox", viewBox);
+    icon.setAttribute("aria-hidden", "true");
+    icon.setAttribute("focusable", "false");
+    if (className) icon.setAttribute("class", className);
+    const path = document.createElementNS(SVG_NS, "path");
+    path.setAttribute("d", d);
+    icon.append(path);
+    return icon;
+};
 
-const arrow = (active = false) => create("span", `sf-arrow${active ? " sf-arrow--active" : ""}`);
+const arrow = () => svg("0 0 24 12", "dg-arrow", "M1 6h20m-6-5 6 5-6 5");
 
-const label = (text) => create("span", "sf-label", text);
+const stateFor = (position, current) =>
+    position === current ? "is-current" : position < current ? "is-past" : "";
 
-const badge = (text, tone = "") =>
-    create("span", `sf-badge${tone ? ` sf-badge--${tone}` : ""}`, text);
+const card = ({ role, title, meta, state = "" }) => {
+    const node = el("div", `dg-card${state ? ` ${state}` : ""}`);
+    if (role) node.append(el("span", "dg-card__role", role));
+    node.append(el("strong", "dg-card__title", title));
+    if (meta) node.append(el("span", "dg-card__meta", meta));
+    return node;
+};
 
-function caption(step) {
-    const element = create("div", "sf-caption");
-    element.append(
-        create("span", "sf-caption__tag", step.tag),
-        create("span", "sf-caption__title", step.title)
+const stack = (children, extraClass = "") => {
+    const box = el("div", `dg-stack${extraClass ? ` ${extraClass}` : ""}`);
+    children.forEach((child) => box.append(child));
+    return box;
+};
+
+const row = (items) => {
+    const box = el("div", "dg-row");
+    items.forEach((item, position) => {
+        if (!item) return;
+        if (position > 0) box.append(arrow());
+        box.append(item);
+    });
+    return box;
+};
+
+const note = (text, tone = "") => el("p", `dg-note${tone ? ` is-${tone}` : ""}`, text);
+
+const extra = ({ role, title, meta, tone = "" }) => {
+    const box = el("div", `dg-extra${tone ? ` is-${tone}` : ""}`);
+    if (role) box.append(el("span", "dg-card__role", role));
+    box.append(el("strong", "dg-card__title", title));
+    if (meta) box.append(el("span", "dg-card__meta", meta));
+    return box;
+};
+
+const caption = (step) => {
+    const box = el("div", "dg-caption");
+    box.append(
+        el("span", "dg-caption__tag", step.tag),
+        el("span", "dg-caption__title", step.title)
     );
-    return element;
-}
+    return box;
+};
+
+const frame = (kind, children) => {
+    const wrapper = el("div", `dg dg--${kind}`);
+    children.forEach((child) => {
+        if (child) wrapper.append(child);
+    });
+    return wrapper;
+};
 
 export const SCENE_KINDS = {
     "request-travels": "request",
@@ -75,15 +126,35 @@ const CLUSTER_BADGES = {
         "lag de replicación",
         "sin split brain",
         "consistencia declarada",
+        "R + W > N",
+        "leer de réplica",
     ],
-    sharding: ["", "clave de partición", "shard caliente", "consulta cruzada", "rebalanceo"],
-    "consistent-hashing": ["", "anillo", "nodos virtuales", "réplicas", "cambio de tamaño"],
+    sharding: [
+        "",
+        "clave de partición",
+        "shard caliente",
+        "consulta cruzada",
+        "rebalanceo",
+        "dos mil millones de filas",
+        "tenant ruidoso",
+    ],
+    "consistent-hashing": [
+        "",
+        "anillo",
+        "nodos virtuales",
+        "réplicas",
+        "cambio de tamaño",
+        "un sexto, no todo",
+        "replicar vecinos",
+    ],
     "consensus-leader": [
         "",
         "quórum",
         "Raft en una frase",
         "la minoría no avanza",
         "no lo construyas",
+        "cinco nodos, dos fallos",
+        "partición de red",
     ],
     "redundancy-failover": ["", "activo-activo", "health check", "capacidad N+1", "RTO / RPO"],
 };
@@ -95,18 +166,101 @@ const SECURITY_BADGES = {
         "ventana deslizante",
         "clave por tenant",
         "429 · Retry-After",
+        "cien por minuto",
+        "reintento con espera",
     ],
     authentication: ["", "hash + salt", "sesión o token", "MFA", "cookie segura · CSRF"],
     authorization: ["", "RBAC / ABAC", "acceso denegado", "ownership", "denegar por defecto"],
-    "encryption-secrets": ["", "TLS", "KMS", "secreto expuesto", "rotación y auditoría"],
+    "encryption-secrets": [
+        "",
+        "cifra en tránsito",
+        "cifra en reposo",
+        "secreto expuesto",
+        "rotación y auditoría",
+    ],
 };
 
 const FEED_BADGES = [
     "",
     "fan-out al escribir",
-    "fan-out al leer",
+    "se arma al abrir el feed",
     "modelo híbrido",
     "cursor estable",
+    "200 timelines por post",
+    "cuenta grande: fan-out al leer",
+];
+
+const QUEUE_NOTES = [
+    "",
+    "productor y cola desacoplados",
+    "entrega al menos una vez",
+    "frena al productor: backpressure",
+    "profundidad + edad",
+    "cuántos workers hacen falta",
+    "duplicado · idempotencia",
+];
+
+const PUBSUB_NOTES = [
+    "el checkout hace demasiado",
+    "topic y suscriptores",
+    "orden por clave",
+    "duplicados · idempotencia",
+    "evento de negocio",
+];
+
+const CHAT_BADGES = {
+    "realtime-updates": [
+        "",
+        "polling, SSE y WebSocket",
+        "cada conexión cuesta",
+        "reconexión · cursor",
+        "autoriza cada sala",
+    ],
+    "chat-system": [
+        "",
+        "gateway y broker",
+        "historial y orden",
+        "entrega y duplicados",
+        "presencia y escala",
+        "20 M de conexiones",
+        "cambio de red",
+    ],
+};
+
+const PARTITION_BADGES = [
+    "la red se rompe",
+    "C · A · P",
+    "CP o AP",
+    "conflicto",
+    "elige por operación",
+    "intersección del quórum",
+    "saldo ≠ likes",
+];
+
+const TX_BADGES = [
+    "el mismo asiento",
+    "ACID",
+    "aislamiento",
+    "lost update",
+    "transacción corta",
+    "el último asiento",
+    "serializable cuesta",
+];
+
+const FILE_BADGES = [
+    "",
+    "subida directa",
+    "metadatos y permisos",
+    "CDN delante del bucket",
+    "ciclo de vida",
+];
+
+const DISCOVERY_BADGES = [
+    "",
+    "registro y salud",
+    "gateway de entrada",
+    "balanceo",
+    "no lo construyas",
 ];
 
 const COMPARISONS = {
@@ -182,455 +336,528 @@ const COMPARISONS = {
     },
 };
 
-const PARTITION_BADGES = [
-    "la red se rompe",
-    "C · A · P",
-    "CP o AP",
-    "conflicto",
-    "elige por operación",
-];
-
-const TX_BADGES = ["el mismo asiento", "ACID", "aislamiento", "lost update", "transacción corta"];
-
-const FILE_BADGES = [
-    "",
-    "subida directa",
-    "metadatos y permisos",
-    "CDN delante del bucket",
-    "ciclo de vida",
-];
-
-const DISCOVERY_BADGES = [
-    "",
-    "registro y salud",
-    "gateway de entrada",
-    "balanceo",
-    "no lo construyas",
-];
-
-function renderFlow(stage, lesson, step, index) {
+function renderFlow(lesson, step, index) {
     const labels = lesson.scene.labels;
-    const wrapper = create("div", "sf-flow");
-    const active = Math.min(index, labels.length - 1);
-
-    labels.forEach((text, position) => {
-        if (position > 0) wrapper.append(arrow(position <= active));
-        wrapper.append(
-            node(text, position === active ? "active" : position < active ? "past" : "")
-        );
-    });
-
-    stage.append(wrapper, caption(step));
-}
-
-function renderQueue(stage, lesson, step, index) {
-    const labels = lesson.scene.labels;
-    const depths = [0, 3, 6, 11, 6];
-    const depth = depths[Math.min(index, depths.length - 1)];
-    const wrapper = create("div", "sf-queue");
-    const producer = create("div", "sf-column sf-column--producer");
-    const queue = create("div", "sf-queue-box");
-    const workers = create("div", "sf-workers");
-
-    producer.append(label("PRODUCTOR"), node(labels[0], "active"));
-    queue.append(create("div", "sf-queue-box__head", labels[1]), create("div", "sf-lane"));
-    const lane = queue.querySelector(".sf-lane");
-    for (let dot = 0; dot < Math.min(depth, 12); dot += 1) {
-        lane.append(create("i", dot % 4 === 0 ? "sf-dot sf-dot--hot" : "sf-dot"));
-    }
-    if (depth === 0) lane.append(create("span", "sf-empty", "vacía"));
-
-    workers.append(label("CONSUMIDORES"));
-    [labels[2], labels[3], "Worker 3"].forEach((text, position) => {
-        const failed = index === 3 && position === 1;
-        workers.append(node(text, failed ? "failed" : index >= 2 ? "active" : ""));
-    });
-
-    wrapper.append(producer, arrow(index >= 1), queue, arrow(index >= 2), workers);
-    if (index === 4) wrapper.append(badge("profundidad + edad"));
-    stage.append(wrapper);
-    if (index >= 3) {
-        const dlq = create("div", "sf-dlq");
-        dlq.append(
-            create("strong", "", "DLQ"),
-            create("span", "", index === 3 ? "1 mensaje fallido" : "reintento manual")
-        );
-        stage.append(dlq);
-    }
-    stage.append(caption(step));
-}
-
-function renderPubsub(stage, lesson, step, index) {
-    const labels = lesson.scene.labels;
-    const wrapper = create("div", "sf-pubsub");
-    const producer = create("div", "sf-column");
-    const topic = create("div", "sf-pubsub__topic");
-    const subscribers = create("div", "sf-subscribers");
-
-    producer.append(label("PRODUCTOR"), node(labels[0], "active"));
-    topic.append(
-        label("TOPIC"),
-        create("strong", "", labels[1]),
-        create("span", "sf-pubsub__event", "order.created")
+    const current = Math.min(index, labels.length - 1);
+    const cards = labels.map((text, position) =>
+        card({
+            role: `paso 0${position + 1}`,
+            title: text,
+            state: stateFor(position, current),
+        })
     );
-    subscribers.append(label("SUSCRIPTORES"));
-    [labels[2], labels[3], "Susc. C"].forEach((text) => {
-        subscribers.append(node(text, index >= 2 ? "active" : ""));
-    });
 
-    wrapper.append(producer, arrow(index >= 1), topic, arrow(index >= 2), subscribers);
-    const message =
-        index === 2
-            ? "orden por clave"
-            : index === 3
-              ? "duplicados · idempotencia"
-              : index === 4
-                ? "evento de negocio"
-                : "";
-    if (message) wrapper.append(badge(message, index === 3 ? "warn" : ""));
-    stage.append(wrapper, caption(step));
+    return frame("flow", [row(cards), caption(step)]);
 }
 
-function renderCluster(stage, lesson, step, index) {
+function renderPipeline(lesson, step, index) {
     const labels = lesson.scene.labels;
-    const wrapper = create("div", "sf-cluster");
-    const client = create("div", "sf-column");
-    const entry = create("div", "sf-column sf-column--entry");
-    const nodes = create("div", "sf-nodes");
-    const leader = ["replication", "consensus-leader"].includes(lesson.id) && index >= 2;
-
-    client.append(label("ENTRADA"), node(labels[0], "active"));
-    entry.append(label("COORDINACIÓN"), node(labels[1], index >= 1 ? "active" : ""));
-    if (leader) entry.querySelector(".sf-node").classList.add("leader");
-
-    [labels[2], labels[3]].forEach((text, position) => {
-        const failed = lesson.id === "load-balancing" && index === 2 && position === 1;
-        nodes.append(node(text, failed ? "failed" : index >= 1 ? "active" : ""));
-    });
-
-    wrapper.append(client, arrow(true), entry, arrow(index >= 1), nodes);
-    const message = CLUSTER_BADGES[lesson.id]?.[index];
-    if (message)
-        wrapper.append(badge(message, index === 2 && lesson.id === "load-balancing" ? "bad" : ""));
-    stage.append(wrapper, caption(step));
-}
-
-function renderPipeline(stage, lesson, step, index) {
-    const labels = lesson.scene.labels;
-    const wrapper = create("div", "sf-pipeline");
     const current = Math.min(index, labels.length - 1);
     const rollback = lesson.id === "ci-cd" && index === 4;
+    const cards = labels.map((text, position) =>
+        card({
+            role: `etapa 0${position + 1}`,
+            title: text,
+            meta:
+                position === current
+                    ? rollback
+                        ? "↺ rollback"
+                        : "en curso"
+                    : position < current
+                      ? "hecha"
+                      : undefined,
+            state: stateFor(position, current),
+        })
+    );
 
-    labels.forEach((text, position) => {
-        const stageNode = create("div", "sf-stage");
-        stageNode.append(
-            create("span", "sf-stage__num", `0${position + 1}`),
-            create("strong", "", text)
-        );
-        if (position <= current) stageNode.classList.add("is-active");
-        if (rollback) stageNode.classList.add("is-rollback");
-        if (position === current) {
-            stageNode.classList.add("is-current");
-            stageNode.append(create("span", "sf-package", rollback ? "↺" : "●"));
-        }
-        wrapper.append(stageNode);
-    });
-
-    stage.append(wrapper, caption(step));
+    return frame("pipeline", [row(cards), caption(step)]);
 }
 
-function renderSecurity(stage, lesson, step, index) {
+function renderQueue(lesson, step, index) {
     const labels = lesson.scene.labels;
-    const wrapper = create("div", "sf-security");
-    const client = create("div", "sf-column");
-    const gate = create("div", "sf-gate");
-    const policy = create("div", "sf-column");
-    const resource = create("div", "sf-column");
+    const depths = [0, 3, 6, 11, 6, 4, 9];
+    const depth = depths[Math.min(index, depths.length - 1)];
 
-    client.append(label("ORIGEN"), node(labels[0], "active"));
+    const producer = card({
+        role: "productor",
+        title: labels[0],
+        meta: "encola y responde",
+        state: index <= 1 ? "is-current" : "is-past",
+    });
+
+    const queue = el("div", "dg-queue");
+    queue.append(el("span", "dg-card__role", "cola"), el("strong", "dg-card__title", labels[1]));
+    const lane = el("div", "dg-lane");
+    for (let dot = 0; dot < Math.min(depth, 12); dot += 1) {
+        lane.append(el("i", dot % 4 === 0 ? "dg-dot is-hot" : "dg-dot"));
+    }
+    if (depth === 0) lane.append(el("span", "dg-lane__empty", "vacía"));
+    queue.append(lane, el("span", "dg-card__meta", `${depth} en cola`));
+
+    const workers = stack(
+        [labels[2], labels[3], "Worker 3"].map((text, position) => {
+            const failed = index === 3 && position === 1;
+            return card({
+                role: `consumidor ${position + 1}`,
+                title: text,
+                meta: failed ? "falla" : undefined,
+                state: failed ? "is-failed" : index >= 2 ? "is-current" : "",
+            });
+        })
+    );
+
+    const children = [row([producer, queue, workers])];
+    const message = QUEUE_NOTES[index];
+    if (message) children.push(note(message, index === 3 ? "warn" : ""));
+    if (index >= 3) {
+        children.push(
+            extra({
+                role: "dead letter queue",
+                title: "DLQ",
+                meta: index === 3 ? "1 mensaje fallido" : "reintento manual",
+                tone: "warn",
+            })
+        );
+    }
+    children.push(caption(step));
+    return frame("queue", children);
+}
+
+function renderPubsub(lesson, step, index) {
+    const labels = lesson.scene.labels;
+    const producer = card({
+        role: "productor",
+        title: labels[0],
+        meta: "publica un evento",
+        state: index === 0 ? "is-current" : "is-past",
+    });
+
+    const topic = el("div", "dg-card dg-card--accent dg-card--wide");
+    topic.append(
+        el("span", "dg-card__role", "topic"),
+        el("strong", "dg-card__title", labels[1]),
+        el("span", "dg-card__meta", "order.created")
+    );
+
+    const subscribers = stack(
+        [labels[2], labels[3], "Susc. C"].map((text, position) =>
+            card({
+                role: `suscriptor ${position + 1}`,
+                title: text,
+                state: index >= 2 ? "is-current" : "",
+            })
+        )
+    );
+
+    const children = [row([producer, topic, subscribers])];
+    if (PUBSUB_NOTES[index]) children.push(note(PUBSUB_NOTES[index], index === 3 ? "warn" : ""));
+    children.push(caption(step));
+    return frame("pubsub", children);
+}
+
+function renderCluster(lesson, step, index) {
+    const labels = lesson.scene.labels;
+    const isLeader = ["replication", "consensus-leader"].includes(lesson.id) && index >= 2;
+
+    const client = card({
+        role: "entrada",
+        title: labels[0],
+        state: index === 0 ? "is-current" : "is-past",
+    });
+
+    const entry = card({
+        role: "coordinación",
+        title: labels[1],
+        meta: isLeader ? "coordina" : undefined,
+        state: index === 1 ? "is-current" : index > 1 ? "is-past" : "",
+    });
+    if (isLeader) entry.classList.add("is-leader");
+
+    const nodes = stack(
+        [labels[2], labels[3]].map((text, position) => {
+            const failed = lesson.id === "load-balancing" && index === 2 && position === 1;
+            const leader = isLeader && position === 0;
+            return card({
+                role: leader ? "líder" : "nodo",
+                title: text,
+                meta: failed ? "sin respuesta" : undefined,
+                state: failed
+                    ? "is-failed"
+                    : leader
+                      ? "is-current is-leader"
+                      : index >= 2
+                        ? "is-current"
+                        : "",
+            });
+        })
+    );
+
+    const children = [row([client, entry, nodes])];
+    const message = CLUSTER_BADGES[lesson.id]?.[index];
+    if (message)
+        children.push(note(message, lesson.id === "load-balancing" && index === 2 ? "bad" : ""));
+    children.push(caption(step));
+    return frame("cluster", children);
+}
+
+function renderSecurity(lesson, step, index) {
+    const labels = lesson.scene.labels;
+    const gateIcon = svg(
+        "0 0 24 24",
+        "dg-gate__icon",
+        "M7 11V8a5 5 0 0 1 10 0v3M5 11h14v9H5zM12 15v2"
+    );
+
+    const client = card({
+        role: "origen",
+        title: labels[0],
+        state: index === 0 ? "is-current" : "is-past",
+    });
+
+    const gate = el("div", "dg-card dg-card--accent dg-gate");
     gate.append(
-        create("span", "sf-gate__icon", "⌑"),
-        create("strong", "", labels[1]),
-        label(index >= 1 ? "control" : "paso libre")
+        gateIcon,
+        el("strong", "dg-card__title", labels[1]),
+        el("span", "dg-card__meta", index >= 1 ? "control activo" : "paso libre")
     );
-    policy.append(label("POLÍTICA"), node(labels[2], index >= 2 ? "active" : ""));
-    resource.append(label("RECURSO"), node(labels[3], index >= 3 ? "active" : ""));
-    if (lesson.id === "authorization" && index === 2) resource.classList.add("is-denied");
 
-    wrapper.append(
-        client,
-        arrow(index >= 1),
-        gate,
-        arrow(index >= 2),
-        policy,
-        arrow(index >= 3),
-        resource
-    );
+    const denied = lesson.id === "authorization" && index === 2;
+    const policy = card({
+        role: "política",
+        title: labels[2],
+        state: index === 1 ? "is-current" : index > 1 ? "is-past" : "",
+    });
+    const resource = card({
+        role: "recurso",
+        title: labels[3],
+        meta: denied ? "denegado" : undefined,
+        state: denied ? "is-failed" : index >= 3 ? "is-current" : "",
+    });
+
+    const children = [row([client, gate, policy, resource])];
     const message = SECURITY_BADGES[lesson.id]?.[index];
     if (message) {
         const bad =
             (lesson.id === "authorization" && index === 2) ||
             (lesson.id === "encryption-secrets" && index === 3);
-        wrapper.append(badge(message, bad ? "bad" : ""));
+        children.push(note(message, bad ? "bad" : ""));
     }
-    stage.append(wrapper, caption(step));
+    children.push(caption(step));
+    return frame("security", children);
 }
 
-function renderFeed(stage, lesson, step, index) {
+function renderFeed(lesson, step, index) {
     const labels = lesson.scene.labels;
-    const wrapper = create("div", "sf-feed");
-    const source = create("div", "sf-column");
-    const fanout = create("div", "sf-fanout");
-    const timelines = create("div", "sf-timelines");
-    const ranking = create("div", "sf-column");
-
-    source.append(label("PUBLICACIÓN"), node(labels[0], "active"));
-    fanout.append(
-        create("strong", "", labels[1]),
-        create("span", "sf-fanout__count", index >= 1 ? "200 seguidores" : "sin repartir")
+    const source = card({
+        role: "publicación",
+        title: labels[0],
+        state: index === 0 ? "is-current" : "is-past",
+    });
+    const fanout = card({
+        role: "fan-out",
+        title: labels[1],
+        meta: index >= 1 ? "200 seguidores" : "sin repartir",
+        state: index === 1 ? "is-current" : index > 1 ? "is-past" : "",
+    });
+    const timelines = stack(
+        ["A", "B", "C"].map((suffix, position) => {
+            const rowBox = el("div", `dg-timeline${index === 2 ? " is-current" : ""}`);
+            rowBox.append(
+                el("span", "dg-timeline__name", `${labels[2]} ${suffix}`),
+                el("span", "dg-timeline__count", index >= 2 ? `${position + 1} post` : "—")
+            );
+            return rowBox;
+        }),
+        "dg-stack--timelines"
     );
-
-    ["A", "B", "C"].forEach((suffix, position) => {
-        const row = create("div", "sf-timeline");
-        row.append(
-            create("span", "sf-timeline__name", `${labels[2]} ${suffix}`),
-            create("span", "sf-timeline__line"),
-            create("span", "sf-timeline__count", index >= 2 ? `${position + 1} post` : "—")
-        );
-        timelines.append(row);
+    const ranking = card({
+        role: "orden",
+        title: labels[3],
+        meta: index >= 4 ? "cursor estable" : undefined,
+        state: index >= 3 ? "is-current" : "",
     });
 
-    ranking.append(label("ORDEN"), node(labels[3], index >= 3 ? "active" : ""));
-
-    wrapper.append(
-        source,
-        arrow(index >= 1),
-        fanout,
-        arrow(index >= 2),
-        timelines,
-        arrow(index >= 3),
-        ranking
-    );
+    const children = [row([source, fanout, timelines, ranking])];
     const message = FEED_BADGES[index];
-    if (message) wrapper.append(badge(message, index === 1 ? "warn" : ""));
-    stage.append(wrapper);
-    if (index === 1 || index === 3) {
-        const celebrity = create("div", "sf-celebrity");
-        celebrity.append(
-            create("strong", "", "Fan-out al leer"),
-            create("span", "", "cuenta con 50 M de seguidores")
+    if (message) children.push(note(message, index === 1 ? "warn" : ""));
+    if (index === 5) {
+        children.push(
+            extra({
+                role: "fan-out al leer",
+                title: "una cuenta con 50 M de seguidores",
+                meta: "se resuelve al abrir el feed",
+                tone: "warn",
+            })
         );
-        stage.append(celebrity);
     }
-    stage.append(caption(step));
+    children.push(caption(step));
+    return frame("feed", children);
 }
 
-function renderChat(stage, lesson, step, index) {
+function renderChat(lesson, step, index) {
     const labels = lesson.scene.labels;
-    const wrapper = create("div", "sf-chat");
-    const clients = create("div", "sf-clients");
-    const gateway = create("div", "sf-column");
-    const broker = create("div", "sf-column");
-    const store = create("div", "sf-column");
+    const clients = stack([
+        card({
+            role: "conexión",
+            title: `${labels[0]} A`,
+            state: index === 0 ? "is-current" : "is-past",
+        }),
+        card({
+            role: "conexión",
+            title: `${labels[0]} B`,
+            state: index === 0 ? "is-current" : "is-past",
+        }),
+    ]);
+    const gateway = card({
+        role: "entrada",
+        title: labels[1],
+        state: index === 1 ? "is-current" : index > 1 ? "is-past" : "",
+    });
+    const broker = card({
+        role: "mensajes",
+        title: labels[2],
+        state: index === 2 ? "is-current" : index > 2 ? "is-past" : "",
+    });
+    const store = card({
+        role: "historial",
+        title: labels[3],
+        state: index >= 3 ? "is-current" : "",
+    });
 
-    clients.append(
-        label("CONEXIONES"),
-        node(`${labels[0]} A`, "active"),
-        node(`${labels[0]} B`, index >= 1 ? "active" : "")
-    );
-    gateway.append(label(labels[1]), node(labels[1], index >= 1 ? "active" : ""));
-    broker.append(label(labels[2]), node(labels[2], index >= 2 ? "active" : ""));
-    store.append(label(labels[3]), node(labels[3], index >= 3 ? "active" : ""));
-
-    wrapper.append(
-        clients,
-        arrow(index >= 1),
-        gateway,
-        arrow(index >= 2),
-        broker,
-        arrow(index >= 3),
-        store
-    );
-    if (index === 3) wrapper.append(badge("reconexión · cursor", "warn"));
-    if (index === 4) wrapper.append(badge("presencia efímera"));
-    stage.append(wrapper, caption(step));
+    const children = [row([clients, gateway, broker, store])];
+    const message = CHAT_BADGES[lesson.id]?.[index];
+    if (message) children.push(note(message, index === 3 ? "warn" : ""));
+    children.push(caption(step));
+    return frame("chat", children);
 }
 
-function renderLatency(stage, lesson, step, index) {
-    const wrapper = create("div", "sf-latency");
+function renderLatency(lesson, step, index) {
     const values = [
         [20, 38],
         [55, 92],
         [45, 160],
         [130, 65],
         [30, 55],
-    ][index];
-    const names = index === 3 ? ["RTT", "un viaje"] : ["p50", "p99"];
+        [22, 180],
+        [90, 240],
+    ];
+    const queues = [8, 88, 72, 40, 20, 30, 95];
+    const notes = [
+        "",
+        "cola al 88 %",
+        "la media esconde la cola",
+        "mínimo físico",
+        "presupuesto repartido",
+        "1 de cada 100 llamadas",
+        "cola desbordada",
+    ];
+    const stepIndex = Math.min(index, values.length - 1);
+    const [first, second] = values[stepIndex];
+    const names = stepIndex === 3 ? ["RTT", "un viaje"] : ["p50", "p99"];
+    const max = 320;
 
-    names.forEach((text, position) => {
-        const column = create("div", "sf-bar");
-        const bar = create("span", "sf-bar__fill");
-        bar.style.height = `${Math.min(values[position], 160) / 1.6}%`;
-        column.append(
-            create("span", "sf-bar__value", `${values[position]} ms`),
-            bar,
-            create("span", "sf-bar__label", text)
-        );
-        wrapper.append(column);
+    const chart = el("div", "dg-chart");
+    [
+        { name: names[0], value: first },
+        { name: names[1], value: second },
+    ].forEach(({ name, value }) => {
+        const bar = el("div", "dg-bar");
+        const track = el("div", "dg-bar__track");
+        const fill = el("span", "dg-bar__fill");
+        fill.style.height = `${Math.max(5, Math.round((value / max) * 100))}%`;
+        track.append(fill, el("span", "dg-bar__value", `${value} ms`));
+        bar.append(track, el("span", "dg-bar__label", name));
+        chart.append(bar);
     });
 
-    const queue = create("div", "sf-latency__queue");
-    const queueFill = create("span");
-    queueFill.style.width = `${[8, 88, 72, 40, 20][index]}%`;
-    queue.append(label("cola"), queueFill);
+    const queue = el("div", `dg-meter${queues[stepIndex] >= 70 ? " is-warn" : ""}`);
+    const queueHead = el("div", "dg-meter__head");
+    queueHead.append(
+        el("span", "dg-card__role", "cola"),
+        el("span", "dg-meter__value", `${queues[stepIndex]} %`)
+    );
+    const meterTrack = el("div", "dg-meter__track");
+    const meterFill = el("span", "dg-meter__fill");
+    meterFill.style.width = `${queues[stepIndex]}%`;
+    meterTrack.append(meterFill);
+    queue.append(queueHead, meterTrack);
 
-    stage.append(wrapper, queue);
-    const message =
-        index === 1
-            ? "cola al 88 %"
-            : index === 2
-              ? "la media esconde la cola"
-              : index === 3
-                ? "mínimo físico"
-                : index === 4
-                  ? "presupuesto repartido"
-                  : "";
-    if (message) stage.append(badge(message, index === 1 || index === 2 ? "warn" : ""));
-    stage.append(caption(step));
+    const children = [chart, queue];
+    if (notes[stepIndex]) children.push(note(notes[stepIndex], stepIndex === 0 ? "" : "warn"));
+    children.push(caption(step));
+    return frame("latency", children);
 }
 
-function renderCompare(stage, lesson, step, index) {
+function renderCompare(lesson, step, index) {
     const config = COMPARISONS[lesson.id];
-    const wrapper = create("div", "sf-compare");
-    const origin = create("div", "sf-column sf-compare__origin");
-    const options = create("div", "sf-options");
     const focus = config.focus[index];
     const highlight = focus === null ? config.options.map((_, position) => position) : [focus];
 
-    origin.append(label("ORIGEN"), node(config.origin, "active"));
+    const origin = card({ role: "origen", title: config.origin });
+    const options = el("div", "dg-options");
     config.options.forEach((option, position) => {
-        const card = create("div", `sf-option${highlight.includes(position) ? " is-active" : ""}`);
-        card.append(create("span", "sf-option__title", option.title));
-        option.nodes.forEach((text) =>
-            card.append(node(text, highlight.includes(position) ? "active" : ""))
-        );
-        options.append(card);
+        const active = highlight.includes(position);
+        const box = el("div", `dg-option${active ? " is-active" : ""}`);
+        box.append(el("span", "dg-option__title", option.title));
+        option.nodes.forEach((text) => {
+            box.append(el("span", `dg-subnode${active ? " is-active" : ""}`, text));
+        });
+        options.append(box);
     });
 
-    wrapper.append(origin, arrow(true), options);
-    if (config.badges[index]) wrapper.append(badge(config.badges[index]));
-    stage.append(wrapper, caption(step));
+    const children = [row([origin, options])];
+    if (config.badges[index]) children.push(note(config.badges[index]));
+    children.push(caption(step));
+    return frame("compare", children);
 }
 
-function renderPartition(stage, lesson, step, index) {
+function renderPartition(lesson, step, index) {
     const labels = lesson.scene.labels;
-    const wrapper = create("div", "sf-partition");
-    const client = create("div", "sf-column sf-partition__client");
-    const zones = create("div", "sf-partition__zones");
+    const client = card({
+        role: "cliente",
+        title: labels[0],
+        state: index === 0 ? "is-current" : "is-past",
+    });
+    const zoneA = card({
+        role: "zona a",
+        title: labels[2],
+        meta: "consistencia",
+        state: index >= 1 ? "is-current" : "",
+    });
+    const zoneB = card({
+        role: "zona b",
+        title: labels[3],
+        meta: "disponibilidad",
+        state: index >= 1 ? "is-current" : "",
+    });
+    const split = el("div", "dg-split");
+    const breakBox = el("div", "dg-break");
+    breakBox.append(el("strong", "", `× ${labels[1]}`), el("span", "", "sin conexión"));
+    split.append(zoneA, breakBox, zoneB);
 
-    client.append(label("CLIENTE"), node(labels[0], "active"));
-    const zoneA = create("div", "sf-zone");
-    const zoneB = create("div", "sf-zone");
-    zoneA.append(
-        label("Zona A"),
-        node(labels[2], index >= 1 ? "active" : ""),
-        create("span", "sf-zone__note", "consistencia")
-    );
-    zoneB.append(
-        label("Zona B"),
-        node(labels[3], index >= 1 ? "active" : ""),
-        create("span", "sf-zone__note", "disponibilidad")
-    );
-    zones.append(zoneA, create("div", "sf-break", `× ${labels[1]}`), zoneB);
-
-    wrapper.append(client, zones);
-    if (PARTITION_BADGES[index]) wrapper.append(badge(PARTITION_BADGES[index]));
-    stage.append(wrapper, caption(step));
+    const children = [row([client]), split];
+    if (PARTITION_BADGES[index])
+        children.push(note(PARTITION_BADGES[index], index === 3 ? "warn" : ""));
+    children.push(caption(step));
+    return frame("partition", children);
 }
 
-function renderTransactions(stage, lesson, step, index) {
+function renderTransactions(lesson, step, index) {
     const labels = lesson.scene.labels;
-    const wrapper = create("div", "sf-tx");
-    const first = create("div", "sf-column");
-    const second = create("div", "sf-column");
-    const lock = create("div", "sf-column sf-tx__lock");
-    const commit = create("div", "sf-column sf-tx__commit");
+    const txA = card({
+        role: "transacción",
+        title: labels[0],
+        meta: "lee y escribe",
+        state: index === 0 ? "is-current" : "is-past",
+    });
+    const lock = card({
+        role: "recurso",
+        title: labels[1],
+        meta: index >= 1 ? "bloqueo exclusivo" : "libre",
+        state: index >= 1 && index <= 2 ? "is-current" : index > 2 ? "is-past" : "",
+    });
+    const txB = card({
+        role: "transacción",
+        title: labels[2],
+        meta: index >= 1 ? "espera el bloqueo" : undefined,
+        state: index === 3 ? "is-failed" : index >= 1 ? "is-current" : "",
+    });
+    const commit = card({
+        role: "cierre",
+        title: labels[3],
+        meta: "todo o nada",
+        state: index >= 1 ? "is-current" : "",
+    });
 
-    first.append(label("TRANSACCIÓN"), node(labels[0], "active"));
-    second.append(label("TRANSACCIÓN"), node(labels[2], "active"));
-    lock.append(label("RECURSO"), node(labels[1], index >= 1 ? "active" : ""));
-    commit.append(node(labels[3], index >= 1 ? "active" : ""));
-
-    wrapper.append(first, lock, second, commit);
-    if (TX_BADGES[index]) wrapper.append(badge(TX_BADGES[index], index === 3 ? "bad" : ""));
-    stage.append(wrapper, caption(step));
+    const children = [row([txA, lock, txB]), row([commit])];
+    if (TX_BADGES[index]) children.push(note(TX_BADGES[index], index === 3 ? "bad" : ""));
+    children.push(caption(step));
+    return frame("transactions", children);
 }
 
-function renderFiles(stage, lesson, step, index) {
+function renderFiles(lesson, step, index) {
     const labels = lesson.scene.labels;
-    const wrapper = create("div", "sf-files");
-    const upload = create("div", "sf-files__path");
-    const read = create("div", "sf-files__path sf-files__path--read");
+    const uploadState = index === 1 ? "is-current" : index > 1 ? "is-past" : "";
+    const readState = index === 3 ? "is-current" : index > 3 ? "is-past" : "";
 
+    const upload = el("div", "dg-path");
     upload.append(
-        create("span", "sf-path", "SUBIDA"),
-        node(labels[0], index >= 1 ? "active" : ""),
-        arrow(index >= 1),
-        node(labels[1], index >= 1 ? "active" : ""),
-        arrow(index >= 1),
-        node(labels[2], index >= 1 ? "active" : "")
+        el("span", "dg-path__label", "subida"),
+        row([
+            card({ role: "origen", title: labels[0], state: uploadState }),
+            card({ role: "permiso", title: labels[1], state: uploadState }),
+            card({ role: "bucket", title: labels[2], state: uploadState }),
+        ])
     );
+
+    const read = el("div", "dg-path");
     read.append(
-        create("span", "sf-path", "LECTURA"),
-        node(labels[2]),
-        arrow(index >= 3),
-        node(labels[3], index >= 3 ? "active" : ""),
-        arrow(index >= 3),
-        node(labels[0])
+        el("span", "dg-path__label", "lectura"),
+        row([
+            card({ role: "bucket", title: labels[2], state: readState }),
+            card({ role: "borde", title: labels[3], state: readState }),
+            card({ role: "cliente", title: labels[0], state: readState }),
+        ])
     );
 
-    wrapper.append(upload, read);
-    if (FILE_BADGES[index]) wrapper.append(badge(FILE_BADGES[index], index === 3 ? "warn" : ""));
-    stage.append(wrapper, caption(step));
+    const children = [upload, read];
+    if (FILE_BADGES[index]) children.push(note(FILE_BADGES[index], index === 3 ? "warn" : ""));
+    children.push(caption(step));
+    return frame("files", children);
 }
 
-function renderDiscovery(stage, lesson, step, index) {
+function renderDiscovery(lesson, step, index) {
     const labels = lesson.scene.labels;
-    const wrapper = create("div", "sf-discovery");
-    const client = create("div", "sf-column");
-    const gateway = create("div", "sf-column sf-discovery__gateway");
-    const service = create("div", "sf-column");
-    const registry = create("div", "sf-registry");
+    const client = card({
+        role: "cliente",
+        title: labels[0],
+        state: index === 0 ? "is-current" : "is-past",
+    });
+    const gateway = card({
+        role: "entrada",
+        title: labels[1],
+        state: index === 2 ? "is-current" : index > 2 ? "is-past" : "",
+    });
+    const service = card({
+        role: "servicio",
+        title: labels[3],
+        state: index >= 3 ? "is-current" : "",
+    });
+    const registry = extra({
+        role: "registro",
+        title: labels[2],
+        meta: index >= 1 ? "salud y latidos" : "sin registros",
+        tone: index >= 1 ? "" : "muted",
+    });
 
-    client.append(label("CLIENTE"), node(labels[0], "active"));
-    gateway.append(label("ENTRADA"), node(labels[1], index >= 2 ? "active" : ""));
-    registry.append(label("REGISTRO"), node(labels[2], index >= 1 ? "active" : ""));
-    service.append(label("SERVICIO"), node(labels[3], index >= 3 ? "active" : ""));
-    gateway.append(registry);
-
-    wrapper.append(client, arrow(index >= 2), gateway, arrow(index >= 3), service);
-    if (DISCOVERY_BADGES[index]) wrapper.append(badge(DISCOVERY_BADGES[index]));
-    stage.append(wrapper, caption(step));
+    const children = [row([client, gateway, service]), registry];
+    if (DISCOVERY_BADGES[index]) children.push(note(DISCOVERY_BADGES[index]));
+    children.push(caption(step));
+    return frame("discovery", children);
 }
+
+const RENDERERS = {
+    flow: renderFlow,
+    pipeline: renderPipeline,
+    queue: renderQueue,
+    pubsub: renderPubsub,
+    cluster: renderCluster,
+    security: renderSecurity,
+    feed: renderFeed,
+    chat: renderChat,
+    latency: renderLatency,
+    compare: renderCompare,
+    partition: renderPartition,
+    transactions: renderTransactions,
+    files: renderFiles,
+    discovery: renderDiscovery,
+};
 
 export function renderScene(stage, lesson, step, index) {
     stage.replaceChildren();
     stage.dataset.step = String(index);
     const kind = SCENE_KINDS[lesson.id] ?? "flow";
     stage.className = `scene__stage scene-stage scene-stage--${kind}`;
-
-    if (kind === "queue") renderQueue(stage, lesson, step, index);
-    else if (kind === "pubsub") renderPubsub(stage, lesson, step, index);
-    else if (kind === "cluster") renderCluster(stage, lesson, step, index);
-    else if (kind === "pipeline") renderPipeline(stage, lesson, step, index);
-    else if (kind === "security") renderSecurity(stage, lesson, step, index);
-    else if (kind === "feed") renderFeed(stage, lesson, step, index);
-    else if (kind === "chat") renderChat(stage, lesson, step, index);
-    else if (kind === "latency") renderLatency(stage, lesson, step, index);
-    else if (kind === "compare") renderCompare(stage, lesson, step, index);
-    else if (kind === "partition") renderPartition(stage, lesson, step, index);
-    else if (kind === "transactions") renderTransactions(stage, lesson, step, index);
-    else if (kind === "files") renderFiles(stage, lesson, step, index);
-    else if (kind === "discovery") renderDiscovery(stage, lesson, step, index);
-    else renderFlow(stage, lesson, step, index);
+    const renderer = RENDERERS[kind] ?? renderFlow;
+    stage.append(renderer(lesson, step, index));
 }

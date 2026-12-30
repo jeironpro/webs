@@ -4,17 +4,22 @@
         <meta charset="UTF-8" />
         <link rel="icon" href="./assets/icons/favicon.svg" type="image/svg+xml" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta
+            name="description"
+            content="Genera tu currículum vitae en PDF con un asistente de cuatro pasos, directamente en el navegador."
+        />
+        <meta name="theme-color" content="#162a22" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
         <link
+            href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=swap"
             rel="stylesheet"
-            href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200"
         />
         <link rel="stylesheet" href="css/react.css" />
         <link rel="stylesheet" href="css/styles.css" />
         <title>Generador de CV</title>
     </head>
-    <body
-        class="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-100 text-slate-800 relative"
-    >
+    <body>
         <script>
             (() => {
                 const marca = "data-esqueleto-carga";
@@ -51,47 +56,49 @@
                 setTimeout(quitar, 8000);
             })();
         </script>
-        <canvas id="particle-canvas" class="fixed inset-0 pointer-events-none z-0"></canvas>
+        <canvas id="particle-canvas" aria-hidden="true"></canvas>
+        <a class="saltar" href="#step-content">Saltar al formulario</a>
 
-        <header class="sticky top-0 z-30 bg-white/70 backdrop-blur-xl border-b border-slate-200/60">
-            <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
-                <div class="flex items-center gap-3">
-                    <div
-                        class="w-9 h-9 rounded-xl bg-gradient-to-br from-navy-600 to-indigo-600 flex items-center justify-center shadow-md"
-                    >
-                        <svg
-                            class="w-5 h-5 text-white"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                            stroke-width="2"
-                            aria-hidden="true"
-                        >
-                            <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                d="M9 12h6m-3-3v6m-7 4h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
-                            />
-                        </svg>
+        <div class="expediente">
+            <header class="membrete">
+                <div class="membrete__marca">
+                    <span class="membrete__sello" aria-hidden="true">CV</span>
+                    <div>
+                        <p class="membrete__nombre">Generador de CV</p>
+                        <p class="membrete__lema">Currículum en PDF, sin salir del navegador</p>
                     </div>
-                    <span class="font-bold text-slate-800">CV Generator</span>
                 </div>
-                <div id="step-indicator" class="flex items-center gap-2 lg:hidden"></div>
-            </div>
-        </header>
+                <nav class="membrete__enlaces" aria-label="Principal">
+                    <a href="../">catálogo</a>
+                    <a
+                        href="https://github.com/jeironpro/webs/tree/main/web-generador-cv"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        >github ↗</a
+                    >
+                </nav>
+            </header>
 
-        <main class="max-w-6xl mx-auto px-6 py-8">
-            <h1 class="sr-only">Generador de CV</h1>
-            <div class="flex gap-8">
-                <aside id="step-wizard" class="hidden lg:flex flex-col gap-3 w-56 shrink-0"></aside>
-                <div id="step-content" class="flex-1 min-w-0"></div>
-            </div>
-        </main>
+            <main class="mesilla">
+                <div class="mesilla__intro">
+                    <h1 class="mesilla__titulo">
+                        Tu currículum,<br /><span class="mesilla__marca">paso a paso</span>
+                    </h1>
+                    <p class="mesilla__texto">
+                        Cuatro pasos: tus datos, el contenido de cada perfil, la revisión y la
+                        descarga del PDF. Todo se genera en tu navegador.
+                    </p>
+                </div>
 
-        <footer class="text-center py-8 text-xs text-slate-400">
-            Hecho con HTML + CSS + JavaScript
-            <p>© Todos los derechos reservados <span data-year>2026</span> - JeironPro</p>
-        </footer>
+                <div id="step-indicator" class="compas"></div>
+                <div id="step-wizard" class="pestanas"></div>
+                <section id="step-content" class="hoja"></section>
+            </main>
+
+            <footer class="creditos">
+                <p>© Todos los derechos reservados <span data-year>2026</span> - JeironPro</p>
+            </footer>
+        </div>
 
         <script src="./vendor/jspdf.umd.min.js"></script>
         <script type="module" src="./js/app.js"></script>

@@ -1,3 +1,5 @@
+/* Diseño propio · cámara oscura: ciruela profunda, melocotón y tipografía mono para el secreto */
+
 html,
 body,
 div,
@@ -62,19 +64,54 @@ picture,
 template,
 hr,
 br,
+small,
+strong,
+b,
+em,
+i,
+caption,
+option,
+optgroup,
+cite,
 *::before,
 *::after {
     box-sizing: border-box;
-    margin: 0;
-    padding: 0;
+}
+
+html {
+    overflow-x: clip;
 }
 
 body {
-    min-height: 100vh;
-    background-color: var(--color-background);
-    color: var(--color-text);
-    font-family: var(--font-family);
+    min-height: 100svh;
+    margin: 0;
+    background-color: var(--color-bg);
+    color: var(--color-ink);
+    font-family: var(--font-display);
+    font-size: var(--text-base);
     line-height: 1.5;
+    overflow-x: clip;
+}
+
+h1,
+p,
+ul {
+    margin: 0;
+}
+
+ul {
+    padding: 0;
+    list-style: none;
+}
+
+button,
+input {
+    font: inherit;
+    color: inherit;
+}
+
+button {
+    cursor: pointer;
 }
 
 :focus-visible {
@@ -82,146 +119,310 @@ body {
     outline-offset: var(--focus-offset);
 }
 
-.page {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 100vh;
-    min-height: 100dvh;
-    padding: 0.9375rem;
+.saltar {
+    position: absolute;
+    inset-inline-start: -999rem;
+    top: 0.75rem;
+    z-index: 30;
+    padding: 0.6rem 1rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-accent);
+    color: var(--color-ink-on-accent);
+    font-weight: 600;
+    text-decoration: none;
 }
 
-.generator {
-    width: 100%;
-    max-width: var(--max-card);
-    padding: var(--space-6);
-    background-color: var(--color-surface);
-    border-radius: var(--radius-md);
-    box-shadow: var(--shadow-card);
-    transition: transform 0.3s ease;
+.saltar:focus {
+    inset-inline-start: 0.75rem;
 }
 
-.generator:hover {
-    transform: translateY(-0.3125rem);
+.oculto-visual {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
 }
 
-.generator__header {
-    margin-bottom: 1.875rem;
-    text-align: center;
-}
-
-.generator__title {
-    margin-bottom: var(--space-2);
-    color: var(--color-text);
-    font-size: var(--text-xl);
-    font-weight: 700;
-}
-
-.generator__subtitle {
-    color: var(--color-muted-text);
-    font-size: var(--text-sm);
-}
-
-.generator__result {
+.camara {
+    position: relative;
+    min-height: 100svh;
     display: flex;
     flex-direction: column;
-    gap: 0.9375rem;
+    gap: var(--space-6);
+    padding: clamp(1rem, 3vw, 2.25rem) clamp(1.1rem, 4vw, 3.25rem);
+    overflow: hidden;
+    isolation: isolate;
 }
 
-.generator__field {
-    width: 100%;
-    padding: var(--space-3);
-    background-color: var(--color-background);
-    border: var(--border-width) solid var(--color-border);
-    border-radius: var(--radius-md);
-    color: var(--color-text);
-    font-family: var(--font-family);
-    font-size: var(--text-lg);
-    font-weight: 600;
-    letter-spacing: 0.0625rem;
-    text-align: center;
-    transition:
-        border-color var(--transition),
-        box-shadow var(--transition);
+.camara::before,
+.camara::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    border: var(--line) solid var(--color-line);
+    border-radius: 50%;
+    pointer-events: none;
 }
 
-.generator__field:focus {
-    border-color: var(--color-accent);
-    box-shadow: var(--shadow-focus);
+.camara::before {
+    inline-size: 34rem;
+    block-size: 34rem;
+    inset-block-start: -13rem;
+    inset-inline-end: -11rem;
 }
 
-.btn {
+.camara::after {
+    inline-size: 22rem;
+    block-size: 22rem;
+    inset-block-end: -10rem;
+    inset-inline-start: -8rem;
+    border-color: var(--color-surface);
+    box-shadow:
+        0 0 0 2.5rem var(--color-bg),
+        0 0 0 calc(2.5rem + 0.0625rem) var(--color-line);
+}
+
+.camara__barra {
+    position: relative;
     display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-6);
+    width: 100%;
+    max-width: 68rem;
+    margin: 0 auto;
+}
+
+.marca {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.marca__sigilo {
+    display: inline-grid;
+    place-items: center;
+    width: 1.6rem;
+    height: 1.6rem;
+    border-radius: 50%;
+    background-color: var(--color-accent);
+    color: var(--color-ink-on-accent);
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.indice {
+    display: flex;
+    gap: var(--space-5);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: 0.03em;
+}
+
+.indice a {
+    color: var(--color-muted);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    text-decoration-color: var(--color-line);
+    transition: color var(--dur-short) var(--ease-out);
+}
+
+.indice a:hover {
+    color: var(--color-accent);
+    text-decoration-color: var(--color-accent);
+}
+
+.boveda {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--space-10);
+    width: 100%;
+    max-width: 60rem;
+    margin: 0 auto;
+}
+
+.boveda__cuerpo {
+    display: grid;
+    gap: var(--space-4);
+    padding-block: clamp(1rem, 4vw, 2.5rem);
+}
+
+.boveda__antetitulo {
+    justify-self: start;
+    color: var(--color-accent);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.boveda__titulo {
+    max-width: 16ch;
+    font-family: var(--font-display);
+    font-size: clamp(2.6rem, 6.2vw, 5.4rem);
+    font-weight: 700;
+    line-height: 0.98;
+    letter-spacing: -0.045em;
+    text-wrap: balance;
+}
+
+.boveda__texto {
+    max-width: 48ch;
+    color: var(--color-muted);
+    font-size: clamp(1.02rem, 1.4vw, 1.15rem);
+}
+
+.boveda__display {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-3);
+    margin-top: var(--space-3);
+    padding: 0.65rem 0.65rem 0.65rem clamp(0.9rem, 2.5vw, 1.5rem);
+    border: var(--line) solid var(--color-line);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-surface);
+    box-shadow: 0 0 0 0.35rem var(--color-bg-2);
+}
+
+.boveda__campo {
+    width: 100%;
+    min-width: 0;
+    padding-block: 0.4rem;
+    border: 0;
+    background: transparent;
+    color: var(--color-accent);
+    font-family: var(--font-mono);
+    font-size: clamp(1.05rem, 2.4vw, 1.5rem);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    line-height: 1.4;
+    text-overflow: ellipsis;
+    outline: none;
+}
+
+.boveda__campo::placeholder {
+    color: var(--color-muted);
+    font-weight: 400;
+    letter-spacing: 0;
+}
+
+.boveda__campo:focus-visible {
+    outline: var(--focus-width) solid var(--color-accent);
+    outline-offset: 0.2rem;
+    border-radius: var(--radius-sm);
+}
+
+.boton {
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 0.875rem;
-    border: none;
-    border-radius: var(--radius-md);
-    cursor: pointer;
-    font-family: inherit;
+    min-height: 3.2rem;
+    padding: 0 1.5rem;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-accent);
+    color: var(--color-ink-on-accent);
+    font-family: var(--font-display);
     font-size: var(--text-base);
     font-weight: 600;
     transition:
-        background-color var(--transition),
-        transform 0.1s ease;
+        background-color var(--dur-short) var(--ease-out),
+        transform var(--dur-short) var(--ease-out);
 }
 
-.btn--primary {
+.boton:hover {
+    background-color: var(--color-ink);
+    transform: translateY(-0.1rem);
+}
+
+.boton:active {
+    transform: translateY(0.05rem);
+}
+
+.boveda__estado {
+    min-height: 1.5rem;
+    color: var(--color-status);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: 0.02em;
+}
+
+.boveda__datos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-6);
+    margin-top: var(--space-2);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--color-muted);
+}
+
+.boveda__datos li {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.45rem;
+}
+
+.boveda__datos li::before {
+    content: "";
+    inline-size: 0.4rem;
+    block-size: 0.4rem;
+    border-radius: 50%;
     background-color: var(--color-accent);
-    color: var(--color-text-inverse);
 }
 
-.btn--primary:hover {
-    background-color: var(--color-accent-hover);
+.boveda__datos b {
+    color: var(--color-ink);
+    font-weight: 700;
 }
 
-.btn--primary:active {
-    transform: scale(0.98);
+.boveda__pie {
+    padding-block: var(--space-4);
+    border-top: var(--line) solid var(--color-line);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
 }
 
-.generator__status {
-    min-height: 1.25rem;
-    margin-top: var(--space-5);
-    color: var(--color-muted-text);
-    font-size: var(--text-sm);
-    text-align: center;
+.boveda__pie p {
+    color: var(--color-muted);
 }
 
-@media (min-width: 30rem) {
-    .page {
-        padding: var(--space-5);
+@media (width <= 38rem) {
+    .boveda__display {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 0.75rem;
+        border-radius: var(--radius-md);
     }
 
-    .generator {
-        padding: 1.875rem;
-        border-radius: var(--radius-lg);
+    .boton {
+        width: 100%;
     }
 
-    .generator__title {
-        font-size: var(--text-2xl);
-    }
-
-    .generator__subtitle {
-        font-size: 0.95rem;
-    }
-
-    .generator__field {
-        padding: 0.9375rem;
-        font-size: 1.25rem;
-    }
-
-    .btn {
-        padding: 0.9375rem;
-        font-size: var(--text-lg);
+    .boveda__titulo {
+        max-width: 14ch;
     }
 }
 
-@media (min-width: 48rem) {
-    .generator {
-        padding: var(--space-10);
-    }
-
-    .generator__title {
-        font-size: var(--text-3xl);
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition-duration: 0.01ms;
+        animation-duration: 0.01ms;
     }
 }
