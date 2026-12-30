@@ -34,7 +34,7 @@ web-mecanografia/
 
 ## Dirección visual
 
-**Teletipo**: consola de fósforo lima sobre una rejilla oscura, marcador tipográfico grande, cinta mecánica y traza de velocidad. Bricolage Grotesque + JetBrains Mono; verde lima, ámbar y rojo de error.
+**Piste** (skill Hallmark, colorway snow): papel blanco nieve, tinta casi negra fría, reglas de 2 px y un solo cobalto para el marcador y lo activo. Barlow Condensed 800 en mayúsculas para títulos, cifras y botones, y Barlow 400/500 para el texto; esquinas rectas, sin sombras.
 
 ## Accesibilidad
 
