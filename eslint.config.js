@@ -55,6 +55,7 @@ const WEBS_CANONICAS = [
     "web-lector-archivo",
     "web-lexaro",
     "web-mandala",
+    "web-marcadores",
     "web-markdown",
     "web-mecanografia",
     "web-narcopedia",
