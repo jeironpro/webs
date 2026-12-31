@@ -1,6 +1,6 @@
 # Proyectos de `webs`
 
-Monorepositorio con **79 webs** y **5 sub-catálogos** (53 subwebs en total), publicadas en GitHub Pages:
+Monorepositorio con **80 webs** y **5 sub-catálogos** (53 subwebs en total), publicadas en GitHub Pages:
 <https://jeironpro.github.io/webs/>. El catálogo de la portada se genera desde `projects.yml`.
 
 Todas son HTML/CSS/JS estático y se publican tal cual. `web-generador-cv` y
@@ -10,10 +10,10 @@ ninguna web.
 
 ## Estado actual
 
-- **79 webs** en la raíz y **5 sub-catálogos**: `web-apis`, `web-dashboards`, `web-daw`, `web-frontend` y `web-juegos`.
+- **80 webs** en la raíz y **5 sub-catálogos**: `web-apis`, `web-dashboards`, `web-daw`, `web-frontend` y `web-juegos`.
 - **53 subwebs**: 5 APIs, 5 dashboards, 7 subportales DAW, 16 componentes de frontend y 20 juegos.
-- **132 entradas** en el informe de auditoría (`audit.html`): las 79 webs del catálogo y las 53 de los subcatálogos; las 127 páginas pasan accesibilidad y consola, y las 132 entradas pasan las reglas de HTML, CSS y JS sin hallazgos.
-- **623 pruebas** automatizadas en `tests/`.
+- **133 entradas** en el informe de auditoría (`audit.html`): las 80 webs del catálogo y las 53 de los subcatálogos; las 128 páginas pasan accesibilidad y consola, y las 133 entradas pasan las reglas de HTML, CSS y JS sin hallazgos.
+- **628 pruebas** automatizadas en `tests/`.
 - **11 workflows** en `.github/workflows/`: `ci`, `enlaces`, `capturas`, `maquetacion`, `desborde`, `diseno`, `humo-navegador`, `accesibilidad`, `auditoria`, `gta-parches` y `deploy`.
 
 ## Cómo se publica
@@ -34,7 +34,7 @@ ninguna web.
 - `npm run capturas:check`, `npm run maquetacion:check`, `npm run desborde:check`, `npm run humo:navegador` y `npm run accesibilidad:check` cubren capturas, maqueta, desbordamiento, consola y accesibilidad.
 - `npm run auditoria:informe` regenera `audit.html` y `npm run auditoria:informe:check` comprueba que está al día.
 
-## Webs raíz (79)
+## Webs raíz (80)
 
 | Web                                                                                            | Título                         | Categoría       |
 | ---------------------------------------------------------------------------------------------- | ------------------------------ | --------------- |
@@ -71,6 +71,7 @@ ninguna web.
 | [web-diseno-sistemas](https://jeironpro.github.io/webs/web-diseno-sistemas/)                   | A Escala                       | Educacion       |
 | [web-ejercicios-pyja](https://jeironpro.github.io/webs/web-ejercicios-pyja/)                   | Ejercicios PyJa                | Educacion       |
 | [web-exerciness](https://jeironpro.github.io/webs/web-exerciness/)                             | Exerciness                     | Productividad   |
+| [web-figuras-controvertidas](https://jeironpro.github.io/webs/web-figuras-controvertidas/)     | Figuras controvertidas         | Referencia      |
 | [web-flashcards](https://jeironpro.github.io/webs/web-flashcards/)                             | Tarjetas de repaso             | Utilidades      |
 | [web-frontend](https://jeironpro.github.io/webs/web-frontend/)                                 | Frontend _(sub-catálogo)_      | Referencia      |
 | [web-generador-clave-secreta](https://jeironpro.github.io/webs/web-generador-clave-secreta/)   | Generador de clave secreta     | Generadores     |
