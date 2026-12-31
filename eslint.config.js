@@ -34,6 +34,7 @@ const WEBS_CANONICAS = [
     "web-diseno-sistemas",
     "web-ejercicios-pyja",
     "web-exerciness",
+    "web-figuras-controvertidas",
     "web-flashcards",
     "web-frontend",
     "web-instruccion-login-google",
