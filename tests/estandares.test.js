@@ -14,6 +14,9 @@ const base = `<!doctype html>
         <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&display=swap" rel="stylesheet" />
     </head>
     <body>
+        <header class="masthead">
+            <a href="../"><img src="assets/icons/favicon.svg" alt="" /></a>
+        </header>
         <main><h1>Prueba</h1></main>
         <footer><p>© Todos los derechos reservados <span data-year>2026</span> - JeironPro</p></footer>
         <script>
@@ -34,6 +37,8 @@ describe("estándares de las webs", () => {
         expect(problemas).toEqual([
             'sin <link rel="icon">',
             "sin Material Symbols de Google Fonts",
+            "el footer no tiene el aviso «© Todos los derechos reservados … - JeironPro»",
+            "el año del footer no es dinámico desde JS",
             "sin skeleton",
         ]);
     });
@@ -59,6 +64,22 @@ describe("estándares de las webs", () => {
             js: 'document.querySelectorAll("[data-year]").forEach((n) => (n.textContent = new Date().getFullYear()));',
         });
         expect(problemas).not.toContain(
+            "el footer no tiene el aviso «© Todos los derechos reservados … - JeironPro»"
+        );
+    });
+
+    test("señala un logo de cabecera que no es el favicon", () => {
+        const html = base.replace('src="assets/icons/favicon.svg"', 'src="assets/icons/logo.svg"');
+        const problemas = problemasDeHtml(html, { faviconExiste: true });
+        expect(problemas).toContain(
+            "el logo de la cabecera no usa el favicon: assets/icons/logo.svg"
+        );
+    });
+
+    test("señala la falta de footer en la página", () => {
+        const html = base.replace(/<footer>[\s\S]*?<\/footer>/, "");
+        const problemas = problemasDeHtml(html, { faviconExiste: true });
+        expect(problemas).toContain(
             "el footer no tiene el aviso «© Todos los derechos reservados … - JeironPro»"
         );
     });

@@ -43,9 +43,9 @@ El check `npm run diseno:check` lo vigila en las 79 webs del catálogo, y ademá
 
 Todas las webs cumplen estos mínimos, y `npm run estandares:check` falla si alguna se queda atrás:
 
-- **Favicon propio**: un `<link rel="icon">` que apunte a un fichero existente de la web y que sea representativo de su diseño.
+- **Favicon propio y logo**: un `<link rel="icon">` que apunte a un fichero existente de la web y que sea representativo de su diseño. Si la web muestra un logo gráfico en la cabecera (`<header>` o `<nav>`), ese logo tiene que ser el mismo fichero del favicon.
 - **Iconos de Google Fonts**: la familia `Material Symbols` cargada desde Google Fonts.
-- **Footer**: si la web tiene `<footer>`, incluye el aviso `© Todos los derechos reservados <span data-year>…</span> - JeironPro`, con el año actualizado desde JavaScript con `getFullYear`.
+- **Footer obligatorio**: todas las webs llevan `<footer>` con el texto exacto `© Todos los derechos reservados <span data-year>2026</span> - JeironPro`, con el año actualizado siempre desde JavaScript con `getFullYear` (en un script de la página o del módulo JS).
 - **Skeleton**: la página declara un skeleton de carga (`data-esqueleto-carga`) que se quita al terminar de cargar.
 
 Cada web tiene el texto justo: no repite la misma idea en varias secciones ni añade párrafos decorativos que no aporten.
@@ -92,19 +92,19 @@ Las dependencias de terceros y el CSS generado (Tailwind, bundles, salidas de Sp
 
 Todos deben pasar en local antes de abrir el PR. CI vuelve a pasarlos.
 
-| Comando                         | Qué comprueba                                                                                                                         |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `npm run audit:rules -- --fail` | Las reglas de la tabla anterior. Sale con código 1 si hay algún hallazgo.                                                             |
-| `npm run estandares:check`      | Favicon propio, Material Symbols, aviso con año dinámico en el footer y skeleton en las 79 webs y el índice raíz.                     |
-| `npm run capturas:check`        | Que cada captura existe, no está vacía y no está desfasada respecto al HTML, el CSS y el JS locales.                                  |
-| `npm run maquetacion:check`     | Que la caja de cada elemento a 390 px y 1280 px no se mueve más de 1 px respecto a `main`.                                            |
-| `npm run desborde:check`        | Que ninguna web saca barra horizontal ni tiene cajas fuera de la pantalla a 320, 390, 768 y 1280 px.                                  |
-| `npm run diseno:check`          | Que ninguna pareja de webs del catálogo comparte esqueleto de página, clases ni fuentes.                                              |
-| `npm run maquetacion:declarar`  | Declara en `assets/maquetacion/` la maqueta nueva de las webs con un cambio intencionado.                                             |
-| `npm run humo:navegador`        | Que cada web carga en Chrome con sus scripts, sin errores de consola, excepciones, promesas rechazadas ni peticiones locales con 404. |
-| `npm test`                      | Integridad de datos, esquema del catálogo, generador y un humo por web en jsdom.                                                      |
-| `npm run lint`                  | ESLint sobre el HTML, el CSS y el JS propios.                                                                                         |
-| `npm run format:check`          | Prettier sobre todo el repositorio.                                                                                                   |
+| Comando                         | Qué comprueba                                                                                                                                 |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run audit:rules -- --fail` | Las reglas de la tabla anterior. Sale con código 1 si hay algún hallazgo.                                                                     |
+| `npm run estandares:check`      | Favicon propio usado como logo de cabecera, Material Symbols, footer obligatorio con año dinámico y skeleton en las 79 webs y el índice raíz. |
+| `npm run capturas:check`        | Que cada captura existe, no está vacía y no está desfasada respecto al HTML, el CSS y el JS locales.                                          |
+| `npm run maquetacion:check`     | Que la caja de cada elemento a 390 px y 1280 px no se mueve más de 1 px respecto a `main`.                                                    |
+| `npm run desborde:check`        | Que ninguna web saca barra horizontal ni tiene cajas fuera de la pantalla a 320, 390, 768 y 1280 px.                                          |
+| `npm run diseno:check`          | Que ninguna pareja de webs del catálogo comparte esqueleto de página, clases ni fuentes.                                                      |
+| `npm run maquetacion:declarar`  | Declara en `assets/maquetacion/` la maqueta nueva de las webs con un cambio intencionado.                                                     |
+| `npm run humo:navegador`        | Que cada web carga en Chrome con sus scripts, sin errores de consola, excepciones, promesas rechazadas ni peticiones locales con 404.         |
+| `npm test`                      | Integridad de datos, esquema del catálogo, generador y un humo por web en jsdom.                                                              |
+| `npm run lint`                  | ESLint sobre el HTML, el CSS y el JS propios.                                                                                                 |
+| `npm run format:check`          | Prettier sobre todo el repositorio.                                                                                                           |
 
 ```sh
 npm run audit:rules -- --fail &&
@@ -126,7 +126,7 @@ Si algo falla:
 - **Maqueta movida**: revisa el cambio. Si no es intencionado, corrige el CSS. Si lo es, declara la maqueta nueva con `npm run maquetacion:declarar -- web-<slug>` y commitea `assets/maquetacion/*.json`: el check acepta el movimiento, pero solo mientras la huella de la web coincida, y deja de aplicarlo cuando el cambio entra en `main`.
 - **Desbordamiento horizontal**: la web saca barra a lo ancho o una caja se sale por la derecha a 320 px (casi siempre). Corrige el CSS: `min-width: 0` en el hijo flexible, `minmax(min(<rem>, 100%), 1fr)` en la rejilla, `flex-wrap: wrap` en la fila de botones y `overflow-x: auto` en lo que deba desplazarse. Si la maqueta se mueve, declara la nueva con `npm run maquetacion:declarar -- web-<slug>` y regenera la captura.
 - **Diseño repetido**: `npm run diseno:check` señala las dos webs (o el sub-catálogo y el índice raíz) y sus tres medidas. Cambia el esqueleto, las clases o las fuentes de una de ellas; no basta con tocar textos, colores o el icono.
-- **Estándar incumplido**: `npm run estandares:check` indica la web y qué falta (favicon, Material Symbols, footer con año dinámico o skeleton).
+- **Estándar incumplido**: `npm run estandares:check` indica la web y qué falta (favicon, logo de cabecera que no es el favicon, Material Symbols, footer obligatorio con año dinámico o skeleton).
 - **404**: falta un fichero local, normalmente un CSS, una imagen o un script mal referenciado.
 
 CI también pasa `npm run links:check`, `npm run accesibilidad:check` y comprueba que `assets/projects.json` está sincronizado con `projects.yml`. Conviene lanzarlos si tocas enlaces, colores, textos o el catálogo.

@@ -13,7 +13,8 @@ Calculadora de edad que indica los años, meses y días transcurridos desde una 
 ## Tecnologías
 
 - HTML5 semántico.
-- CSS3 con custom properties, mobile-first y nomenclatura BEM.
+- CSS3 con custom properties y enfoque mobile-first.
+- Google Fonts (Unbounded, Instrument Sans y Fragment Mono, más Material Symbols).
 - JavaScript como módulo ES, sin dependencias de ejecución.
 
 ## Uso
@@ -42,6 +43,10 @@ web-calculadora-edad/
     └── icons/
         └── favicon.svg
 ```
+
+## Diseño
+
+Split a pantalla completa de dos paneles. El izquierdo, en crema, lleva arriba el header con el favicon como logo, la marca y los enlaces, y debajo el título en Unbounded, la fecha con línea gruesa y el botón redondo en lima. El derecho, en berenjena, muestra las cifras gigantes de años, meses y días en lima y guarda el pie con el copyright. En móvil los dos paneles se apilan con el header arriba.
 
 ## Licencia
 
