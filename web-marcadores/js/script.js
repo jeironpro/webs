@@ -2137,88 +2137,15 @@ const datosMarcadores = {
 const TODAS = "__todas__";
 
 /* Ajuste de visibilidad de los favicons.
-   Un unico fondo no sirve: hay logos negros (GitHub, Vercel, Rust) que se
-   pierden sobre el fondo claro, y logos claros (icones.js, ChatGPT) que
-   tambien se pierden sobre el blanco. Midiendo la luminancia de cada archivo
-   de icon/enlaces se separan los que necesitan ayuda:
+   Hay logos claros sobre fondo transparente (icones.js, ChatGPT) que se
+   pierden sobre la superficie blanca. Midiendo la luminancia de cada archivo
+   de icon/enlaces se agrupan los que hay que invertir:
 
    ICONOS_CLAROS -> logo claro sobre fondo transparente: se invierte para que
                     se vea sobre el blanco.
-   ICONOS_PLACA  -> su tono dominante no contrasta lo suficiente; se mantiene
-                    como referencia de medidos, sin regla visual asociada.
 
    Al descargar iconos nuevos hay que medir su luminancia y anadir el archivo
    al grupo que corresponda. */
-const ICONOS_PLACA = new Set([
-    "123d_one.png",
-    "agentskills_io.png",
-    "animejs_com.png",
-    "app_crewai_com.png",
-    "codebase_memory_mcp.svg",
-    "comprehensive_rust.svg",
-    "developer_spotify_com.ico",
-    "docs_anthropic_com.png",
-    "docs_djangoproject_com.png",
-    "docs_expo_dev.png",
-    "drawsql_app.ico",
-    "ecc_tools.png",
-    "engineering_atspotify_com.ico",
-    "exerciness_pages_dev.svg",
-    "freeicons_org.png",
-    "gamma_app.jpg",
-    "github_com.svg",
-    "godly_website.png",
-    "insforge_dev.ico",
-    "ipquery_io.svg",
-    "itsfree_ai.png",
-    "juego-trivia_pages_dev.svg",
-    "juegos.svg",
-    "librosgratis_dev.svg",
-    "marcadores.png",
-    "namethatui_com.png",
-    "neon_com.png",
-    "odysseusai_dev.png",
-    "onyx_app.ico",
-    "opencode_ai.png",
-    "openrouter_ai.png",
-    "planetscale_com.png",
-    "portafolio-jeironpro_pages_dev.svg",
-    "publicapis_dev.png",
-    "publicapis_io.png",
-    "pulsar.svg",
-    "qwen_ai.png",
-    "railway_com.png",
-    "reactnative_dev.png",
-    "recent_design.svg",
-    "render_com.svg",
-    "runsql_com.ico",
-    "sentry_io.ico",
-    "sileo_aaryan_design.svg",
-    "skillbuilder_aws.svg",
-    "skiper-ui_com.ico",
-    "supabase_com.png",
-    "theme-toggle_rdsx_dev.svg",
-    "ui_lukacho_com.ico",
-    "upstash_com.png",
-    "vercel_com.png",
-    "visualgo_net.png",
-    "voltagent_dev.ico",
-    "webs.svg",
-    "www_alg0_dev.svg",
-    "www_autoskills_sh.png",
-    "www_awwwards_com.png",
-    "www_codebuff_com.png",
-    "www_cssdesignawards_com.png",
-    "www_django-rest-framework_org.ico",
-    "www_drawdb_app.ico",
-    "www_halloween_dev.png",
-    "www_morphicons_com.png",
-    "www_projectwallace_com.png",
-    "www_skills_sh.ico",
-    "www_threads_com.ico",
-    "www_tiktok_com.ico",
-]);
-
 const ICONOS_CLAROS = new Set([
     "chatgpt_com.png",
     "codelang-quiz_pages_dev.svg",
@@ -2421,6 +2348,57 @@ const TONOS_CATEGORIA = {
  */
 const REGLAS_SUBCATEGORIA = [
     {
+        nombre: "Seguridad",
+        datos: [
+            "security",
+            "owasp",
+            "auth",
+            "oauth",
+            "jwt",
+            "pentest",
+            "pentester",
+            "hack",
+            "firewall",
+            "contrasena",
+            "contrasenas",
+            "password",
+            "bitwarden",
+            "privacy",
+            "ssl",
+            "https",
+            "cifrad",
+            "malware",
+            "phishing",
+            "2fa",
+            "mfa",
+            "gitleaks",
+            "semgrep",
+            "trivy",
+            "audit",
+            "secreto",
+            "secretos",
+            "exploit",
+            "bounty",
+            "sandbox",
+            "adguard",
+            "dns",
+            "ciberseguridad",
+            "vulnerabilidad",
+            "vulnerabilidades",
+            "pentesting",
+            "sentry",
+            "trackear errores",
+            "errores en ambientes",
+        ],
+        raices: [
+            "vulnerab",
+            "cifrad",
+            "control de acceso",
+            "ciberseguridad",
+            "monitorizacion de errores",
+        ],
+    },
+    {
         nombre: "Redes y comunidad",
         datos: [
             "social",
@@ -2443,13 +2421,7 @@ const REGLAS_SUBCATEGORIA = [
             "blog",
             "blogs",
         ],
-        raices: [
-            "red social",
-            "redes sociales",
-            "red profesional",
-            "plataforma de meta",
-            "compartir fotos",
-        ],
+        raices: ["red social", "red profesional", "plataforma de meta", "compartir fotos"],
     },
     {
         nombre: "IA y agentes",
@@ -2464,8 +2436,6 @@ const REGLAS_SUBCATEGORIA = [
             "gemini",
             "prompt",
             "prompts",
-            "agente",
-            "agentes",
             "agent",
             "agents",
             "openrouter",
@@ -2515,6 +2485,8 @@ const REGLAS_SUBCATEGORIA = [
             "agente de codificacion",
             "agentes de codificacion",
             "codificacion con ia",
+            "agente de ia",
+            "agente ia",
         ],
     },
     {
@@ -2562,59 +2534,15 @@ const REGLAS_SUBCATEGORIA = [
             "efectos de sonido",
             "reproductor",
         ],
-        raices: ["transcri", "subtitul", "locutar", "voz a texto", "3d"],
-    },
-    {
-        nombre: "Seguridad",
-        datos: [
-            "seguridad",
-            "security",
-            "owasp",
-            "auth",
-            "oauth",
-            "jwt",
-            "pentest",
-            "pentester",
-            "hack",
-            "firewall",
-            "contrasena",
-            "contrasenas",
-            "password",
-            "privacidad",
-            "privacy",
-            "ssl",
-            "https",
-            "cifrad",
-            "malware",
-            "phishing",
-            "2fa",
-            "mfa",
-            "gitleaks",
-            "semgrep",
-            "trivy",
-            "audit",
-            "auditoria",
-            "secreto",
-            "secretos",
-            "exploit",
-            "bounty",
-            "sandbox",
-            "adguard",
-            "dns",
-            "ciberseguridad",
-            "vulnerabilidad",
-            "vulnerabilidades",
-            "pentesting",
-            "sentry",
-            "trackear errores",
-            "errores en ambientes",
-        ],
         raices: [
-            "vulnerab",
-            "cifrad",
-            "control de acceso",
-            "ciberseguridad",
-            "monitorizacion de errores",
+            "transcri",
+            "subtitul",
+            "locutar",
+            "voz a texto",
+            "3d",
+            "estilos cinematograficos",
+            "voz a texto",
+            "locucion",
         ],
     },
     {
@@ -2675,10 +2603,18 @@ const REGLAS_SUBCATEGORIA = [
             "typeface",
             "one page",
         ],
-        raices: ["inspiracion", "diseño", "sitio web de una pagina", "sitios web de una pagina"],
+        raices: [
+            "inspiracion",
+            "diseño",
+            "sitio web de una pagina",
+            "sitios web de una pagina",
+            "directrices estilisticas",
+            "transiciones",
+            "theme toggle",
+        ],
     },
     {
-        nombre: "Infra y cloud",
+        nombre: "Datos y bases de datos",
         datos: [
             "database",
             "sql",
@@ -2716,7 +2652,7 @@ const REGLAS_SUBCATEGORIA = [
             "graphql",
             "erp",
         ],
-        raices: ["base de datos", "copia de seguridad", "analitica"],
+        raices: ["base de datos", "copia de seguridad", "analitica", "analisis web"],
     },
     {
         nombre: "Infra y cloud",
@@ -2776,7 +2712,6 @@ const REGLAS_SUBCATEGORIA = [
             "orquestacion",
             "infraestructura",
             "infra",
-            "nube",
             "wifi",
             "wigle",
             "ipquery",
@@ -2866,6 +2801,10 @@ const REGLAS_SUBCATEGORIA = [
             "curso gratis",
             "cursos gratis",
             "recurso para aprender",
+            "ideas de aplicaciones",
+            "tarjetas de memoria",
+            "postmortems",
+            "post mortems",
         ],
     },
     {
@@ -2919,6 +2858,11 @@ const REGLAS_SUBCATEGORIA = [
             "sin subir archivos",
         ],
         raices: ["organizacion", "productividad", "calendario", "gestion de proyectos"],
+    },
+    {
+        nombre: "Perfiles y creadores",
+        datos: [],
+        raices: ["creador de ", "creadora de ", "creado de "],
     },
     {
         nombre: "Código y desarrollo",
@@ -3010,6 +2954,9 @@ const REGLAS_SUBCATEGORIA = [
             "repositorio",
             "programacion",
             "monorepo",
+            "estadisticas de github",
+            "biblioteca de traduccion",
+            "lista colectiva de api",
         ],
     },
 ];
@@ -3606,9 +3553,6 @@ function crearIcono(datos) {
     /* El monograma se oculta en cuanto hay un icono real */
     icono.addEventListener("load", () => {
         marca.classList.add("con-icono");
-        if (ICONOS_PLACA.has(archivo)) {
-            marca.classList.add("icono-placa");
-        }
         if (ICONOS_CLAROS.has(archivo)) {
             marca.classList.add("icono-claro");
         }
