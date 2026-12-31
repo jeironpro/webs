@@ -7,6 +7,7 @@ const amountInput = document.querySelector("#amount-input");
 const resultBox = document.querySelector("#result-box");
 const swapControl = document.querySelector("#swap-control");
 const convertButton = document.querySelector(".convert-button");
+const convertForm = document.querySelector("#convert-form");
 
 const fetchRates = async () => {
     if (ratesCache !== null) {
@@ -95,5 +96,39 @@ const swapCurrencies = () => {
 };
 
 convertButton.addEventListener("click", convertCurrency);
+convertForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    convertCurrency();
+});
 swapControl.addEventListener("click", swapCurrencies);
 loadCurrencies();
+
+const markSwapIcon = async () => {
+    const icon = swapControl?.querySelector(".swap__icon");
+    if (!icon) return;
+    const swap = icon.closest(".swap");
+    let hasFont = false;
+    try {
+        if (document.fonts && document.fonts.load) {
+            await document.fonts.load('24px "Material Symbols Outlined"', "swap_vert");
+            hasFont = document.fonts.check('24px "Material Symbols Outlined"', "swap_vert");
+        }
+    } catch {
+        hasFont = false;
+    }
+    swap?.classList.toggle("swap--fallback", !hasFont);
+    swap?.classList.toggle("swap--web", hasFont);
+    icon.classList.add("is-ready");
+};
+
+void markSwapIcon();
+window.addEventListener("load", () => void markSwapIcon(), { once: true });
+
+const syncLoaded = () => {
+    if (fromSelect.options.length > 0 || toSelect.options.length > 0) return;
+    if (resultBox.textContent.startsWith("No se pudieron cargar")) {
+        showResult("Las tasas no están disponibles ahora.");
+    }
+};
+
+window.addEventListener("load", syncLoaded, { once: true });
