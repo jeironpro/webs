@@ -16,6 +16,11 @@ Calculadora web para operaciones aritméticas básicas, pensada para usarse dire
 - HTML5 semántico.
 - CSS3 con custom properties, mobile-first y nomenclatura BEM.
 - JavaScript como módulo ES, sin dependencias de ejecución.
+- Google Fonts (Syne, DM Sans, Space Mono y Material Symbols).
+
+## Diseño
+
+Dos paneles a pantalla completa separados por una línea. El izquierdo, fondo casi negro, lleva arriba la cabecera con el favicon como logo, la marca, el índice y los enlaces; debajo la pantalla alineada a la derecha con cifras gigantes en Syne; y abajo el teclado de cuatro columnas con teclas rectangulares, operadores en verde azulado, acciones en coral y el signo igual en lima. El panel derecho abre con la palabra CUA-DER-NO apilada en lima, sigue con la guía de teclado y termina en el pie. En móvil los dos paneles se apilan.
 
 ## Uso
 
