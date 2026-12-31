@@ -44,7 +44,7 @@ El check `npm run diseno:check` lo vigila en las 79 webs del catálogo, y ademá
 Todas las webs cumplen estos mínimos, y `npm run estandares:check` falla si alguna se queda atrás:
 
 - **Favicon propio y logo**: un `<link rel="icon">` que apunte a un fichero existente de la web y que sea representativo de su diseño. Si la web muestra un logo gráfico en la cabecera (`<header>` o `<nav>`), ese logo tiene que ser el mismo fichero del favicon.
-- **Iconos de Google Fonts**: la familia `Material Symbols` cargada desde Google Fonts.
+- **Iconos de Google Fonts**: la familia `Material Symbols` cargada desde Google Fonts y **todos los iconos salen de ahí**. No vale dibujar el icono con un `<svg>` propio, usar un emoji o un símbolo como `↗` en el texto ni meter una imagen propia de icono; un gráfico con su rol (`role="img"` y `aria-label`) sí se permite. El favicon y el logo de la cabecera siguen siendo los usuales.
 - **Footer obligatorio**: todas las webs llevan `<footer>` con el texto exacto `© Todos los derechos reservados <span data-year>2026</span> - JeironPro`, con el año actualizado siempre desde JavaScript con `getFullYear` (en un script de la página o del módulo JS).
 - **Skeleton**: la página declara un skeleton de carga (`data-esqueleto-carga`) que se quita al terminar de cargar.
 

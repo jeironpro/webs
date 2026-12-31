@@ -8,8 +8,6 @@ const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 const STORAGE_KEY = "a-escala:course:v2";
 const TOTAL_LESSONS = allLessons.length;
 const CHART_MAX = 400;
-const PLAY_PATH = "M4 2.5v11l9-5.5z";
-const PAUSE_PATH = "M4 2.5h3v11H4zM9 2.5h3v11H9z";
 
 const app = $("#app");
 const inspector = $(".inspector");
@@ -273,6 +271,7 @@ let lessonTotal = null;
 let lessonProgress = null;
 
 const lessonPlay = $("#lesson-play");
+const lessonPlayIcon = lessonPlay.querySelector(".material-symbols-outlined");
 const lessonReset = $("#lesson-reset");
 const lessonNext = $("#lesson-next");
 const lessonPrev = $("#lesson-prev");
@@ -288,7 +287,7 @@ function stopPlayback() {
     isPlaying = false;
     lessonPlay.classList.remove("is-playing");
     lessonPlay.setAttribute("aria-label", "Reproducir la lección");
-    lessonPlay.querySelector("svg path").setAttribute("d", PLAY_PATH);
+    lessonPlayIcon.textContent = "play_arrow";
 }
 
 function hostFromUrl(value) {
@@ -514,7 +513,7 @@ function startPlayback() {
     isPlaying = true;
     lessonPlay.classList.add("is-playing");
     lessonPlay.setAttribute("aria-label", "Pausar la lección");
-    lessonPlay.querySelector("svg path").setAttribute("d", PAUSE_PATH);
+    lessonPlayIcon.textContent = "pause";
 
     playbackTimer = window.setInterval(() => {
         if (stepIndex >= currentLesson.steps.length - 1) {

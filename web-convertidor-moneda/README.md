@@ -17,6 +17,11 @@ Convertidor de monedas que obtiene las tasas de cambio desde una API pública y 
 - CSS3 con custom properties, mobile-first y nomenclatura BEM.
 - JavaScript como módulo ES nativo.
 - API externa: `open.er-api.com`.
+- Google Fonts (Archivo Black, Space Grotesk, Space Mono y Material Symbols).
+
+## Diseño
+
+Hoja clara tipo cartel de casa de cambio: cabecera con el favicon como logo y los enlaces, y un tablero a todo el ancho. El método se presenta con la palabra CON-VER-SOR en Archivo Black, una línea de resultado con texto de espera, los dos selectores en columnas con el botón de intercambio en el centro y la cantidad con su botón en una regla gruesa. A la derecha, en pantalla ancha, una franja acanalada con las palabras compra y venta giradas. El pie va al final, fuera del tablero. En móvil la franja se oculta y todo se apila.
 
 ## Uso
 
