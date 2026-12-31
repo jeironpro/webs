@@ -3,20 +3,23 @@
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="color-scheme" content="light" />
+        <meta name="theme-color" content="#f4efe3" />
         <meta
             name="description"
             content="Convertidor de monedas con tasas de cambio actualizadas y cálculo instantáneo entre divisas."
         />
-        <meta name="theme-color" content="#f8fafc" />
         <title>Convertidor De Monedas</title>
         <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml" />
-        <link rel="stylesheet" href="css/styles.css" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
         <link
-            href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap"
+            href="https://fonts.googleapis.com/css2?family=Archivo+Black&amp;family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;family=Space+Grotesk:wght@400;500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap"
             rel="stylesheet"
         />
+        <link rel="stylesheet" href="css/styles.css" />
     </head>
-    <body>
+    <body class="sheet">
         <script>
             (() => {
                 const marca = "data-esqueleto-carga";
@@ -53,70 +56,150 @@
                 setTimeout(quitar, 8000);
             })();
         </script>
-        <main class="page">
-            <section class="app-card" aria-labelledby="app-title">
-                <header class="app-card__header">
-                    <h1 class="app-card__title" id="app-title">Convertidor De Monedas</h1>
+        <a class="skip-link" href="#amount-input">Saltar a la cantidad</a>
+
+        <header class="masthead">
+            <a class="masthead__home" href="../">
+                <img
+                    class="masthead__logo"
+                    src="assets/icons/favicon.svg"
+                    alt=""
+                    width="40"
+                    height="40"
+                />
+                <span class="masthead__brand">conv<span>er</span>sor <i>de monedas</i></span>
+            </a>
+            <nav class="masthead__links" aria-label="Principal">
+                <a href="../">catálogo</a>
+                <a
+                    href="https://github.com/jeironpro/webs/tree/main/web-convertidor-moneda"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >github ↗</a
+                >
+            </nav>
+        </header>
+
+        <main class="board" aria-labelledby="app-title">
+            <section class="method" aria-labelledby="app-title">
+                <header class="method__head">
+                    <p class="method__kicker">mesa de cambio · tasas en vivo</p>
+                    <h1 class="method__title" id="app-title">
+                        <span>Con</span><span>ver</span><span>sor</span>
+                    </h1>
                 </header>
 
-                <div class="currency-row">
-                    <div class="currency-field">
-                        <label class="field-label" for="from-select">DESDE</label>
-                        <div class="select-wrapper">
-                            <select id="from-select"></select>
+                <p class="method__line" id="result-box" role="status" aria-live="polite"></p>
+
+                <form class="method__form" id="convert-form" novalidate>
+                    <div class="from-to">
+                        <div class="cur">
+                            <label class="cur__label" for="from-select">Desde</label>
+                            <button
+                                type="button"
+                                class="cur__trigger"
+                                id="from-trigger"
+                                aria-haspopup="listbox"
+                                aria-expanded="false"
+                                aria-controls="from-menu"
+                            >
+                                <span class="cur__flag cur__flag--from" aria-hidden="true"></span>
+                                <span class="cur__code" data-code>—</span>
+                                <span class="cur__name" data-name></span>
+                                <span class="cur__caret" aria-hidden="true"></span>
+                            </button>
+                            <select
+                                class="cur__select"
+                                id="from-select"
+                                aria-hidden="true"
+                                tabindex="-1"
+                            ></select>
+                            <div
+                                class="cur__menu"
+                                id="from-menu"
+                                role="listbox"
+                                aria-label="Moneda de origen"
+                                hidden
+                            ></div>
                         </div>
-                    </div>
-                    <button
-                        type="button"
-                        id="swap-control"
-                        class="swap-button"
-                        aria-label="Intercambiar monedas"
-                    >
-                        <svg
-                            class="swap-button__icon"
-                            viewBox="0 0 24 24"
-                            width="20"
-                            height="20"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            aria-hidden="true"
-                            focusable="false"
+
+                        <button
+                            type="button"
+                            id="swap-control"
+                            class="swap"
+                            aria-label="Intercambiar monedas"
                         >
-                            <path d="M7 7h10m0 0-3-3m3 3-3 3M17 17H7m0 0 3 3m-3-3 3-3" />
-                        </svg>
-                    </button>
-                    <div class="currency-field">
-                        <label class="field-label" for="to-select">HASTA</label>
-                        <div class="select-wrapper">
-                            <select id="to-select"></select>
+                            <span class="swap__line" aria-hidden="true"></span>
+                            <span class="swap__icon material-symbols-outlined" aria-hidden="true"
+                                >swap_vert</span
+                            >
+                            <span class="swap__line" aria-hidden="true"></span>
+                        </button>
+
+                        <div class="cur">
+                            <label class="cur__label" for="to-select">Hasta</label>
+                            <button
+                                type="button"
+                                class="cur__trigger"
+                                id="to-trigger"
+                                aria-haspopup="listbox"
+                                aria-expanded="false"
+                                aria-controls="to-menu"
+                            >
+                                <span class="cur__flag cur__flag--to" aria-hidden="true"></span>
+                                <span class="cur__code" data-code>—</span>
+                                <span class="cur__name" data-name></span>
+                                <span class="cur__caret" aria-hidden="true"></span>
+                            </button>
+                            <select
+                                class="cur__select"
+                                id="to-select"
+                                aria-hidden="true"
+                                tabindex="-1"
+                            ></select>
+                            <div
+                                class="cur__menu"
+                                id="to-menu"
+                                role="listbox"
+                                aria-label="Moneda de destino"
+                                hidden
+                            ></div>
                         </div>
                     </div>
-                </div>
 
-                <div class="amount-group">
-                    <label class="field-label" for="amount-input">Cantidad</label>
-                    <input
-                        type="number"
-                        id="amount-input"
-                        placeholder="Escriba la cantidad"
-                        inputmode="decimal"
-                    />
-                </div>
-
-                <div class="actions">
-                    <button type="button" class="convert-button">Realizar conversión</button>
-                </div>
-
-                <div class="result-box" id="result-box" role="status" aria-live="polite"></div>
+                    <div class="amount">
+                        <label class="cur__label" for="amount-input">Cantidad</label>
+                        <div class="amount__rule">
+                            <input
+                                class="amount__input"
+                                type="number"
+                                id="amount-input"
+                                name="amount"
+                                placeholder="0.00"
+                                inputmode="decimal"
+                                min="0"
+                                step="any"
+                            />
+                            <button type="submit" class="amount__go convert-button">
+                                Realizar conversión
+                            </button>
+                        </div>
+                    </div>
+                </form>
             </section>
+
+            <aside class="margin-note" aria-hidden="true">
+                <p>compra</p>
+                <p>venta</p>
+                <span class="margin-note__year" data-nota>USD</span>
+            </aside>
         </main>
-        <script type="module" src="js/app.js"></script>
+
         <footer class="pie">
             <p>© Todos los derechos reservados <span data-year>2026</span> - JeironPro</p>
         </footer>
+
+        <script type="module" src="js/app.js"></script>
         <script>
             document.querySelectorAll("[data-year]").forEach((node) => {
                 node.textContent = String(new Date().getFullYear());
