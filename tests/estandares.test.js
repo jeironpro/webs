@@ -76,6 +76,36 @@ describe("estándares de las webs", () => {
         );
     });
 
+    test("señala iconos SVG, símbolos e imágenes propias en vez de Google Fonts", () => {
+        const conIcono = base.replace(
+            "<h1>Prueba</h1>",
+            `<h1>Prueba</h1>
+            <span class="material-symbols-outlined" aria-hidden="true">home</span>
+            <a href="#">github ↗</a>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M0 0h24v24H0z" /></svg>
+            <img src="assets/icons/tilde.png" alt="" />`
+        );
+        const problemas = problemasDeHtml(conIcono, { faviconExiste: true });
+        expect(problemas.some((p) => p.startsWith("icono SVG dibujado a mano"))).toBe(true);
+        expect(problemas).toContain("símbolos usados como icono en vez de Google Fonts: ↗");
+        expect(problemas).toContain(
+            "icono en imagen propia en vez de Google Fonts: assets/icons/tilde.png"
+        );
+    });
+
+    test("no señala un gráfico con su rol ni un icono de Google Fonts", () => {
+        const limpio = base.replace(
+            "<h1>Prueba</h1>",
+            `<h1>Prueba</h1>
+            <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+            <svg role="img" aria-label="Gráfico"><path d="M0 0h24v24H0z" /></svg>
+            <div data-grafico><svg viewBox="0 0 10 10"><path d="M0 0h10v10H0z" /></svg></div>
+            <p><kbd>←</kbd> <kbd>→</kbd> mover</p>`
+        );
+        const problemas = problemasDeHtml(limpio, { faviconExiste: true });
+        expect(problemas.filter((p) => /icono|Google Fonts|símbolo/.test(p))).toEqual([]);
+    });
+
     test("señala la falta de footer en la página", () => {
         const html = base.replace(/<footer>[\s\S]*?<\/footer>/, "");
         const problemas = problemasDeHtml(html, { faviconExiste: true });
