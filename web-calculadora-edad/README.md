@@ -14,7 +14,7 @@ Calculadora de edad que indica los años, meses y días transcurridos desde una 
 
 - HTML5 semántico.
 - CSS3 con custom properties y enfoque mobile-first.
-- Google Fonts (Gloock, Schibsted Grotesk y Spline Sans Mono, más Material Symbols).
+- Google Fonts (Unbounded, Instrument Sans y Fragment Mono, más Material Symbols).
 - JavaScript como módulo ES, sin dependencias de ejecución.
 
 ## Uso
@@ -46,7 +46,7 @@ web-calculadora-edad/
 
 ## Diseño
 
-Almanaque de pared: papel crema cálido, tinta verde azulada y acentos coral y mostaza. La cabecera lleva el favicon como logo y enlaza al catálogo. El cuerpo es un reparto en dos hojas: a la izquierda, la hoja de calendario con anillas, el título en Gloock, la fecha de nacimiento y el botón; a la derecha, un panel oscuro con cinta coral, la edad exacta en grande y una regla de meses al pie. En móvil las dos hojas se apilan con el formulario arriba.
+Split a pantalla completa de dos paneles. El izquierdo, en crema, lleva arriba el header con el favicon como logo, la marca y los enlaces, y debajo el título en Unbounded, la fecha con línea gruesa y el botón redondo en lima. El derecho, en berenjena, muestra las cifras gigantes de años, meses y días en lima y guarda el pie con el copyright. En móvil los dos paneles se apilan con el header arriba.
 
 ## Licencia
 

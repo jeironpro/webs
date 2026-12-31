@@ -1,10 +1,23 @@
 const form = document.querySelector("#age-form");
+const submitIcon = document.querySelector(".ask__icon");
 const birthDateInput = document.querySelector("#birth-date");
 const errorMessage = document.querySelector("#form-error");
 const resultCard = document.querySelector("#result-card");
 const ageText = document.querySelector("#age-text");
+const yearsValue = document.querySelector("#age-years");
+const monthsValue = document.querySelector("#age-months");
+const daysValue = document.querySelector("#age-days");
 
-if (!form || !birthDateInput || !errorMessage || !resultCard || !ageText) {
+if (
+    !form ||
+    !birthDateInput ||
+    !errorMessage ||
+    !resultCard ||
+    !ageText ||
+    !yearsValue ||
+    !monthsValue ||
+    !daysValue
+) {
     throw new Error("No se encontraron los elementos de la calculadora");
 }
 
@@ -48,6 +61,9 @@ const getAge = (birthDate, currentDate) => {
 const hideResult = () => {
     resultCard.hidden = true;
     ageText.textContent = "";
+    yearsValue.textContent = "0";
+    monthsValue.textContent = "0";
+    daysValue.textContent = "0";
 };
 
 const showError = (message) => {
@@ -84,6 +100,9 @@ const calculateAge = (event) => {
     clearError();
 
     const { years, months, days } = getAge(birthDate, currentDate);
+    yearsValue.textContent = String(years);
+    monthsValue.textContent = String(months);
+    daysValue.textContent = String(days);
     ageText.textContent = `Tienes ${formatUnit(years, "año", "años")}, ${formatUnit(
         months,
         "mes",
@@ -98,7 +117,30 @@ const setMaxDate = () => {
     birthDateInput.max = new Date(today.getTime() - offset).toISOString().slice(0, 10);
 };
 
+const syncSubmitIcon = () => {
+    if (!submitIcon) return;
+    const canvas = document.createElement("canvas");
+    const context = canvas.getContext("2d");
+    const hasFont = context
+        ? (() => {
+              context.font = '24px "Material Symbols Outlined"';
+              return context.measureText("arrow_forward").width < 60;
+          })()
+        : true;
+    submitIcon.classList.toggle("ask__icon--fallback", !hasFont);
+};
+
 setMaxDate();
+syncSubmitIcon();
+
+const syncWhenFontsReady = async () => {
+    if (!document.fonts || !document.fonts.ready) return;
+    await document.fonts.ready;
+    syncSubmitIcon();
+};
+
+void syncWhenFontsReady();
+window.addEventListener("load", syncSubmitIcon, { once: true });
 
 form.addEventListener("submit", calculateAge);
 birthDateInput.addEventListener("input", () => {
