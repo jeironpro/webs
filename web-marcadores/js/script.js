@@ -2127,30 +2127,25 @@ const datosMarcadores = {
 
 /* ============================================================
    LÓGICA DE LA APLICACIÓN
-   1. Estado y utilidades      5. Filas
-   2. Tema                     6. Búsqueda, filtros y estado vacío
-   3. Navegación               7. Atajos de teclado
-   4. Categorías y grupos
+   1. Estado y utilidades      4. Filas
+   2. Navegación               5. Búsqueda, filtros y estado vacío
+   3. Categorías y grupos      6. Atajos de teclado
    ============================================================ */
 
 /* 1. ESTADO Y UTILIDADES =================================== */
 
-const CLAVE_TEMA = "marcadores-tema";
 const TODAS = "__todas__";
 
 /* Ajuste de visibilidad de los favicons.
    Un unico fondo no sirve: hay logos negros (GitHub, Vercel, Rust) que se
-   pierden sobre el fondo oscuro, y logos claros (icones.js, ChatGPT) que se
-   pierden sobre el blanco. Midiendo la luminancia de cada archivo de
-   icon/enlaces se separan los que necesitan ayuda:
+   pierden sobre el fondo claro, y logos claros (icones.js, ChatGPT) que
+   tambien se pierden sobre el blanco. Midiendo la luminancia de cada archivo
+   de icon/enlaces se separan los que necesitan ayuda:
 
-   ICONOS_PLACA  -> su tono dominante no contrasta con la superficie oscura, asi
-                    que en el tema oscuro la caja del icono recibe una placa
-                    clara. No se altera el color de la marca.
-   ICONOS_CLAROS -> logo claro sobre fondo transparente: en el tema claro se
-                    invierte para que se vea sobre el blanco.
-   Los demas (imagenes con fondo propio, logos con glifos blancos como Facebook
-   o LinkedIn, y los de tono medio) ya se ven bien en los dos temas.
+   ICONOS_CLAROS -> logo claro sobre fondo transparente: se invierte para que
+                    se vea sobre el blanco.
+   ICONOS_PLACA  -> su tono dominante no contrasta lo suficiente; se mantiene
+                    como referencia de medidos, sin regla visual asociada.
 
    Al descargar iconos nuevos hay que medir su luminancia y anadir el archivo
    al grupo que corresponda. */
@@ -2413,46 +2408,615 @@ const TONOS_CATEGORIA = {
     Github: 4,
 };
 
+/*
+ * Temas automáticos para agrupar y filtrar los enlaces.
+ * Cada tema tiene tramos exactos ("datos") y palabras parciales ("raices").
+ * Los tramos se buscan con límite de palabra; las raíces también dentro de la
+ * palabra (así "icónicos" no entra en "icon", pero "transcripción" sí en
+ * "transcri").
+ * Se prueban en orden y manda la primera regla que coincide con el texto del
+ * enlace (nombre, descripción, dominio y categoría). La categoría se mira al
+ * final: así un enlace de "Github" con tema de vídeo cae en "Vídeo y audio" y
+ * no en "Código y desarrollo" por su dominio.
+ */
 const REGLAS_SUBCATEGORIA = [
     {
-        nombre: "Seguridad",
-        patron: /\b(seguridad|security|owasp|auth|oauth|jwt|pentest|hack|vulnerab|firewall|sentry|contrasena|contrasenas|password|privacidad|privacy|ssl|https|cifrad|malware|phishing|2fa|mfa)\b/,
-    },
-    {
-        nombre: "Vídeo y audio",
-        patron: /\b(video|videos|audio|musica|podcast|ffmpeg|transcri|transcribir|subtitul|subtitulos|whisper|youtube|spotify|reel|reels|stream|streaming|sonido|grabar|grabacion|locucion|locutar|cap|loom|broadcast|obs)\b/,
+        nombre: "Redes y comunidad",
+        datos: [
+            "social",
+            "comunidad",
+            "comunidades",
+            "foro",
+            "foros",
+            "forum",
+            "twitter",
+            "instagram",
+            "tiktok",
+            "threads",
+            "facebook",
+            "linkedin",
+            "discord",
+            "reddit",
+            "mastodon",
+            "bluesky",
+            "newsletter",
+            "blog",
+            "blogs",
+        ],
+        raices: [
+            "red social",
+            "redes sociales",
+            "red profesional",
+            "plataforma de meta",
+            "compartir fotos",
+        ],
     },
     {
         nombre: "IA y agentes",
-        patron: /\b(ia|ai|llm|llms|gpt|chatgpt|claude|gemini|prompt|prompts|agente|agentes|agents|agent|modelos|modelo|openrouter|openai|anthropic|deepseek|qwen|midjourney|dall|diffusion|machine learning|rag|mcp|embedding|embeddings|token|tokens|inferencia|fine-tuning|hugging|ollama|opus|sonnet|grok|perplexity|copilot|cursor|ia generativa)\b/,
+        datos: [
+            "ia",
+            "ai",
+            "llm",
+            "llms",
+            "gpt",
+            "chatgpt",
+            "claude",
+            "gemini",
+            "prompt",
+            "prompts",
+            "agente",
+            "agentes",
+            "agent",
+            "agents",
+            "openrouter",
+            "openai",
+            "anthropic",
+            "deepseek",
+            "qwen",
+            "midjourney",
+            "diffusion",
+            "rag",
+            "mcp",
+            "embedding",
+            "embeddings",
+            "ollama",
+            "sonnet",
+            "grok",
+            "perplexity",
+            "copilot",
+            "cursor",
+            "notebooklm",
+            "skill",
+            "skills",
+            "gemma",
+            "llama",
+            "mistral",
+            "nvidia",
+            "minimax",
+            "phi",
+            "vllm",
+            "inferencia",
+            "razonamiento",
+            "multimodal",
+            "token",
+            "tokens",
+            "notebook",
+            "generative",
+            "generacion",
+            "asistente",
+            "asistentes",
+        ],
+        raices: [
+            "generativ",
+            "modelo de lenguaje",
+            "modelos de lenguaje",
+            "inteligencia artificial",
+            "machine learning",
+            "agente de codificacion",
+            "agentes de codificacion",
+            "codificacion con ia",
+        ],
+    },
+    {
+        nombre: "Vídeo y audio",
+        datos: [
+            "video",
+            "videos",
+            "audio",
+            "musica",
+            "podcast",
+            "ffmpeg",
+            "whisper",
+            "youtube",
+            "spotify",
+            "reel",
+            "reels",
+            "streaming",
+            "stream",
+            "sonido",
+            "grabar",
+            "grabacion",
+            "locucion",
+            "loom",
+            "broadcast",
+            "obs",
+            "opencut",
+            "capcut",
+            "clip",
+            "clips",
+            "shorts",
+            "kinetic",
+            "motion",
+            "escena",
+            "escenografia",
+            "cinematic",
+            "scroll",
+            "voice",
+            "captions",
+            "voz",
+            "tts",
+            "stt",
+            "transmision",
+            "animacion",
+            "animaciones",
+            "efectos de sonido",
+            "reproductor",
+        ],
+        raices: ["transcri", "subtitul", "locutar", "voz a texto", "3d"],
+    },
+    {
+        nombre: "Seguridad",
+        datos: [
+            "seguridad",
+            "security",
+            "owasp",
+            "auth",
+            "oauth",
+            "jwt",
+            "pentest",
+            "pentester",
+            "hack",
+            "firewall",
+            "contrasena",
+            "contrasenas",
+            "password",
+            "privacidad",
+            "privacy",
+            "ssl",
+            "https",
+            "cifrad",
+            "malware",
+            "phishing",
+            "2fa",
+            "mfa",
+            "gitleaks",
+            "semgrep",
+            "trivy",
+            "audit",
+            "auditoria",
+            "secreto",
+            "secretos",
+            "exploit",
+            "bounty",
+            "sandbox",
+            "adguard",
+            "dns",
+            "ciberseguridad",
+            "vulnerabilidad",
+            "vulnerabilidades",
+            "pentesting",
+            "sentry",
+            "trackear errores",
+            "errores en ambientes",
+        ],
+        raices: [
+            "vulnerab",
+            "cifrad",
+            "control de acceso",
+            "ciberseguridad",
+            "monitorizacion de errores",
+        ],
     },
     {
         nombre: "Diseño y UI",
-        patron: /\b(diseno|design|ui|ux|css|tailwind|figma|icono|iconos|icons|icon|fuente|fuentes|font|fonts|tipografia|color|colores|paleta|paletas|motion|ilustracion|ilustraciones|illustration|componente|componentes|sketch|svg|animacion|animaciones|gradient|gradientes|glassmorphism|layout|plantilla|plantillas|template|templates|theme|temas)\b/,
-    },
-    {
-        nombre: "Aprendizaje y recursos",
-        patron: /\b(curso|cursos|tutorial|tutoriales|guia|guias|aprender|aprende|libro|libros|documentacion|docs|referencia|referencias|manual|manuales|bootcamp|roadmap|ejercicio|ejercicios|reto|retos|challenge|practica|practicar|cheat|apunte|apuntes|universidad|academia|leccion|lecciones|glosario|preguntas|entrevista|entrevistas|tecnologia|noticias|news|articulo|articulos|revista)\b/,
+        datos: [
+            "diseno",
+            "disenos",
+            "design",
+            "ui",
+            "ux",
+            "css",
+            "tailwind",
+            "figma",
+            "icono",
+            "iconos",
+            "icons",
+            "icon",
+            "fuente",
+            "fuentes",
+            "font",
+            "fonts",
+            "tipografia",
+            "color",
+            "colores",
+            "paleta",
+            "paletas",
+            "ilustracion",
+            "ilustraciones",
+            "illustration",
+            "componente",
+            "componentes",
+            "sketch",
+            "svg",
+            "gradientes",
+            "glassmorphism",
+            "layout",
+            "plantilla",
+            "plantillas",
+            "template",
+            "templates",
+            "galeria",
+            "gallery",
+            "awwwards",
+            "landing",
+            "cta",
+            "boceto",
+            "spline",
+            "canva",
+            "penpot",
+            "pencil",
+            "palette",
+            "branding",
+            "logotipo",
+            "impresion",
+            "theme",
+            "tema",
+            "iconografia",
+            "typeface",
+            "one page",
+        ],
+        raices: ["inspiracion", "diseño", "sitio web de una pagina", "sitios web de una pagina"],
     },
     {
         nombre: "Infra y cloud",
-        patron: /\b(cloud|docker|kubernetes|k8s|server|servidor|servidores|deploy|despliegue|hosting|vercel|netlify|railway|render|supabase|firebase|aws|azure|gcp|digitalocean|linux|bash|shell|terminal|nginx|base de datos|database|sql|mysql|postgres|postgresql|redis|mongo|mongodb|sqlite|backend|devops|ci|cd|dominio|dns|vps|proxy|monitorizacion|monitoring|uptime)\b/,
+        datos: [
+            "database",
+            "sql",
+            "nosql",
+            "mysql",
+            "postgres",
+            "postgresql",
+            "sqlite",
+            "redis",
+            "mongo",
+            "mongodb",
+            "supabase",
+            "neon",
+            "planetscale",
+            "turso",
+            "upstash",
+            "firebase",
+            "appwrite",
+            "drawdb",
+            "drawsql",
+            "runsql",
+            "sqlmodel",
+            "sqlalchemy",
+            "pydantic",
+            "prisma",
+            "databasement",
+            "backup",
+            "analitica",
+            "analytics",
+            "plausible",
+            "metricas",
+            "estadistica",
+            "dataset",
+            "publicapis",
+            "graphql",
+            "erp",
+        ],
+        raices: ["base de datos", "copia de seguridad", "analitica"],
     },
     {
-        nombre: "Código y desarrollo",
-        patron: /\b(codigo|code|developer|developers|desarrollo|programacion|javascript|typescript|python|rust|react|react native|vue|svelte|next|nextjs|node|html|git|github|api|apis|sdk|libreria|librerias|framework|frontend|fullstack|full-stack|compilador|editor|ide|vs code|neovim|vscode|regex|algoritmo|algoritmos|estructura|estructuras|test|testing|pruebas|refactor|boilerplate|starter|cli)\b/,
+        nombre: "Infra y cloud",
+        datos: [
+            "cloud",
+            "docker",
+            "kubernetes",
+            "k8s",
+            "server",
+            "servidor",
+            "servidores",
+            "deploy",
+            "despliegue",
+            "hosting",
+            "vercel",
+            "netlify",
+            "railway",
+            "render",
+            "aws",
+            "azure",
+            "gcp",
+            "digitalocean",
+            "oracle",
+            "linux",
+            "bash",
+            "shell",
+            "terminal",
+            "nginx",
+            "backend",
+            "devops",
+            "ci",
+            "cd",
+            "dominio",
+            "dominios",
+            "dns",
+            "vps",
+            "proxy",
+            "monitorizacion",
+            "monitoring",
+            "uptime",
+            "uptimerobot",
+            "cloudflare",
+            "pages",
+            "amplify",
+            "koyeb",
+            "fly",
+            "coolify",
+            "dokploy",
+            "floci",
+            "replit",
+            "freedomain",
+            "paas",
+            "saas",
+            "iaas",
+            "contenedor",
+            "contenedores",
+            "orquestacion",
+            "infraestructura",
+            "infra",
+            "nube",
+            "wifi",
+            "wigle",
+            "ipquery",
+            "checkly",
+            "tls",
+            "certificado",
+            "status",
+            "contenerizacion",
+            "host",
+            "autohospedada",
+        ],
+        raices: [
+            "monitorizacion",
+            "dominio gratuito",
+            "servicio en la nube",
+            "redes inalambricas",
+            "web check",
+            "infraestructura",
+        ],
+    },
+    {
+        nombre: "Aprendizaje y recursos",
+        datos: [
+            "curso",
+            "cursos",
+            "tutorial",
+            "tutoriales",
+            "guia",
+            "guias",
+            "aprender",
+            "aprende",
+            "libro",
+            "libros",
+            "documentacion",
+            "documentation",
+            "docs",
+            "referencia",
+            "referencias",
+            "manual",
+            "manuales",
+            "bootcamp",
+            "roadmap",
+            "ejercicio",
+            "ejercicios",
+            "reto",
+            "retos",
+            "challenge",
+            "practica",
+            "practicar",
+            "cheat",
+            "apunte",
+            "apuntes",
+            "universidad",
+            "academia",
+            "leccion",
+            "lecciones",
+            "glosario",
+            "preguntas",
+            "entrevista",
+            "entrevistas",
+            "noticias",
+            "news",
+            "articulo",
+            "articulos",
+            "revista",
+            "escuela",
+            "formacion",
+            "comprehensive",
+            "freecodecamp",
+            "sqlbolt",
+            "typequicker",
+            "mecanografia",
+            "certificacion",
+            "educacion",
+            "educativo",
+            "catedra",
+            "syllabus",
+            "aprendizaje",
+        ],
+        raices: [
+            "free code camp",
+            "build your own",
+            "project based",
+            "30 days",
+            "system design",
+            "sql practice",
+            "curso gratis",
+            "cursos gratis",
+            "recurso para aprender",
+        ],
     },
     {
         nombre: "Productividad",
-        patron: /\b(notas|note|notion|obsidian|tarea|tareas|todo|todos|calendario|agenda|organiz|organizar|productividad|tiempo|pomodoro|markdown|documento|documentos|doc|pdf|hoja|hojas|spreadsheet|excel|correo|email|gmail|chat|mensajeria|soporte|cliente|clientes|crm|factura|facturacion|contabilidad|finanzas|banco|traductor|traducir|mapa|mapas|viaje|vuelo)\b/,
+        datos: [
+            "notas",
+            "note",
+            "notion",
+            "obsidian",
+            "tarea",
+            "tareas",
+            "todo",
+            "todos",
+            "calendario",
+            "agenda",
+            "organizar",
+            "productividad",
+            "pomodoro",
+            "markdown",
+            "pdf",
+            "spreadsheet",
+            "excel",
+            "gmail",
+            "mensajeria",
+            "crm",
+            "factura",
+            "facturacion",
+            "contabilidad",
+            "finanzas",
+            "banco",
+            "traductor",
+            "traducir",
+            "mapa",
+            "mapas",
+            "viaje",
+            "vuelo",
+            "jira",
+            "openproject",
+            "plane",
+            "chatwoot",
+            "appflowy",
+            "task",
+            "kanban",
+            "cv",
+            "curriculum",
+            "hoja",
+            "hojas",
+            "verificacion",
+            "traza",
+            "herramientas online",
+            "sin subir archivos",
+        ],
+        raices: ["organizacion", "productividad", "calendario", "gestion de proyectos"],
     },
     {
-        nombre: "Redes y comunidad",
-        patron: /\b(red social|redes sociales|social|comunidad|comunidades|foro|foros|forum|twitter|instagram|tiktok|threads|facebook|linkedin|discord|reddit|mastodon|bluesky|newsletter|blog|blogs|canal|creador|creadores)\b/,
+        nombre: "Código y desarrollo",
+        datos: [
+            "codigo",
+            "code",
+            "developer",
+            "developers",
+            "desarrollo",
+            "programacion",
+            "javascript",
+            "typescript",
+            "python",
+            "rust",
+            "react",
+            "vue",
+            "svelte",
+            "next",
+            "nextjs",
+            "node",
+            "html",
+            "git",
+            "github",
+            "sdk",
+            "libreria",
+            "librerias",
+            "framework",
+            "frontend",
+            "fullstack",
+            "full-stack",
+            "compilador",
+            "editor",
+            "ide",
+            "vscode",
+            "neovim",
+            "regex",
+            "algoritmo",
+            "algoritmos",
+            "estructura",
+            "estructuras",
+            "test",
+            "testing",
+            "pruebas",
+            "refactor",
+            "boilerplate",
+            "starter",
+            "cli",
+            "django",
+            "fastapi",
+            "flask",
+            "spring",
+            "poetry",
+            "pip",
+            "npm",
+            "pnpm",
+            "vite",
+            "expo",
+            "android",
+            "ios",
+            "wsl",
+            "desktop",
+            "plugin",
+            "plugins",
+            "biblioteca",
+            "bibliotecas",
+            "repositorio",
+            "release",
+            "ramas",
+            "compilacion",
+            "compilar",
+            "sintaxis",
+            "semantica",
+            "depuracion",
+            "debug",
+            "lint",
+            "app",
+            "apps",
+            "aplicacion",
+            "aplicaciones",
+            "paquete",
+            "paquetes",
+            "pyproject",
+        ],
+        raices: [
+            "aplicacion",
+            "aplicaciones",
+            "extension",
+            "extensiones",
+            "repositorio",
+            "programacion",
+            "monorepo",
+        ],
     },
 ];
 
-const cacheSubcategoria = new WeakMap();
+const TEMA_OTROS = "Sin clasificar";
+
+const cacheSubcategoria = new Map();
 const tonoPorCategoria = new Map();
 const TONO_FALLBACK = [0, 1, 2, 3, 4, 5];
 
@@ -2485,26 +3049,43 @@ function obtenerDominio(url) {
     return obtenerHost(url).replace(/^www\./i, "");
 }
 
-/* Subcategoría automática por palabras clave. El orden de las reglas marca la
-   prioridad: un enlace de seguridad que mencione "IA" se queda en Seguridad. */
-function obtenerSubcategoria(enlace) {
-    if (cacheSubcategoria.has(enlace)) {
-        return cacheSubcategoria.get(enlace);
+/* Tema automático por palabras clave. El orden de las reglas marca la
+   prioridad: un enlace de seguridad que mencione "IA" se queda en Seguridad.
+   La categoría del dato va al final porque la palabra "github" no debe
+   convertir en "Código" a un proyecto de vídeo. */
+function normalizarParaTema(texto) {
+    return normalizar(texto)
+        .replace(/[^a-z0-9]+/g, " ")
+        .trim();
+}
+
+function coincideReglaTema(regla, texto) {
+    const palabras = ` ${texto} `;
+    if (regla.datos.some((dato) => palabras.includes(` ${dato} `))) {
+        return true;
+    }
+    return regla.raices.some((raiz) => texto.includes(raiz));
+}
+
+function obtenerSubcategoria(enlace, categoria = "") {
+    const clave = `${categoria}\u0000${enlace.nombre}\u0000${enlace.url}`;
+    if (cacheSubcategoria.has(clave)) {
+        return cacheSubcategoria.get(clave);
     }
 
-    const texto = normalizar(
-        `${enlace.nombre} ${enlace.descripcion} ${obtenerDominio(enlace.url)}`
+    const texto = normalizarParaTema(
+        `${enlace.nombre} ${enlace.descripcion} ${obtenerDominio(enlace.url)} ${categoria}`
     );
-    let subcategoria = "Otros";
+    let subcategoria = TEMA_OTROS;
 
     for (const regla of REGLAS_SUBCATEGORIA) {
-        if (regla.patron.test(texto)) {
+        if (coincideReglaTema(regla, texto)) {
             subcategoria = regla.nombre;
             break;
         }
     }
 
-    cacheSubcategoria.set(enlace, subcategoria);
+    cacheSubcategoria.set(clave, subcategoria);
     return subcategoria;
 }
 
@@ -2541,7 +3122,6 @@ function inicializarAplicacion() {
         tonoPorCategoria.set(categoria, tono ?? TONO_FALLBACK[indice % TONO_FALLBACK.length]);
     });
 
-    configurarTema();
     renderizarCategorias();
     configurarRiel();
     renderizarSelectorCategoria();
@@ -2551,58 +3131,7 @@ function inicializarAplicacion() {
     mostrarCategoria(TODAS);
 }
 
-/* 2. TEMA =================================================== */
-
-function aplicarTema(tema) {
-    document.documentElement.setAttribute("data-tema", tema);
-
-    const botonTema = document.getElementById("botonCambiarTema");
-    if (botonTema) {
-        const destino = tema === "oscuro" ? "claro" : "oscuro";
-        botonTema.setAttribute("aria-label", `Cambiar a tema ${destino}`);
-        botonTema.setAttribute("title", `Cambiar a tema ${destino}`);
-    }
-}
-
-function guardarTema(tema) {
-    try {
-        localStorage.setItem(CLAVE_TEMA, tema);
-    } catch {
-        /* Almacenamiento no disponible: el tema solo dura la sesión */
-    }
-}
-
-function alternarTema() {
-    const tema =
-        document.documentElement.getAttribute("data-tema") === "oscuro" ? "claro" : "oscuro";
-    aplicarTema(tema);
-    guardarTema(tema);
-}
-
-function configurarTema() {
-    aplicarTema(document.documentElement.getAttribute("data-tema") || "claro");
-
-    const botonTema = document.getElementById("botonCambiarTema");
-    if (botonTema) {
-        botonTema.addEventListener("click", alternarTema);
-    }
-
-    /* Si la persona nunca eligió tema, se sigue al del sistema */
-    const preferenciaSistema = window.matchMedia("(prefers-color-scheme: dark)");
-    preferenciaSistema.addEventListener("change", (evento) => {
-        let elegido = null;
-        try {
-            elegido = localStorage.getItem(CLAVE_TEMA);
-        } catch {
-            elegido = null;
-        }
-        if (!elegido) {
-            aplicarTema(evento.matches ? "oscuro" : "claro");
-        }
-    });
-}
-
-/* 3. NAVEGACIÓN ============================================= */
+/* 2. NAVEGACIÓN ============================================= */
 
 function enlacesDeVista(categoria) {
     if (categoria === TODAS) {
@@ -2619,29 +3148,34 @@ function enlacesDeVista(categoria) {
 }
 
 /* Decide cómo se agrupan los enlaces:
-   - En "Todas": una sección por categoría, en el orden del archivo.
-   - En una categoría: una sección por subcategoría cuando aporta valor
+   - En "Todas": una sección por tema (el tema manda sobre la categoría).
+   - En una categoría: una sección por tema cuando aporta valor
      (8+ enlaces y 2+ temas distintos); si no, una lista simple. */
 function crearGrupos(base) {
-    if (vistaActual === TODAS) {
-        return Object.keys(datosMarcadores)
-            .map((categoria, indice) => ({
-                titulo: categoria,
-                categoria,
-                tono: tonoDeCategoria(categoria),
-                indice: indice + 1,
-                mostrarEncabezado: true,
-                enlaces: base
-                    .filter((item) => item.categoria === categoria)
-                    .map((item) => ({ ...item, subcategoria: obtenerSubcategoria(item.enlace) })),
-            }))
-            .filter((grupo) => grupo.enlaces.length > 0);
-    }
-
     const conSubcategoria = base.map((item) => ({
         ...item,
-        subcategoria: obtenerSubcategoria(item.enlace),
+        subcategoria: obtenerSubcategoria(item.enlace, item.categoria),
     }));
+
+    if (vistaActual === TODAS) {
+        const conteos = new Map();
+        conSubcategoria.forEach((item) => {
+            conteos.set(item.subcategoria, (conteos.get(item.subcategoria) || 0) + 1);
+        });
+        const orden = Array.from(conteos.entries())
+            .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "es"))
+            .map(([nombre]) => nombre);
+        return orden.map((subcategoria, indice) => ({
+            titulo: subcategoria,
+            categoria: TODAS,
+            tono: tonoDeCategoria(
+                conSubcategoria.find((item) => item.subcategoria === subcategoria).categoria
+            ),
+            indice: indice + 1,
+            mostrarEncabezado: true,
+            enlaces: conSubcategoria.filter((item) => item.subcategoria === subcategoria),
+        }));
+    }
 
     const conteos = new Map();
     conSubcategoria.forEach((item) => {
@@ -2737,7 +3271,10 @@ function mostrarCategoria(categoria, opciones = {}) {
     area.appendChild(fragmento);
 
     filtroSubcategoria = TODAS;
-    reconstruirSelectorSubcategoria(base.map(({ enlace }) => enlace));
+    reconstruirSelectorSubcategoria(
+        base.map(({ enlace }) => enlace),
+        vistaActual
+    );
     sincronizarCategoriaActiva(vistaActual);
     actualizarTituloVista();
 
@@ -2878,7 +3415,7 @@ function configurarRiel() {
     actualizarFlechasRiel();
 }
 
-/* 4. CATEGORÍAS Y GRUPOS =================================== */
+/* 3. CATEGORÍAS Y GRUPOS ==================================== */
 
 function crearPestana(nombre, texto, cantidad, tono, numero, esTodas) {
     const boton = document.createElement("button");
@@ -2966,18 +3503,18 @@ function renderizarSelectorCategoria() {
     selector.value = TODAS;
 }
 
-function reconstruirSelectorSubcategoria(enlaces) {
+function reconstruirSelectorSubcategoria(enlaces, categoria) {
     const grupo = document.getElementById("grupoSubcategoria");
     const selector = document.getElementById("selectorSubcategoria");
     if (!grupo || !selector) return;
 
     const conteos = new Map();
     enlaces.forEach((enlace) => {
-        const subcategoria = obtenerSubcategoria(enlace);
+        const subcategoria = obtenerSubcategoria(enlace, categoria);
         conteos.set(subcategoria, (conteos.get(subcategoria) || 0) + 1);
     });
 
-    const mostrar = enlaces.length >= 8 && conteos.size >= 2;
+    const mostrar = conteos.size >= 2;
     grupo.hidden = !mostrar;
 
     if (!mostrar) {
@@ -3015,7 +3552,7 @@ function reconstruirSelectorSubcategoria(enlaces) {
     }
 }
 
-/* 5. FILAS ================================================== */
+/* 4. FILAS ================================================== */
 
 const EXCEPCIONES_DOMINIO = ["github.io"];
 
@@ -3144,7 +3681,7 @@ function crearFilaEnlace(datos, indice, opciones = {}) {
     return fila;
 }
 
-/* 6. BÚSQUEDA, FILTROS Y ESTADO VACÍO ====================== */
+/* 5. BÚSQUEDA, FILTROS Y ESTADO VACÍO ====================== */
 
 function obtenerTerminoBusqueda() {
     const buscador = document.getElementById("buscadorSeccion");
@@ -3305,7 +3842,7 @@ function configurarBusqueda() {
     }
 }
 
-/* 7. ATAJOS DE TECLADO ===================================== */
+/* 6. ATAJOS DE TECLADO ===================================== */
 
 function configurarAtajosTeclado() {
     document.addEventListener("keydown", (evento) => {
