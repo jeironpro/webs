@@ -1,0 +1,3875 @@
+const datosMarcadores = {
+    "Redes Sociales": [
+        {
+            nombre: "LinkedIn",
+            descripcion: "Red profesional para conectar con otros profesionales y empresas.",
+            url: "https://www.linkedin.com/",
+        },
+        {
+            nombre: "Threads",
+            descripcion:
+                "Plataforma de Meta para compartir actualizaciones de texto y unirse a conversaciones públicas.",
+            url: "https://www.threads.com/",
+        },
+        {
+            nombre: "Instagram",
+            descripcion: "Red social para compartir fotos y videos.",
+            url: "https://www.instagram.com/",
+        },
+        {
+            nombre: "Facebook",
+            descripcion:
+                "Red social para conectar con amistades, familiares y comunidades de personas que comparten tus intereses.",
+            url: "https://www.facebook.com/",
+        },
+        {
+            nombre: "TikTok",
+            descripcion:
+                "TikTok es una plataforma global para descubrir vídeos, transmitir en LIVE, comprar y más. Nuestra misión consiste en potenciar la creatividad y hacer disfrutar a la gente.",
+            url: "https://www.tiktok.com/",
+        },
+    ],
+    Gestión: [
+        {
+            nombre: "GitHub",
+            descripcion:
+                "Plataforma principal para alojamiento de código e iteración de desarrollo.",
+            url: "https://github.com/",
+        },
+        {
+            nombre: "Jira",
+            descripcion: "Software de seguimiento de incidentes y tablero ágil de proyectos.",
+            url: "https://www.atlassian.com/es/software/jira",
+        },
+        {
+            nombre: "phpMyAdmin",
+            descripcion: "Administración visual y rápida para bases de datos MySQL y MariaDB.",
+            url: "http://localhost/phpMyAdmin/index.php?route=/",
+        },
+    ],
+    "Mis páginas web": [
+        {
+            nombre: "Portafolio",
+            descripcion: "Mi portafolio personal de desarrollador.",
+            url: "https://jeironpro.github.io/portfolio/",
+        },
+        {
+            nombre: "Python Packages",
+            descripcion:
+                "Monorepo de paquetes Python (diagram-db y pulsar): cada uno con su pyproject, versión por tag, tests, CLI y publicación en PyPI; CI selectiva, Issues compartidas y un catálogo con todas las landings.",
+            url: "https://jeironpro.github.io/python-packages",
+        },
+        {
+            nombre: "Webs",
+            descripcion:
+                "Monorepo que agrupa las webs estáticas de jeironpro. En la raíz vive un catálogo que indexa los 46 proyectos; cada proyecto ocupa su propio subdirectorio (web-*) y se sirve de forma independiente como página estática.",
+            url: "https://jeironpro.github.io/webs/",
+        },
+    ],
+    Documentación: [
+        {
+            nombre: "Django",
+            descripcion:
+                "Framework web de alto nivel de Python para un desarrollo rápido y limpio.",
+            url: "https://docs.djangoproject.com/",
+        },
+        {
+            nombre: "Django Rest Framework",
+            descripcion:
+                "Kit de herramientas poderoso y flexible para construir APIs Web en Django.",
+            url: "https://www.django-rest-framework.org/",
+        },
+        {
+            nombre: "Docker",
+            descripcion:
+                "Documentación oficial sobre virtualización de aplicaciones con contenedores.",
+            url: "https://docs.docker.com/",
+        },
+        {
+            nombre: "SQLModel",
+            descripcion: "Librería de persistencia SQL mezclando SQLAlchemy con Pydantic.",
+            url: "https://sqlmodel.tiangolo.com/",
+        },
+        {
+            nombre: "FastAPI",
+            descripcion:
+                "Framework de alto rendimiento de Python para crear APIs modernas basadas en Type Hints.",
+            url: "https://fastapi.tiangolo.com/",
+        },
+        {
+            nombre: "Spring Boot",
+            descripcion:
+                "Entorno de Java enfocado en simplificar y acelerar el desarrollo web y de microservicios.",
+            url: "https://spring.io/quickstart",
+        },
+        {
+            nombre: "OpenCode",
+            descripcion:
+                "Guía de iniciación técnica orientada a plataformas de asistencia inteligente AI.",
+            url: "https://opencode.ai/docs",
+        },
+        {
+            nombre: "Claude Code",
+            descripcion:
+                "Manual y APIs relacionadas sobre el uso integrado de LLMs enfocados en el coding.",
+            url: "https://docs.anthropic.com/en/docs/claude-code",
+        },
+        {
+            nombre: "Pyproject.toml",
+            descripcion: "Referencia moderna estructural sobre manejo de dependencias en Python.",
+            url: "https://python-poetry.org/docs/pyproject",
+        },
+        {
+            nombre: "Android Studio",
+            descripcion:
+                "Tutoriales y base de conocimiento al usar la IDE canónica para crear apps en Android.",
+            url: "https://developer.android.com/studio",
+        },
+        {
+            nombre: "Expo",
+            descripcion:
+                "Librería y entorno que potencia y facilita la creación de apps con React Native.",
+            url: "https://docs.expo.dev/",
+        },
+        {
+            nombre: "React",
+            descripcion:
+                "Documentación fundamental de la biblioteca declarativa en JS de interfaces UI.",
+            url: "https://es.react.dev/learn",
+        },
+        {
+            nombre: "React Native",
+            descripcion:
+                "Guías nativas sobre creación de aplicaciones de móviles apoyándote en paradigmas de React.",
+            url: "https://reactnative.dev/docs/getting-started",
+        },
+        {
+            nombre: "Vite",
+            descripcion:
+                "Vite es una herramienta de desarrollo frontend ultrarrápida que impulsa la próxima generación de aplicaciones web.",
+            url: "https://vite.dev/guide/",
+        },
+        {
+            nombre: "Pencil",
+            descripcion:
+                "Información central para herramientas de bocetaje y diseño gráfico de interfaces.",
+            url: "https://docs.pencil.dev/",
+        },
+        {
+            nombre: "Trivy",
+            descripcion:
+                "Guía y documentación de Trivy, escáner de vulnerabilidades y configuraciones erróneas.",
+            url: "https://trivy.dev/docs/latest/guide/",
+        },
+    ],
+    Herramientas: [
+        {
+            nombre: "Supabase",
+            descripcion: "Alternativa Backend-as-a-Service escalable basada de en PostgreSQL.",
+            url: "https://supabase.com/dashboard",
+        },
+        {
+            nombre: "Firebase",
+            descripcion:
+                "Alojamiento real-time, bases no-relacionales y utilidades generales que ofrece Google.",
+            url: "https://console.firebase.google.com/",
+        },
+        {
+            nombre: "Docker",
+            descripcion: "Panel analítico de administración a tus imágenes publicadas en el Hub.",
+            url: "https://app.docker.com/",
+        },
+        {
+            nombre: "PlanetScale",
+            descripcion:
+                "Bases de datos relacionales sin servidor creadas para la máxima escalabilidad y bifurcación.",
+            url: "https://planetscale.com/",
+        },
+        {
+            nombre: "Turso",
+            descripcion:
+                "Servicios de bases orientadas a SQLite perimetral o en los bordes para baja latencia.",
+            url: "https://turso.tech/",
+        },
+        {
+            nombre: "Upstash",
+            descripcion:
+                "Solución sin motor o infraestructura para Redis, analítica o mensajería Kafka.",
+            url: "https://upstash.com/",
+        },
+        {
+            nombre: "Neon Serverless Postgres",
+            descripcion: "Plataforma revolucionaria para alojar PostgreSQL sin servidor elástico.",
+            url: "https://neon.com/",
+        },
+        {
+            nombre: "Code Wiki",
+            descripcion:
+                "Repositorio online sobre pautas estéticas de ingeniería centralizado por Google.",
+            url: "https://codewiki.google/",
+        },
+        {
+            nombre: "RenderCV",
+            descripcion:
+                "Generación de Currículum en PDF usando un código base como infraestructura textual.",
+            url: "https://rendercv.com/",
+        },
+        {
+            nombre: "Online CSS Code Quality",
+            descripcion:
+                "Validación métrica por Project Wallace acerca de tus hojas de estilos y robustez.",
+            url: "https://www.projectwallace.com/css-code-quality",
+        },
+        {
+            nombre: "Vercel",
+            descripcion:
+                "Servidor súper rápido y red de distribución orientada especialmente a arquitecturas UI.",
+            url: "https://vercel.com/",
+        },
+        {
+            nombre: "Sentry",
+            descripcion:
+                "Tablero centralizado e integrado para trackear errores en ambientes web críticos en vivo.",
+            url: "https://sentry.io/welcome/",
+        },
+        {
+            nombre: "DrawSQL",
+            descripcion:
+                "Plataforma estética para diagramar visualmente tus relaciones entre tablas y esquemas.",
+            url: "https://drawsql.app/",
+        },
+        {
+            nombre: "RunSQL",
+            descripcion:
+                "Playground directo desde navegador para jugar y analizar consultas SQL reales.",
+            url: "https://runsql.com/",
+        },
+        {
+            nombre: "CrewAI",
+            descripcion:
+                "Orquestación grupal en la plataforma de desarrollo multi-agente guiado por IAs.",
+            url: "https://app.crewai.com/studio/v2",
+        },
+        {
+            nombre: "NotebookLM",
+            descripcion:
+                "Modelo experimental impulsado sobre IA de Google guiando como un cuaderno investigativo inteligente.",
+            url: "https://notebooklm.google.com/",
+        },
+        {
+            nombre: "DrawDB",
+            descripcion:
+                "Editor de diseño de bases de datos, modelador de datos y generador SQL gratuito y de código abierto, sencillo e intuitivo.",
+            url: "https://www.drawdb.app/",
+        },
+        {
+            nombre: "Ip Query",
+            descripcion:
+                "Infraestructura de inteligencia IP. Datos de direcciones IP sencillos y directos. Abierto a todo el mundo. Admite consultas masivas, XML, YAML y JSON.",
+            url: "https://ipquery.io/",
+        },
+        {
+            nombre: "Web Check",
+            descripcion:
+                "Herramienta online de análisis web bastante potente, especialmente usada en ciberseguridad y desarrollo.",
+            url: "https://web-check.xyz/",
+        },
+        {
+            nombre: "InsForge",
+            descripcion:
+                "El backend diseñado para el desarrollo de agentes. Proporcione a los agentes todo lo que necesitan para lanzar aplicaciones full-stack.",
+            url: "https://insforge.dev/",
+        },
+        {
+            nombre: "Canva",
+            descripcion:
+                "Canva es una herramienta de diseño y publicación online que tiene como misión poner el poder del diseño al alcance de todo el mundo, para que cualquier persona pueda diseñar lo que quiera y publicar donde quiera.",
+            url: "https://www.canva.com/",
+        },
+        {
+            nombre: "Cloudflare Pages",
+            descripcion:
+                "Cloudflare Pages es un servicio de hosting y despliegue para sitios web estáticos y aplicaciones frontend modernas.",
+            url: "https://dash.cloudflare.com/",
+        },
+        {
+            nombre: "Render",
+            descripcion:
+                "Infraestructura intuitiva para escalar cualquier aplicación o agente desde su primer usuario hasta el mil millones.",
+            url: "https://render.com/",
+        },
+        {
+            nombre: "Railway",
+            descripcion:
+                "Railway es una plataforma en la nube integral para el despliegue de aplicaciones web, servidores, bases de datos y mucho más, con escalado, monitorización y seguridad automáticos.",
+            url: "https://railway.com/dashboard",
+        },
+        {
+            nombre: "Appwrite",
+            descripcion:
+                "Appwrite es una plataforma de código abierto para crear y escalar aplicaciones más rápidamente, que ofrece autenticación, bases de datos, almacenamiento, funciones, mensajería, tiempo real y alojamiento web, todo en un mismo lugar.",
+            url: "https://cloud.appwrite.io/",
+        },
+        {
+            nombre: "Spline",
+            descripcion:
+                "Spline es una plataforma de diseño para crear y colaborar en experiencias interactivas listas para la producción en tiempo real.",
+            url: "https://spline.design/",
+        },
+        {
+            nombre: "Fly io",
+            descripcion:
+                "La plataforma para desarrolladores que solo quieren lanzar sus productos. Impulsada por entornos de pruebas que te permiten desplegar cualquier código con total confianza.",
+            url: "https://fly.io/dashboard/",
+        },
+        {
+            nombre: "Codebuff",
+            descripcion:
+                "Codebuff es un asistente de codificación con IA de código abierto que edita tu código fuente mediante instrucciones en lenguaje natural.",
+            url: "https://www.codebuff.com/",
+        },
+        {
+            nombre: "Floci",
+            descripcion:
+                "Ejecuta AWS, Azure y GCP localmente en milisegundos: el ciclo rápido y sin credenciales que tu equipo y sus agentes de IA necesitan para lanzar productos más rápido.",
+            url: "https://floci.io/",
+        },
+        {
+            nombre: "Coolify",
+            descripcion:
+                "Una alternativa de código abierto y autoalojada a Vercel, Heroku, Netlify y Railway para implementar fácilmente sitios web, bases de datos, aplicaciones web y más de 280 servicios con un solo clic en su propio servidor.",
+            url: "https://coolify.io/",
+        },
+        {
+            nombre: "Onyx",
+            descripcion:
+                "Onyx es el chat de IA de código abierto conectado a tus documentos, aplicaciones y personas.",
+            url: "https://onyx.app/",
+        },
+        {
+            nombre: "GhGrab",
+            descripcion:
+                "ghgrab es una herramienta de terminal para explorar repositorios en GitHub, GitLab, Codeberg, Gitea y Forgejo, y para descargar solo los archivos, carpetas o recursos de lanzamiento que necesite.",
+            url: "https://ghgrab.readthedocs.io/en/latest/",
+        },
+        {
+            nombre: "Netlify",
+            descripcion:
+                "Crea con IA o código, implementa al instante en la infraestructura de producción. Una única plataforma para crear y distribuir.",
+            url: "https://www.netlify.com/",
+        },
+        {
+            nombre: "Koyeb",
+            descripcion:
+                "Implementa aplicaciones de alto rendimiento en GPU, CPU y aceleradores en cuestión de minutos; escala en más de 50 ubicaciones.",
+            url: "https://www.koyeb.com/",
+        },
+        {
+            nombre: "Replit",
+            descripcion:
+                "Replit te ofrece una forma segura y sencilla de llevar tus ideas a internet. Crea, colabora y publica, todo en una potente plataforma.",
+            url: "https://replit.com/",
+        },
+        {
+            nombre: "Oracle Cloud",
+            descripcion:
+                "La nube de última generación diseñada para ejecutar cualquier aplicación de forma más rápida y segura, por un menor costo.",
+            url: "https://www.oracle.com/es/cloud/",
+        },
+        {
+            nombre: "Google Antigravity",
+            descripcion:
+                "Experimenta el despegue con la plataforma de agentes de próxima generación.",
+            url: "https://antigravity.google/",
+        },
+        {
+            nombre: "Strands",
+            descripcion:
+                "El conjunto de herramientas de código abierto para la creación de agentes de producción.",
+            url: "https://strandsagents.com/",
+        },
+        {
+            nombre: "JellyKit",
+            descripcion: "Más de 500 herramientas online gratuitas, sin subir archivos.",
+            url: "https://jellykit.dev/",
+        },
+        {
+            nombre: "ArtCraft",
+            descripcion: "Herramientas de código abierto capaces y versátiles.",
+            url: "https://getartcraft.com/",
+        },
+        {
+            nombre: "Obsidian",
+            descripcion: "Aplicación de notas y conocimiento personal que afila tu pensamiento.",
+            url: "https://obsidian.md/",
+        },
+        {
+            nombre: "UptimeRobot",
+            descripcion: "Servicio gratuito de monitorización de sitios web.",
+            url: "https://uptimerobot.com/",
+        },
+        {
+            nombre: "AWS Amplify",
+            descripcion:
+                "Plataforma de AWS para construir y desplegar aplicaciones web y móviles full-stack.",
+            url: "https://aws.amazon.com/es/amplify/",
+        },
+        {
+            nombre: "WiGLE",
+            descripcion: "Mapeo colaborativo de redes inalámbricas.",
+            url: "https://wigle.net/",
+        },
+    ],
+    APIs: [
+        {
+            nombre: "OpenAI API",
+            descripcion:
+                "Integración directa de inteligencia artificial y consumo de lenguajes o imágenes OpenAI.",
+            url: "https://developers.openai.com/api/docs/quickstart",
+        },
+    ],
+    IA: [
+        {
+            nombre: "ChatGPT",
+            descripcion:
+                "Plataforma modelo y de asistencia de conversación e ingeniería de sistema más famosa.",
+            url: "https://chatgpt.com/",
+        },
+        {
+            nombre: "Gemini",
+            descripcion:
+                "Motor masivo guiado por Google que integra multimodalidad desde su base interna.",
+            url: "https://gemini.google.com/app?hl=es-ES",
+        },
+        {
+            nombre: "Claude",
+            descripcion:
+                "El LLM superior creado por Anthropic, amigable, altamente humano y excelente programador.",
+            url: "https://claude.ai/new",
+        },
+        {
+            nombre: "Gamma",
+            descripcion:
+                "Gamma es tu socio de diseño de IA para presentaciones, sitios web, publicaciones en redes sociales y más, para que puedas concentrarte en lo que mejor haces.",
+            url: "https://gamma.app/",
+        },
+        {
+            nombre: "Mistral AI",
+            descripcion:
+                "La plataforma de IA más potente para empresas. Personaliza, ajusta e implementa asistentes de IA, agentes autónomos e IA multimodal con modelos abiertos.",
+            url: "https://docs.mistral.ai/",
+        },
+        {
+            nombre: "Odysseus",
+            descripcion:
+                "Odysseus es una interfaz autoalojada para interactuar con modelos de lenguaje: chat, agentes autónomos, herramientas, servicios de modelos, correo electrónico, investigación y mucho más.",
+            url: "https://odysseusai.dev/",
+        },
+        {
+            nombre: "Ideogram",
+            descripcion:
+                "Generador de imágenes con IA, aplicaciones de edición y modelos de vídeo.",
+            url: "https://ideogram.ai/",
+        },
+        {
+            nombre: "Hedra",
+            descripcion:
+                "Inferencia de producción y modelos de auto-mejora recursiva para vídeo y personajes con IA.",
+            url: "https://www.hedra.com/",
+        },
+        {
+            nombre: "CodeRabbit",
+            descripcion: "Gobernanza y control para el desarrollo agéntico.",
+            url: "https://www.coderabbit.ai/",
+        },
+        {
+            nombre: "Skydive (OpenAI)",
+            descripcion: "Te presentamos Skydive, el nuevo producto de OpenAI.",
+            url: "https://openai.com/es-ES/index/meet-skydive/",
+        },
+    ],
+    "Models IA": [
+        {
+            nombre: "Llama",
+            descripcion:
+                "El modelo LLaMA (Large Language Model Meta AI) es una familia de modelos de lenguaje desarrollados por Meta Platforms.",
+            url: "https://www.llama.com/",
+        },
+        {
+            nombre: "Qwen",
+            descripcion:
+                "Qwen es una familia de modelos de lenguaje de inteligencia artificial de alto rendimiento desarrollada por Alibaba Cloud.",
+            url: "https://qwen.ai/qwenchat",
+        },
+        {
+            nombre: "Deepseek",
+            descripcion: "Modelos de lenguaje grande de alto rendimiento y código abierto.",
+            url: "https://www.deepseek.com/en/",
+        },
+        {
+            nombre: "Gemma",
+            descripcion:
+                "Gemma es una familia de modelos abiertos, ligeros y de última generación, creados a partir de la misma investigación que Gemini.",
+            url: "https://deepmind.google/models/gemma/",
+        },
+        {
+            nombre: "Phi",
+            descripcion:
+                "Los modelos Phi ofrecen soluciones de IA rentables y de alto rendimiento en el entorno periférico.",
+            url: "https://azure.microsoft.com/en-us/products/phi",
+        },
+        {
+            nombre: "NVIDIA models",
+            descripcion:
+                "Implementa y escala modelos en la infraestructura de GPU que prefieras con los microservicios de inferencia NVIDIA NIM.",
+            url: "https://build.nvidia.com/models",
+        },
+        {
+            nombre: "OpenRouter",
+            descripcion: "Interfaz unificada para LLM.",
+            url: "https://openrouter.ai/",
+        },
+        {
+            nombre: "Mistral AI",
+            descripcion:
+                "La plataforma de IA más potente para empresas. Personalice, optimice e implemente asistentes de IA, agentes autónomos e IA multimodal con modelos abiertos.",
+            url: "https://admin.mistral.ai/",
+        },
+        {
+            nombre: "MiniMax",
+            descripcion: "Modelos de IA de propósito general de MiniMax.",
+            url: "https://www.minimax.io/",
+        },
+    ],
+    "For Developers": [
+        {
+            nombre: "Meta for Developers",
+            descripcion:
+                "Plataformas sobre infraestructura, apps VR, WhatsApp y software open source de Meta.",
+            url: "https://developers.meta.com/",
+        },
+        {
+            nombre: "Google for Developers",
+            descripcion:
+                "Conferencia y recursos técnicos de primera mano de toda la arquitectura web de Google.",
+            url: "https://developers.google.com/",
+        },
+        {
+            nombre: "Spotify for Developers",
+            descripcion:
+                "Recursos directos para manejar métricas musicales, SDK y manipulación a la red de Spotify.",
+            url: "https://developer.spotify.com/",
+        },
+        {
+            nombre: "Resend · Email for Developers",
+            descripcion:
+                "Nueva era de librerías backend con tipado firme dedicadas solo al email moderno.",
+            url: "https://resend.com/",
+        },
+        {
+            nombre: "APIs publicas for Developers",
+            descripcion:
+                "Enciclopedia interminable alojando llamadas gratuitas y sin token para cualquier prueba API.",
+            url: "https://publicapis.dev/",
+        },
+        {
+            nombre: "Free for developers",
+            descripcion:
+                "Fórmulas ahorrativas y tier generosos gratuitos a la hora usar hardware web o despliegues.",
+            url: "https://free-for.dev/",
+        },
+    ],
+    Recursos: [
+        {
+            nombre: "PyPi",
+            descripcion:
+                "Encuentre, instale y publique paquetes de Python con el Índice de paquetes de Python",
+            url: "https://pypi.org/",
+        },
+        {
+            nombre: "Test PyPi",
+            descripcion:
+                "Ponga a prueba la publicación de paquetes de Python con el entorno de pruebas del Índice de paquetes de Python",
+            url: "https://test.pypi.org/",
+        },
+        {
+            nombre: "Flaticon",
+            descripcion:
+                "Extensa recolección mundial de íconos web y variados por formato SVG, PNG, EPS.",
+            url: "https://www.flaticon.com/",
+        },
+        {
+            nombre: "Yesicon",
+            descripcion:
+                "Colección curada asombrosa orientada íntegramente de SVGs y tipografía iconográfica minimalista.",
+            url: "https://yesicon.app/",
+        },
+        {
+            nombre: "Visualising data structures",
+            descripcion:
+                "Academia interactiva y colorida con animaciones que ilustran listas, árboles web o grafos.",
+            url: "https://visualgo.net/en",
+        },
+        {
+            nombre: "Tools.design",
+            descripcion:
+                "Directorio selecto reuniendo plugins o librerías que alivian cargas pesadas de UI a nivel gráfico.",
+            url: "https://www.toools.design/",
+        },
+        {
+            nombre: "Free icons",
+            descripcion:
+                "Alternativa masiva web para recuperar iconitos ilustrativos u ornamentales gratuitos.",
+            url: "https://freeicons.org/",
+        },
+        {
+            nombre: "Floating UI",
+            descripcion:
+                "El software de primitivas responsable por menús y ventanas emergentes acoplándose a tu UI.",
+            url: "https://floating-ui.com/",
+        },
+        {
+            nombre: "Universal Icon Set",
+            descripcion:
+                "Sistema robusto y uniforme de iconografía neutral enfocada en apps del día a día.",
+            url: "https://123d.one/icon-set",
+        },
+        {
+            nombre: "Swiper",
+            descripcion:
+                "Librería puntera en JavaScript para implementar sliders con interacciones táctiles súper fluidas.",
+            url: "https://swiperjs.com/",
+        },
+        {
+            nombre: "Checkly",
+            descripcion:
+                "Soluciones de monitoreo proactivo usando pruebas sintéticas End-to-End en flujos vivos.",
+            url: "https://www.checklyhq.com/",
+        },
+        {
+            nombre: "Shape Divider App",
+            descripcion:
+                "Configurador en vivo sobre recortes geométricos y olas diseñadas con puro CSS.",
+            url: "https://www.shapedivider.app/",
+        },
+        {
+            nombre: "Transition CSS",
+            descripcion:
+                "Laboratorio online lleno de transiciones instantáneas aplicables tan solo arrastrando su clase.",
+            url: "https://www.transition.style/",
+        },
+        {
+            nombre: "Public APIs",
+            descripcion:
+                "Base enorme de APIs categorizadas a lo bestia para realizar llamadas rápidas.",
+            url: "https://publicapis.io/",
+        },
+        {
+            nombre: "Theme toggle effect",
+            descripcion:
+                "Inmerso compilado de SVG micro-animados al instante de habilitar claro-oscuro tu web.",
+            url: "https://theme-toggle.rdsx.dev/",
+        },
+        {
+            nombre: "Expo Icons",
+            descripcion:
+                "Vasto diccionario de material y vectores precargados a incrustar en tus apps Expo nativas.",
+            url: "https://icons.expo.fyi/Index",
+        },
+        {
+            nombre: "Font Source",
+            descripcion:
+                "Plataforma para desarrolladores web que ofrece fuentes tipográficas open source listas para usar en proyectos.",
+            url: "https://fontsource.org/",
+        },
+        {
+            nombre: "Icones",
+            descripcion:
+                "Herramienta para desarrolladores y diseñadores que funciona como un buscador y agregador gigante de iconos open source.",
+            url: "https://icones.js.org/",
+        },
+        {
+            nombre: "Lukacho UI",
+            descripcion:
+                "Componentes de interfaz de usuario especiales para tu sitio web, creados con React.js, TailwindCSS y FramerMotion.",
+            url: "https://ui.lukacho.com/",
+        },
+        {
+            nombre: "Skiper UI",
+            descripcion: "Componentes totalmente nuevos y poco comunes para tu proyecto Next.js.",
+            url: "https://skiper-ui.com/",
+        },
+        {
+            nombre: "Godly",
+            descripcion:
+                "Una cuidada selección de más de 1000 de los mejores sitios web de IA, Web3, portafolios y otros sitios web destacados en Internet.",
+            url: "https://godly.website/",
+        },
+        {
+            nombre: "Interviewing",
+            descripcion:
+                "Entrevistas simuladas anónimas con ingenieros de Meta, Google, OpenAI, Amazon y otras empresas líderes.",
+            url: "https://interviewing.io/",
+        },
+        {
+            nombre: "Agent Skills",
+            descripcion:
+                "Una forma estandarizada de dotar a los agentes de IA de nuevas capacidades y experiencia.",
+            url: "https://agentskills.io/home",
+        },
+        {
+            nombre: "Skills",
+            descripcion:
+                "Las habilidades son capacidades reutilizables para los agentes de IA. Instálelas con un solo comando para mejorar sus agentes.",
+            url: "https://www.skills.sh/",
+        },
+        {
+            nombre: "Autoskills",
+            descripcion:
+                "Detecta automáticamente tu pila tecnológica e instala las mejores habilidades de agente de IA para tu proyecto.",
+            url: "https://www.autoskills.sh/",
+        },
+        {
+            nombre: "Hyper Frames",
+            descripcion:
+                "HyperFrames permite a los agentes de IA componer vídeos escribiendo HTML, CSS y JavaScript.",
+            url: "https://hyperframes.heygen.com/",
+        },
+        {
+            nombre: "Alg0",
+            descripcion: "Visualizador de Algoritmos.",
+            url: "https://www.alg0.dev/es/",
+        },
+        {
+            nombre: "GSAP",
+            descripcion:
+                "Una biblioteca de animación JavaScript extremadamente robusta diseñada para profesionales.",
+            url: "https://gsap.com/",
+        },
+        {
+            nombre: "Animejs",
+            descripcion:
+                "Una biblioteca JavaScript rápida y flexible para animar HTML, WebGL, CSS, CANVAS 2D, SVG.",
+            url: "https://animejs.com/",
+        },
+        {
+            nombre: "Fontpair",
+            descripcion:
+                "Descubre y prueba fuentes, colores e iconos seleccionados por diseñadores profesionales.",
+            url: "https://fontpair.co/",
+        },
+        {
+            nombre: "Sileo",
+            descripcion:
+                "Un componente de notificación con personalidad para React. Transformación SVG, física de resorte y una API mínima.",
+            url: "https://sileo.aaryan.design/",
+        },
+        {
+            nombre: "Anthropic Cybersecurity Skills",
+            descripcion:
+                "La mayor biblioteca de código abierto de habilidades estructuradas de ciberseguridad que sigue el estándar agentskills.io. Implementación instantánea en Claude Code, GitHub Copilot, Cursor y más de 26 plataformas.",
+            url: "https://www.mahipal.engineer/Anthropic-Cybersecurity-Skills/",
+        },
+        {
+            nombre: "Codebase Memory MCP",
+            descripcion:
+                "El motor de inteligencia de código más rápido y eficiente para agentes de codificación de IA. Indexa cualquier repositorio en un grafo de conocimiento persistente (indexando completamente un repositorio promedio en segundos y el kernel de Linux en 3 minutos), lo que permite que tu agente responda preguntas estructurales con aproximadamente 120 veces menos tokens. Análisis sintáctico Tree-sitter en 158 lenguajes, resolución de tipos LSP híbrida, binario C estático único.",
+            url: "https://deusdata.github.io/codebase-memory-mcp/",
+        },
+        {
+            nombre: "ECC Tools",
+            descripcion: "Habilidades, agentes y seguridad para su agente de codificación",
+            url: "https://ecc.tools/",
+        },
+        {
+            nombre: "Knip",
+            descripcion: "Organiza tus proyectos de JavaScript y TypeScript",
+            url: "https://knip.dev/",
+        },
+        {
+            nombre: "Voltagent",
+            descripcion:
+                "Cree sistemas multiagente empresariales: desarrollo, observabilidad e implementación en una única plataforma.",
+            url: "https://voltagent.dev/",
+        },
+        {
+            nombre: "Name that ui",
+            descripcion:
+                "El diccionario visual de la interfaz de usuario. Describe el elemento con tus propias palabras, aunque sean poco claras; obtendrás el nombre real, el símbolo de la API y una solicitud lista para pegar para tu agente de codificación.",
+            url: "https://namethatui.com/",
+        },
+        {
+            nombre: "Site Inspire",
+            descripcion: "Una muestra del mejor diseño y talento de la web.",
+            url: "https://www.siteinspire.com/",
+        },
+        {
+            nombre: "Landbook",
+            descripcion: "Galería de inspiración para el diseño de sitios web",
+            url: "https://land-book.com/",
+        },
+        {
+            nombre: "Recent Design",
+            descripcion:
+                "Una selección diaria de diseños, sitios web y herramientas excepcionales.",
+            url: "https://recent.design/",
+        },
+        {
+            nombre: "One Page Love",
+            descripcion: "Sitios web de una página, seleccionados cuidadosamente.",
+            url: "https://onepagelove.com/",
+        },
+        {
+            nombre: "Muzli Inspiration",
+            descripcion:
+                "Muzli es una extensión para navegadores que se abre en nuevas pestañas y que te ofrece al instante historias e inspiración relevantes sobre diseño para mantenerte al día.",
+            url: "https://muz.li/",
+        },
+        {
+            nombre: "CSS Design Awards",
+            descripcion:
+                "Una plataforma de premios de diseño y desarrollo web para profesionales del mundo digital, expertos en UI/UX y líderes inspiradores de la web.",
+            url: "https://www.cssdesignawards.com/",
+        },
+        {
+            nombre: "Awwwards",
+            descripcion:
+                "Los premios Awwwards son los galardones web que reconocen y promueven el talento y el esfuerzo de los mejores desarrolladores, diseñadores y agencias web del mundo.",
+            url: "https://www.awwwards.com/",
+        },
+        {
+            nombre: "Prompts Chat",
+            descripcion: "La Plataforma Social Libre para Prompts de IA.",
+            url: "https://prompts.chat/",
+        },
+        {
+            nombre: "Morphicons",
+            descripcion: "Transforma cualquier icono SVG en cualquier otro.",
+            url: "https://www.morphicons.com/",
+        },
+        {
+            nombre: "Cola Skill",
+            descripcion:
+                "Habilidades seleccionadas para lograr mejores maneras de hacer las cosas.",
+            url: "https://colaskill.com/",
+        },
+        {
+            nombre: "it's free",
+            descripcion: "Todas las formas gratuitas de ejecutar un modelo de IA.",
+            url: "https://itsfree.ai/",
+        },
+        {
+            nombre: "Engineering Spotify",
+            descripcion:
+                "Descubre la magia detrás de la música y mucho más. Bienvenido a nuestro blog oficial de tecnología.",
+            url: "https://engineering.atspotify.com/",
+        },
+        {
+            nombre: "Libros Gratis",
+            descripcion: "Libros gratis de programación en español.",
+            url: "https://librosgratis.dev/",
+        },
+        {
+            nombre: "Frontend Mentor",
+            descripcion:
+                "Desarrolla proyectos reales con diseños y especificaciones profesionales, obtén revisiones de código mediante IA que te ayudarán a crear un perfil de tus puntos fuertes y crece junto a una comunidad que revisa el código de los demás.",
+            url: "https://www.frontendmentor.io/challenges/",
+        },
+        {
+            nombre: "Impeccable",
+            descripcion:
+                "El vocabulario de diseño para tu agente de codificación. Guía con precisión y audacia, revisa con crítica y auditoría, detecta los fallos de la IA antes de su lanzamiento.",
+            url: "https://github.com/pbakaus/impeccable/",
+        },
+        {
+            nombre: "Minimal Gallery",
+            descripcion: "Por amor a los sitios web bonitos y funcionales.",
+            url: "https://minimal.gallery/",
+        },
+        {
+            nombre: "Bookmarks.design",
+            descripcion: "Los mejores recursos para diseñadores en un solo lugar.",
+            url: "https://www.bookmarks.design/",
+        },
+        {
+            nombre: "The Component Gallery",
+            descripcion:
+                "Catálogo de componentes de interfaz de usuario con ejemplos reales de distintos sistemas de diseño.",
+            url: "https://component.gallery/",
+        },
+        {
+            nombre: "CTA.gallery",
+            descripcion: "La mejor inspiración de llamadas a la acción (CTA) para diseñadores.",
+            url: "https://www.cta.gallery/",
+        },
+        {
+            nombre: "21st.dev",
+            descripcion: "Componentes React, pantallas de UI y buen gusto para agentes de IA.",
+            url: "https://21st.dev/",
+        },
+        {
+            nombre: "Aceternity UI",
+            descripcion:
+                "Biblioteca de componentes React y Tailwind CSS con animaciones llamativas.",
+            url: "https://ui.aceternity.com/",
+        },
+        {
+            nombre: "Magic UI",
+            descripcion: "Componentes React animados para Tailwind CSS.",
+            url: "https://magicui.design/",
+        },
+        {
+            nombre: "Motion Primitives",
+            descripcion: "Kit de UI para crear interfaces hermosas y animadas.",
+            url: "https://motion-primitives.com/",
+        },
+        {
+            nombre: "Uiverse",
+            descripcion: "La mayor biblioteca de elementos de UI de código abierto.",
+            url: "https://uiverse.io/",
+        },
+        {
+            nombre: "3dicons",
+            descripcion: "Biblioteca de iconos 3D de código abierto y gratuita.",
+            url: "https://3dicons.co/",
+        },
+        {
+            nombre: "Refero Styles",
+            descripcion: "Estilos de sitios web y biblioteca de DESIGN.md.",
+            url: "https://styles.refero.design/",
+        },
+        {
+            nombre: "HexBrain",
+            descripcion: "Todos los informes de bug bounty divulgados, mapeados.",
+            url: "https://hexbrainai.com/",
+        },
+        {
+            nombre: "Svgl",
+            descripcion: "Una hermosa biblioteca de logos SVG.",
+            url: "https://svgl.app/",
+        },
+        {
+            nombre: "Open Peeps",
+            descripcion: "Biblioteca de ilustraciones dibujadas a mano y gratuitas.",
+            url: "https://www.openpeeps.com/",
+        },
+        {
+            nombre: "unDraw",
+            descripcion: "Ilustraciones de código abierto para cualquier idea.",
+            url: "https://undraw.co/",
+        },
+    ],
+    Google: [
+        {
+            nombre: "Gmail",
+            descripcion:
+                "Tu punto de bandeja indispensable y la llave en un ecosistema robusto universal de trabajo.",
+            url: "https://mail.google.com/mail/u/0/?ogbl#inbox",
+        },
+        {
+            nombre: "Google Fonts",
+            descripcion:
+                "Inmensurable repositorio canónico de pesos y familias de texto para tus estilos de internet.",
+            url: "https://fonts.google.com/",
+        },
+        {
+            nombre: "Google Icons",
+            descripcion:
+                "Símbolos súper estéticos (Material Symbols) proveídos como glifos tipográficos para tus vistas.",
+            url: "https://fonts.google.com/icons",
+        },
+        {
+            nombre: "Contraseña de aplicación",
+            descripcion:
+                "Control maestro de tokens de autorización localizados listos para habilitarle puertos al software subyacente.",
+            url: "https://myaccount.google.com/apppasswords",
+        },
+        {
+            nombre: "Google AI Studio",
+            descripcion:
+                "Google AI Studio es un entorno de desarrollo basado en web que permite diseñar prototipos rápidos y crear aplicaciones funcionales utilizando los modelos de inteligencia artificial generativa de Google.",
+            url: "https://aistudio.google.com/",
+        },
+    ],
+    Aprendizaje: [
+        {
+            nombre: "AWS Skill Builder",
+            descripcion:
+                "Plataforma oficial de Amazon Web Services para el desarrollo de habilidades técnicas y certificaciones en la nube.",
+            url: "https://skillbuilder.aws/learn",
+        },
+        {
+            nombre: "Cisco Networking Academy",
+            descripcion:
+                "Plataforma oficial de Cisco para el desarrollo de habilidades técnicas y certificaciones en redes.",
+            url: "https://www.netacad.com/",
+        },
+        {
+            nombre: "Comprehensive Rust",
+            descripcion: "Recurso para aprender a usar Rust.",
+            url: "https://google.github.io/comprehensive-rust/es/",
+        },
+        {
+            nombre: "Halloween Dev",
+            descripcion: "Recurso para aprender a hacer ejercicios de programación JavaScript.",
+            url: "https://www.halloween.dev/es",
+        },
+        {
+            nombre: "PaloAlto Networks",
+            descripcion: "Cursos GRATUITOS de formación en ciberseguridad.",
+            url: "https://www.paloaltonetworks.es/cyberpedia/free-cybersecurity-education-courses",
+        },
+        {
+            nombre: "SQLBolt",
+            descripcion:
+                "SQLBolt es una web con lecciones y ejercicios interactivos para aprender SQL rápidamente.",
+            url: "https://sqlbolt.com/",
+        },
+        {
+            nombre: "SQL Practice",
+            descripcion:
+                "Practica consultas SQL con una terminal en línea. Resuelve problemas de consultas SQL.",
+            url: "https://www.sql-practice.com/",
+        },
+        {
+            nombre: "Claude Code in Action",
+            descripcion:
+                "Claude Code in Action te enseña a usar Claude Code más allá de las tareas rápidas y a confiar en el resultado.",
+            url: "https://anthropic.skilljar.com/claude-code-in-action",
+        },
+        {
+            nombre: "Learn-Anything",
+            descripcion:
+                "Descubre y aprende sobre cualquier tema con Learn-Anything. Nuestra plataforma gratuita e integral te conecta con los mejores recursos para cada materia.",
+            url: "https://learn-anything.xyz/",
+        },
+        {
+            nombre: "System Design",
+            descripcion: "Aprendizaje sobre diseño de sistemas.",
+            url: "https://designed-to-scale.vercel.app/",
+        },
+        {
+            nombre: "TypeQuicker",
+            descripcion: "Práctica de mecanografía para aprender a escribir más rápido.",
+            url: "https://www.typequicker.com/",
+        },
+        {
+            nombre: "OS Visualized",
+            descripcion: "Conceptos de sistemas operativos visualizados de forma interactiva.",
+            url: "https://os-visualized.vercel.app/#/what-is-an-os/1",
+        },
+    ],
+    Github: [
+        {
+            nombre: "FossFLOW",
+            descripcion: "Gestión automatizable de ramas o estructuras para despliegues dinámicos.",
+            url: "https://github.com/stan-smith/FossFLOW",
+        },
+        {
+            nombre: "Dokploy",
+            descripcion:
+                "Dokploy es una plataforma como servicio (PaaS) gratuita y autoalojada que simplifica el despliegue y la gestión de aplicaciones y bases de datos.",
+            url: "https://github.com/Dokploy/dokploy",
+        },
+        {
+            nombre: "Open Notebook",
+            descripcion:
+                "Una alternativa de código abierto y centrada en la privacidad a Google Notebook LM.",
+            url: "https://github.com/lfnovo/open-notebook",
+        },
+        {
+            nombre: "The System Design Primer",
+            descripcion:
+                "Aprender a diseñar sistemas escalables te ayudará a convertirte en un mejor ingeniero.",
+            url: "https://github.com/donnemartin/system-design-primer",
+        },
+        {
+            nombre: "Google labs code",
+            descripcion: "Google Labs Code.",
+            url: "https://github.com/google-labs-code",
+        },
+        {
+            nombre: "Spec Kit",
+            descripcion:
+                "Un conjunto de herramientas de código abierto que te permite centrarte en escenarios de producto y resultados predecibles.",
+            url: "https://github.com/github/spec-kit",
+        },
+        {
+            nombre: "FreeDomain",
+            descripcion: "Dominio gratuito para todos.",
+            url: "https://github.com/DigitalPlatDev/FreeDomain",
+        },
+        {
+            nombre: "ios builder",
+            descripcion:
+                "Builder es una herramienta de línea de comandos para el desarrollo de iOS sin necesidad de un Mac.",
+            url: "https://github.com/MobAI-App/ios-builder",
+        },
+        {
+            nombre: "No Mistakes",
+            descripcion:
+                "no-mistakes coloca un proxy Git local delante de tu repositorio remoto real. Envía los cambios a no-mistakes en lugar de origin, y se creará un árbol de trabajo desechable, se ejecutará una canalización de validación basada en IA, se reenviará la rama al destino de envío configurado solo después de que se complete cada comprobación y se abrirá una solicitud de extracción limpia automáticamente.",
+            url: "https://github.com/kunchenguid/no-mistakes",
+        },
+        {
+            nombre: "Computer science",
+            descripcion:
+                "Camino hacia una educación autodidacta gratuita en Ciencias de la Computación.",
+            url: "https://github.com/ossu/computer-science",
+        },
+        {
+            nombre: "30 Days Of Python",
+            descripcion:
+                "El reto de programación en Python de 30 días es una guía paso a paso para aprender Python.",
+            url: "https://github.com/Asabeneh/30-Days-Of-Python",
+        },
+        {
+            nombre: "Project based learning",
+            descripcion:
+                "Una lista de tutoriales de programación donde aprendes a crear una aplicación desde cero.",
+            url: "https://github.com/practical-tutorials/project-based-learning",
+        },
+        {
+            nombre: "Build your own x",
+            descripcion: "Domina la programación recreando tus tecnologías favoritas desde cero.",
+            url: "https://github.com/codecrafters-io/build-your-own-x",
+        },
+        {
+            nombre: "Developer roadmap",
+            descripcion:
+                "Hojas de ruta interactivas, guías y otros contenidos educativos para desarrolladores.",
+            url: "https://github.com/nilbuild/developer-roadmap",
+        },
+        {
+            nombre: "Free Code Camp",
+            descripcion:
+                "El código fuente y el plan de estudios de freeCodeCamp.org son de código abierto.",
+            url: "https://github.com/freeCodeCamp/freeCodeCamp",
+        },
+        {
+            nombre: "Coding Stella",
+            descripcion:
+                "Directrices estilísticas en vivo aportando resoluciones innovadoras al mundo frontend.",
+            url: "https://github.com/codingstella/",
+        },
+        {
+            nombre: "Frontend Joe",
+            descripcion:
+                "Maestro en disecciones minuciosas para solucionar enrevesadas interacciones neomórficas.",
+            url: "https://github.com/frontend-joe/",
+        },
+        {
+            nombre: "MPC for beginners",
+            descripcion: "Recurso para aprender a usar el MPC de Akai.",
+            url: "https://github.com/microsoft/mcp-for-beginners/tree/main",
+        },
+        {
+            nombre: "30 Days Of JavaScript",
+            descripcion: "Recurso para aprender a usar JavaScript.",
+            url: "https://github.com/Asabeneh/30-Days-Of-JavaScript",
+        },
+        {
+            nombre: "Supabase",
+            descripcion:
+                "Supabase es la plataforma de desarrollo de Postgres. Estamos desarrollando las funcionalidades de Firebase utilizando herramientas de código abierto de nivel empresarial.",
+            url: "https://github.com/supabase/supabase/",
+        },
+        {
+            nombre: "yt-dlp",
+            descripcion: "Un descargador de audio/vídeo de línea de comandos con muchas funciones.",
+            url: "https://github.com/yt-dlp/yt-dlp/",
+        },
+        {
+            nombre: "Ollama",
+            descripcion: "La forma más sencilla de construir con modelos abiertos",
+            url: "https://github.com/ollama/ollama/",
+        },
+        {
+            nombre: "Fooocus",
+            descripcion:
+                "Fooocus presenta una nueva concepción del diseño de generadores de imágenes. El software funciona sin conexión, es de código abierto y gratuito. Al igual que muchos generadores de imágenes en línea como Midjourney, no requiere ajustes manuales; los usuarios solo deben centrarse en las indicaciones y las imágenes.",
+            url: "https://github.com/lllyasviel/Fooocus/",
+        },
+        {
+            nombre: "Plausible Analytics",
+            descripcion:
+                "Plausible Analytics es una herramienta de análisis web de código abierto que prioriza la privacidad. Es una alternativa ligera y sin cookies a Google Analytics. Disponible en la nube gestionada o en la edición comunitaria autohospedada.",
+            url: "https://github.com/plausible/analytics/",
+        },
+        {
+            nombre: "AppFlowy",
+            descripcion:
+                "AppFlowy es el espacio de trabajo de IA donde logras más sin perder el control de tus datos.",
+            url: "https://github.com/AppFlowy-IO/AppFlowy/",
+        },
+        {
+            nombre: "Penpot",
+            descripcion:
+                "Penpot es la plataforma de diseño de código abierto para equipos que desarrollan productos digitales a gran escala.",
+            url: "https://github.com/penpot/penpot",
+        },
+        {
+            nombre: "n8n",
+            descripcion:
+                "Plataforma de código abierto para crear e implementar agentes y flujos de trabajo de IA. Combina un lienzo visual con código personalizado, ejecútalo en servidores propios o en la nube y conéctate a más de 1500 integraciones. Automatización de IA fiable para tareas reales, desde el prototipo hasta la producción.",
+            url: "https://github.com/n8n-io/n8n/",
+        },
+        {
+            nombre: "Cal.diy",
+            descripcion:
+                "Cal.diy es una plataforma de programación impulsada por la comunidad y completamente de código abierto: una bifurcación de Cal.com a la que se le ha eliminado todo el código empresarial/comercial.",
+            url: "https://github.com/calcom/cal.diy/",
+        },
+        {
+            nombre: "Bitwarden",
+            descripcion:
+                "Bitwarden protege todas las contraseñas, claves de acceso y secretos que utilizan tus empleados, agentes de IA y máquinas. Descubre la plataforma de código abierto con cifrado de extremo a extremo que crece contigo.",
+            url: "https://github.com/bitwarden/clients/",
+        },
+        {
+            nombre: "Headroom",
+            descripcion:
+                "Headroom comprime todo lo que lee tu agente de IA (resultados de herramientas, registros, fragmentos RAG, archivos e historial de conversaciones) antes de que llegue al LLM. Las mismas respuestas, pero con una fracción del tamaño de los tokens.",
+            url: "https://github.com/headroomlabs-ai/headroom/",
+        },
+        {
+            nombre: "Databasement",
+            descripcion:
+                "Una aplicación moderna y autohospedada para la gestión de copias de seguridad de bases de datos MySQL, PostgreSQL, MariaDB, Microsoft SQL Server, MongoDB, SQLite, Firebird y Redis.",
+            url: "https://github.com/David-Crty/databasement/",
+        },
+        {
+            nombre: "OpenHands",
+            descripcion:
+                "Centro de control para desarrolladores autohospedado para agentes de codificación y automatizaciones. Ejecute OpenHands, Claude Code, Codex, Gemini o cualquier agente compatible con ACP en servidores locales, remotos y en la nube.",
+            url: "https://github.com/OpenHands/OpenHands/",
+        },
+        {
+            nombre: "Maxun",
+            descripcion:
+                "Plataforma unificada de código abierto sin código para extracción de datos web en tiempo real, rastreo, búsqueda y extracción de datos mediante IA.",
+            url: "https://github.com/getmaxun/maxun/",
+        },
+        {
+            nombre: "Reicon",
+            descripcion:
+                "Una biblioteca de iconos SVG de código abierto con más de 2700 iconos y paquetes específicos para React, React Native, Vue 3, Svelte, JavaScript puro, entorno de ejecución CDN, espacio de trabajo de diseño Figma, editor de código VS Code y servidor MCP para agentes de IA.",
+            url: "https://github.com/dqev/reicon/",
+        },
+        {
+            nombre: "ASCII Studio",
+            descripcion:
+                "Convierte vídeos en animaciones ASCII reales de alto rendimiento :) ASCII Studio procesa los fotogramas de vídeo en tiempo real y los convierte en representaciones ASCII precisas mediante un sistema de renderizado optimizado.",
+            url: "https://github.com/vansh-nagar/ascii-studio/",
+        },
+        {
+            nombre: "Microsoft",
+            descripcion: "Proyectos y ejemplos de código abierto de Microsoft.",
+            url: "https://github.com/Microsoft/",
+        },
+        {
+            nombre: "Open Web UI",
+            descripcion:
+                "Open WebUI es una plataforma de IA autoalojada, extensible, con múltiples funciones y fácil de usar, diseñada para funcionar completamente sin conexión. Es compatible con diversos ejecutores LLM como Ollama y API compatibles con OpenAI, e incluye un motor de inferencia integrado para RAG, lo que la convierte en una potente solución de implementación de IA.",
+            url: "https://github.com/open-webui/open-webui/",
+        },
+        {
+            nombre: "Browser use",
+            descripcion:
+                "Facilita el acceso a sitios web para agentes de IA. Automatiza tareas en línea con facilidad.",
+            url: "https://github.com/browser-use/browser-use/",
+        },
+        {
+            nombre: "Langflow",
+            descripcion:
+                "Langflow es una potente plataforma para crear e implementar agentes y flujos de trabajo basados ​​en IA. Ofrece a los desarrolladores una experiencia de creación visual, así como servidores API y MCP integrados que convierten cada flujo de trabajo en una herramienta integrable en aplicaciones desarrolladas sobre cualquier framework o pila tecnológica.",
+            url: "https://github.com/langflow-ai/langflow/",
+        },
+        {
+            nombre: "Stirling PDF",
+            descripcion:
+                "Stirling PDF es una potente plataforma de edición de PDF de código abierto. Úsala como aplicación de escritorio, en el navegador o instálala en tus propios servidores con una API privada. Edita, firma, censura, convierte y automatiza archivos PDF sin necesidad de enviarlos a servicios externos.",
+            url: "https://github.com/Stirling-Tools/Stirling-PDF/",
+        },
+        {
+            nombre: "Crawl4AI",
+            descripcion:
+                "Crawl4AI: Rastreador y extractor web de código abierto compatible con LLM.",
+            url: "https://github.com/unclecode/crawl4AI/",
+        },
+        {
+            nombre: "Dify",
+            descripcion:
+                "Dify es una plataforma de desarrollo de aplicaciones LLM de código abierto. Su interfaz intuitiva combina flujo de trabajo de IA, canalización RAG, capacidades de agente, gestión de modelos, funciones de observabilidad (incluyendo Opik, Langfuse y Arize Phoenix) y más, lo que le permite pasar rápidamente del prototipo a la producción.",
+            url: "https://github.com/langgenius/dify/",
+        },
+        { nombre: "Django", descripcion: "Proyectos django.", url: "https://github.com/django/" },
+        {
+            nombre: "Encode",
+            descripcion: "Desarrollo de software financiado de forma colaborativa.",
+            url: "https://github.com/encode/",
+        },
+        {
+            nombre: "FastAPI",
+            descripcion:
+                "FastAPI y proyectos de código abierto relacionados. Creado y gestionado por @tiangolo.",
+            url: "https://github.com/fastapi/",
+        },
+        {
+            nombre: "Spring",
+            descripcion: "Proyectos Spring.",
+            url: "https://github.com/spring-projects/",
+        },
+        {
+            nombre: "Anomaly",
+            descripcion: "Para lo que sea que construyas.",
+            url: "https://github.com/anomalyco/",
+        },
+        {
+            nombre: "Poetry",
+            descripcion: "Empaquetado y gestión de dependencias de Python simplificados.",
+            url: "https://github.com/python-poetry/",
+        },
+        {
+            nombre: "Expo",
+            descripcion:
+                "Expo es una plataforma gratuita y de código abierto para crear aplicaciones nativas universales con React que se ejecutan en Android, iOS y la web.",
+            url: "https://github.com/expo/",
+        },
+        { nombre: "react", descripcion: "Estructuras.", url: "https://github.com/react/" },
+        {
+            nombre: "Vite",
+            descripcion: "Una herramienta de compilación rápida para aplicaciones JavaScript.",
+            url: "https://github.com/vitejs/",
+        },
+        {
+            nombre: "odysseus-dev",
+            descripcion: "Creado de odysseus.",
+            url: "https://github.com/odysseus-dev/",
+        },
+        {
+            nombre: "Mistral AI",
+            descripcion: "Proyectos Mistral AI.",
+            url: "https://github.com/mistralai/",
+        },
+        {
+            nombre: "OpenRouter",
+            descripcion:
+                "La interfaz unificada para LLM. Encuentra los mejores modelos y precios para tus consultas.",
+            url: "https://github.com/OpenRouterTeam/",
+        },
+        {
+            nombre: "DeepSeek",
+            descripcion: "Proyectos DeppSeek.",
+            url: "https://github.com/deepseek-ai/",
+        },
+        {
+            nombre: "Qwen",
+            descripcion: "Modelos de IA de propósito general de Alibaba Cloud.",
+            url: "https://github.com/QwenLM/",
+        },
+        {
+            nombre: "Meta Llama",
+            descripcion: "Proyectos Meta Llama.",
+            url: "https://github.com/meta-llama/",
+        },
+        {
+            nombre: "Free For Dev",
+            descripcion:
+                "Una lista de ofertas de SaaS, PaaS e IaaS que tienen niveles gratuitos de interés para devops e infradev.",
+            url: "https://github.com/ripienaar/free-for-dev/",
+        },
+        {
+            nombre: "marcelscruz",
+            descripcion: "Creado de public apis.",
+            url: "https://github.com/marcelscruz/",
+        },
+        {
+            nombre: "Resend",
+            descripcion: "Correo electrónico para desarrolladores.",
+            url: "https://github.com/resend/",
+        },
+        {
+            nombre: "Google",
+            descripcion: "Proyectos Google de código abierto.",
+            url: "https://github.com/google/",
+        },
+        {
+            nombre: "PlanetScale",
+            descripcion: "La plataforma de bases de datos MySQL y Postgres más rápida y fiable.",
+            url: "https://github.com/planetscale/",
+        },
+        {
+            nombre: "Turso Database",
+            descripcion: "La siguiente evolución de SQLite.",
+            url: "https://github.com/tursodatabase/",
+        },
+        {
+            nombre: "Upstash",
+            descripcion: "Plataforma de datos sin servidor.",
+            url: "https://github.com/upstash/",
+        },
+        {
+            nombre: "neondatabase",
+            descripcion: "Proyectos Neon.",
+            url: "https://github.com/neondatabase",
+        },
+        {
+            nombre: "RenderCV",
+            descripcion:
+                "Nuestra misión es crear las mejores herramientas para que académicos e ingenieros puedan redactar y mantener sus currículos profesionales.",
+            url: "https://github.com/rendercv/",
+        },
+        {
+            nombre: "Vercel",
+            descripcion: "Infraestructura de agentes para cada aplicación y agente.",
+            url: "https://github.com/vercel/",
+        },
+        {
+            nombre: "drawDB",
+            descripcion:
+                "Editor de diagramas entidad-relación de bases de datos en línea y generador SQL.",
+            url: "https://github.com/drawdb-io/",
+        },
+        {
+            nombre: "lissy93",
+            descripcion: "Creadora de web check.",
+            url: "https://github.com/lissy93/",
+        },
+        {
+            nombre: "InsForge",
+            descripcion: "La plataforma de infraestructura en la nube nativa de agentes.",
+            url: "https://github.com/InsForge/",
+        },
+        {
+            nombre: "Render OSS",
+            descripcion: "Repositorios públicos de Render.",
+            url: "https://github.com/render-oss/",
+        },
+        {
+            nombre: "Appwrite",
+            descripcion:
+                "Appwrite®: infraestructura completa en la nube para tus aplicaciones web, móviles y de IA. Incluye autenticación, bases de datos, almacenamiento, funciones, mensajería, alojamiento, procesamiento en tiempo real y mucho más.",
+            url: "https://github.com/appwrite/appwrite/",
+        },
+        { nombre: "fly.io", descripcion: "Proyectos fly.io.", url: "https://github.com/superfly/" },
+        {
+            nombre: "Freebuff",
+            descripcion: "El agente de codificación gratuito.",
+            url: "https://github.com/CodebuffAI/",
+        },
+        {
+            nombre: "Floci",
+            descripcion: "Cualquier nube. Localmente.",
+            url: "http://github.com/floci-io/",
+        },
+        {
+            nombre: "Onyx",
+            descripcion: "IA generativa con conocimiento específico del equipo.",
+            url: "https://github.com/onyx-dot-app/",
+        },
+        {
+            nombre: "abhixdd",
+            descripcion: "Creador de ghgrab.",
+            url: "https://github.com/abhixdd/",
+        },
+        {
+            nombre: "Netlify",
+            descripcion:
+                "Desarrolla con IA o código, implementa al instante. Una plataforma con todo lo que necesitas para crear aplicaciones reales.",
+            url: "https://github.com/netlify/",
+        },
+        {
+            nombre: "Floating UI",
+            descripcion:
+                "Una biblioteca de JavaScript para posicionar elementos flotantes y crear interacciones para ellos.",
+            url: "https://github.com/floating-ui/floating-ui/",
+        },
+        {
+            nombre: "nolimits4web",
+            descripcion: "Creador de swiper.",
+            url: "https://github.com/nolimits4web/",
+        },
+        {
+            nombre: "argyleink",
+            descripcion: "Creador de transition.css.",
+            url: "https://github.com/argyleink/",
+        },
+        {
+            nombre: "rudrodip",
+            descripcion: "Creador de theme toggle effect.",
+            url: "https://github.com/rudrodip/",
+        },
+        {
+            nombre: "fontsource",
+            descripcion:
+                "Aloja fuentes de código abierto en tu propio servidor mediante paquetes NPM perfectamente organizados.",
+            url: "https://github.com/fontsource/",
+        },
+        {
+            nombre: "Anthony Fu's Collective",
+            descripcion: "Creador de icones.",
+            url: "https://github.com/antfu-collective/",
+        },
+        {
+            nombre: "Agent Skills",
+            descripcion:
+                "Un formato sencillo y abierto para brindar a los agentes nuevas capacidades y conocimientos especializados.",
+            url: "https://github.com/agentskills/",
+        },
+        {
+            nombre: "Vercel Labs",
+            descripcion: "Desarrollar. Previsualizar. Lanzar. Creadores de Next.js.",
+            url: "https://github.com/vercel-labs/",
+        },
+        {
+            nombre: "midudev",
+            descripcion: "Creador de contenido y programador.",
+            url: "https://github.com/midudev/",
+        },
+        {
+            nombre: "HeyGen",
+            descripcion: "Proyectos hyperframes.",
+            url: "https://github.com/heygen-com/",
+        },
+        {
+            nombre: "GreenSock",
+            descripcion: "Proyectos GSAP.",
+            url: "https://github.com/greensock/",
+        },
+        {
+            nombre: "juliangarnier",
+            descripcion: "Creador de anime.",
+            url: "https://github.com/juliangarnier/",
+        },
+        {
+            nombre: "hiaaryan",
+            descripcion: "Creador de sileo.",
+            url: "https://github.com/hiaaryan/",
+        },
+        {
+            nombre: "mukul975",
+            descripcion: "Creador de Anthropic Cybersecurity Skills.",
+            url: "https://github.com/mukul975/",
+        },
+        {
+            nombre: "DeusData",
+            descripcion: "Creador de codebase memory mcp.",
+            url: "https://github.com/DeusData/",
+        },
+        {
+            nombre: "affaan-m",
+            descripcion: "Creador de ECC tools.",
+            url: "https://github.com/affaan-m/",
+        },
+        { nombre: "WebPro", descripcion: "Creador de knip.", url: "https://github.com/webpro-nl/" },
+        {
+            nombre: "VoltAgent",
+            descripcion:
+                "Plataforma de ingeniería de agentes de IA construida sobre un marco de trabajo de agentes de IA de código abierto TypeScript.",
+            url: "https://github.com/VoltAgent/",
+        },
+        {
+            nombre: "Orca",
+            descripcion:
+                "Orca es el entorno de desarrollo integrado (ADE) para trabajar con un conjunto de agentes en paralelo. Ejecuta cualquier agente de codificación con tu propia suscripción. Disponible para escritorio, dispositivos móviles y servidores VPS.",
+            url: "https://github.com/stablyai/orca/",
+        },
+        {
+            nombre: "Graphify",
+            descripcion:
+                "Convierte cualquier código fuente, con su documentación, esquemas SQL, configuraciones y archivos PDF, en un grafo de conocimiento consultable. Una habilidad de /graphify para Claude Code, Cursor, Codex y Gemini CLI: análisis AST determinista local, explicación de cada arista, sin almacenamiento vectorial.",
+            url: "https://github.com/Graphify-Labs/graphify/",
+        },
+        {
+            nombre: "OfficeCLI",
+            descripcion:
+                "OfficeCLI es la primera y mejor suite ofimática diseñada específicamente para que los agentes de IA lean, editen y automaticen archivos de Word, Excel y PowerPoint. Gratuita, de código abierto, ejecutable en un solo archivo binario y sin necesidad de instalación de Office.",
+            url: "https://github.com/iOfficeAI/OfficeCLI/",
+        },
+        { nombre: "OpenAI", descripcion: "Proyectos OpenAI.", url: "https://github.com/openai/" },
+        {
+            nombre: "Hallmark",
+            descripcion:
+                "Una habilidad de diseño para Claude Code, Cursor y Codex que se niega a parecer generada por IA.",
+            url: "https://github.com/Nutlope/hallmark/",
+        },
+        {
+            nombre: "DeepTutor",
+            descripcion:
+                "DeepTutor es un espacio de trabajo de aprendizaje nativo para agentes que conecta la tutoría, la resolución de problemas, la generación de cuestionarios, la investigación, la visualización y la práctica de dominio en un sistema extensible.",
+            url: "https://github.com/HKUDS/DeepTutor/",
+        },
+        {
+            nombre: "Open Interpreter",
+            descripcion: "Un agente de codificación optimizado para modelos de bajo coste.",
+            url: "https://github.com/openinterpreter/openinterpreter/",
+        },
+        {
+            nombre: "APILayer",
+            descripcion: "Una lista colectiva de API gratuitas.",
+            url: "https://github.com/public-apis/public-apis/",
+        },
+        {
+            nombre: "draw.io",
+            descripcion:
+                "draw.io es un editor JavaScript del lado del cliente para la creación de diagramas en general.",
+            url: "https://github.com/jgraph/drawio/",
+        },
+        {
+            nombre: "Agency Agents",
+            descripcion:
+                "Una agencia de IA completa a tu alcance: desde expertos en desarrollo frontend hasta especialistas en la comunidad de Reddit, desde creadores de ideas originales hasta analistas de la realidad. Cada agente es un experto especializado con personalidad, procesos propios y resultados comprobados.",
+            url: "https://github.com/msitarzewski/agency-agents/",
+        },
+        {
+            nombre: "OpenMontage",
+            descripcion:
+                "El primer sistema de producción de vídeo con agentes de código abierto del mundo. 12 flujos de producción, más de 100 herramientas, más de 700 archivos de habilidades y conocimientos de producción para agentes. Convierte tu asistente de codificación con IA en un estudio de producción de vídeo completo.",
+            url: "https://github.com/calesthio/OpenMontage/",
+        },
+        {
+            nombre: "Agent Reach",
+            descripcion:
+                "Dale a tu agente de IA la capacidad de ver todo internet. Lee y busca en Twitter, Reddit, YouTube, GitHub, Bilibili, XiaoHongShu: una sola interfaz de línea de comandos, sin comisiones por API.",
+            url: "https://github.com/Panniantong/agent-reach/",
+        },
+        {
+            nombre: "OmniRoute",
+            descripcion:
+                "Nunca dejes de programar. Puerta de enlace de IA del MIT gratuita: un único punto de acceso, más de 290 proveedores (más de 90 gratuitos), más de 500 modelos: Kimi, Claude, GPT, OpenAI, Gemini, GLM, DeepSeek, MiniMax. Compatible con Claude Code, Codex, Cursor, OpenCode, Cline y Copilot. Autocompensación con reconocimiento de cuotas, compresión RTK+Caveman que ahorra entre un 15 % y un 95 % de tokens, MCP/A2A, escritorio/PWA. Desarrollado por más de 500 colaboradores.",
+            url: "https://github.com/diegosouzapw/OmniRoute/",
+        },
+        {
+            nombre: "Caveman",
+            descripcion:
+                "¿Por qué usar muchos tokens cuando con pocos se consigue el truco? — Habilidad de Claude Code que reduce el 65% de los tokens hablando como un cavernícola.",
+            url: "https://github.com/juliusbrussee/caveman/",
+        },
+        {
+            nombre: "Strix",
+            descripcion:
+                "Herramienta de pruebas de penetración con IA de código abierto para encontrar y corregir las vulnerabilidades de tu aplicación.",
+            url: "https://github.com/usestrix/strix/",
+        },
+        {
+            nombre: "OpenWiki",
+            descripcion:
+                "OpenWiki es una interfaz de línea de comandos que escribe y mantiene la documentación de los agentes para su código fuente.",
+            url: "https://github.com/langchain-ai/openwiki/",
+        },
+        {
+            nombre: "Meetily",
+            descripcion:
+                "Priorizamos la privacidad. Asistente de reuniones con IA que ofrece transcripción en vivo (4 veces más rápida) con Parakeet/Whisper, registro de oradores y resumen con Ollama, todo ello basado en Rust. Procesamiento 100% local. No requiere la nube.",
+            url: "https://github.com/Zackriya-Solutions/meetily/",
+        },
+        {
+            nombre: "Gitfut",
+            descripcion:
+                "Tus estadísticas de GitHub, convertidas en una tarjeta de jugador al estilo de la Copa del Mundo.",
+            url: "https://github.com/younesfdj/gitfut/",
+        },
+        {
+            nombre: "React Bits",
+            descripcion:
+                "Una colección de código abierto de componentes React animados, interactivos y totalmente personalizables para crear sitios web memorables.",
+            url: "https://github.com/DavidHDev/react-bits/",
+        },
+        {
+            nombre: "Watermarks remover",
+            descripcion:
+                "Eliminar marcas de procedencia de IA de múltiples proveedores: higiene de texto Unicode, ganchos de reescritura estadística y C2PA/metadatos de PNG/JPEG/SVG/PDF/DOCX/HTML/MD.",
+            url: "https://github.com/guillaumemeyer/watermarks-remover/",
+        },
+        {
+            nombre: "Argos Translate",
+            descripcion:
+                "Biblioteca de traducción sin conexión de código abierto escrita en Python.",
+            url: "https://github.com/argosopentech/argos-translate/",
+        },
+        {
+            nombre: "fx",
+            descripcion: "Agente de codificación tipo Unix.",
+            url: "https://github.com/vercel-labs/fx/",
+        },
+        {
+            nombre: "Better Web UI",
+            descripcion:
+                "better-web-ui es una biblioteca de habilidades de diseño de interfaz web para agentes de codificación de IA.",
+            url: "https://github.com/aladicf/better-web-ui/",
+        },
+        {
+            nombre: "Superdesign skill",
+            descripcion:
+                "Habilidad de diseño para Claude Code, Cursor y cualquier agente de codificación.",
+            url: "https://github.com/superdesigndev/superdesign-skill/",
+        },
+        {
+            nombre: "Taste skill",
+            descripcion:
+                "Habilidad de buen gusto: le da a tu IA buen gusto. Evita que la IA genere basura genérica y aburrida.",
+            url: "https://github.com/Leonxlnx/taste-skill/",
+        },
+        {
+            nombre: "Avoid AI Design",
+            descripcion:
+                "Una habilidad de Claude Code que audita el frontend generado por IA y lo reescribe para eliminar patrones de diseño genéricos y deficientes propios de la IA (gradientes morados, Inter, sombreado predeterminado).",
+            url: "https://github.com/funboy322/avoid-ai-design/",
+        },
+        {
+            nombre: "Claude code",
+            descripcion:
+                "Claude Code es una herramienta de codificación interactiva que reside en tu terminal, comprende tu código fuente y te ayuda a programar más rápido.",
+            url: "https://github.com/anthropics/claude-code/",
+        },
+        {
+            nombre: "ckw design skill",
+            descripcion:
+                "Habilidades de diseño frontend de Conner K. Ward para Claude Code: dirección, sistema de diseño, filosofía visual.",
+            url: "https://github.com/connerkward/ckw-design-skill/",
+        },
+        {
+            nombre: "PDF Inspector",
+            descripcion:
+                "Librería rápida de Rust para la inspección, clasificación y extracción de texto de archivos PDF. Detecta de forma inteligente si un PDF es escaneado o está basado en texto, lo que permite tomar decisiones de enrutamiento inteligentes.",
+            url: "https://github.com/firecrawl/pdf-inspector/",
+        },
+        {
+            nombre: "Diagram Design",
+            descripcion:
+                "Diseño de diagramas editoriales para Claude Code, Codex y Pi. HTML + SVG autocontenido. Sin sombras. Sin efectos de sirena.",
+            url: "https://github.com/cathrynlavery/diagram-design/",
+        },
+        {
+            nombre: "Paperclip",
+            descripcion:
+                "La aplicación de código abierto que todos usan para gestionar agentes en el trabajo.",
+            url: "https://github.com/paperclipai/paperclip/",
+        },
+        {
+            nombre: "LibreChat",
+            descripcion: "Clon de ChatGPT mejorado.",
+            url: "https://github.com/danny-avila/librechat/",
+        },
+        {
+            nombre: "Open LLM VTuber",
+            descripcion:
+                "Comunícate con cualquier LLM mediante interacción de voz manos libres, interrupción de voz y avatar Live2D ejecutándose localmente en diferentes plataformas.",
+            url: "https://github.com/Open-LLM-VTuber/Open-LLM-VTuber/",
+        },
+        {
+            nombre: "Ad Guard Home",
+            descripcion: "Servidor DNS que bloquea anuncios y rastreadores en toda la red.",
+            url: "https://github.com/AdguardTeam/Adguardhome/",
+        },
+        {
+            nombre: "Claude ADS",
+            descripcion:
+                "Soluciones de publicidad digital portátiles, diseñadas por Claude, para agencias, consultores y equipos internos de gestión de resultados.",
+            url: "https://github.com/AgriciDaniel/claude-ads",
+        },
+        {
+            nombre: "Agentic Inbox",
+            descripcion:
+                "Un cliente de correo electrónico autohospedado con un agente de IA, que se ejecuta completamente en Cloudflare Workers.",
+            url: "https://github.com/cloudflare/agentic-inbox/",
+        },
+        {
+            nombre: "Camofox Browser",
+            descripcion:
+                "Navegador invisible sin interfaz gráfica para agentes de IA: evita Cloudflare, la detección de bots y la protección contra el web scraping. Reemplazo directo de Puppeteer/Playwright.",
+            url: "https://github.com/jo-inc/camofox-browser/",
+        },
+        {
+            nombre: "Open Gym",
+            descripcion:
+                "Un gimnasio autogestionado y un monitor de peso corporal que realmente te pertenece.",
+            url: "https://github.com/DuarteSantos8/openGym/",
+        },
+        {
+            nombre: "Archify",
+            descripcion:
+                "Habilidad de agente para diagramas de arquitectura, flujo de trabajo, secuencia, flujo de datos y ciclo de vida hermosos y verificables: HTML autónomo con movimiento y exportación nítida.",
+            url: "https://github.com/tt-a1i/archify/",
+        },
+        {
+            nombre: "UI SFX",
+            descripcion: "Efectos de sonido para interfaces de usuario.",
+            url: "https://github.com/romainsimon/uisfx/",
+        },
+        {
+            nombre: "UI",
+            descripcion:
+                "Componentes componibles y accesibles con configuraciones predeterminadas bien pensadas. Crea tu propia biblioteca de componentes con código que puedes personalizar, ampliar y adaptar a tus necesidades.",
+            url: "https://github.com/shadcn-ui/ui/",
+        },
+        {
+            nombre: "Memanto",
+            descripcion: "La memoria que los agentes de IA adoran.",
+            url: "https://github.com/moorcheh-ai/memanto/",
+        },
+        {
+            nombre: "Flowsint",
+            descripcion:
+                "Una plataforma moderna para investigaciones visuales, flexibles y extensibles basadas en grafos. Para analistas e investigadores de ciberseguridad.",
+            url: "https://github.com/reconurge/flowsint/",
+        },
+        {
+            nombre: "Security Audit Skill",
+            descripcion:
+                "Una habilidad de agente de codificación para auditorías de seguridad multifase con resultados verificados de forma independiente y legibles por máquina.",
+            url: "https://github.com/cloudflare/security-audit-skill/",
+        },
+        {
+            nombre: "Clone Wars",
+            descripcion:
+                "Más de 100 clones de código abierto de sitios populares como Airbnb, Amazon, Instagram, Netflix, TikTok, Spotify, WhatsApp, YouTube, etc.",
+            url: "https://github.com/gorvgoyl/clone-wars/",
+        },
+        {
+            nombre: "CRM",
+            descripcion:
+                "Comp AI CRM es un CRM de código abierto diseñado para agentes de IA. Un CRM centrado en la inteligencia artificial.",
+            url: "https://github.com/trycompai/crm/",
+        },
+        {
+            nombre: "Gmail Account Creator",
+            descripcion:
+                "Herramienta avanzada y automatizada para la creación de cuentas de Gmail con sistema anti-detección, verificación telefónica sin verificación, integración con 5SIM y una interfaz moderna y atractiva. Crea cuentas de Gmail en masa con facilidad.",
+            url: "https://github.com/ShadowHackrs/gmail-account-creator/",
+        },
+        {
+            nombre: "Gods Eye View",
+            descripcion:
+                "Un simulador de satélite espía en tu navegador, pero con datos reales. Inteligencia geoespacial de código abierto en tiempo real sobre un globo terráqueo 3D fotorrealista.",
+            url: "https://github.com/bilawalsidhu/gods-eye-view/",
+        },
+        {
+            nombre: "Anki",
+            descripcion:
+                "Anki es un programa inteligente de tarjetas de memoria con repetición espaciada.",
+            url: "https://github.com/ankitects/anki/",
+        },
+        {
+            nombre: "REA",
+            descripcion:
+                "Realiza ingeniería inversa de cualquier cosa que involucre agentes, desde el comportamiento de la aplicación hasta los binarios nativos.",
+            url: "https://github.com/morluto/rea/",
+        },
+        {
+            nombre: "Build-Your-Own-X",
+            descripcion: "Domina la programación recreando tus tecnologías favoritas desde cero.",
+            url: "https://github.com/codecrafters-io/build-your-own-x/",
+        },
+        {
+            nombre: "App Ideas",
+            descripcion:
+                "Una colección de ideas de aplicaciones que pueden utilizarse para mejorar tus habilidades de programación.",
+            url: "https://github.com/florinpop17/app-ideas/",
+        },
+        {
+            nombre: "Project Bases Learning",
+            descripcion: "Lista seleccionada de tutoriales basados ​​en proyectos",
+            url: "https://github.com/practical-tutorials/project-based-learning/",
+        },
+        {
+            nombre: "SupoClip",
+            descripcion: "Alternativa autoalojada a OpusClip: recorte de vídeos con IA.",
+            url: "https://github.com/FujiwaraChoki/supoclip",
+        },
+        {
+            nombre: "No Code",
+            descripcion:
+                "La mejor forma de escribir aplicaciones seguras y fiables: no escribir nada y no desplegar nada.",
+            url: "https://github.com/kelseyhightower/nocode",
+        },
+        {
+            nombre: "WhisperX",
+            descripcion:
+                "Reconocimiento automático de voz con marcas de tiempo a nivel de palabra y diarización.",
+            url: "https://github.com/m-bain/whisperx",
+        },
+        {
+            nombre: "PySceneDetect",
+            descripcion:
+                "Programa y biblioteca en Python y OpenCV para detectar cortes y transiciones de escena en vídeo.",
+            url: "https://github.com/breakthrough/pyscenedetect",
+        },
+        {
+            nombre: "auto-editor",
+            descripcion: "Edición de vídeo automática y sin esfuerzo.",
+            url: "https://github.com/wyattblue/auto-editor",
+        },
+        {
+            nombre: "Remotion",
+            descripcion: "Crea vídeos programáticamente con React.",
+            url: "https://github.com/remotion-dev/remotion",
+        },
+        {
+            nombre: "FFmpeg",
+            descripcion: "Espejo de FFmpeg, la suite multimedia de referencia.",
+            url: "https://github.com/ffmpeg/ffmpeg",
+        },
+        {
+            nombre: "OpenShorts",
+            descripcion:
+                "Generador de clips con IA de código abierto: convierte vídeos largos en shorts.",
+            url: "https://github.com/mutonby/openshorts",
+        },
+        {
+            nombre: "Cutawan",
+            descripcion: "Recortador de vídeo de escritorio gratuito y de código abierto.",
+            url: "https://github.com/JeremySNR/cutawan",
+        },
+        {
+            nombre: "Clips Studio",
+            descripcion: "Clips Kitty: estudio de vídeo con IA gratuito y de código abierto.",
+            url: "https://github.com/ColinGPT9/clips-studio",
+        },
+        {
+            nombre: "FFmpeg Skill",
+            descripcion: "Edición de vídeo para agentes de IA.",
+            url: "https://github.com/kajisho5/ffmpeg-skill",
+        },
+        {
+            nombre: "Whisper",
+            descripcion: "Reconocimiento de voz robusto mediante supervisión débil a gran escala.",
+            url: "https://github.com/openai/whisper",
+        },
+        {
+            nombre: "ARTEX",
+            descripcion: "Sistema autónomo de pruebas de penetración con IA.",
+            url: "https://github.com/baarai/artex",
+        },
+        {
+            nombre: "Strix",
+            descripcion: "Herramienta de pruebas de penetración con IA de código abierto.",
+            url: "https://github.com/usestrix/strix",
+        },
+        {
+            nombre: "Gitleaks",
+            descripcion: "Encuentra secretos con Gitleaks.",
+            url: "https://github.com/gitleaks/gitleaks",
+        },
+        {
+            nombre: "Semgrep",
+            descripcion: "Análisis estático ligero para muchos lenguajes.",
+            url: "https://github.com/semgrep/semgrep",
+        },
+        {
+            nombre: "Trivy",
+            descripcion: "Encuentra vulnerabilidades, configuraciones erróneas, secretos y SBOM.",
+            url: "https://github.com/aquasecurity/trivy",
+        },
+        {
+            nombre: "Shannon",
+            descripcion: "Pentester de IA para aplicaciones web.",
+            url: "https://github.com/KeygraphHQ/shannon",
+        },
+        {
+            nombre: "Claude Shorts",
+            descripcion: "Habilidad interactiva para pasar de formato largo a corto.",
+            url: "https://github.com/agricidaniel/claude-shorts",
+        },
+        {
+            nombre: "Ghost Editor",
+            descripcion: "Habilidad de edición de vídeo para Claude.",
+            url: "https://github.com/kurbaitaev/ghost-editor",
+        },
+        {
+            nombre: "Motion Skills",
+            descripcion:
+                "56 habilidades de código abierto que enseñan a tu agente a crear movimiento.",
+            url: "https://github.com/iart-ai/motion-skills",
+        },
+        {
+            nombre: "MotionClone",
+            descripcion: "Reconstruye un vídeo de referencia como una edición editable.",
+            url: "https://github.com/blixvip/MotionClone",
+        },
+        {
+            nombre: "Three.js Skills",
+            descripcion: "Habilidades de Three.js para agentes de IA.",
+            url: "https://github.com/cloudai-x/threejs-skills",
+        },
+        {
+            nombre: "Awesome Claude Video Skills",
+            descripcion: "Habilidades y recursos de código abierto para vídeo con Claude.",
+            url: "https://github.com/zhuyansen/awesome-claude-video-skills",
+        },
+        {
+            nombre: "OpenUI",
+            descripcion: "El estándar abierto para interfaces generativas.",
+            url: "https://github.com/thesysdev/openui",
+        },
+        {
+            nombre: "Cinematic Scroll",
+            descripcion: "Webs con desplazamiento cinematográfico.",
+            url: "https://github.com/Motionsites-AI/cinematic-scroll",
+        },
+        {
+            nombre: "Sculta",
+            descripcion: "Motor de modelado 3D en Rust puro de 1,2 MB.",
+            url: "https://github.com/wrong-nebula/sculta",
+        },
+        {
+            nombre: "RAEA",
+            descripcion: "Render Anything Engine: dile a tu IA qué renderizar.",
+            url: "https://github.com/shinyobjectz/raea",
+        },
+        {
+            nombre: "Open Design",
+            descripcion: "El primer agente colaborativo de diseño con IA.",
+            url: "https://github.com/nexu-io/open-design",
+        },
+        {
+            nombre: "Cline",
+            descripcion: "Agente de codificación autónomo como SDK y extensión de IDE.",
+            url: "https://github.com/cline/cline",
+        },
+        {
+            nombre: "Video Use",
+            descripcion: "Edita vídeos con agentes de codificación.",
+            url: "https://github.com/browser-use/video-use",
+        },
+        {
+            nombre: "ThinkRail",
+            descripcion: "El IDE agéntico que consigue resultados.",
+            url: "https://github.com/thinkrail/thinkrail",
+        },
+        {
+            nombre: "Lemo Opuscar",
+            descripcion: "Caja de herramientas de estilos cinematográficos hechos en código.",
+            url: "https://github.com/lemomo-ai/lemo-opuscar",
+        },
+        {
+            nombre: "Post Mortems",
+            descripcion: "Una colección de postmortems.",
+            url: "https://github.com/danluu/post-mortems",
+        },
+        {
+            nombre: "Craft Launcher",
+            descripcion: "El lanzador de la aplicación Craft.",
+            url: "https://github.com/storytold/craft-launcher",
+        },
+        {
+            nombre: "Video Shotcraft",
+            descripcion: "Habilidad de vídeo con IA para Claude Code.",
+            url: "https://github.com/Vincentwei1021/video-shotcraft",
+        },
+        {
+            nombre: "Brag",
+            descripcion:
+                "Ya lo construiste; ahora presume. Convierte tu proyecto en algo que mostrar.",
+            url: "https://github.com/latent-spaces/brag",
+        },
+        {
+            nombre: "AutoClip",
+            descripcion: "Alternativa de código abierto a OpusClip.",
+            url: "https://github.com/zhouxiaoka/autoclip",
+        },
+        {
+            nombre: "Rea Video",
+            descripcion: "Ingeniería inversa de cualquier vídeo, plano a plano.",
+            url: "https://github.com/JuneYaooo/rea-video",
+        },
+        {
+            nombre: "Open Higgsfield",
+            descripcion: "Un estudio de generación de imagen y vídeo.",
+            url: "https://github.com/wide-trace/open-higgsfield",
+        },
+        {
+            nombre: "VoiceStudio",
+            descripcion: "VoiceStudio es la alternativa de código abierto y completa.",
+            url: "https://github.com/debpalash/VoiceStudio",
+        },
+        {
+            nombre: "Open SEO",
+            descripcion: "Alternativa de código abierto a Semrush y Ahrefs.",
+            url: "https://github.com/every-app/open-seo",
+        },
+        {
+            nombre: "AppFlowy",
+            descripcion:
+                "El espacio de trabajo de IA donde logras más sin perder el control de tus datos.",
+            url: "https://github.com/appflowy-io/appflowy",
+        },
+        {
+            nombre: "Handy",
+            descripcion:
+                "Aplicación de conversión de voz a texto gratuita, de código abierto y extensible.",
+            url: "https://github.com/cjpais/handy",
+        },
+        {
+            nombre: "OpenProject",
+            descripcion:
+                "OpenProject es el proyecto de gestión de proyectos de código abierto líder.",
+            url: "https://github.com/opf/openproject",
+        },
+        {
+            nombre: "Cal.diy",
+            descripcion: "Una bifurcación de Cal.com sin el código empresarial/comercial.",
+            url: "https://github.com/calcom/cal.diy",
+        },
+        {
+            nombre: "Chatwoot",
+            descripcion: "Chat en vivo, soporte por email y omnicanal de código abierto.",
+            url: "https://github.com/chatwoot/chatwoot",
+        },
+        {
+            nombre: "Cap",
+            descripcion: "Alternativa de código abierto a Loom.",
+            url: "https://github.com/capsoftware/cap",
+        },
+    ],
+};
+
+/* ============================================================
+   LÓGICA DE LA APLICACIÓN
+   1. Estado y utilidades      4. Filas
+   2. Navegación               5. Búsqueda, filtros y estado vacío
+   3. Categorías y grupos      6. Atajos de teclado
+   ============================================================ */
+
+/* 1. ESTADO Y UTILIDADES =================================== */
+
+const TODAS = "__todas__";
+
+/* Ajuste de visibilidad de los favicons.
+   Hay logos claros sobre fondo transparente (icones.js, ChatGPT) que se
+   pierden sobre la superficie blanca. Midiendo la luminancia de cada archivo
+   de icon/enlaces se agrupan los que hay que invertir:
+
+   ICONOS_CLAROS -> logo claro sobre fondo transparente: se invierte para que
+                    se vea sobre el blanco.
+
+   Al descargar iconos nuevos hay que medir su luminancia y anadir el archivo
+   al grupo que corresponda. */
+const ICONOS_CLAROS = new Set([
+    "chatgpt_com.png",
+    "codelang-quiz_pages_dev.svg",
+    "console_firebase_google_com.png",
+    "developers_google_com.png",
+    "floci_io.png",
+    "frontend.png",
+    "icones_js_org.svg",
+    "mail_google_com.png",
+    "notebooklm_google_com.png",
+    "pypi_org.ico",
+    "resend_com.png",
+    "test_pypi_org.ico",
+    "web-check_xyz.png",
+    "www_shapedivider_app.ico",
+    "www_transition_style.png",
+]);
+
+/* Iconos locales disponibles: clave normalizada -> nombre de fichero */
+const ICONOS_ENLACES = {
+    "123d_one": "123d_one.png",
+    "21st_dev": "21st_dev.png",
+    "3dicons_co": "3dicons_co.png",
+    admin_mistral_ai: "admin_mistral_ai.ico",
+    agentskills_io: "agentskills_io.png",
+    aistudio_google_com: "aistudio_google_com.png",
+    animejs_com: "animejs_com.png",
+    anthropic_skilljar_com: "anthropic_skilljar_com.ico",
+    antigravity_google: "antigravity_google.png",
+    app_crewai_com: "app_crewai_com.png",
+    app_docker_com: "app_docker_com.ico",
+    aws_amazon_com: "aws_amazon_com.png",
+    azure_microsoft_com: "azure_microsoft_com.png",
+    build_nvidia_com: "build_nvidia_com.ico",
+    chatgpt_com: "chatgpt_com.png",
+    claude_ai: "claude_ai.png",
+    cloud_appwrite_io: "cloud_appwrite_io.png",
+    codebase_memory_mcp: "codebase_memory_mcp.svg",
+    codewiki_google: "codewiki_google.ico",
+    colaskill_com: "colaskill_com.png",
+    component_gallery: "component_gallery.png",
+    comprehensive_rust: "comprehensive_rust.svg",
+    console_firebase_google_com: "console_firebase_google_com.png",
+    coolify_io: "coolify_io.png",
+    dash_cloudflare_com: "dash_cloudflare_com.png",
+    deepmind_google: "deepmind_google.png",
+    "designed-to-scale_vercel_app": "designed-to-scale_vercel_app.png",
+    developer_android_com: "developer_android_com.png",
+    developer_spotify_com: "developer_spotify_com.ico",
+    developers_google_com: "developers_google_com.png",
+    developers_meta_com: "developers_meta_com.jpg",
+    developers_openai_com: "developers_openai_com.png",
+    docs_anthropic_com: "docs_anthropic_com.png",
+    docs_djangoproject_com: "docs_djangoproject_com.png",
+    docs_docker_com: "docs_docker_com.ico",
+    docs_expo_dev: "docs_expo_dev.png",
+    docs_mistral_ai: "docs_mistral_ai.png",
+    docs_pencil_dev: "docs_pencil_dev.png",
+    drawsql_app: "drawsql_app.ico",
+    ecc_tools: "ecc_tools.png",
+    engineering_atspotify_com: "engineering_atspotify_com.ico",
+    es_react_dev: "es_react_dev.png",
+    fastapi_tiangolo_com: "fastapi_tiangolo_com.png",
+    "floating-ui_com": "floating-ui_com.ico",
+    floci_io: "floci_io.png",
+    fly_io: "fly_io.png",
+    fontpair_co: "fontpair_co.png",
+    fonts_google_com: "fonts_google_com.png",
+    fontsource_org: "fontsource_org.png",
+    "free-for_dev": "free-for_dev.webp",
+    freeicons_org: "freeicons_org.png",
+    gamma_app: "gamma_app.jpg",
+    gemini_google_com: "gemini_google_com.png",
+    getartcraft_com: "getartcraft_com.svg",
+    ghgrab_readthedocs_io: "ghgrab_readthedocs_io.ico",
+    github_com: "github_com.svg",
+    godly_website: "godly_website.png",
+    gsap_com: "gsap_com.png",
+    hexbrainai_com: "hexbrainai_com.png",
+    hyperframes_heygen_com: "hyperframes_heygen_com.ico",
+    icones_js_org: "icones_js_org.svg",
+    icons_expo_fyi: "icons_expo_fyi.png",
+    ideogram_ai: "ideogram_ai.png",
+    insforge_dev: "insforge_dev.ico",
+    interviewing_io: "interviewing_io.png",
+    ipquery_io: "ipquery_io.svg",
+    itsfree_ai: "itsfree_ai.png",
+    jellykit_dev: "jellykit_dev.png",
+    knip_dev: "knip_dev.png",
+    "land-book_com": "land-book_com.png",
+    "learn-anything_xyz": "learn-anything_xyz.png",
+    librosgratis_dev: "librosgratis_dev.svg",
+    magicui_design: "magicui_design.ico",
+    mail_google_com: "mail_google_com.png",
+    minimal_gallery: "minimal_gallery.png",
+    "motion-primitives_com": "motion-primitives_com.ico",
+    muz_li: "muz_li.ico",
+    myaccount_google_com: "myaccount_google_com.png",
+    namethatui_com: "namethatui_com.png",
+    neon_com: "neon_com.png",
+    notebooklm_google_com: "notebooklm_google_com.png",
+    obsidian_md: "obsidian_md.png",
+    odysseusai_dev: "odysseusai_dev.png",
+    onepagelove_com: "onepagelove_com.png",
+    onyx_app: "onyx_app.ico",
+    openai_com: "openai_com.png",
+    opencode_ai: "opencode_ai.png",
+    openrouter_ai: "openrouter_ai.png",
+    "os-visualized_vercel_app": "os-visualized_vercel_app.svg",
+    phpmyadmin: "phpmyadmin.ico",
+    planetscale_com: "planetscale_com.png",
+    portafolio: "portafolio.png",
+    prompts_chat: "prompts_chat.png",
+    publicapis_dev: "publicapis_dev.png",
+    publicapis_io: "publicapis_io.png",
+    pypi_org: "pypi_org.ico",
+    python_packages: "python_packages.svg",
+    "python-poetry_org": "python-poetry_org.png",
+    qwen_ai: "qwen_ai.png",
+    railway_com: "railway_com.png",
+    reactnative_dev: "reactnative_dev.png",
+    recent_design: "recent_design.svg",
+    render_com: "render_com.svg",
+    rendercv_com: "rendercv_com.png",
+    replit_com: "replit_com.png",
+    resend_com: "resend_com.png",
+    runsql_com: "runsql_com.ico",
+    sentry_io: "sentry_io.ico",
+    sileo_aaryan_design: "sileo_aaryan_design.svg",
+    skillbuilder_aws: "skillbuilder_aws.svg",
+    "skiper-ui_com": "skiper-ui_com.ico",
+    spline_design: "spline_design.png",
+    spring_io: "spring_io.png",
+    sqlbolt_com: "sqlbolt_com.png",
+    sqlmodel_tiangolo_com: "sqlmodel_tiangolo_com.png",
+    strandsagents_com: "strandsagents_com.svg",
+    styles_refero_design: "styles_refero_design.png",
+    supabase_com: "supabase_com.png",
+    svgl_app: "svgl_app.svg",
+    swiperjs_com: "swiperjs_com.png",
+    test_pypi_org: "test_pypi_org.ico",
+    "the-professor-ete_pages_dev": "the-professor-ete_pages_dev.png",
+    "theme-toggle_rdsx_dev": "theme-toggle_rdsx_dev.svg",
+    trivy_dev: "trivy_dev.png",
+    turso_tech: "turso_tech.ico",
+    ui_aceternity_com: "ui_aceternity_com.png",
+    ui_lukacho_com: "ui_lukacho_com.ico",
+    uiverse_io: "uiverse_io.png",
+    undraw_co: "undraw_co.png",
+    upstash_com: "upstash_com.png",
+    uptimerobot_com: "uptimerobot_com.png",
+    vercel_com: "vercel_com.png",
+    visualgo_net: "visualgo_net.png",
+    vite_dev: "vite_dev.svg",
+    voltagent_dev: "voltagent_dev.ico",
+    "web-check_xyz": "web-check_xyz.png",
+    webs: "webs.svg",
+    wigle_net: "wigle_net.png",
+    www_alg0_dev: "www_alg0_dev.svg",
+    www_atlassian_com: "www_atlassian_com.png",
+    www_autoskills_sh: "www_autoskills_sh.png",
+    www_awwwards_com: "www_awwwards_com.png",
+    www_bookmarks_design: "www_bookmarks_design.png",
+    www_canva_com: "www_canva_com.png",
+    www_checklyhq_com: "www_checklyhq_com.png",
+    www_codebuff_com: "www_codebuff_com.png",
+    www_coderabbit_ai: "www_coderabbit_ai.png",
+    www_cssdesignawards_com: "www_cssdesignawards_com.png",
+    www_cta_gallery: "www_cta_gallery.png",
+    www_deepseek_com: "www_deepseek_com.ico",
+    "www_django-rest-framework_org": "www_django-rest-framework_org.ico",
+    www_drawdb_app: "www_drawdb_app.ico",
+    www_facebook_com: "www_facebook_com.png",
+    www_flaticon_com: "www_flaticon_com.png",
+    www_frontendmentor_io: "www_frontendmentor_io.png",
+    www_halloween_dev: "www_halloween_dev.png",
+    www_hedra_com: "www_hedra_com.png",
+    www_instagram_com: "www_instagram_com.webp",
+    www_koyeb_com: "www_koyeb_com.png",
+    www_linkedin_com: "www_linkedin_com.ico",
+    www_llama_com: "www_llama_com.jpg",
+    www_mahipal_engineer: "www_mahipal_engineer.svg",
+    www_minimax_io: "www_minimax_io.ico",
+    www_morphicons_com: "www_morphicons_com.png",
+    www_netacad_com: "www_netacad_com.ico",
+    www_netlify_com: "www_netlify_com.png",
+    www_openpeeps_com: "www_openpeeps_com.png",
+    www_oracle_com: "www_oracle_com.png",
+    www_paloaltonetworks_es: "www_paloaltonetworks_es.png",
+    www_projectwallace_com: "www_projectwallace_com.png",
+    www_shapedivider_app: "www_shapedivider_app.ico",
+    www_siteinspire_com: "www_siteinspire_com.png",
+    www_skills_sh: "www_skills_sh.ico",
+    "www_sql-practice_com": "www_sql-practice_com.png",
+    www_threads_com: "www_threads_com.ico",
+    www_tiktok_com: "www_tiktok_com.ico",
+    www_toools_design: "www_toools_design.png",
+    www_transition_style: "www_transition_style.png",
+    www_typequicker_com: "www_typequicker_com.svg",
+    yesicon_app: "yesicon_app.png",
+};
+
+const TONOS_CATEGORIA = {
+    "Redes Sociales": 5,
+    Gestión: 3,
+    "Mis páginas web": 2,
+    Documentación: 1,
+    Herramientas: 2,
+    APIs: 4,
+    IA: 0,
+    "Models IA": 1,
+    "For Developers": 3,
+    Recursos: 1,
+    Google: 4,
+    Aprendizaje: 3,
+    Github: 4,
+};
+
+/*
+ * Temas automáticos para agrupar y filtrar los enlaces.
+ * Cada tema tiene tramos exactos ("datos") y palabras parciales ("raices").
+ * Los tramos se buscan con límite de palabra; las raíces también dentro de la
+ * palabra (así "icónicos" no entra en "icon", pero "transcripción" sí en
+ * "transcri").
+ * Se prueban en orden y manda la primera regla que coincide con el texto del
+ * enlace (nombre, descripción, dominio y categoría). La categoría se mira al
+ * final: así un enlace de "Github" con tema de vídeo cae en "Vídeo y audio" y
+ * no en "Código y desarrollo" por su dominio.
+ */
+const REGLAS_SUBCATEGORIA = [
+    {
+        nombre: "Seguridad",
+        datos: [
+            "security",
+            "owasp",
+            "auth",
+            "oauth",
+            "jwt",
+            "pentest",
+            "pentester",
+            "hack",
+            "firewall",
+            "contrasena",
+            "contrasenas",
+            "password",
+            "bitwarden",
+            "privacy",
+            "ssl",
+            "https",
+            "cifrad",
+            "malware",
+            "phishing",
+            "2fa",
+            "mfa",
+            "gitleaks",
+            "semgrep",
+            "trivy",
+            "audit",
+            "secreto",
+            "secretos",
+            "exploit",
+            "bounty",
+            "sandbox",
+            "adguard",
+            "dns",
+            "ciberseguridad",
+            "vulnerabilidad",
+            "vulnerabilidades",
+            "pentesting",
+            "sentry",
+            "trackear errores",
+            "errores en ambientes",
+        ],
+        raices: [
+            "vulnerab",
+            "cifrad",
+            "control de acceso",
+            "ciberseguridad",
+            "monitorizacion de errores",
+        ],
+    },
+    {
+        nombre: "Redes y comunidad",
+        datos: [
+            "foro",
+            "foros",
+            "forum",
+            "twitter",
+            "instagram",
+            "tiktok",
+            "threads",
+            "facebook",
+            "linkedin",
+            "discord",
+            "reddit",
+            "mastodon",
+            "bluesky",
+            "newsletter",
+        ],
+        raices: [
+            "red social",
+            "red profesional",
+            "plataforma de meta",
+            "compartir fotos",
+            "blog oficial",
+        ],
+    },
+    {
+        nombre: "Infra y cloud",
+        datos: [
+            "docker",
+            "kubernetes",
+            "k8s",
+            "server",
+            "servidor",
+            "servidores",
+            "deploy",
+            "despliegue",
+            "hosting",
+            "netlify",
+            "railway",
+            "render",
+            "vercel",
+            "aws",
+            "azure",
+            "gcp",
+            "digitalocean",
+            "oracle",
+            "bash",
+            "shell",
+            "nginx",
+            "devops",
+            "ci",
+            "cd",
+            "dominio",
+            "dominios",
+            "dns",
+            "vps",
+            "proxy",
+            "monitorizacion",
+            "monitoring",
+            "uptime",
+            "uptimerobot",
+            "cloudflare",
+            "pages",
+            "amplify",
+            "koyeb",
+            "fly",
+            "coolify",
+            "dokploy",
+            "floci",
+            "replit",
+            "freedomain",
+            "paas",
+            "saas",
+            "iaas",
+            "contenedor",
+            "contenedores",
+            "orquestacion",
+            "wifi",
+            "wigle",
+            "ipquery",
+            "checkly",
+            "tls",
+            "certificado",
+            "status",
+            "contenerizacion",
+            "host",
+        ],
+        raices: [
+            "monitorizacion",
+            "dominio gratuito",
+            "servicio en la nube",
+            "redes inalambricas",
+            "web check",
+        ],
+    },
+    {
+        nombre: "Datos y bases de datos",
+        datos: [
+            "database",
+            "sql",
+            "nosql",
+            "mysql",
+            "postgres",
+            "postgresql",
+            "sqlite",
+            "redis",
+            "mongo",
+            "mongodb",
+            "supabase",
+            "neon",
+            "planetscale",
+            "turso",
+            "upstash",
+            "firebase",
+            "appwrite",
+            "drawdb",
+            "drawsql",
+            "runsql",
+            "sqlmodel",
+            "sqlalchemy",
+            "pydantic",
+            "prisma",
+            "databasement",
+            "backup",
+            "analitica",
+            "analytics",
+            "plausible",
+            "metricas",
+            "estadistica",
+            "dataset",
+            "publicapis",
+            "graphql",
+            "erp",
+        ],
+        raices: ["base de datos", "copia de seguridad", "analitica", "analisis web"],
+    },
+    {
+        nombre: "IA y agentes",
+        datos: [
+            "ia",
+            "ai",
+            "llm",
+            "llms",
+            "gpt",
+            "chatgpt",
+            "claude",
+            "gemini",
+            "prompt",
+            "prompts",
+            "agent",
+            "agents",
+            "openrouter",
+            "openai",
+            "anthropic",
+            "deepseek",
+            "qwen",
+            "midjourney",
+            "diffusion",
+            "rag",
+            "mcp",
+            "embedding",
+            "embeddings",
+            "ollama",
+            "sonnet",
+            "grok",
+            "perplexity",
+            "copilot",
+            "cursor",
+            "notebooklm",
+            "skill",
+            "skills",
+            "gemma",
+            "llama",
+            "mistral",
+            "nvidia",
+            "minimax",
+            "phi",
+            "vllm",
+            "inferencia",
+            "razonamiento",
+            "multimodal",
+            "token",
+            "tokens",
+            "notebook",
+            "generative",
+            "asistente",
+            "asistentes",
+        ],
+        raices: [
+            "generativ",
+            "modelo de lenguaje",
+            "modelos de lenguaje",
+            "inteligencia artificial",
+            "machine learning",
+            "agente de codificacion",
+            "agentes de codificacion",
+            "codificacion con ia",
+            "agente de ia",
+            "agente ia",
+            "plataforma de agentes",
+        ],
+    },
+    {
+        nombre: "Vídeo y audio",
+        datos: [
+            "video",
+            "videos",
+            "audio",
+            "musica",
+            "podcast",
+            "ffmpeg",
+            "whisper",
+            "youtube",
+            "spotify",
+            "reel",
+            "reels",
+            "streaming",
+            "stream",
+            "sonido",
+            "grabar",
+            "grabacion",
+            "locucion",
+            "loom",
+            "broadcast",
+            "obs",
+            "opencut",
+            "capcut",
+            "clip",
+            "clips",
+            "shorts",
+            "kinetic",
+            "motion",
+            "escena",
+            "escenografia",
+            "cinematic",
+            "scroll",
+            "voice",
+            "captions",
+            "voz",
+            "tts",
+            "stt",
+            "transmision",
+            "efectos de sonido",
+            "reproductor",
+        ],
+        raices: [
+            "transcri",
+            "subtitul",
+            "locutar",
+            "voz a texto",
+            "estilos cinematograficos",
+            "locucion",
+        ],
+    },
+    {
+        nombre: "Diseño y UI",
+        datos: [
+            "diseno",
+            "disenos",
+            "design",
+            "ui",
+            "ux",
+            "css",
+            "tailwind",
+            "figma",
+            "icono",
+            "iconos",
+            "icons",
+            "icon",
+            "fuente",
+            "fuentes",
+            "font",
+            "fonts",
+            "tipografia",
+            "color",
+            "colores",
+            "paleta",
+            "paletas",
+            "ilustracion",
+            "ilustraciones",
+            "illustration",
+            "componente",
+            "componentes",
+            "sketch",
+            "svg",
+            "gradientes",
+            "glassmorphism",
+            "layout",
+            "plantilla",
+            "plantillas",
+            "template",
+            "templates",
+            "galeria",
+            "gallery",
+            "awwwards",
+            "landing",
+            "cta",
+            "boceto",
+            "spline",
+            "canva",
+            "penpot",
+            "pencil",
+            "palette",
+            "branding",
+            "logotipo",
+            "impresion",
+            "theme",
+            "tema",
+            "iconografia",
+            "typeface",
+            "one page",
+        ],
+        raices: [
+            "inspiracion",
+            "diseño",
+            "sitio web de una pagina",
+            "sitios web de una pagina",
+            "directrices estilisticas",
+            "transiciones",
+            "theme toggle",
+            "animacion",
+            "animaciones",
+            "animados",
+        ],
+    },
+    {
+        nombre: "Aprendizaje y recursos",
+        datos: [
+            "curso",
+            "cursos",
+            "tutorial",
+            "tutoriales",
+            "guia",
+            "guias",
+            "aprender",
+            "aprende",
+            "libro",
+            "libros",
+            "documentacion",
+            "documentation",
+            "docs",
+            "referencia",
+            "referencias",
+            "manual",
+            "manuales",
+            "bootcamp",
+            "roadmap",
+            "ejercicio",
+            "ejercicios",
+            "reto",
+            "retos",
+            "challenge",
+            "practica",
+            "practicar",
+            "cheat",
+            "apunte",
+            "apuntes",
+            "universidad",
+            "academia",
+            "leccion",
+            "lecciones",
+            "glosario",
+            "preguntas",
+            "entrevista",
+            "entrevistas",
+            "noticias",
+            "news",
+            "articulo",
+            "articulos",
+            "revista",
+            "escuela",
+            "formacion",
+            "comprehensive",
+            "freecodecamp",
+            "sqlbolt",
+            "typequicker",
+            "mecanografia",
+            "certificacion",
+            "educacion",
+            "educativo",
+            "catedra",
+            "syllabus",
+            "aprendizaje",
+        ],
+        raices: [
+            "free code camp",
+            "build your own",
+            "project based",
+            "30 days",
+            "system design",
+            "sql practice",
+            "curso gratis",
+            "cursos gratis",
+            "recurso para aprender",
+            "ideas de aplicaciones",
+            "tarjetas de memoria",
+            "postmortems",
+            "post mortems",
+        ],
+    },
+    {
+        nombre: "Productividad",
+        datos: [
+            "notas",
+            "note",
+            "notion",
+            "obsidian",
+            "tarea",
+            "tareas",
+            "calendario",
+            "agenda",
+            "organizar",
+            "productividad",
+            "pomodoro",
+            "markdown",
+            "pdf",
+            "spreadsheet",
+            "excel",
+            "gmail",
+            "mensajeria",
+            "crm",
+            "factura",
+            "facturacion",
+            "contabilidad",
+            "finanzas",
+            "banco",
+            "traductor",
+            "traducir",
+            "mapa",
+            "mapas",
+            "viaje",
+            "vuelo",
+            "jira",
+            "openproject",
+            "plane",
+            "chatwoot",
+            "appflowy",
+            "task",
+            "kanban",
+            "cv",
+            "curriculum",
+            "hoja",
+            "hojas",
+            "verificacion",
+            "traza",
+            "herramientas online",
+            "sin subir archivos",
+        ],
+        raices: ["organizacion", "productividad", "calendario", "gestion de proyectos"],
+    },
+    {
+        nombre: "Perfiles y creadores",
+        datos: [],
+        raices: ["creador de ", "creadora de ", "creado de "],
+    },
+    {
+        nombre: "Código y desarrollo",
+        datos: [
+            "codigo",
+            "code",
+            "developer",
+            "developers",
+            "desarrollo",
+            "programacion",
+            "javascript",
+            "typescript",
+            "python",
+            "rust",
+            "react",
+            "vue",
+            "svelte",
+            "next",
+            "nextjs",
+            "node",
+            "html",
+            "git",
+            "github",
+            "sdk",
+            "libreria",
+            "librerias",
+            "framework",
+            "frontend",
+            "fullstack",
+            "full-stack",
+            "compilador",
+            "editor",
+            "ide",
+            "vscode",
+            "neovim",
+            "regex",
+            "algoritmo",
+            "algoritmos",
+            "estructura",
+            "estructuras",
+            "test",
+            "testing",
+            "pruebas",
+            "refactor",
+            "boilerplate",
+            "starter",
+            "cli",
+            "django",
+            "fastapi",
+            "flask",
+            "spring",
+            "poetry",
+            "pip",
+            "npm",
+            "pnpm",
+            "vite",
+            "expo",
+            "android",
+            "ios",
+            "wsl",
+            "desktop",
+            "plugin",
+            "plugins",
+            "biblioteca",
+            "bibliotecas",
+            "repositorio",
+            "release",
+            "ramas",
+            "compilacion",
+            "compilar",
+            "sintaxis",
+            "semantica",
+            "depuracion",
+            "debug",
+            "lint",
+            "app",
+            "apps",
+            "aplicacion",
+            "aplicaciones",
+            "paquete",
+            "paquetes",
+            "pyproject",
+        ],
+        raices: [
+            "aplicacion",
+            "aplicaciones",
+            "extension",
+            "extensiones",
+            "repositorio",
+            "programacion",
+            "monorepo",
+            "estadisticas de github",
+            "biblioteca de traduccion",
+            "lista colectiva de api",
+        ],
+    },
+];
+
+const TEMA_OTROS = "Sin clasificar";
+
+const cacheSubcategoria = new Map();
+const tonoPorCategoria = new Map();
+const TONO_FALLBACK = [0, 1, 2, 3, 4, 5];
+
+let vistaActual = TODAS;
+let tarjetasVista = [];
+let seccionesVista = [];
+let filtroSubcategoria = TODAS;
+let terminoBusqueda = "";
+
+const normalizar = (texto) =>
+    texto
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+
+function totalEnlaces() {
+    return Object.values(datosMarcadores).reduce((suma, lista) => suma + lista.length, 0);
+}
+
+function obtenerHost(url) {
+    try {
+        return new URL(url).hostname || "";
+    } catch {
+        return "";
+    }
+}
+
+/* Nombre legible del enlace: sin www ni barra final */
+function obtenerDominio(url) {
+    return obtenerHost(url).replace(/^www\./i, "");
+}
+
+/* Tema automático por palabras clave. El orden de las reglas marca la
+   prioridad: un enlace de seguridad que mencione "IA" se queda en Seguridad.
+   La categoría del dato va al final porque la palabra "github" no debe
+   convertir en "Código" a un proyecto de vídeo. */
+function normalizarParaTema(texto) {
+    return normalizar(texto)
+        .replace(/[^a-z0-9]+/g, " ")
+        .trim();
+}
+
+function coincideReglaTema(regla, texto) {
+    const palabras = ` ${texto} `;
+    if (regla.datos.some((dato) => palabras.includes(` ${dato} `))) {
+        return true;
+    }
+    return regla.raices.some((raiz) => texto.includes(raiz));
+}
+
+function buscarTema(texto, reglas) {
+    for (const regla of reglas) {
+        if (coincideReglaTema(regla, texto)) {
+            return regla.nombre;
+        }
+    }
+    return "";
+}
+
+function obtenerSubcategoria(enlace, categoria = "") {
+    const clave = `${categoria}\u0000${enlace.nombre}\u0000${enlace.url}`;
+    if (cacheSubcategoria.has(clave)) {
+        return cacheSubcategoria.get(clave);
+    }
+
+    /* El dominio se mira al final: hosts como *.vercel.app o github.com no
+       dicen el tema de un enlace y antes lo ensuciaban. */
+    const texto = normalizarParaTema(`${enlace.nombre} ${enlace.descripcion} ${categoria}`);
+    let subcategoria = buscarTema(texto, REGLAS_SUBCATEGORIA);
+
+    if (!subcategoria) {
+        const dominio = normalizarParaTema(obtenerDominio(enlace.url));
+        subcategoria = buscarTema(dominio, REGLAS_SUBCATEGORIA);
+    }
+
+    if (!subcategoria) {
+        subcategoria = TEMA_OTROS;
+    }
+
+    cacheSubcategoria.set(clave, subcategoria);
+    return subcategoria;
+}
+
+function tonoDeCategoria(categoria) {
+    return tonoPorCategoria.get(categoria) ?? 0;
+}
+
+function estaEscribiendo(objetivo) {
+    if (!objetivo) return false;
+    const etiqueta = objetivo.tagName;
+    return etiqueta === "INPUT" || etiqueta === "TEXTAREA" || objetivo.isContentEditable;
+}
+
+function prefiereMenosMovimiento() {
+    return Boolean(
+        window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    );
+}
+
+function limpiarContenedor(contenedor) {
+    if (!contenedor) return;
+    while (contenedor.firstChild) {
+        contenedor.removeChild(contenedor.firstChild);
+    }
+}
+
+function inicializarAplicacion() {
+    document.querySelectorAll("[data-year]").forEach((node) => {
+        node.textContent = String(new Date().getFullYear());
+    });
+
+    Object.keys(datosMarcadores).forEach((categoria, indice) => {
+        const tono = TONOS_CATEGORIA[categoria];
+        tonoPorCategoria.set(categoria, tono ?? TONO_FALLBACK[indice % TONO_FALLBACK.length]);
+    });
+
+    renderizarCategorias();
+    configurarRiel();
+    renderizarSelectorCategoria();
+    configurarBusqueda();
+    configurarAtajosTeclado();
+    configurarInicio();
+    mostrarCategoria(TODAS);
+}
+
+/* 2. NAVEGACIÓN ============================================= */
+
+function enlacesDeVista(categoria) {
+    if (categoria === TODAS) {
+        const lista = [];
+        Object.keys(datosMarcadores).forEach((nombreCategoria) => {
+            datosMarcadores[nombreCategoria].forEach((enlace) => {
+                lista.push({ enlace, categoria: nombreCategoria });
+            });
+        });
+        return lista;
+    }
+
+    return (datosMarcadores[categoria] || []).map((enlace) => ({ enlace, categoria }));
+}
+
+/* Decide cómo se agrupan los enlaces:
+   - En "Todas": una sección por tema (el tema manda sobre la categoría).
+   - En una categoría: una sección por tema cuando aporta valor
+     (8+ enlaces y 2+ temas distintos); si no, una lista simple. */
+function crearGrupos(base) {
+    const conSubcategoria = base.map((item) => ({
+        ...item,
+        subcategoria: obtenerSubcategoria(item.enlace, item.categoria),
+    }));
+
+    if (vistaActual === TODAS) {
+        const conteos = new Map();
+        conSubcategoria.forEach((item) => {
+            conteos.set(item.subcategoria, (conteos.get(item.subcategoria) || 0) + 1);
+        });
+        const orden = Array.from(conteos.entries())
+            .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "es"))
+            .map(([nombre]) => nombre);
+        return orden.map((subcategoria, indice) => ({
+            titulo: subcategoria,
+            categoria: TODAS,
+            tono: tonoDeCategoria(
+                conSubcategoria.find((item) => item.subcategoria === subcategoria).categoria
+            ),
+            indice: indice + 1,
+            mostrarEncabezado: true,
+            enlaces: conSubcategoria.filter((item) => item.subcategoria === subcategoria),
+        }));
+    }
+
+    const conteos = new Map();
+    conSubcategoria.forEach((item) => {
+        conteos.set(item.subcategoria, (conteos.get(item.subcategoria) || 0) + 1);
+    });
+
+    if (conSubcategoria.length < 8 || conteos.size < 2) {
+        return [
+            {
+                titulo: vistaActual,
+                categoria: vistaActual,
+                tono: tonoDeCategoria(vistaActual),
+                mostrarEncabezado: false,
+                enlaces: conSubcategoria,
+            },
+        ];
+    }
+
+    const orden = Array.from(conteos.entries())
+        .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "es"))
+        .map(([nombre]) => nombre);
+
+    return orden.map((subcategoria, indice) => ({
+        titulo: subcategoria,
+        categoria: vistaActual,
+        tono: tonoDeCategoria(vistaActual),
+        indice: indice + 1,
+        mostrarEncabezado: true,
+        enlaces: conSubcategoria.filter((item) => item.subcategoria === subcategoria),
+    }));
+}
+
+function mostrarCategoria(categoria, opciones = {}) {
+    const { conservarBusqueda = false } = opciones;
+    const area = document.getElementById("areaEnlaces");
+    if (!area) return;
+
+    const existe =
+        categoria === TODAS || Object.prototype.hasOwnProperty.call(datosMarcadores, categoria);
+    vistaActual = existe ? categoria : TODAS;
+
+    if (!conservarBusqueda) {
+        const buscador = document.getElementById("buscadorSeccion");
+        if (buscador) buscador.value = "";
+        sincronizarControlesBusqueda();
+    }
+
+    limpiarContenedor(area);
+
+    const base = enlacesDeVista(vistaActual);
+    const grupos = crearGrupos(base);
+    const fragmento = document.createDocumentFragment();
+
+    tarjetasVista = [];
+    seccionesVista = [];
+    let indiceGlobal = 0;
+
+    grupos.forEach((grupo) => {
+        const seccion = document.createElement("section");
+        seccion.className = "seccion-grupo";
+        seccion.dataset.tono = String(grupo.tono);
+
+        if (grupo.mostrarEncabezado) {
+            seccion.appendChild(crearCabeceraGrupo(grupo));
+        }
+
+        const rejilla = document.createElement("div");
+        rejilla.className = "rejilla-enlaces";
+
+        grupo.enlaces.forEach(({ enlace, categoria: categoriaEnlace, subcategoria }) => {
+            const fila = crearFilaEnlace(enlace, indiceGlobal, {
+                categoria: categoriaEnlace,
+                subcategoria,
+            });
+            indiceGlobal += 1;
+            rejilla.appendChild(fila);
+
+            tarjetasVista.push({
+                elemento: fila,
+                seccion,
+                subcategoria,
+                texto: normalizar(
+                    `${enlace.nombre} ${enlace.descripcion} ${obtenerDominio(enlace.url)} ${categoriaEnlace} ${subcategoria}`
+                ),
+            });
+        });
+
+        seccion.appendChild(rejilla);
+        seccionesVista.push({ elemento: seccion });
+        fragmento.appendChild(seccion);
+    });
+
+    area.appendChild(fragmento);
+
+    filtroSubcategoria = TODAS;
+    reconstruirSelectorSubcategoria(
+        base.map(({ enlace }) => enlace),
+        vistaActual
+    );
+    sincronizarCategoriaActiva(vistaActual);
+    actualizarTituloVista();
+
+    if (window.scrollY > 120) {
+        window.scrollTo({ top: 0, behavior: "auto" });
+    }
+
+    aplicarFiltro(conservarBusqueda ? obtenerTerminoBusqueda() : "");
+}
+
+function crearCabeceraGrupo(grupo) {
+    const cabecera = document.createElement("header");
+    cabecera.className = "cabecera-grupo";
+
+    const indice = document.createElement("span");
+    indice.className = "indice-grupo";
+    indice.textContent = String(grupo.indice).padStart(2, "0");
+
+    const titulo = document.createElement("h3");
+    titulo.className = "titulo-grupo";
+    titulo.textContent = grupo.titulo;
+
+    const linea = document.createElement("span");
+    linea.className = "linea-grupo";
+    linea.setAttribute("aria-hidden", "true");
+
+    const cuenta = document.createElement("span");
+    cuenta.className = "cuenta-grupo";
+    const total = grupo.enlaces.length;
+    cuenta.textContent = `${total} enlace${total === 1 ? "" : "s"}`;
+
+    cabecera.appendChild(indice);
+    cabecera.appendChild(titulo);
+    cabecera.appendChild(linea);
+    cabecera.appendChild(cuenta);
+    return cabecera;
+}
+
+function actualizarTituloVista() {
+    const esTodas = vistaActual === TODAS;
+    const titulo = esTodas ? "Todos los enlaces" : vistaActual;
+
+    const etiqueta = document.getElementById("etiquetaSeccion");
+    if (etiqueta) etiqueta.textContent = esTodas ? "Biblioteca" : "Categoría";
+
+    const tituloSeccion = document.getElementById("tituloSeccion");
+    if (tituloSeccion) tituloSeccion.textContent = titulo;
+
+    document.title = `${titulo} · Marcadores`;
+}
+
+/* Única fuente de verdad: qué categoría está seleccionada */
+function sincronizarCategoriaActiva(nombre) {
+    const pestanas = document.querySelectorAll(".pestana-categoria");
+    let activa = null;
+
+    for (const pestana of pestanas) {
+        const activo = pestana.getAttribute("data-nombre") === nombre;
+        pestana.classList.toggle("activo", activo);
+        pestana.setAttribute("aria-current", activo ? "true" : "false");
+        if (activo) activa = pestana;
+    }
+
+    const selector = document.getElementById("selectorCategoria");
+    if (selector && Array.from(selector.options).some((opcion) => opcion.value === nombre)) {
+        selector.value = nombre;
+    }
+
+    const riel = document.getElementById("listaCategorias");
+    if (riel && activa && riel.scrollWidth > riel.clientWidth) {
+        const rectPestana = activa.getBoundingClientRect();
+        const rectRiel = riel.getBoundingClientRect();
+        const destino =
+            riel.scrollLeft +
+            (rectPestana.left - rectRiel.left) -
+            (riel.clientWidth - rectPestana.width) / 2;
+        riel.scrollTo({
+            left: Math.max(0, destino),
+            behavior: prefiereMenosMovimiento() ? "auto" : "smooth",
+        });
+    }
+}
+
+function manejarClicCategoria(evento) {
+    mostrarCategoria(evento.currentTarget.getAttribute("data-nombre"));
+}
+
+function configurarInicio() {
+    const enlaceInicio = document.getElementById("enlaceInicio");
+    if (enlaceInicio) {
+        enlaceInicio.addEventListener("click", (evento) => {
+            evento.preventDefault();
+            mostrarCategoria(TODAS);
+        });
+    }
+}
+
+function actualizarFlechasRiel() {
+    const riel = document.getElementById("listaCategorias");
+    const izquierda = document.getElementById("rielIzquierda");
+    const derecha = document.getElementById("rielDerecha");
+    if (!riel || !izquierda || !derecha) return;
+
+    const desborda = riel.scrollWidth - riel.clientWidth > 4;
+    izquierda.hidden = !desborda;
+    derecha.hidden = !desborda;
+    if (!desborda) return;
+
+    izquierda.disabled = riel.scrollLeft <= 4;
+    derecha.disabled = riel.scrollLeft + riel.clientWidth >= riel.scrollWidth - 4;
+}
+
+function configurarRiel() {
+    const riel = document.getElementById("listaCategorias");
+    const izquierda = document.getElementById("rielIzquierda");
+    const derecha = document.getElementById("rielDerecha");
+    if (!riel) return;
+
+    const desplazar = (direccion) => {
+        const paso = Math.max(220, riel.clientWidth * 0.6);
+        riel.scrollBy({
+            left: direccion * paso,
+            behavior: prefiereMenosMovimiento() ? "auto" : "smooth",
+        });
+    };
+
+    if (izquierda) izquierda.addEventListener("click", () => desplazar(-1));
+    if (derecha) derecha.addEventListener("click", () => desplazar(1));
+
+    riel.addEventListener("scroll", actualizarFlechasRiel, { passive: true });
+    window.addEventListener("resize", actualizarFlechasRiel);
+    window.addEventListener("load", actualizarFlechasRiel);
+
+    if (typeof ResizeObserver !== "undefined") {
+        new ResizeObserver(actualizarFlechasRiel).observe(riel);
+    }
+
+    actualizarFlechasRiel();
+}
+
+/* 3. CATEGORÍAS Y GRUPOS ==================================== */
+
+function crearPestana(nombre, texto, cantidad, tono, numero, esTodas) {
+    const boton = document.createElement("button");
+    boton.type = "button";
+    boton.className = esTodas ? "pestana-categoria pestana-todas" : "pestana-categoria";
+    boton.setAttribute("data-nombre", nombre);
+    boton.setAttribute("aria-current", "false");
+    if (tono !== null && tono !== undefined) {
+        boton.dataset.tono = String(tono);
+    }
+
+    const numeroElemento = document.createElement("span");
+    numeroElemento.className = "pestana-numero";
+    numeroElemento.textContent = numero;
+
+    const nombreElemento = document.createElement("span");
+    nombreElemento.className = "pestana-nombre";
+    nombreElemento.textContent = texto;
+
+    const cuenta = document.createElement("span");
+    cuenta.className = "pestana-cuenta";
+    cuenta.textContent = cantidad;
+
+    boton.appendChild(numeroElemento);
+    boton.appendChild(nombreElemento);
+    boton.appendChild(cuenta);
+    boton.addEventListener("click", manejarClicCategoria);
+    return boton;
+}
+
+function renderizarCategorias() {
+    const lista = document.getElementById("listaCategorias");
+    if (!lista) return;
+
+    const categorias = Object.keys(datosMarcadores);
+    const fragmento = document.createDocumentFragment();
+
+    fragmento.appendChild(crearPestana(TODAS, "Todas", totalEnlaces(), null, "00", true));
+
+    categorias.forEach((nombre, indice) => {
+        fragmento.appendChild(
+            crearPestana(
+                nombre,
+                nombre,
+                datosMarcadores[nombre].length,
+                tonoDeCategoria(nombre),
+                String(indice + 1).padStart(2, "0"),
+                false
+            )
+        );
+    });
+
+    limpiarContenedor(lista);
+    lista.appendChild(fragmento);
+
+    const subtitulo = document.getElementById("subtituloPanel");
+    if (subtitulo) {
+        subtitulo.textContent = `${categorias.length} categorías · ${totalEnlaces()} enlaces`;
+    }
+
+    const resumen = document.getElementById("resumenPortada");
+    if (resumen) {
+        resumen.textContent = `${totalEnlaces()} enlaces ordenados en ${categorias.length} categorías. Busca, filtra por tema y abre al instante.`;
+    }
+}
+
+function renderizarSelectorCategoria() {
+    const selector = document.getElementById("selectorCategoria");
+    if (!selector) return;
+
+    limpiarContenedor(selector);
+
+    const opcionTodas = document.createElement("option");
+    opcionTodas.value = TODAS;
+    opcionTodas.textContent = `Todas las categorías (${totalEnlaces()})`;
+    selector.appendChild(opcionTodas);
+
+    Object.keys(datosMarcadores).forEach((nombre) => {
+        const opcion = document.createElement("option");
+        opcion.value = nombre;
+        opcion.textContent = `${nombre} (${datosMarcadores[nombre].length})`;
+        selector.appendChild(opcion);
+    });
+
+    selector.value = TODAS;
+}
+
+function reconstruirSelectorSubcategoria(enlaces, categoria) {
+    const grupo = document.getElementById("grupoSubcategoria");
+    const selector = document.getElementById("selectorSubcategoria");
+    if (!grupo || !selector) return;
+
+    const conteos = new Map();
+    enlaces.forEach((enlace) => {
+        const subcategoria = obtenerSubcategoria(enlace, categoria);
+        conteos.set(subcategoria, (conteos.get(subcategoria) || 0) + 1);
+    });
+
+    const mostrar = conteos.size >= 2;
+    grupo.hidden = !mostrar;
+
+    if (!mostrar) {
+        limpiarContenedor(selector);
+        filtroSubcategoria = TODAS;
+        return;
+    }
+
+    const subcategorias = Array.from(conteos.entries()).sort((a, b) => {
+        if (b[1] !== a[1]) return b[1] - a[1];
+        return a[0].localeCompare(b[0], "es");
+    });
+
+    const previa = filtroSubcategoria;
+    limpiarContenedor(selector);
+
+    const opcionTodas = document.createElement("option");
+    opcionTodas.value = TODAS;
+    opcionTodas.textContent = `Todos los temas (${enlaces.length})`;
+    selector.appendChild(opcionTodas);
+
+    subcategorias.forEach(([nombre, cantidad]) => {
+        const opcion = document.createElement("option");
+        opcion.value = nombre;
+        opcion.textContent = `${nombre} (${cantidad})`;
+        selector.appendChild(opcion);
+    });
+
+    if (Array.from(selector.options).some((opcion) => opcion.value === previa)) {
+        selector.value = previa;
+        filtroSubcategoria = previa;
+    } else {
+        selector.value = TODAS;
+        filtroSubcategoria = TODAS;
+    }
+}
+
+/* 4. FILAS ================================================== */
+
+const EXCEPCIONES_DOMINIO = ["github.io"];
+
+function esDominioExcepcion(host) {
+    return EXCEPCIONES_DOMINIO.some(
+        (excepcion) => host === excepcion || host.endsWith(`.${excepcion}`)
+    );
+}
+
+/* Busca el favicon probando el dominio exacto y, después, sus alternativas */
+function obtenerRutaIcono(nombre, url) {
+    const claves = [];
+    const host = obtenerHost(url).toLowerCase();
+
+    if (host && host !== "localhost" && !esDominioExcepcion(host)) {
+        const porDominio = host.replace(/[.:]/g, "_");
+        claves.push(porDominio);
+
+        const sinWww = porDominio.replace(/^www_/, "");
+        if (sinWww !== porDominio) {
+            claves.push(sinWww);
+        }
+    }
+
+    const porNombre = normalizar(nombre).replace(/\s+/g, "_");
+    if (!claves.includes(porNombre)) {
+        claves.push(porNombre);
+    }
+
+    const clave = claves.find((candidata) =>
+        Object.prototype.hasOwnProperty.call(ICONOS_ENLACES, candidata)
+    );
+    return clave ? ICONOS_ENLACES[clave] : "";
+}
+
+function crearIcono(datos) {
+    const marca = document.createElement("span");
+    marca.className = "marca-icono";
+    marca.setAttribute("aria-hidden", "true");
+    marca.dataset.inicial = (datos.nombre.trim()[0] || "•").toUpperCase();
+
+    const archivo = obtenerRutaIcono(datos.nombre, datos.url);
+    if (!archivo) return marca;
+
+    const icono = document.createElement("img");
+    icono.className = "icono-tarjeta";
+    icono.alt = "";
+    icono.loading = "lazy";
+    icono.decoding = "async";
+
+    /* El monograma se oculta en cuanto hay un icono real */
+    icono.addEventListener("load", () => {
+        marca.classList.add("con-icono");
+        if (ICONOS_CLAROS.has(archivo)) {
+            marca.classList.add("icono-claro");
+        }
+    });
+    icono.addEventListener("error", () => {
+        icono.remove();
+        marca.classList.remove("con-icono");
+    });
+    icono.src = `assets/favicons/enlaces/${archivo}`;
+
+    marca.appendChild(icono);
+    return marca;
+}
+
+function crearFilaEnlace(datos, indice, opciones = {}) {
+    const { categoria, subcategoria = "" } = opciones;
+
+    const fila = document.createElement("article");
+    fila.className = "fila-enlace animacion-entrada";
+    fila.style.setProperty("--indice", Math.min(indice, 18));
+    fila.dataset.tono = String(tonoDeCategoria(categoria));
+    if (subcategoria) fila.dataset.subcategoria = subcategoria;
+
+    const cuerpo = document.createElement("div");
+    cuerpo.className = "fila-cuerpo";
+
+    const titulo = document.createElement("h3");
+    titulo.className = "titulo-enlace";
+    titulo.id = `titulo-${indice}-${normalizar(datos.nombre).replace(/[^a-z0-9]+/g, "-") || "enlace"}`;
+    titulo.textContent = datos.nombre;
+    titulo.title = datos.nombre;
+
+    const descripcion = document.createElement("p");
+    descripcion.className = "descripcion-enlace";
+    descripcion.textContent = datos.descripcion;
+    descripcion.title = datos.descripcion;
+
+    cuerpo.appendChild(titulo);
+    cuerpo.appendChild(descripcion);
+
+    const pie = document.createElement("div");
+    pie.className = "fila-pie";
+
+    const dominio = document.createElement("span");
+    dominio.className = "dominio-enlace";
+    dominio.textContent = obtenerDominio(datos.url) || datos.url;
+
+    const flecha = document.createElement("span");
+    flecha.className = "material-symbols-outlined icono-flecha";
+    flecha.setAttribute("aria-hidden", "true");
+    flecha.textContent = "north_east";
+
+    pie.appendChild(dominio);
+    pie.appendChild(flecha);
+
+    /* Enlace invisible que cubre toda la fila: un solo blanco y foco por enlace */
+    const acceso = document.createElement("a");
+    acceso.className = "acceso-tarjeta";
+    acceso.href = datos.url;
+    acceso.target = "_blank";
+    acceso.rel = "noopener noreferrer";
+    acceso.setAttribute("aria-labelledby", titulo.id);
+    acceso.title = `Abrir ${datos.nombre} en una pestaña nueva`;
+
+    fila.appendChild(crearIcono(datos));
+    fila.appendChild(cuerpo);
+    fila.appendChild(pie);
+    fila.appendChild(acceso);
+
+    return fila;
+}
+
+/* 5. BÚSQUEDA, FILTROS Y ESTADO VACÍO ====================== */
+
+function obtenerTerminoBusqueda() {
+    const buscador = document.getElementById("buscadorSeccion");
+    return buscador ? buscador.value : "";
+}
+
+function aplicarFiltro(terminoBusquedaValor) {
+    terminoBusqueda = terminoBusquedaValor || "";
+    const termino = normalizar(terminoBusqueda.trim());
+    const haySubcategoria = filtroSubcategoria !== TODAS;
+    const visiblesPorSeccion = new Map();
+    let visibles = 0;
+
+    tarjetasVista.forEach((registro) => {
+        const coincideTexto = termino === "" || registro.texto.includes(termino);
+        const coincideSubcategoria =
+            !haySubcategoria || registro.subcategoria === filtroSubcategoria;
+        const visible = coincideTexto && coincideSubcategoria;
+        registro.elemento.hidden = !visible;
+
+        if (visible) {
+            visibles += 1;
+            visiblesPorSeccion.set(
+                registro.seccion,
+                (visiblesPorSeccion.get(registro.seccion) || 0) + 1
+            );
+        }
+    });
+
+    seccionesVista.forEach(({ elemento }) => {
+        elemento.hidden = (visiblesPorSeccion.get(elemento) || 0) === 0;
+    });
+
+    actualizarContadorSeccion(tarjetasVista.length, visibles);
+    actualizarEstadoVacio(visibles === 0, termino, haySubcategoria);
+}
+
+function actualizarContadorSeccion(total, filtrados) {
+    const contador = document.getElementById("contadorSeccion");
+    if (!contador) return;
+
+    if (filtrados === total) {
+        contador.textContent = `${total} enlace${total === 1 ? "" : "s"}`;
+    } else {
+        contador.textContent = `${filtrados} de ${total}`;
+    }
+}
+
+function actualizarEstadoVacio(mostrar, termino, haySubcategoria) {
+    const estadoVacio = document.getElementById("estadoVacio");
+    if (!estadoVacio) return;
+
+    estadoVacio.classList.toggle("activo", mostrar);
+
+    const hayTermino = termino !== "";
+    const textoVacio = document.getElementById("textoVacio");
+    const detalleVacio = document.getElementById("detalleVacio");
+    const botonVaciar = document.getElementById("botonVaciarBusqueda");
+
+    if (textoVacio) {
+        if (hayTermino) {
+            textoVacio.textContent = "Sin coincidencias";
+        } else if (haySubcategoria) {
+            textoVacio.textContent = "Sin enlaces en este tema";
+        } else {
+            textoVacio.textContent = "Esta categoría está vacía";
+        }
+    }
+
+    if (detalleVacio) {
+        if (hayTermino) {
+            detalleVacio.textContent = `Ningún enlace coincide con "${terminoBusqueda.trim()}". Prueba con otros términos o cambia de tema.`;
+        } else if (haySubcategoria) {
+            detalleVacio.textContent = `No hay marcadores de "${filtroSubcategoria}" en esta vista.`;
+        } else {
+            detalleVacio.textContent = "Todavía no hay enlaces guardados aquí.";
+        }
+    }
+
+    if (botonVaciar) {
+        botonVaciar.hidden = !(hayTermino || haySubcategoria);
+        botonVaciar.textContent = hayTermino ? "Limpiar búsqueda" : "Quitar filtro";
+    }
+}
+
+function sincronizarControlesBusqueda() {
+    const buscador = document.getElementById("buscadorSeccion");
+    const contenedor = document.getElementById("buscadorPrincipal");
+    const botonLimpiar = document.getElementById("botonLimpiarBusqueda");
+    if (!buscador) return;
+
+    const tieneTexto = buscador.value !== "";
+    if (contenedor) contenedor.classList.toggle("con-texto", tieneTexto);
+    if (botonLimpiar) botonLimpiar.hidden = !tieneTexto;
+}
+
+function limpiarBusqueda() {
+    const buscador = document.getElementById("buscadorSeccion");
+    if (buscador && buscador.value !== "") {
+        buscador.value = "";
+    }
+    sincronizarControlesBusqueda();
+    aplicarFiltro("");
+}
+
+function restablecerFiltros() {
+    const buscador = document.getElementById("buscadorSeccion");
+    if (buscador) buscador.value = "";
+
+    filtroSubcategoria = TODAS;
+    const selectorSubcategoria = document.getElementById("selectorSubcategoria");
+    if (selectorSubcategoria) {
+        selectorSubcategoria.value = TODAS;
+    }
+
+    sincronizarControlesBusqueda();
+    aplicarFiltro("");
+}
+
+function configurarBusqueda() {
+    const buscador = document.getElementById("buscadorSeccion");
+    if (!buscador) return;
+
+    buscador.addEventListener("input", () => {
+        sincronizarControlesBusqueda();
+        aplicarFiltro(buscador.value);
+    });
+
+    const botonLimpiar = document.getElementById("botonLimpiarBusqueda");
+    if (botonLimpiar) {
+        botonLimpiar.addEventListener("click", () => {
+            limpiarBusqueda();
+            buscador.focus();
+        });
+    }
+
+    const botonVaciar = document.getElementById("botonVaciarBusqueda");
+    if (botonVaciar) {
+        botonVaciar.addEventListener("click", () => {
+            restablecerFiltros();
+            buscador.focus();
+        });
+    }
+
+    const selectorCategoria = document.getElementById("selectorCategoria");
+    if (selectorCategoria) {
+        selectorCategoria.addEventListener("change", () => {
+            mostrarCategoria(selectorCategoria.value, { conservarBusqueda: true });
+        });
+    }
+
+    const selectorSubcategoria = document.getElementById("selectorSubcategoria");
+    if (selectorSubcategoria) {
+        selectorSubcategoria.addEventListener("change", () => {
+            filtroSubcategoria = selectorSubcategoria.value;
+            aplicarFiltro(obtenerTerminoBusqueda());
+        });
+    }
+}
+
+/* 6. ATAJOS DE TECLADO ===================================== */
+
+function configurarAtajosTeclado() {
+    document.addEventListener("keydown", (evento) => {
+        const buscador = document.getElementById("buscadorSeccion");
+
+        /* "/" o Ctrl/Cmd+K enfocan el buscador */
+        const esAtajoBusqueda =
+            (evento.key === "/" && !estaEscribiendo(evento.target)) ||
+            ((evento.ctrlKey || evento.metaKey) && evento.key.toLowerCase() === "k");
+
+        if (esAtajoBusqueda) {
+            if (buscador) {
+                evento.preventDefault();
+                buscador.focus();
+                buscador.select();
+            }
+            return;
+        }
+
+        /* Escape: vacía la búsqueda o quita el filtro de tema */
+        if (evento.key === "Escape") {
+            if (buscador && evento.target === buscador && buscador.value !== "") {
+                limpiarBusqueda();
+                return;
+            }
+            if (filtroSubcategoria !== TODAS && evento.target.tagName !== "SELECT") {
+                restablecerFiltros();
+            }
+            return;
+        }
+
+        /* Flechas para recorrer el riel de categorías */
+        if (evento.key === "ArrowRight" || evento.key === "ArrowLeft") {
+            const activo = document.activeElement;
+            if (!activo || !activo.classList.contains("pestana-categoria")) return;
+
+            const pestanas = Array.from(document.querySelectorAll(".pestana-categoria"));
+            const posicion = pestanas.indexOf(activo);
+            if (posicion === -1) return;
+
+            evento.preventDefault();
+            const siguiente = evento.key === "ArrowRight" ? posicion + 1 : posicion - 1;
+            const destino = pestanas[siguiente];
+            if (destino) {
+                destino.focus({ preventScroll: true });
+                destino.scrollIntoView({
+                    block: "nearest",
+                    inline: "nearest",
+                    behavior: prefiereMenosMovimiento() ? "auto" : "smooth",
+                });
+            }
+        }
+    });
+}
+
+window.addEventListener("DOMContentLoaded", inicializarAplicacion);

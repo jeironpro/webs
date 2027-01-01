@@ -1,6 +1,6 @@
 # Proyectos de `webs`
 
-Monorepositorio con **80 webs** y **5 sub-catálogos** (53 subwebs en total), publicadas en GitHub Pages:
+Monorepositorio con **81 webs** y **5 sub-catálogos** (53 subwebs en total), publicadas en GitHub Pages:
 <https://jeironpro.github.io/webs/>. El catálogo de la portada se genera desde `projects.yml`.
 
 Todas son HTML/CSS/JS estático y se publican tal cual. `web-generador-cv` y
@@ -12,8 +12,8 @@ ninguna web.
 
 - **80 webs** en la raíz y **5 sub-catálogos**: `web-apis`, `web-dashboards`, `web-daw`, `web-frontend` y `web-juegos`.
 - **53 subwebs**: 5 APIs, 5 dashboards, 7 subportales DAW, 16 componentes de frontend y 20 juegos.
-- **133 entradas** en el informe de auditoría (`audit.html`): las 80 webs del catálogo y las 53 de los subcatálogos; las 128 páginas pasan accesibilidad y consola, y las 133 entradas pasan las reglas de HTML, CSS y JS sin hallazgos.
-- **628 pruebas** automatizadas en `tests/`.
+- **134 entradas** en el informe de auditoría (`audit.html`): las 81 webs del catálogo y las 53 de los subcatálogos; las 129 páginas pasan accesibilidad y consola, y las 134 entradas pasan las reglas de HTML, CSS y JS sin hallazgos.
+- **629 pruebas** automatizadas en `tests/`.
 - **11 workflows** en `.github/workflows/`: `ci`, `enlaces`, `capturas`, `maquetacion`, `desborde`, `diseno`, `humo-navegador`, `accesibilidad`, `auditoria`, `gta-parches` y `deploy`.
 
 ## Cómo se publica
@@ -34,7 +34,7 @@ ninguna web.
 - `npm run capturas:check`, `npm run maquetacion:check`, `npm run desborde:check`, `npm run humo:navegador` y `npm run accesibilidad:check` cubren capturas, maqueta, desbordamiento, consola y accesibilidad.
 - `npm run auditoria:informe` regenera `audit.html` y `npm run auditoria:informe:check` comprueba que está al día.
 
-## Webs raíz (80)
+## Webs raíz (81)
 
 | Web                                                                                            | Título                         | Categoría       |
 | ---------------------------------------------------------------------------------------------- | ------------------------------ | --------------- |
@@ -94,6 +94,7 @@ ninguna web.
 | [web-csv](https://jeironpro.github.io/webs/web-csv/)                                           | Visor CSV                      | Utilidades      |
 | [web-lexaro](https://jeironpro.github.io/webs/web-lexaro/)                                     | Lexaro                         | Productividad   |
 | [web-mandala](https://jeironpro.github.io/webs/web-mandala/)                                   | Mandala                        | Entretenimiento |
+| [web-marcadores](https://jeironpro.github.io/webs/web-marcadores/)                             | Marcadores                     | Utilidades      |
 | [web-markdown](https://jeironpro.github.io/webs/web-markdown/)                                 | Editor de Markdown             | Utilidades      |
 | [web-mecanografia](https://jeironpro.github.io/webs/web-mecanografia/)                         | Test de mecanografia           | Educacion       |
 | [web-narcopedia](https://jeironpro.github.io/webs/web-narcopedia/)                             | Narcopedia                     | Entretenimiento |
