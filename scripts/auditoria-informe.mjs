@@ -516,7 +516,18 @@ ${cuerpoFilas}
     }
 
     process.stdout.write(`Informe escrito en ${salida} (${filas.length} entradas)\n`);
-    return { resumen, salidaA11y, salidaHumo };
+    const sinReadme = filas.filter((fila) => fila.readme === "no").map((fila) => fila.id);
+    return { resumen, salidaA11y, salidaHumo, sinReadme };
+}
+
+/** Falla si alguna entrada no tiene README.md. */
+function avisarSinReadme(sinReadme) {
+    if (!sinReadme.length) return;
+    process.stderr.write(
+        `Faltan README.md en ${sinReadme.length} web(s): ${sinReadme.join(", ")}.\n` +
+            "Cada web necesita su README.md en la raíz de su carpeta.\n"
+    );
+    process.exitCode = 1;
 }
 
 /**
@@ -607,6 +618,7 @@ async function comprobar() {
             commit: esperado.commit,
             hoy: esperado.hoy,
         });
+        avisarSinReadme(resultado.sinReadme);
         const generada = readFileSync(temporal, "utf8");
         const actual = readFileSync(versionada, "utf8");
         if (generada === actual) {
@@ -643,7 +655,9 @@ async function comprobar() {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-    const tarea = process.argv.includes("--check") ? comprobar() : generar();
+    const tarea = process.argv.includes("--check")
+        ? comprobar()
+        : generar().then((resultado) => avisarSinReadme(resultado.sinReadme));
     tarea.catch((error) => {
         process.stderr.write(`${error.stack ?? error}\n`);
         process.exit(1);

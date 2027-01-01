@@ -78,5 +78,5 @@ python3 -m http.server 8000               # abre http://127.0.0.1:8000/web-histl
 ## 📜 Licencia
 
 © Todos los derechos reservados - Jeironpro. El pie de página muestra el año actual de forma
-dinámica. Consulta el archivo [LICENSE](LICENSE) para más detalles.
+dinámica. Consulta el archivo [LICENSE](../LICENSE) para más detalles.
 ```
