@@ -1,13 +1,13 @@
 # webs
 
-Monorepo que agrupa las webs estáticas de jeironpro. En la raíz vive un **catálogo** que indexa los 81 proyectos; cada proyecto ocupa su propio subdirectorio (`web-*`) y se sirve de forma independiente como página estática. Cinco de ellas son además **sub-catálogos**: hubs con su propio índice de subproyectos (el catálogo raíz las distingue con el filtro y la insignia "Sub-catálogo").
+Monorepo que agrupa las webs estáticas de jeironpro. En la raíz vive un **catálogo** que indexa los 82 proyectos; cada proyecto ocupa su propio subdirectorio (`web-*`) y se sirve de forma independiente como página estática. Cinco de ellas son además **sub-catálogos**: hubs con su propio índice de subproyectos (el catálogo raíz las distingue con el filtro y la insignia "Sub-catálogo").
 
 ## Estado actual
 
-- **81 webs** y **5 sub-catálogos** publicados como sitios estáticos, sin paso de build por web.
-- **106 capturas** mantenidas en el repositorio: 81 del catálogo raíz, 5 de dashboards y 20 de juegos.
-- **134 entradas** en el informe de auditoría (`audit.html`): 81 webs del catálogo y 53 de los subcatálogos. Las 129 páginas pasan accesibilidad y consola, y las 134 entradas pasan las reglas de HTML, CSS y JS, sin hallazgos.
-- **629 pruebas** automatizadas y comprobaciones de formato, lint, enlaces internos, datos y capturas.
+- **82 webs** y **5 sub-catálogos** publicados como sitios estáticos, sin paso de build por web.
+- **107 capturas** mantenidas en el repositorio: 82 del catálogo raíz, 5 de dashboards y 20 de juegos.
+- **135 entradas** en el informe de auditoría (`audit.html`): 81 webs del catálogo y 53 de los subcatálogos. Las 130 páginas pasan accesibilidad y consola, y las 135 entradas pasan las reglas de HTML, CSS y JS, sin hallazgos.
+- **634 pruebas** automatizadas y comprobaciones de formato, lint, enlaces internos, datos y capturas.
 - Once workflows: `ci`, `enlaces`, `capturas`, `maquetacion`, `desborde`, `diseno`, `humo-navegador`, `accesibilidad`, `auditoria`, `gta-parches` y `deploy`; este último publica el sitio en GitHub Pages excluyendo dependencias, perfiles de navegador y el ZIP grande de Git LFS.
 
 ## Catálogo
@@ -53,6 +53,7 @@ Abre `index.html` de la raíz (o despliega el repositorio en GitHub Pages: el ca
 | [web-dados](./web-dados/)                                       | Dados                          | Entretenimiento | html, css, javascript        |
 | [web-dashboards](./web-dashboards/)                             | Dashboards _(sub-catálogo)_    | Productividad   | html, css, javascript        |
 | [web-daw](./web-daw/)                                           | Portal DAW _(sub-catálogo)_    | Curricular      | html, css, javascript        |
+| [web-dicresoft](./web-dicresoft/)                               | DiCreSoft                      | Referencia      | html, css, javascript        |
 | [web-diff](./web-diff/)                                         | Comparador de texto            | Utilidades      | html, css, javascript        |
 | [web-diseno-sistemas](./web-diseno-sistemas/)                   | A Escala                       | Educación       | html, css, javascript        |
 | [web-ejercicios-pyja](./web-ejercicios-pyja/)                   | Ejercicios PyJa                | Educación       | html, css, javascript        |

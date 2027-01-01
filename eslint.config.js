@@ -30,6 +30,7 @@ const WEBS_CANONICAS = [
     "web-cursos-cpnl",
     "web-dados",
     "web-daw",
+    "web-dicresoft",
     "web-diff",
     "web-diseno-sistemas",
     "web-ejercicios-pyja",
