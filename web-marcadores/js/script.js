@@ -2125,27 +2125,8 @@ const datosMarcadores = {
     ],
 };
 
-/* ============================================================
-   LÓGICA DE LA APLICACIÓN
-   1. Estado y utilidades      4. Filas
-   2. Navegación               5. Búsqueda, filtros y estado vacío
-   3. Categorías y grupos      6. Atajos de teclado
-   ============================================================ */
-
-/* 1. ESTADO Y UTILIDADES =================================== */
-
 const TODAS = "__todas__";
 
-/* Ajuste de visibilidad de los favicons.
-   Hay logos claros sobre fondo transparente (icones.js, ChatGPT) que se
-   pierden sobre la superficie blanca. Midiendo la luminancia de cada archivo
-   de icon/enlaces se agrupan los que hay que invertir:
-
-   ICONOS_CLAROS -> logo claro sobre fondo transparente: se invierte para que
-                    se vea sobre el blanco.
-
-   Al descargar iconos nuevos hay que medir su luminancia y anadir el archivo
-   al grupo que corresponda. */
 const ICONOS_CLAROS = new Set([
     "chatgpt_com.png",
     "codelang-quiz_pages_dev.svg",
@@ -2164,7 +2145,6 @@ const ICONOS_CLAROS = new Set([
     "www_transition_style.png",
 ]);
 
-/* Iconos locales disponibles: clave normalizada -> nombre de fichero */
 const ICONOS_ENLACES = {
     "123d_one": "123d_one.png",
     "21st_dev": "21st_dev.png",
@@ -2364,17 +2344,6 @@ const TONOS_CATEGORIA = {
     Github: 4,
 };
 
-/*
- * Temas automáticos para agrupar y filtrar los enlaces.
- * Cada tema tiene tramos exactos ("datos") y palabras parciales ("raices").
- * Los tramos se buscan con límite de palabra; las raíces también dentro de la
- * palabra (así "icónicos" no entra en "icon", pero "transcripción" sí en
- * "transcri").
- * Se prueban en orden y manda la primera regla que coincide con el texto del
- * enlace (nombre, descripción, dominio y categoría). La categoría se mira al
- * final: así un enlace de "Github" con tema de vídeo cae en "Vídeo y audio" y
- * no en "Código y desarrollo" por su dominio.
- */
 const REGLAS_SUBCATEGORIA = [
     {
         nombre: "Seguridad",
@@ -3010,15 +2979,10 @@ function obtenerHost(url) {
     }
 }
 
-/* Nombre legible del enlace: sin www ni barra final */
 function obtenerDominio(url) {
     return obtenerHost(url).replace(/^www\./i, "");
 }
 
-/* Tema automático por palabras clave. El orden de las reglas marca la
-   prioridad: un enlace de seguridad que mencione "IA" se queda en Seguridad.
-   La categoría del dato va al final porque la palabra "github" no debe
-   convertir en "Código" a un proyecto de vídeo. */
 function normalizarParaTema(texto) {
     return normalizar(texto)
         .replace(/[^a-z0-9]+/g, " ")
@@ -3048,8 +3012,6 @@ function obtenerSubcategoria(enlace, categoria = "") {
         return cacheSubcategoria.get(clave);
     }
 
-    /* El dominio se mira al final: hosts como *.vercel.app o github.com no
-       dicen el tema de un enlace y antes lo ensuciaban. */
     const texto = normalizarParaTema(`${enlace.nombre} ${enlace.descripcion} ${categoria}`);
     let subcategoria = buscarTema(texto, REGLAS_SUBCATEGORIA);
 
@@ -3108,8 +3070,6 @@ function inicializarAplicacion() {
     mostrarCategoria(TODAS);
 }
 
-/* 2. NAVEGACIÓN ============================================= */
-
 function enlacesDeVista(categoria) {
     if (categoria === TODAS) {
         const lista = [];
@@ -3124,10 +3084,6 @@ function enlacesDeVista(categoria) {
     return (datosMarcadores[categoria] || []).map((enlace) => ({ enlace, categoria }));
 }
 
-/* Decide cómo se agrupan los enlaces:
-   - En "Todas": una sección por tema (el tema manda sobre la categoría).
-   - En una categoría: una sección por tema cuando aporta valor
-     (8+ enlaces y 2+ temas distintos); si no, una lista simple. */
 function crearGrupos(base) {
     const conSubcategoria = base.map((item) => ({
         ...item,
@@ -3303,7 +3259,6 @@ function actualizarTituloVista() {
     document.title = `${titulo} · Marcadores`;
 }
 
-/* Única fuente de verdad: qué categoría está seleccionada */
 function sincronizarCategoriaActiva(nombre) {
     const pestanas = document.querySelectorAll(".pestana-categoria");
     let activa = null;
@@ -3391,8 +3346,6 @@ function configurarRiel() {
 
     actualizarFlechasRiel();
 }
-
-/* 3. CATEGORÍAS Y GRUPOS ==================================== */
 
 function crearPestana(nombre, texto, cantidad, tono, numero, esTodas) {
     const boton = document.createElement("button");
@@ -3529,8 +3482,6 @@ function reconstruirSelectorSubcategoria(enlaces, categoria) {
     }
 }
 
-/* 4. FILAS ================================================== */
-
 const EXCEPCIONES_DOMINIO = ["github.io"];
 
 function esDominioExcepcion(host) {
@@ -3539,7 +3490,6 @@ function esDominioExcepcion(host) {
     );
 }
 
-/* Busca el favicon probando el dominio exacto y, después, sus alternativas */
 function obtenerRutaIcono(nombre, url) {
     const claves = [];
     const host = obtenerHost(url).toLowerCase();
@@ -3580,7 +3530,6 @@ function crearIcono(datos) {
     icono.loading = "lazy";
     icono.decoding = "async";
 
-    /* El monograma se oculta en cuanto hay un icono real */
     icono.addEventListener("load", () => {
         marca.classList.add("con-icono");
         if (ICONOS_CLAROS.has(archivo)) {
@@ -3638,7 +3587,6 @@ function crearFilaEnlace(datos, indice, opciones = {}) {
     pie.appendChild(dominio);
     pie.appendChild(flecha);
 
-    /* Enlace invisible que cubre toda la fila: un solo blanco y foco por enlace */
     const acceso = document.createElement("a");
     acceso.className = "acceso-tarjeta";
     acceso.href = datos.url;
@@ -3654,8 +3602,6 @@ function crearFilaEnlace(datos, indice, opciones = {}) {
 
     return fila;
 }
-
-/* 5. BÚSQUEDA, FILTROS Y ESTADO VACÍO ====================== */
 
 function obtenerTerminoBusqueda() {
     const buscador = document.getElementById("buscadorSeccion");
@@ -3816,13 +3762,10 @@ function configurarBusqueda() {
     }
 }
 
-/* 6. ATAJOS DE TECLADO ===================================== */
-
 function configurarAtajosTeclado() {
     document.addEventListener("keydown", (evento) => {
         const buscador = document.getElementById("buscadorSeccion");
 
-        /* "/" o Ctrl/Cmd+K enfocan el buscador */
         const esAtajoBusqueda =
             (evento.key === "/" && !estaEscribiendo(evento.target)) ||
             ((evento.ctrlKey || evento.metaKey) && evento.key.toLowerCase() === "k");
@@ -3836,7 +3779,6 @@ function configurarAtajosTeclado() {
             return;
         }
 
-        /* Escape: vacía la búsqueda o quita el filtro de tema */
         if (evento.key === "Escape") {
             if (buscador && evento.target === buscador && buscador.value !== "") {
                 limpiarBusqueda();
@@ -3848,7 +3790,6 @@ function configurarAtajosTeclado() {
             return;
         }
 
-        /* Flechas para recorrer el riel de categorías */
         if (evento.key === "ArrowRight" || evento.key === "ArrowLeft") {
             const activo = document.activeElement;
             if (!activo || !activo.classList.contains("pestana-categoria")) return;

@@ -332,12 +332,23 @@ export function analizarEntrada(base) {
         const comentarios = (texto.match(/<!--/g) ?? []).length;
         if (comentarios) anotar("limpieza", `html-comentarios · ${rel} · ${comentarios}`);
         if (/\sstyle\s*=\s*["']/i.test(marcado)) anotar("limpieza", `estilo-inline · ${rel}`);
-        if (
-            /<script(?![^>]*(?:\bsrc\s*=|type\s*=\s*["']application\/ld\+json|type\s*=\s*["']importmap))[^>]*>[\s\S]*?\S[\s\S]*?<\/script>/i.test(
-                texto
-            )
-        )
-            anotar("limpieza", `script-inline · ${rel}`);
+        /* Los scripts estándar del proyecto (esqueleto de carga y año del pie)
+           van en línea a propósito: los exige estandares:check y el esqueleto
+           tiene que ejecutarse antes de pintar. Solo se avisa de otros. */
+        let scriptRaro = false;
+        for (const [, attrs, cuerpo] of texto.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
+            if (/\bsrc\s*=/i.test(attrs)) continue;
+            if (/type\s*=\s*["'](?:application\/ld\+json|importmap)["']/i.test(attrs)) continue;
+            if (!/\S/.test(cuerpo)) continue;
+            const esEstandar =
+                /data-esqueleto-carga/.test(cuerpo) ||
+                (/data-year/.test(cuerpo) && /getFullYear/.test(cuerpo));
+            if (!esEstandar) {
+                scriptRaro = true;
+                break;
+            }
+        }
+        if (scriptRaro) anotar("limpieza", `script-inline · ${rel}`);
     }
 
     for (const archivo of csss) {

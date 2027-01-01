@@ -1,17 +1,11 @@
 import { easeOutCubic, formatNumber, prefersReducedMotion } from "./utils.js";
 
-/** Selector de los números animados. */
 const COUNTER_SELECTOR = "[data-counter]";
-/** Duración de la animación de conteo en milisegundos. */
+
 const DURATION_MS = 1600;
-/** Porcentaje visible del número para empezar a contar. */
+
 const THRESHOLD = 0.45;
 
-/**
- * Anima un contador desde 0 hasta su valor objetivo.
- * @param {HTMLElement} element Elemento cuyo textContent se actualiza.
- * @param {number} target Valor final.
- */
 function animateCounter(element, target) {
     const startTime = performance.now();
 
@@ -27,9 +21,6 @@ function animateCounter(element, target) {
     window.requestAnimationFrame(step);
 }
 
-/**
- * Inicializa los contadores de cifras: cuentan una sola vez al entrar en pantalla.
- */
 export function initCounters() {
     const elements = Array.from(document.querySelectorAll(COUNTER_SELECTOR));
     if (elements.length === 0) {

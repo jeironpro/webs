@@ -1,29 +1,19 @@
 import { prefersReducedMotion } from "./utils.js";
 
-/** Selector de los elementos con parallax. */
 const PARALLAX_SELECTOR = "[data-parallax]";
-/** Selector del contenido con inclinación suave en la portada. */
+
 const TILT_SELECTOR = "[data-tilt]";
-/** Inclinación máxima en grados al mover el puntero. */
+
 const MAX_TILT_DEG = 2.5;
-/** Considerado movimiento nulo a efectos de medición. */
+
 const NO_TRANSFORM = "";
 
-/**
- * Aplica un desplazamiento parallax a las capas de la portada, las imágenes enmarcadas
- * y el resplandor decorativo. Solo se anima lo que está cerca del viewport.
- */
 export function initParallax() {
     const elements = Array.from(document.querySelectorAll(PARALLAX_SELECTOR));
     if (elements.length === 0 || prefersReducedMotion()) {
         return;
     }
 
-    /**
-     * Cada capa guarda su velocidad. Las capas con data-anchor="parent" se miden con el
-     * rectángulo de su contenedor (útil dentro de elementos sticky, donde el propio
-     * elemento cambia de posición sin que la página se desplace).
-     */
     const layers = elements.map((element) => ({
         element,
         speed: Number.parseFloat(element.dataset.speed ?? "0.1"),
@@ -34,7 +24,6 @@ export function initParallax() {
 
     let ticking = false;
 
-    /** Mide la posición base (sin transform) de las capas que dependen del documento. */
     const measure = () => {
         layers.forEach((layer) => {
             if (layer.anchor) {
@@ -49,7 +38,6 @@ export function initParallax() {
         });
     };
 
-    /** Calcula y aplica el desplazamiento de cada capa en el fotograma actual. */
     const render = () => {
         const viewportHeight = window.innerHeight;
         layers.forEach((layer) => {
@@ -60,7 +48,6 @@ export function initParallax() {
                       height: layer.height,
                   };
 
-            // No gastamos recursos en capas que están lejos de la pantalla.
             if (rect.top > viewportHeight * 1.6 || rect.top + rect.height < -viewportHeight * 0.6) {
                 return;
             }
@@ -93,10 +80,6 @@ export function initParallax() {
     render();
 }
 
-/**
- * Inclina levemente el contenido de la portada siguiendo el puntero.
- * Se desactiva en pantallas táctiles y con movimiento reducido.
- */
 export function initHeroTilt() {
     const content = document.querySelector(TILT_SELECTOR);
     if (!content || prefersReducedMotion()) {

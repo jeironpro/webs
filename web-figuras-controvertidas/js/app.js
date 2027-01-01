@@ -39,10 +39,6 @@ const elements = {
     detailNextName: document.getElementById("dossier-next-name"),
 };
 
-/*
- * Índice de búsqueda normalizado (sin tildes ni mayúsculas) para filtrar
- * por nombre, nombre completo o país sin recorrer el DOM.
- */
 const searchIndex = FIGURES.map((figure) => ({
     figure,
     key: normalizeText(`${figure.name} ${figure.fullName} ${figure.country}`),

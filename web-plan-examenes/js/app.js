@@ -64,9 +64,7 @@ function cargar() {
 function guardar() {
     try {
         localStorage.setItem(CLAVE_ALMACEN, JSON.stringify({ version: 1, pruebas }));
-    } catch {
-        /* sin espacio o sin permiso: se sigue usando en memoria */
-    }
+    } catch {}
 }
 
 function nuevoId() {

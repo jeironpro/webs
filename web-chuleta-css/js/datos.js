@@ -1,7 +1,3 @@
-/**
- * Propiedades de CSS moderno con un ejemplo corto cada una. El orden de la
- * lista es el orden en que se muestran los grupos en la página.
- */
 export const PROPIEDADES = [
     {
         grupo: "Estructura",

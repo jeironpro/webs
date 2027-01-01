@@ -455,10 +455,6 @@ export function formatSql(source) {
     return { ok: true, output, statements: statements.length };
 }
 
-/**
- * Divide el SQL formateado en segmentos con su tipo para colorearlo sin
- * perder ni un espacio del texto original.
- */
 export function sqlSegments(source) {
     const segments = [];
     const pattern =
